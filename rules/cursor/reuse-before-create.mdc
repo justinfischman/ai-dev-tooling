@@ -1,0 +1,68 @@
+---
+description: "Before creating any new repository, service, gateway, model, or resource, search the workspace for an existing one first"
+alwaysApply: false
+globs:
+  - "services/**/*.py"
+  - "apps/**/*.py"
+  - "src/di-testing/**/*.py"
+---
+
+# Reuse Before Create
+
+**Before creating ANY new repository, service, gateway, model, or other implementation, you MUST search the workspace for an existing one first.**
+
+## Why
+
+- Duplicate repos/services create maintenance burden — two classes doing the same thing diverge over time.
+- The DI framework registers services by `service_name`. Two repos for the same resource cause wiring conflicts.
+- Existing services have tests, AGENTS.md, and established patterns. Duplicates bypass all of that.
+- Apps that register a duplicate alongside the original get unpredictable behavior from the DI container.
+
+## Rules
+
+### 1. Search Before You Create
+
+Before writing a new `Repository`, `Service`, `Gateway`, or model class:
+
+1. **Glob for existing services:** `services/*/src/*/service.py` — scan for the resource type you need.
+2. **Grep for the class name pattern:** e.g., `class *VectorRepo`, `class *FileGateway`, `class *Service`.
+3. **Check `__init__.py` exports:** The existing service's public API may already expose what you need.
+4. **Read the AGENTS.md:** Existing services document their public API, methods, and intended usage.
+
+### 2. Use `provide()` on Existing Services
+
+If an existing service already wraps the resource you need, `provide()` it directly:
+
+```python
+# CORRECT — reuse existing service
+from claim_vector_db import ClaimVectorDbService
+
+class SimilarityChecker(BaseStatementChecker):
+    claim_vector_svc = provide(ClaimVectorDbService)
+
+    async def run_check(self, statement, **kwargs):
+        results = await self.claim_vector_svc().search(query, k=10)
+```
+
+```python
+# WRONG — duplicate repo when ClaimVectorDbService already exists
+class ClaimVectorRepo(VectorRepository[ClaimVectorDbDoc]):
+    resource_name = "claims"
+```
+
+### 3. When It IS Appropriate to Create New
+
+Create a new service/repo/gateway ONLY when:
+
+- **No existing service covers the resource** (confirmed by search).
+- **The resource is genuinely new** — a new infra type, a new domain entity, or a new named instance with no service wrapper.
+- **A Gateway wraps infra with no domain semantics** (e.g., `LlmGateway(Gateway[LLM])` for raw LLM access — there's no "LLM service" to reuse).
+
+### 4. Checklist
+
+Before every new class definition, verify:
+
+- [ ] Searched `services/*/src/*/service.py` for existing wrappers
+- [ ] Searched `services/*/src/*/models.py` for existing models
+- [ ] Checked if the resource already has a named `VectorRepository`, `DatabaseRepository`, `FileRepository`, or `Gateway`
+- [ ] Confirmed no existing service's `provide()` would satisfy the need

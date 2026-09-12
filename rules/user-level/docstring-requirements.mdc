@@ -1,0 +1,8 @@
+---
+description: "docstring-requirements"
+alwaysApply: true
+---
+
+# Docstring Requirements
+
+Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.

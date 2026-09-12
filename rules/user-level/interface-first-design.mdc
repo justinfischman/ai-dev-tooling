@@ -1,0 +1,8 @@
+---
+description: "interface-first-design"
+alwaysApply: true
+---
+
+# Interface First Design
+
+All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.

@@ -1,0 +1,41 @@
+{
+  "mcp.servers": {
+    "codebase-memory-mcp": {
+      "command": "/Users/justinfischman/.local/bin/codebase-memory-mcp",
+      "args": []
+    },
+    "maestro": {
+      "command": "/Users/justinfischman/.local/bin/maestro",
+      "args": [
+        "mcp",
+        "run",
+        "--scan-dir",
+        "/Users/justinfischman/client-work/maestro/code/maestro-packages"
+      ]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ]
+    },
+    "github": {
+      "command": "npx",
+      "args": [
+        "@modelcontextprotocol/server-github"
+      ]
+    },
+    "linear": {
+      "command": "npx",
+      "args": [
+        "@modelcontextprotocol/server-linear"
+      ]
+    },
+    "context7": {
+      "command": "npx",
+      "args": [
+        "context7-mcp@latest"
+      ]
+    }
+  }
+}

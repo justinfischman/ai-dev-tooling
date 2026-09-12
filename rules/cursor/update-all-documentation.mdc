@@ -1,0 +1,69 @@
+---
+description: "Post-change hook: update docs for packages YOU directly changed. Referenced by post-change-audit skill."
+alwaysApply: false
+---
+
+# Update Documentation (Scoped to Your Changes)
+
+Update documentation for the packages **you directly modified**. Report staleness in other packages but do not auto-fix them — that risks overwriting committed work from other processes.
+
+## Scope Rule
+
+- **In-scope:** The package containing the file you created, modified, or deleted. Update its `README.md`, `AGENTS.md`, and relevant `_notes/`.
+- **Out-of-scope:** Other packages that reference your changed symbols. Report them in the post-change audit but do not edit them.
+
+## Required Documentation Per Package
+
+Every package (any directory with a `pyproject.toml`) must have:
+
+1. **`AGENTS.md`** — AI-agent context: purpose, files, public API, rules, modification guidance
+2. **`README.md`** — Human-readable overview: what the package does, how to use it, key exports
+
+If either file does not exist when you modify a package, **create it** as part of the change.
+
+**This repository:** `AGENTS.md` is in `.gitignore` — create/update locally but never commit.
+
+## When to Update (In-Scope Packages Only)
+
+Update `AGENTS.md` when: files added/removed, public API changed, ABC methods changed, rules/constraints changed, purpose/scope changed, dependencies changed, new patterns introduced.
+
+Update `README.md` when: purpose/scope changed, public API changed, install/dependency requirements changed, config changed, new features added.
+
+## Project Knowledge Notes (`_notes/`)
+
+Update `_notes/` when the change adds decisions, rationale, FAQ, integration patterns, or non-obvious constraints. Use `.note-md` format with YAML frontmatter (`title`, `summary`, `tags`) and `[[wikilinks]]`.
+
+- Prefer updating existing topical notes over spawning duplicates
+- Keep `tags` accurate on any note you edit
+- Tracked `.md` outside `_notes/` must NOT use wikilinks or name `_notes/`
+
+## Discovering Packages (Dynamic Locations)
+
+Do NOT rely on a hardcoded list. Packages are discovered dynamically:
+
+- **Framework packages:** `src/di-testing/framework/*/pyproject.toml`
+- **Infra packages:** `src/di-testing/infra/*/pyproject.toml`
+- **Core:** `src/di-testing/core/pyproject.toml`
+- **CLI:** `src/di-testing/cli/pyproject.toml`
+- **Deploy:** `src/di-testing/deploy/pyproject.toml`
+- **Services:** `services/*/pyproject.toml`
+- **Apps:** `apps/*/pyproject.toml`
+- **Root:** `pyproject.toml`
+
+When you modify a file, find the nearest `pyproject.toml` ancestor — that is the package. Its `AGENTS.md` and `README.md` live in the same directory as that `pyproject.toml`.
+
+## Docstrings and Inline Comments
+
+Update docstrings and comments for functions/methods **you directly changed**. See `update-docstrings-and-comments`.
+
+## Dead Code Removal
+
+Review for dead code in files **you directly changed**. Do not scan unrelated files. See `remove-dead-code`.
+
+## What NOT to Do
+
+- Do NOT edit files outside your task scope to "fix" stale references — report them instead
+- Do NOT rewrite YAML sections, config blocks, or entire files to "clean up"
+- Do NOT skip docs for the package you actually changed
+- Do NOT auto-fix docs in packages you didn't touch — follow `check-before-overwrite`
+- Do NOT assume the hardcoded list above is exhaustive — always glob for `pyproject.toml` to find packages

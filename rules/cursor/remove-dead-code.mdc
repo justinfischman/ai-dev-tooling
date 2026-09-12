@@ -1,0 +1,52 @@
+---
+description: "Post-change hook: review files YOU changed for dead code. Referenced by post-change-audit skill."
+alwaysApply: false
+---
+
+# Remove Dead Code (Scoped to Your Changes)
+
+**After completing a change, review the files you directly modified and remove code that is no longer used. Do not scan unrelated files.**
+
+## Scope
+
+Only review files you created, modified, or deleted in this prompt. Do not proactively scan the entire codebase for dead code — that risks touching files with recent committed changes from other processes.
+
+## What Counts as Dead Code
+
+| Category | Examples |
+|---|---|
+| **Unused imports** | `from foo import Bar` where `Bar` is never referenced in this file |
+| **Unreachable functions/methods** | Functions with zero callers after your refactor |
+| **Orphaned classes** | Classes nothing instantiates after your change |
+| **Stale variables/constants** | Module-level values no code reads |
+| **Commented-out code** | `# old_result = do_thing()` — git has history |
+| **Dead branches** | `if False:` or conditions that can never be true |
+
+## Step-by-Step
+
+### 1. List What You Changed
+
+Enumerate every function, class, import, or constant you added, modified, or replaced.
+
+### 2. Trace What You Replaced
+
+For each thing you changed: did the old version still exist? Renamed a method? Check if the old name lingers. Moved logic? Check if the old location still has original code.
+
+### 3. Search for Remaining References
+
+Before removing something, verify it has zero references:
+- Search for imports of the symbol across the workspace
+- Check `__init__.py` exports
+- If uncertain, keep it and note it in the post-change audit
+
+### 4. Remove and Verify
+
+Delete the dead code, run tests. If a test fails, restore and investigate.
+
+## What NOT to Remove
+
+- **ABC methods** — the contract exists for future implementations
+- **Public API exports** — symbols in `__init__.py.__all__` are package contract
+- **Test utilities** — shared fixtures in `conftest.py` may have consumers you haven't read
+- **Protocol/interface methods** — they define capability contracts
+- **Code in files you did not change** — report it, don't touch it

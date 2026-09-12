@@ -1,0 +1,106 @@
+---
+description: "Step-by-step debugging and bug-fix workflow — reproduce first, test first, fix second"
+alwaysApply: false
+globs:
+  - "services/*/src/**/*.py"
+  - "apps/**/*.py"
+  - "src/di-testing/**/*.py"
+---
+
+# Bug-Fix Debugging Workflow
+
+**Every bug fix starts with a failing test that proves the bug exists. No exceptions.**
+
+This rule provides the concrete steps for debugging and fixing bugs. It enforces TDD Scenario 2 (`test-driven-development`) with detailed guidance.
+
+## The Rule
+
+You may NOT touch production code to fix a bug until a test exists that:
+1. Reproduces the bug (fails against current code)
+2. Asserts the correct behavior
+3. Will serve as a permanent regression test
+
+## Step-by-Step Workflow
+
+### Step 1: Understand the Bug
+
+Before writing anything, gather evidence:
+
+- Read the error message, stack trace, or user report
+- Identify the **module, class, and method** where the bug manifests
+- Identify the **input** that triggers the bug and the **expected vs actual** output
+- Check git blame / recent commits if the bug is a regression
+
+### Step 2: Isolate the Root Cause
+
+Narrow the scope before writing a test:
+
+- Trace the call chain from the symptom back to the root cause
+- Read the source of the suspected method — verify against its ABC/interface contract
+- Determine: is this a logic error, a missing edge case, a type mismatch, or a contract violation?
+
+### Step 3: Write the Reproducing Test FIRST
+
+Create a new test (do not modify an existing passing test) that:
+
+- **Names the bug clearly:** `test_<unit>_<bug_scenario>_<expected_correct_behavior>`
+- **Sets up the exact conditions** that trigger the bug
+- **Asserts the correct behavior** (what SHOULD happen, not what currently happens)
+- **Runs and FAILS** against the current code — this confirms the bug exists
+
+```python
+def test_service_empty_list_returns_empty_not_none():
+    """Regression: service.get_all() returned None instead of [] when no items exist."""
+    svc = MyService(repo=InMemoryRepo())
+    result = svc.get_all()
+    assert result == [], f"Expected empty list, got {result}"
+```
+
+**If the test passes immediately, you have not reproduced the bug.** Re-examine your assumptions.
+
+### Step 4: Fix the Production Code
+
+Write the **minimum change** to make the failing test pass. Do not refactor, clean up, or add features — just fix the bug.
+
+### Step 5: Run the Full Test Suite
+
+All tests — old and new — must pass. If an existing test breaks:
+
+- If the existing test was wrong (tested buggy behavior as correct), update it
+- If the existing test caught a regression from your fix, your fix is wrong — go back to Step 4
+
+### Step 6: Verify the Test is Permanent
+
+The regression test stays in the codebase forever. Confirm:
+
+- [ ] Test is in the correct `tests/` directory alongside related tests
+- [ ] Test name clearly identifies the bug scenario
+- [ ] Test does not depend on implementation details that may change
+- [ ] Test would catch the same bug if reintroduced
+
+## What Counts as a Bug Fix
+
+Any change where the motivation is "this code does the wrong thing":
+
+- Runtime errors (TypeError, AttributeError, KeyError)
+- Wrong return values or side effects
+- Missing edge-case handling
+- Contract violations (method doesn't satisfy its ABC)
+- Behavioral regressions from a prior change
+
+## Common Violations
+
+| Violation | Why It's Wrong | Correct Action |
+|---|---|---|
+| Fix the code, then write a test | No proof the bug existed; test may not actually cover it | Write the reproducing test first, see it fail |
+| Modify an existing test to "cover" the bug | Existing tests have their own purpose; muddying them hides gaps | Create a NEW dedicated regression test |
+| Skip the test because the fix is "obvious" | Obvious fixes have non-obvious regressions | A 3-line test is still proof. Write it. |
+| Fix the bug and say "I'll add the test later" | Later never comes; the bug has no proof of fix | Test and fix happen in the same session |
+| Write a test that passes on current (buggy) code | That's not a reproducing test, it's a rubber stamp | Assert the CORRECT behavior, watch it FAIL |
+
+## Related Rules
+
+- `test-driven-development` — This rule is a detailed expansion of TDD Scenario 2
+- `codify-verified-behavior` — If you verify the bug is fixed, the verification must be a test
+- `never-avoid-breaking-tests` — If fixing a bug breaks other tests, fix those tests
+- `phase-commit-discipline` — Commit the bug fix (test + code) as one cohesive unit

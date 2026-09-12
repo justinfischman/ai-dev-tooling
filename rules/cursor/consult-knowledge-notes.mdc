@@ -1,0 +1,27 @@
+---
+description: "Query _notes/ knowledge base for decisions, patterns, FAQ, and integration context. Use the query-knowledge-base skill or this rule when something is unclear about how systems work together."
+alwaysApply: false
+---
+
+# Consult Knowledge Notes (`_notes/`)
+
+When context is unclear — about decisions, patterns, how systems connect, or non-obvious constraints — query `_notes/` before proceeding. Use the `query-knowledge-base` skill for structured retrieval.
+
+## Workflow
+
+1. **Discover notes** — glob or list `_notes/**/*.note-md` (use **`_notes/index.note-md`** as a map when present).
+2. **Filter by frontmatter** — read each note’s YAML **`tags`** (and `related_packages` / `related_entities` when present). Keep notes whose tags align with the current task, package, domain, or error you are addressing; skip notes that do not match.
+3. **Use what is relevant** — apply facts, decisions, FAQ items, and integration detail from the filtered set. Ignore unrelated notes; do not treat every note as mandatory reading in full.
+
+## What lives there
+
+Foam/Obsidian-style **`.note-md`** files: **YAML frontmatter** (especially **`tags`**) plus bodies that use **`[[wikilinks]]`** — **`[[note-basename]]`** to other `.note-md` files, **`[[Concept]]`** for ideas without a note file. Deeper narrative, pitfalls, decisions, FAQ. **`README.md` / `AGENTS.md`** stay concise for packages.
+
+## Package docs vs notes
+
+| Location | Role |
+|----------|------|
+| `README.md` / `AGENTS.md` | Concise API, files, rules per package |
+| `_notes/*.note-md` | Depth — **frontmatter tags** to filter; **wikilinks** in body for graph links between ideas |
+
+**Tracked `.md` outside `_notes/`** (README, `docs/`, etc.) must **not** use wikilinks or name `_notes/` — see `update-all-documentation`. Package **README/AGENTS** do not link into the graph; **notes may** reference README/AGENTS paths. New or changed lasting context: **`.note-md`** with **frontmatter** (**title, summary, tags**) and **wikilinks** to sibling notes and shared topics — see `update-all-documentation`.

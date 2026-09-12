@@ -1,0 +1,46 @@
+---
+alwaysApply: true
+---
+
+# Package Layout Conventions
+
+Services are reusable libraries. Apps are deployment entry points. Their packaging reflects this difference.
+
+## Why
+
+- **Services are imported by multiple apps.** A service like `user` or `billing` may be wired into several different apps. It must be a proper installable package so that `uv sync --package` resolves it and Docker builds can install it by name.
+- **Apps are never imported.** An app is a composition root — it wires services and infra together and exposes an entry point. Nothing depends on an app's code. Treating it as a library adds packaging overhead with zero benefit.
+- **`src/` layout prevents accidental local imports.** Without `src/`, `import mypackage` might resolve to the local directory instead of the installed package. The `src/` layout forces installation, which catches missing dependency declarations early.
+
+## Rules
+
+### Services → `src/` Layout
+
+```
+services/user/
+├── pyproject.toml        # hatchling, auto-discovers src/user/
+├── src/
+│   └── user/
+│       ├── __init__.py
+│       └── service.py
+└── tests/
+    └── test_service.py
+```
+
+Services use hatchling with automatic package discovery from `src/`. The `tests/` directory is a sibling to `src/`, never inside it.
+
+### Apps → Flat Layout
+
+```
+apps/my_app/
+├── pyproject.toml        # packages = ["."]
+├── main.py               # composition root
+├── function_handler.py   # Lambda/function entry point (if applicable)
+└── config.py             # optional config
+```
+
+Apps use `[tool.hatch.build.targets.wheel] packages = ["."]`. They are built and deployed, never imported by other packages.
+
+### Framework / Infra Packages → `src/` Layout
+
+Framework and infra packages follow the same `src/` convention as services. They are shared libraries consumed by services, apps, and each other (per layer rules).

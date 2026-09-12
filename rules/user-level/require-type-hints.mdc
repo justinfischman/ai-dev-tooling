@@ -1,0 +1,8 @@
+---
+description: "require-type-hints"
+alwaysApply: true
+---
+
+# Require Type Hints
+
+All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.

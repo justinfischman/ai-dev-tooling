@@ -1,0 +1,128 @@
+---
+description: "Enforce maximum type precision — generics, Literal, overloads, narrowing — beyond basic annotations"
+alwaysApply: false
+globs:
+  - "**/*.py"
+---
+
+# Strict Type Precision
+
+Basic annotations are not enough. Every type must be as **precise** as possible. Evaluate generics, Literal types, overloads, and type narrowing on every function and class.
+
+## Rules
+
+### 1. Always Evaluate Generics
+
+Before writing any class or function that operates on a parameterized type, ask: "Should this be generic?"
+
+```python
+# WRONG — loses the concrete type
+class CheckService:
+    def get(self, check_id: str) -> DatabaseItem | None: ...
+
+# CORRECT — preserves the concrete type through the call chain
+class CheckService(Generic[TItem]):
+    def get(self, check_id: str) -> TItem | None: ...
+```
+
+Generic candidates: repositories, services wrapping a single model type, pipelines, adapters, factories, and any class whose methods return "the same type the class was configured with."
+
+### 2. Literal Over Bare str When Values Are Known
+
+If a string field has a closed set of valid values, use `Literal` — not `str`.
+
+```python
+# WRONG — accepts any string silently
+status: str = "pending"
+compliance: str = ""
+
+# CORRECT — enforces valid values at the type level
+status: Literal["pending", "running", "passed", "failed"] = "pending"
+compliance: Literal["Compliant", "Non-Compliant", ""] = ""
+```
+
+### 3. TypeVar for Reusable Patterns
+
+When a function preserves or transforms a type relationship, use `TypeVar` (not concrete types or `object`).
+
+```python
+# WRONG — caller loses type information
+def first_or_none(items: list[object]) -> object | None: ...
+
+# CORRECT — return type tracks input type
+T = TypeVar("T")
+def first_or_none(items: list[T]) -> T | None: ...
+```
+
+### 4. Overloads for Conditional Return Types
+
+When a function returns different types based on input, use `@overload` — not a union return.
+
+```python
+# WRONG — caller must narrow every time
+def get(self, id: str, default: object | None = None) -> Item | None: ...
+
+# CORRECT — caller gets precise type without narrowing
+@overload
+def get(self, id: str) -> Item | None: ...
+@overload
+def get(self, id: str, default: Item) -> Item: ...
+def get(self, id: str, default: Item | None = None) -> Item | None: ...
+```
+
+### 5. No Untyped Dynamic Access
+
+Avoid `getattr` and `dict[str, object]` when the shape is known. Use typed models or `TypedDict`.
+
+```python
+# WRONG — dynamic access loses all type info
+raw: dict[str, object] = getattr(item, "ProductNameCheck", {})
+
+# CORRECT — define the shape, access is typed
+class TacticResultRow(TypedDict, total=False):
+    ProductNameCheck: list[ProductNameCheckV1]
+    ProductNameChecksCount: float
+```
+
+### 6. Callback and Strategy Types Must Be Typed
+
+Never accept a bare `Callable`. Define the full signature or use a `Protocol`.
+
+```python
+# WRONG
+def register_hook(self, hook: Callable) -> None: ...
+
+# CORRECT
+def register_hook(self, hook: Callable[[str, int], bool]) -> None: ...
+
+# BEST — named protocol with docstring
+class ValidationHook(Protocol):
+    def __call__(self, item_id: str, score: int) -> bool: ...
+
+def register_hook(self, hook: ValidationHook) -> None: ...
+```
+
+### 7. Collection Type Parameters Are Mandatory
+
+Bare `list`, `dict`, `set`, `tuple` are banned. Always parameterize.
+
+```python
+# WRONG
+def get_ids(self) -> list: ...
+def get_config(self) -> dict: ...
+
+# CORRECT
+def get_ids(self) -> list[str]: ...
+def get_config(self) -> dict[str, str | int | bool]: ...
+```
+
+## Evaluation Checklist
+
+After every code change, verify:
+
+- [ ] Every class that wraps a typed resource — could it be `Generic[T]`?
+- [ ] Every `str` field — is the value set open or closed? Use `Literal` if closed.
+- [ ] Every function — does the return type preserve the input type? Use `TypeVar` if so.
+- [ ] Every method with conditional returns — should it use `@overload`?
+- [ ] Every `getattr` / `dict[str, object]` — can a `TypedDict` or model replace it?
+- [ ] Every callback parameter — is the full signature typed?

@@ -1,0 +1,73 @@
+---
+description: Before modifying any line, check whether it was recently committed — preserve intentional changes from other processes
+alwaysApply: true
+---
+
+# Check Before Overwrite
+
+**Before modifying a line that already exists, verify whether it was recently changed. If it was, understand WHY it was changed before touching it. Never blindly revert committed work.**
+
+## Why
+
+Agents and subagents run in isolated contexts. They do not know what other conversations, processes, or humans committed recently. When an agent reads a file and "fixes" something, it may be reverting a deliberate change made minutes ago by another agent or the user.
+
+## The Rule
+
+### Before Editing Any Existing Line
+
+1. **Run `git diff HEAD -- <file>`** to see uncommitted changes already in the working tree. If the line you plan to modify is already changed, someone else is working on it — do not overwrite their change without understanding it.
+
+2. **Run `git log -1 --format='%h %s (%ar)' -- <file>`** to see when the file was last committed. If it was committed recently (within the current session or day), read the commit message to understand the intent.
+
+3. **If the line you want to modify was part of a recent commit or uncommitted change:**
+   - Read the surrounding context and the commit message
+   - Determine if the existing change was intentional
+   - If intentional, **preserve it** — build on top of it, don't revert it
+   - If it conflicts with your task, **stop and report the conflict** to the user
+
+### What Counts as "Recently Changed"
+
+- Any uncommitted modification in `git diff`
+- Any commit within the current working session (check timestamps)
+- Any line that differs from the base branch
+
+### Safe vs Unsafe Modifications
+
+| Scenario | Action |
+|---|---|
+| Line was not recently changed | Safe to modify |
+| Line has uncommitted changes from another process | **STOP** — report conflict, do not overwrite |
+| Line was committed recently with clear intent | **Preserve** — only modify if your change extends it |
+| You are adding new lines (not modifying existing) | Safe — new code doesn't overwrite anything |
+| File was reformatted (whitespace/indentation only) | Safe if you match the new format |
+
+### Special Attention: YAML and Config Files
+
+YAML files (`.yaml`, `.yml`) and config files are especially vulnerable to accidental overwrites because:
+- Agents may rewrite entire sections instead of editing specific keys
+- Indentation changes can silently reformat neighboring lines
+- Removing a key looks like a formatting change but destroys data
+
+**When editing YAML/config files, use `StrReplace` with the smallest possible match string. Never rewrite entire sections.**
+
+## When to Report a Conflict
+
+If you detect that the line you need to modify was already changed by another process, report it:
+
+```
+⚠ OVERWRITE CONFLICT
+File: {path}
+Line(s): {range}
+Last change: {commit hash or "uncommitted"}
+Reason for existing change: {commit message or observed intent}
+My intended change: {what I want to do}
+Action: Preserving existing change / Requesting user guidance
+```
+
+## This Rule Does NOT Mean
+
+- Do not avoid making changes entirely — you can still modify files
+- Do not skip documentation updates — just be careful about lines already in flux
+- Do not refuse to edit recently-committed files — just understand the context first
+
+The goal is **awareness**, not **paralysis**. Know what you're touching and why it's already there.

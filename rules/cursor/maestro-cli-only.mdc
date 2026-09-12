@@ -1,0 +1,57 @@
+---
+description: .maestro/ config files must only be modified through the maestro CLI — never by direct file edits
+alwaysApply: true
+---
+
+# Maestro CLI Only for `.maestro/` Files
+
+**All `.maestro/` configuration files must be modified through the `maestro` CLI. Agents must NEVER directly edit these files with Write or StrReplace.**
+
+## Why
+
+`.maestro/` files (`registry.yaml`, `config.yaml`, environment overlays, state files) are the project's source of truth for app registration, service paths, infra config, and deployment state. Direct edits bypass CLI validation, can corrupt YAML structure, and silently remove fields that the CLI manages.
+
+## Protected Files
+
+| Path | Managed By |
+|---|---|
+| `.maestro/registry.yaml` | `maestro init`, `maestro app`, `maestro service` |
+| `.maestro/config.yaml` | `maestro config`, `maestro init` |
+| `.maestro/envs/*.yaml` | `maestro env` |
+| `.maestro/state/**` | `maestro deploy` |
+| `.maestro/hooks/**` | User-managed (agents may suggest but not create) |
+| `.maestro/secrets.env` | User-managed (never agent-written) |
+
+## Rules
+
+1. **To register a new app or service**, use the maestro CLI:
+   ```bash
+   maestro app add <name> --path <path> --type <function|application>
+   maestro service add <name> --path <path>
+   ```
+
+2. **To modify config**, use the CLI or tell the user what CLI command to run. Do not open `registry.yaml` and edit keys directly.
+
+3. **To change environment config**, use `maestro env` commands or instruct the user.
+
+4. **Reading is always allowed.** Agents may read `.maestro/` files to understand project structure, discover apps/services, or resolve config. Only writes are restricted.
+
+5. **If the CLI lacks a command for the change**, tell the user what needs to change and ask them to do it manually or via CLI. Do not silently edit the file.
+
+## What To Do Instead
+
+| Task | Wrong | Right |
+|---|---|---|
+| Register new app | Edit `registry.yaml` directly | `maestro app add ...` |
+| Register new service | Edit `registry.yaml` directly | `maestro service add ...` |
+| Change base_path | Edit `registry.yaml` directly | `maestro config set http.base_path /new-path` or instruct user |
+| Add env variable | Edit `envs/local.yaml` directly | `maestro env set VAR=value` or instruct user |
+| Check app list | — | `maestro app list` (read is fine) |
+
+## Exception
+
+If the maestro CLI genuinely cannot perform the required change (missing subcommand), the agent may:
+1. Explicitly note that no CLI command exists for this
+2. Show the user the exact change needed
+3. Ask for permission before making the direct edit
+4. Use `StrReplace` with the smallest possible change (never rewrite sections)

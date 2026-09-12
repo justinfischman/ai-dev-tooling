@@ -1,0 +1,48 @@
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://genai-sharedservice-americas.pwcinternal.com",
+    "ANTHROPIC_AUTH_TOKEN": "sk-Hs5-8yVW8-FWU4vcaLDnSg",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "bedrock.anthropic.claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "bedrock.anthropic.claude-opus-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "bedrock.anthropic.claude-haiku-4-5",
+    "DISABLE_PROMPT_CACHING": "1",
+    "NODE_EXTRA_CA_CERTS": "/Users/justinfischman/.claude/certs/corporate-ca-bundle.pem",
+    "NODE_OPTIONS": "--no-http2",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Agent",
+      "Skill",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Read",
+      "Bash"
+    ]
+  },
+  "enabledPlugins": {
+    "productivity@knowledge-work-plugins": true,
+    "data@knowledge-work-plugins": true,
+    "enterprise-search@knowledge-work-plugins": true,
+    "document-skills@anthropic-agent-skills": true
+  },
+  "extraKnownMarketplaces": {
+    "knowledge-work-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/knowledge-work-plugins"
+      }
+    },
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills"
+      }
+    }
+  },
+  "awaySummaryEnabled": false,
+  "chat.subagents.allowInvocationsFromSubagents": true,
+  "model": "opus"
+}

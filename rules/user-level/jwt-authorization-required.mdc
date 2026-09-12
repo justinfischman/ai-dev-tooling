@@ -1,0 +1,8 @@
+---
+description: "jwt-authorization-required"
+alwaysApply: true
+---
+
+# Jwt Authorization Required
+
+All API endpoints require authorization checks by default, except explicit health probes.

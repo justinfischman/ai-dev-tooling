@@ -1,0 +1,154 @@
+---
+description: "Tests before code — applies when writing or modifying production source files (services, apps, framework)"
+alwaysApply: false
+globs:
+  - "services/*/src/**/*.py"
+  - "apps/**/*.py"
+  - "src/di-testing/**/*.py"
+---
+
+# Test-Driven Development
+
+Tests are the specification. Production code exists to satisfy tests, not the other way around. **You may not write or modify production code without a failing test that demands the change.**
+
+This is not a testing policy ("tests must exist"). It is a design methodology ("tests drive every line of production code"). The order is non-negotiable.
+
+## The Hard Rule
+
+**Before you write or change any production code, a test must already exist (or be written first) that fails without that change and passes with it.**
+
+There are zero exceptions for "I'll add tests after" or "let me just fix this first." If you catch yourself writing production code without a corresponding failing test, stop, delete what you wrote, and go write the test.
+
+## Workflow by Scenario
+
+Every code change falls into one of these scenarios. Follow the matching workflow exactly.
+
+### Scenario 1: New Feature / New Method
+
+1. **Extract requirements.** List every behavior as a row: `Given [X], when [Y], then [Z]`. Classify as happy path, edge case, or error condition.
+2. **Write the first failing test.** Pick the simplest happy-path behavior. Write a test that asserts the expected outcome. Run it. It must fail (e.g., `ImportError`, `AttributeError`, `AssertionError`).
+3. **Write minimum production code** to make that one test pass. Nothing more.
+4. **Run the full test suite.** All tests — old and new — must pass.
+5. **Pick the next behavior.** Write the next failing test. Repeat steps 3–4.
+6. **Continue until all behaviors are covered.** Only then refactor for clarity, duplication, or design improvements.
+
+### Scenario 2: Bug Fix
+
+1. **Write a test that reproduces the bug.** The test asserts the correct behavior that is currently broken. Run it — it must fail, confirming the bug exists.
+2. **Fix the production code** to make the reproducing test pass.
+3. **Run the full test suite.** Verify no regressions.
+
+Never fix a bug without a reproducing test first. The test is proof the bug existed and proof it's now fixed.
+
+### Scenario 3: Requirement Change / Behavior Change
+
+When existing behavior must change (e.g., a method now returns a different type, a config key is renamed, a parameter is added):
+
+1. **Update the tests first** to reflect the new requirement. Change assertions, parameters, expected return values, mocked behaviors — whatever the new spec demands.
+2. **Run the tests.** They must fail against the current production code (because the code still implements the old behavior).
+3. **Update the production code** to satisfy the new tests.
+4. **Run the full test suite.** All tests pass.
+
+The test suite is the spec. When requirements change, you update the spec first, then update the implementation to match.
+
+### Scenario 4: Refactor (No Behavior Change)
+
+1. **Run the existing test suite.** It must be green before you start.
+2. **Make the structural change** (rename, extract class, move method, simplify).
+3. **Run the test suite again.** It must still be green. If tests break, either your refactor changed behavior (fix the code) or the tests were testing implementation details (fix the tests).
+4. **Do not add new behavior during a refactor.** New behavior requires Scenario 1.
+
+### Scenario 5: Config / Packaging / Non-Behavioral Changes
+
+Changes to `pyproject.toml`, `config.yaml`, `Dockerfile`, CI workflows, and similar non-behavioral files do not require a failing test first. However:
+
+- **Run the full test suite** after the change as a regression check.
+- If the config change affects runtime behavior (e.g., a new config key that production code reads), that behavioral code follows Scenario 1 or 3.
+
+## Enforcement Gates
+
+These are hard checkpoints. Do not proceed past a gate until it is satisfied.
+
+### Gate 1: Before Writing Any Production Code
+
+Ask: "Is there a failing test that requires this code to exist?"
+
+- **Yes** → proceed to write the minimum code.
+- **No** → stop. Write the test first.
+
+### Gate 2: Before Moving to the Next Behavior
+
+Ask: "Does the current test pass? Does the full suite pass?"
+
+- **Yes to both** → proceed to the next failing test.
+- **No** → fix the current code or test before moving on.
+
+### Gate 3: Before Committing
+
+Ask: "Does every new/changed public method have at least one test? Does the full suite pass?"
+
+- **Yes to both** → commit.
+- **No** → go back and cover the gap.
+
+## What Counts as Production Code
+
+Everything that is not a test file or test fixture:
+
+- Source files (`src/**/*.py`, `apps/**/*.py`)
+- ABCs, models, services, repositories, handlers
+- Config loaders, CLI commands, IaC generators
+- Framework internals (`app.py`, `_config.py`, etc.)
+
+If you are editing it and it's not in a `tests/` directory or named `test_*.py`, it's production code and the test-first rule applies.
+
+## Test Quality Standards
+
+- **Naming:** `test_<unit>_<scenario>_<expected_result>`. The name reads as a sentence.
+- **Isolation:** Each test sets up its own state. No test depends on another's side effects.
+- **Assertions:** Include failure messages on non-obvious comparisons.
+- **Type safety:** No `# type: ignore` or `Any` in tests.
+- **Determinism:** No random data without seeding. No time-dependent assertions without mocking the clock.
+- **Mocking:** Mock collaborators, not the unit under test. Use `AsyncMock` for async deps.
+
+## Test Patterns by Class Category
+
+### ABCs / Interfaces
+
+Create an inline concrete subclass in the test. Assert `TypeError` on incomplete subclass. Assert return types and default behavior through the concrete subclass.
+
+### Services / Business Logic
+
+Mock all dependencies via constructor injection. Test each public method in isolation. Assert outputs and mock call verification.
+
+### Data Models (Pydantic, dataclasses)
+
+Test valid construction, invalid rejection (`pytest.raises`), serialization roundtrip, and individual field constraints.
+
+### Repositories
+
+Test against in-memory backends. Cover CRUD operations, query filters, and data isolation.
+
+### Pure Functions
+
+Use `@pytest.mark.parametrize`. Cover boundary values, empty inputs, and type edges.
+
+## Common Violations and Corrections
+
+| What Happens | Why It's Wrong | What To Do Instead |
+|---|---|---|
+| Write production code, then tests | Tests become rubber stamps, not specs | Write the test first. Delete the production code and start over if needed. |
+| Fix a bug, then write a regression test | No proof the bug existed; test may not actually cover it | Write the reproducing test first. See it fail. Then fix. |
+| Skip tests for "simple" changes | Simple changes have bitten us before | A one-line test is still a spec. Write it. |
+| Batch all tests at the end | Tests are an afterthought, coverage has gaps | One test → one implementation → repeat. |
+| "I'll add tests in the next session" | The next session has its own scope; tests never get written | Tests are written in the same session as the code. No exceptions. |
+| Update code to match new requirements, then update tests | The test suite briefly lies about what the system should do | Update the test (spec) first, see it fail, then update the code. |
+
+## Related Rules
+
+- `codify-verified-behavior` — Every verified behavior or decided change must have a corresponding test; analysis without a test is incomplete.
+- `bug-fix-debugging-workflow` — Detailed step-by-step expansion of Scenario 2 for debugging and fixing bugs.
+- `phase-commit-discipline` — Build, test, commit after each phase.
+- `never-avoid-breaking-tests` — Fix code or update invalid tests; never skip a fix to keep tests green.
+- `never-relax-constraints` — Fix code to satisfy constraints; never weaken the constraint.
+- `post-change-audit` — Run tests and review docs at end of every change.
+- `update-all-documentation` — AGENTS.md updates are part of the definition of done.

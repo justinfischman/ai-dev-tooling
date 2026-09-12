@@ -1,0 +1,20 @@
+---
+alwaysApply: true
+---
+
+# Verify Against Source
+
+Never assume an interface, field, or import path. Verify against the actual source definition before writing code that depends on it.
+
+## Why
+
+- **ABCs evolve.** A method you remember as `put_file(path, data)` might now be `put_file(path, data, metadata)`. Writing against a stale mental model produces code that compiles in your head but fails at runtime.
+- **Scaffolds and templates amplify errors.** If a template generates 20 files from a wrong base class name, you have 20 files to fix. Verifying the base class once before generating saves that cost entirely.
+- **Infra packages define the models.** `Model`, `ConfigSchema`, trigger types, and capability protocols all live in infra or core. When generating code that references them, read the actual `__init__.py` exports and ABC method signatures — don't guess.
+
+## Rules
+
+1. **Before referencing an ABC method, read its definition.** Open the ABC source, confirm the method name, parameter types, and return type.
+2. **Before generating a scaffold or template, verify the base class exists and its `__init__` signature matches** what the template will produce.
+3. **Before writing an import, confirm the symbol is exported** from the package's `__init__.py`. Internal symbols (prefixed with `_`) are not part of the public API.
+4. **After generating multiple files from a template, spot-check at least one** against the real source to confirm it compiles and satisfies the ABC contract.

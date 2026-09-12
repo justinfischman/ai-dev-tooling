@@ -1,0 +1,8 @@
+---
+description: "solid-principles"
+alwaysApply: true
+---
+
+# Solid Principles
+
+Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.

@@ -1,0 +1,8 @@
+---
+description: "require-typescript-interfaces"
+alwaysApply: true
+---
+
+# Require Typescript Interfaces
+
+All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.

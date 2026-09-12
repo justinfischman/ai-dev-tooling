@@ -1,0 +1,39 @@
+---
+description: "Apps must declare every service import in pyproject.toml — no implicit transitive deps"
+alwaysApply: false
+globs:
+  - "apps/**/pyproject.toml"
+  - "apps/**/*.py"
+---
+
+# Explicit App Dependencies
+
+An app must declare every service it uses. Implicit transitive resolution hides real dependencies and breaks builds.
+
+## Why
+
+- **Docker builds install by name.** `uv sync --package "${APP_NAME}-app"` only installs what the app's `pyproject.toml` declares. If a service is imported but not declared, the container fails at runtime — not at build time.
+- **Change detection depends on declared deps.** `detect_affected_apps()` uses the dependency graph from `pyproject.toml` to determine which apps need rebuilding after a code change. Undeclared deps are invisible to this analysis, causing missed deploys.
+- **Transitive deps are fragile.** If app A depends on service X, and service X happens to depend on service Y, app A can import Y — but only by accident. If X drops Y, app A silently breaks.
+
+## Rules
+
+1. **Every `import` of a service package must have a matching `[project.dependencies]` entry** in the app's `pyproject.toml`.
+2. **Every dependency entry must have a matching `[tool.uv.sources]` workspace entry** so `uv` resolves it from the local workspace.
+3. **Never rely on transitive installation.** If your app imports `billing`, your app declares `billing` — even if `user` (which you also depend on) happens to pull it in.
+
+## Example
+
+```toml
+[project]
+dependencies = [
+    "user",
+    "billing",
+    "maestro-framework-app",
+]
+
+[tool.uv.sources]
+user = { workspace = true }
+billing = { workspace = true }
+maestro-framework-app = { workspace = true }
+```

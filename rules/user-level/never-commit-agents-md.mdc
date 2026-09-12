@@ -1,0 +1,8 @@
+---
+description: "never-commit-agents-md"
+alwaysApply: true
+---
+
+# Never Commit Agents Md
+
+Never commit runtime scratch notes or ephemeral task markdown files.

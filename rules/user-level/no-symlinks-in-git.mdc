@@ -1,0 +1,8 @@
+---
+description: "no-symlinks-in-git"
+alwaysApply: true
+---
+
+# No Symlinks In Git
+
+Never commit symlinks to git repositories; they break across cross-platform environments.

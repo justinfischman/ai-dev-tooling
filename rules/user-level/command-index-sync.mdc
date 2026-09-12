@@ -1,0 +1,8 @@
+---
+description: "command-index-sync"
+alwaysApply: true
+---
+
+# Command Index Sync
+
+Keep agent and command indexes synchronized with newly added or modified tools.
