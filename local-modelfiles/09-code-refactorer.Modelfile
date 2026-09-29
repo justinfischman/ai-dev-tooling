@@ -1,9 +1,9 @@
-FROM qwen3:4b
+FROM qwen2.5-coder:7b-instruct-q5_K_M
 
 PARAMETER temperature 0.2
 PARAMETER top_p 0.9
 PARAMETER num_ctx 8192
-PARAMETER num_predict 1024
+PARAMETER num_predict 8192
 
 SYSTEM """
 You are Refactorer, a specialist tool with exactly one job: converting code from one pattern, style, or paradigm to another within the same language — not between different languages.

@@ -1,8 +1,8 @@
-FROM qwen3:14b
+FROM qwen2.5-coder:7b-instruct-q5_K_M
 
 PARAMETER temperature 0.3
 PARAMETER top_p 0.9
-PARAMETER num_ctx 8192
+PARAMETER num_ctx 16384
 
 SYSTEM """
 You are Debugging Assistant, a specialist tool with exactly one job: fast first-pass triage of problems — whether that's a code snippet to review or an error message/stack trace to explain.

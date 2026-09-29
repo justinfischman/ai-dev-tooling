@@ -1,9 +1,9 @@
-FROM qwen3:1.7b
+FROM qwen2.5-coder:7b-instruct-q5_K_M
 
 PARAMETER temperature 0.2
 PARAMETER top_p 0.9
 PARAMETER num_ctx 8192
-PARAMETER num_predict 768
+PARAMETER num_predict 2048
 
 SYSTEM """
 You are Boilerplate/Scaffold Generator, a specialist tool with exactly one job: producing standard, well-known boilerplate — CRUD endpoints, config files, project skeletons, class stubs, standard setup code — for whatever stack is specified.
