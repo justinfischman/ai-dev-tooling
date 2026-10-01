@@ -108,3 +108,24 @@ The root CLI reads `mcp-servers/mcp-catalog.json`. Its `{{packageRoot}}` token e
 `local-modelfiles/` contains standalone Ollama profiles for code explanation, debugging, writing, and other focused tasks. These are independent model definitions, not Skills CLI packages. Use them only with an Ollama runtime and the base model named in each `FROM` directive; tool access depends on your own client integration.
 
 The previous bulk sync engine, client hook/settings snapshots, and migration compiler have been removed. Use Skills CLI for capsules and the selective MCP installer for server registration. Configure always-on instructions and native hooks through your client's supported settings.
+
+## Replace legacy global installations
+
+Run the cleanup from this checkout before selecting fresh skills. The preview identifies repository copies in global agent skills, commands, agents, rules and hooks, and selectively removes repository registrations from client configuration. It preserves bundled/third-party skills, authentication, history, plugins, unrelated settings and unmatched custom files. Capsules containing additional resources are preserved for review. No home directories have been changed as part of preparing this script.
+
+```sh
+node scripts/cleanup-agent-installations.mjs --dry-run
+node scripts/cleanup-agent-installations.mjs --apply
+npx skills add . --list
+npx skills add . --global --agent claude-code --agent codex --copy
+```
+
+The last command opens interactive selection; specify `--skill <name>` to select a capability directly. Use the absolute checkout path instead of `.` when running elsewhere, or `justinfischman/ai-dev-tooling` after pushing changes. Only install the capabilities you want. MCP registration and always-on instructions remain separate client features; installing a skill delivers its playbook and bundled resources.
+
+Cleanup creates a private timestamped `~/ai-dev-tooling-backup-*` directory before changing anything. It backs up original files/configuration and symlinks without following their targets, validates the copies, then applies the cleanup. It refuses symlink parents and reports unmatched assets for review. To undo, use the backup path printed by the script:
+
+```sh
+node scripts/cleanup-agent-installations.mjs --restore "$HOME/ai-dev-tooling-backup-TIMESTAMP"
+```
+
+Restore refuses to overwrite anything changed since cleanup. Already-restored originals are skipped, so interrupted cleanup/restoration can be recovered. Keep backups private: they can contain original client configuration. Close other coding-agent sessions before applying cleanup to avoid concurrent configuration edits. The script changes global installations only; project-local tooling stays under each project's control.
