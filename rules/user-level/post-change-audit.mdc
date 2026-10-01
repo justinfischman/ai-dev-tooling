@@ -1,8 +1,0 @@
----
-description: "post-change-audit"
-alwaysApply: true
----
-
-# Post Change Audit
-
-After EVERY prompt with code changes, audit docs and tests and REPORT what is stale. Only fix files that are directly part of your current task. Report, don't cascade.

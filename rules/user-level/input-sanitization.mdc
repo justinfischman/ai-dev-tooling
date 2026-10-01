@@ -1,8 +1,0 @@
----
-description: "input-sanitization"
-alwaysApply: true
----
-
-# Input Sanitization
-
-Sanitize and validate all external input at boundaries before processing.

@@ -1,0 +1,14 @@
+{
+  "name": "@justinfischman/ai-dev-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "ai-dev-tooling": "bin/ai-dev-tooling.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build-skills.mjs",
+    "check": "node scripts/build-skills.mjs --check",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "files": ["bin", "scripts", "skills", "mcp/mcp-catalog.json", "README.md", "INDEX.md"]
+}

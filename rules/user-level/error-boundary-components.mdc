@@ -1,8 +1,0 @@
----
-description: "error-boundary-components"
-alwaysApply: true
----
-
-# Error Boundary Components
-
-Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.

@@ -1,8 +1,0 @@
----
-description: "factory-pattern-libraries"
-alwaysApply: true
----
-
-# Factory Pattern Libraries
-
-Use factory methods or dependency injection providers rather than hardcoding constructor calls.

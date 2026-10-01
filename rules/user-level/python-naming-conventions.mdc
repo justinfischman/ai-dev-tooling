@@ -1,8 +1,0 @@
----
-description: "python-naming-conventions"
-alwaysApply: true
----
-
-# Python Naming Conventions
-
-Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.

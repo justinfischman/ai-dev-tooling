@@ -37,3 +37,7 @@ ENV/
 *.swo
 *~
 .tmp/
+
+# Node tooling
+node_modules/
+*.tgz

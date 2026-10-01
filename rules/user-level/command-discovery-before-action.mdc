@@ -1,8 +1,0 @@
----
-description: "command-discovery-before-action"
-alwaysApply: true
----
-
-# Command Discovery Before Action
-
-Always discover and check existing commands, agents, and scripts before executing tasks manually.

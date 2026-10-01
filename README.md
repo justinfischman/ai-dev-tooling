@@ -1,244 +1,111 @@
-# AI Developer Tooling (`ai-dev-tooling`)
+# AI Developer Tooling
 
-A centralized, portable, and tool-agnostic repository for autonomous AI developer agents, slash commands, skills, engineering rules, safety hooks, MCP server configurations, and presentation architectures.
+One repository for reusable coding-agent skills, workflow definitions, engineering rules, hooks, and MCP server setup. Install only what you need, for a project or across your machine.
 
-Consolidated and restored following a laptop migration, this repository serves as the **single source of truth** across all AI coding assistants:
-- **Claude Code** (`~/.claude`, `CLAUDE.md`, `.claude.json`)
-- **Cursor** (`~/.cursor`, `.cursor/rules/*.mdc`, `.cursorrules`, `.mcp.json`)
-- **Google Antigravity & Gemini CLI** (`~/.gemini`, `GEMINI.md`, `mcp_config.json`)
-- **GitHub Copilot** (`~/.copilot`, `.github/copilot-instructions.md`)
-- **OpenAI Codex** (`~/.codex`)
-- **Windsurf, Cline, Roo Code, Aider** (`.windsurfrules`, `.clinerules`)
+## Install skills with the Vercel Skills CLI
 
----
+From this checkout:
 
-## Quick Start
-
-### Check System Status
-Inspect what tools are detected on this machine and what assets are deployed:
-```bash
-./sync.sh status
-# or
-make status
+```sh
+npx skills add . --list
+npx skills add . --skill command-safe-add-import --global --agent claude-code --agent opencode --copy
+npx skills add . --skill rule-solid-principles --agent codex --copy
 ```
 
-### Synchronize Across All Installed Tools
-Deploy canonical skills, agents, commands, rules, hooks, and MCP servers to all detected tools:
-```bash
-./sync.sh sync --all
-# or
-make sync-all
+The first command lists skills without installing. Omit `--global` for project installation. `--copy` avoids symlinks in repositories. The CLI handles agent-specific installation directories, listing, updates, and removal; this repository supplies standard `skills/<name>/SKILL.md` packages. See the [Skills CLI documentation](https://github.com/vercel-labs/skills).
+
+From another project, use an absolute local source path:
+
+```sh
+npx skills add /path/to/ai-dev-tooling --skill command-code-review --agent claude-code --copy
 ```
 
-### Sync to a Specific Tool
-```bash
-./sync.sh sync --tool claude     # Restores commands, agents, skills, hooks, CLAUDE.md to ~/.claude
-./sync.sh sync --tool cursor     # Deploys user-level rules, skills, agents to ~/.cursor
-./sync.sh sync --tool gemini     # Deploys skills, rules, and MCP to ~/.gemini
-./sync.sh sync --tool copilot    # Deploys agents, skills, and hooks to ~/.copilot
-./sync.sh sync --tool codex      # Deploys agents and skills to ~/.codex
+Once these changes are committed and pushed, the remote equivalent is:
+
+```sh
+npx skills add justinfischman/ai-dev-tooling --skill command-safe-add-import --global --agent opencode --copy
 ```
 
-### Bootstrap a Target Project Repository
-Sets up any project with root instruction files (`CLAUDE.md`, `.cursorrules`, `.geminirules`, `.windsurfrules`, `.github/copilot-instructions.md`), `.cursor/rules/`, `.claude/commands/`, `.claude/agents/`, hooks, and `.mcp.json`:
-```bash
-./sync.sh project /path/to/project
-# or
-make project PATH=/path/to/project
+`ai-dev-tooling` alone is not a GitHub repository identifier: use `owner/repo`, a Git URL, or a local path. Remote installation requires access to the repository. [INDEX.md](INDEX.md) lists the available packages.
+
+## Install MCP configurations
+
+Node.js 20+ is required for the repository CLI. From this checkout:
+
+```sh
+node bin/ai-dev-tooling.mjs mcp list
+node bin/ai-dev-tooling.mjs mcp add playwright --agent opencode --global --dry-run
+node bin/ai-dev-tooling.mjs mcp add playwright --agent opencode --global
+node bin/ai-dev-tooling.mjs mcp add context7 linear --agent claude-code --project /path/to/project
+node bin/ai-dev-tooling.mjs mcp add playwright --agent all --global
+node bin/ai-dev-tooling.mjs mcp remove playwright --agent opencode --global
 ```
 
----
+For the same command through npm, from this checkout:
 
-## Repository Architecture
-
-```
-ai-dev-tooling/
-├── sync.py                     # Universal multi-tool sync engine & CLI
-├── sync.sh                     # Fast shell runner for sync.py
-├── Makefile                    # Convenience shortcuts
-├── agents/                     # 46 Autonomous Subagent Definitions
-│   ├── AGENTS.md               # Agent authoring guide & exact capitalization reference
-│   ├── core/                   # 23 Core engineering agents (analyze, plan, write, test, validate)
-│   ├── devlang/                # 10 DEVLANG orchestrated agents (orchestrator, bug, qa, security, etc.)
-│   ├── codebase-memory/        # 3 Codebase Memory MCP agents (auditor, scout, coordinator)
-│   └── maestro/                # 9 Maestro framework specialists (advisor, builder, wiring, infra)
-├── commands/                   # 37 Universal Slash Commands & Workflows
-│   ├── AGENTS.md               # Command authoring guide & sequencing rules
-│   ├── go.md                   # Universal intent classifier & router (/go)
-│   ├── orchestrate-change.md   # Multi-agent change coordinator (/orchestrate-change)
-│   ├── devlang-quick.md        # Natural language to DEVLANG XML pipeline (/devlang-quick)
-│   ├── refactor.md             # Coordinated multi-stage refactoring (/refactor)
-│   ├── code-review.md          # Multi-faceted code quality audit (/code-review)
-│   ├── pptx-architect.md       # Presentation spatial & design architect (/pptx-architect)
-│   ├── safe-*.md               # 11 Safe modification commands (delete, rename, add, import, etc.)
-│   ├── standards/              # Reference commands (naming, docstrings, error boundaries, testing)
-│   └── maestro/                # 4 Maestro-specific commands (create app, query notes, impact)
-├── skills/                     # 8 Universal Agent Skills (adhering to Agent Skills standard)
-│   ├── codebase-memory/        # Knowledge graph structural queries & call-chain tracing
-│   ├── create-service-app/     # End-to-end service & app scaffolding workflow
-│   ├── business-doc-to-app/    # PRD/business doc decomposition into services & apps
-│   ├── query-knowledge-base/   # Architectural knowledge base navigation
-│   ├── impact-analysis/        # Code change blast-radius & consumer impact analysis
-│   ├── pptx-architect/         # Slide design intelligence & PowerPoint layout catalog
-│   ├── skill-creator/          # Automated skill creation & validation utility
-│   └── skill-installer/        # Skill installer from remote GitHub repositories
-├── rules/                      # 57 Rules & System Instructions
-│   ├── global/                 # Universal discipline rules (CLAUDE.md, .cursorrules, .geminirules, etc.)
-│   ├── cursor/                 # 21 Scoped Cursor rules (.mdc) + AGENT-INDEX.md + vt.bundle.js
-│   ├── user-level/             # 26 Modular user-level rules for Cursor (~/.cursor/rules/*.mdc)
-│   └── maestro/                # Maestro repository standards & strict type quality gates
-├── hooks/                      # 21 Quality, Safety & Lifecycle Hooks
-│   ├── claude/                 # Claude Code hooks (discovery gates, session reminders, file guards)
-│   ├── cursor/                 # Cursor hooks (hooks.json, format-on-edit, audit loggers, git guard)
-│   └── copilot/                # Copilot hook configurations
-├── mcp/                        # MCP Configuration Hub
-│   ├── mcp-catalog.json        # Comprehensive catalog of all MCP servers
-│   ├── claude.mcp.json         # Claude Code format (~/.claude.json)
-│   ├── cursor.mcp.json         # Cursor format (.mcp.json)
-│   ├── gemini.mcp_config.json  # Gemini / Antigravity format (mcp_config.json)
-│   └── vscode.settings.json    # VS Code / Cline settings.json format
-├── config/                     # Environment Configurations & SSL Certificates
-│   ├── claude-settings-*.json  # Settings templates for Claude Code
-│   └── certs/                  # Corporate CA bundles (corporate-ca-bundle.pem, merged-ca-bundle.pem)
-├── templates/                  # Presentation & Design Templates
-│   └── pptx/                   # PwC_ppt_template.potx, Slide Template.pptx, GenAI_RFP_Template_Slides.pptx
-└── archive/                    # Historical Design & Architecture Plans
-    └── plans/                  # 33 Phased implementation plans from past development work
+```sh
+npm exec --package=. -- ai-dev-tooling mcp list
 ```
 
----
+The package is private and unpublished. No public `npx ai-dev-tooling` package is claimed. `--agent all` means the four supported MCP adapters below, independent of which clients are installed; select specific clients to avoid creating unused configurations.
 
-## Cross-Tool Portability Matrix
+| Client | Project configuration | Global configuration |
+| --- | --- | --- |
+| Claude Code (`claude-code`) | `.mcp.json` | `~/.claude.json` |
+| OpenCode (`opencode`) | `opencode.json` | `$XDG_CONFIG_HOME/opencode/opencode.json` or `~/.config/opencode/opencode.json` |
+| Cursor (`cursor`) | `.cursor/mcp.json` | `~/.cursor/mcp.json` |
+| Gemini CLI (`gemini-cli`) | `.gemini/settings.json` | `~/.gemini/settings.json` |
 
-| Tool | Rules / Instructions | Commands / Workflows | Specialized Agents | Skills (`SKILL.md`) | MCP Servers | Hooks |
-|---|---|---|---|---|---|---|
-| **Claude Code** | `~/.claude/CLAUDE.md` & project `CLAUDE.md` | `~/.claude/commands/*.md` | `~/.claude/agents/*.md` | `~/.claude/skills/*/SKILL.md` | `~/.claude.json` (`mcpServers`) | `~/.claude/hooks/` + `settings.json` |
-| **Cursor** | `~/.cursor/rules/*.mdc` & `.cursorrules` | `.cursor/rules/` & skills | `~/.cursor/agents/*.md` | `~/.cursor/skills/*/SKILL.md` | `.mcp.json` | `.cursor/hooks/` + `hooks.json` |
-| **Antigravity / Gemini** | `~/.gemini/GEMINI.md` & `.geminirules` | Prompts / Skills | Subagent definitions | `~/.gemini/antigravity-cli/skills/` | `~/.gemini/config/mcp_config.json` | Tool gates |
-| **GitHub Copilot** | `.github/copilot-instructions.md` | Slash commands / prompts | `~/.copilot/agents/*.agent.md` | `~/.copilot/skills/*/SKILL.md` | VS Code extension settings | `~/.copilot/hooks/` |
-| **OpenAI Codex** | AGENTS.md / System prompt | Workflows / scripts | `~/.codex/agents/*.toml` | `~/.codex/skills/*/SKILL.md` | Config JSON | Shell wrappers |
-| **Windsurf / Cline** | `.windsurfrules` / `.clinerules` | Workflows / prompts | System prompts | Custom skills | `.cline/mcp_settings.json` | Lifecycle scripts |
+The installer preserves unrelated settings and servers, detects conflicts before writing any target, backs up changed existing files, and replaces each file atomically. Identical entries are unchanged. `--force` explicitly replaces conflicting entries or removes modified entries. Malformed JSON, config symlinks, and existing OpenCode JSONC are refused rather than overwritten. Multi-client writes are validated together but do not form a transaction if an operating-system write fails. Don't run simultaneous installers against the same config.
 
----
+It registers stdio server definitions; it does not start servers, install every runtime, authenticate, or verify a live MCP connection. Claude Code may request approval for project MCPs. See the client documentation for [Claude](https://code.claude.com/docs/en/mcp), [OpenCode](https://opencode.ai/docs/mcp-servers/), [Cursor](https://cursor.com/docs/mcp), and [Gemini](https://geminicli.com/docs/tools/mcp-server/).
 
-## Detailed Asset Inventory
+Server prerequisites:
 
-### 1. Agents (46 Files)
-- **Core Engineering (`agents/core/`):**
-  - `analyze-and-plan.md` — Master planning orchestrator: coordinates deep codebase understanding, impact checking, and task decomposition.
-  - `analyze-and-plan.agent.md` — Focused single-agent variant for pre-implementation analysis.
-  - `execute-plan.md` — Phased implementation coordinator: groups steps into parallel tiers.
-  - `answer-question.md` — Deep architectural Q&A specialist.
-  - `gen-purp-agent.md` — General-purpose autonomous worker.
-  - `validate.md` — Post-implementation verification specialist (mypy strict, ruff, pytest).
-  - `validate-plan.md` — Implementation plan completeness & ordering validator.
-  - `change-audit.md` — Post-change documentation & test ripple-effect auditor.
-  - `decompose-task.md` — Breaks validated approaches into ordered atomic implementation steps.
-  - `deep-context.md` — Recursive import tracer and upward/downward dependency mapper.
-  - `impact-check.md` — Blast-radius analyst returning RED/YELLOW/GREEN risk ratings.
-  - `map-impact.md` — Call-graph impact mapper.
-  - `search-code.md` — High-efficiency symbol and import locator.
-  - `read-files.md` — Goal-driven batched file reader.
-  - `list-structure.md` — Fast directory layout scanner.
-  - `trace-dependencies.md` — Dependency chain tracer across modules.
-  - `extract-patterns.md` — Pattern extractor from analogous codebase components.
-  - `write-code.md` — Strict code authoring specialist (SOLID, type hints, error handling).
-  - `write-tests.md` — Test generation specialist (TDD, edge cases, regression coverage).
-  - `update-docs.md` — Documentation synchronizer.
-  - `manage-packages.md` — Package manifest & lockfile manager (uv, poetry, pip).
-  - `project-advisor-generator.md` — Automatically inspects projects and synthesizes tailored advisors and rules.
-  - `veracode-compliance.md` — Security & static analysis compliance auditor.
-- **DEVLANG System (`agents/devlang/`):**
-  - `devlang-orchestrator.md` — Master state-machine orchestrator driving intake, gather, plan, tier execution, and verification phases.
-  - `devlang-task.md` — Task dispatcher.
-  - `devlang-bug.md` — Bug reproduction & root-cause analyst.
-  - `devlang-architecture.md` — System architecture reviewer.
-  - `devlang-business.md` — Business requirements & PRD parser.
-  - `devlang-standards.md` — Engineering standards & conventions reviewer.
-  - `devlang-qa.md` — QA validation & edge-case specialist.
-  - `devlang-security.md` — Security & authorization validator.
-  - `devlang-performance.md` — Performance & profiling analyst.
-  - `devlang-execute-plan.md` — Tiered execution engine.
-- **Codebase Memory (`agents/codebase-memory/`):**
-  - `codebase-memory.md` — Knowledge graph coordinator.
-  - `codebase-memory-scout.md` — Fast Tier-1 symbol scout.
-  - `codebase-memory-auditor.md` — Tier-3 full verification auditor.
-- **Maestro Specialists (`agents/maestro/`):**
-  - `maestro-advisor.md` — Top-level framework advisor.
-  - `maestro-app-builder.md` — Application scaffolder (main.py, handlers, config.yaml).
-  - `maestro-service-builder.md` — Service & repository scaffolder (Postgres, DynamoDB, Memory).
-  - `maestro-wiring-guide.md` — Dependency injection wiring and config resolution.
-  - `maestro-infra-catalog.md` — Reference catalog of 16 cloud-agnostic infra packages.
-  - `maestro-cli-reference.md` — Complete CLI command and flag reference.
-  - `di-advisor.md` — Dependency injector provider and container internals.
-  - `port-infra-implementation.md` — Infrastructure backend porting specialist.
-  - `knowledge-navigator.md` — Knowledge note walker and wikilink navigator.
+- `codebase-memory-mcp`: install that executable separately and make it available on PATH.
+- `playwright`: Node/npm; the client starts the official `@playwright/mcp` package.
+- `context7`: Node/npm; uses `@upstash/context7-mcp`. See [Context7](https://github.com/upstash/context7).
+- `linear`: Node/npm; `mcp-remote` connects to [Linear's official endpoint](https://linear.app/docs/mcp) and handles its login flow.
+- `github`: a running Docker installation and an exported `GITHUB_TOKEN`; uses the [official GitHub MCP image](https://github.com/github/github-mcp-server). Tokens remain environment references, translated for each client, rather than being written into configuration.
 
-### 2. Commands (37 Files)
-- **Universal Router:** `go.md` (`/go`) — Universal classifier and request router.
-- **Orchestration:** `orchestrate-change.md` (`/orchestrate-change`), `devlang-quick.md` (`/devlang-quick`), `refactor.md` (`/refactor`).
-- **Review & Inspection:** `code-review.md` (`/code-review`), `review-python-file.md`, `review-react-component.md`.
-- **Safe Operations (11 Commands):** `safe-delete-code.md`, `safe-rename-symbol.md`, `safe-add-dependency.md`, `safe-update-dependency.md`, `safe-add-import.md`, `safe-change-function-signature.md`, `safe-copy-paste-code.md`, `safe-extract-function.md`, `safe-modify-api-endpoint.md`, `safe-modify-dict-key.md`, `safe-move-file.md`.
-- **Engineering Standards:** `testing-standards.md`, `python-naming-conventions.md`, `typescript-naming-conventions.md`, `dependency-management.md`, `docstring-requirements.md`, `error-boundary-components.md`, `factory-pattern-libraries.md`, `software-engineering-patterns.md`.
-- **Utilities & Design:** `conversation-handoff.md`, `deep-explore-and-group.md`, `git-commit-detailed.md`, `walk-project-notes.md`, `improve-agents.md`, `pptx-architect.md`.
-- **Maestro Commands:** `create-service-app.md`, `business-doc-to-app.md`, `impact-analysis.md`, `query-knowledge-base.md`.
+The catalog currently uses upstream floating package/image versions. Pin versions or digests in `mcp/mcp-catalog.json` if you require reproducible runtime deployments.
 
-### 3. Skills (8 Standard Skills)
-- `codebase-memory` — Knowledge graph queries (Cypher, path tracing, inbound/outbound calls, dead code detection).
-- `create-service-app` — Guided service & app scaffolding with database repository and HTTP handlers.
-- `business-doc-to-app` — PRD to architecture extraction and service composition.
-- `query-knowledge-base` — Architectural knowledge base and decision query tool.
-- `impact-analysis` — Structured blast-radius mapping for proposed changes.
-- `pptx-architect` — Deep spatial, narrative, and aesthetic slide design intelligence.
-- `skill-creator` — Creation and validation utility for new Agent Skills.
-- `skill-installer` — Automated skill installer from GitHub.
+## How the repository works
 
-### 4. Rules (57 Files)
-- **Global Rules (`rules/global/CLAUDE.md`):**
-  - Never Avoid Breaking Tests (correctness over test preservation).
-  - Never Relax Constraints (never weaken types to `Any` or `dict`).
-  - Post-Change Audit (report-only, no auto-fix cascade).
-  - Implementation Plan Discipline (read-only execution).
-  - SOLID Principles & Object-Oriented Reasoning.
-  - Strict Python & TypeScript standards.
-  - Zero hardcoded credentials & Git security rules.
-- **Cursor Modular Rules (`rules/cursor/*.mdc`):** 21 scoped rules including `single-source-of-truth`, `test-driven-development`, `strict-type-precision`, `require-structured-logging`, `maestro-cli-only`, and `virtualtabs`.
-- **User-Level Cursor Rules (`rules/user-level/*.mdc`):** 26 individual rules matching global principles for `~/.cursor/rules/`.
+| Asset | Canonical source | Installation behavior |
+| --- | --- | --- |
+| Workflow skills | `commands/*.md` | Generated `command-*` skills, installed by `npx skills` |
+| Modular rule skills | `rules/modular/*.mdc` | Generated `rule-*` skills, loaded when invoked |
+| Workflow support | `agents/`, `commands/` | Referenced definitions bundled into each generated workflow skill |
+| Always-on rules | `rules/global/` | Must be configured through the client's instruction mechanism |
+| MCP servers | `mcp/mcp-catalog.json` | Selectively registered with the repository CLI |
+| Native agent definitions and hooks | `agents/`, `hooks/`, `config/` | Client-specific assets; legacy sync available |
+| Local model definitions | `local-modelfiles/` | Separate model-runtime assets |
 
-### 5. Hooks (21 Files)
-- `sensitive-file-guard.sh` — Blocks accidental writes to `.env`, credentials, or secret directories.
-- `git-guard.sh` — Guards git operations, preventing force pushes and unreviewed changes.
-- `audit-logger.sh` & `final-audit.sh` — Logs tool execution and audits stale docs/tests upon completion.
-- `format-on-edit.sh` — Automatically runs Ruff/Prettier on edited files.
-- `edit-compliance-check.sh` & `rule-compliance-check.sh` — Validates edited files against banned patterns (`# type: ignore`, bare `Any`, unparameterized collections).
-- `session-context.sh` — Injects git branch, recent commits, and active knowledge notes into session startup context.
-- `cbm-code-discovery-gate`, `cbm-session-reminder`, `cbm-subagent-reminder` — Seamless Codebase Memory graph context adapters.
+A skill is instructions plus optional supporting files. Native agent delegation, tool names, hooks, and MCP configuration are client capabilities, not features that `npx skills` installs. Generated workflow skills explain how to use bundled role definitions and how to proceed when native delegation is unavailable. Workflows requiring external MCPs, knowledge graphs, or DEVLANG schemas still require those dependencies.
 
-### 6. MCP Servers
-- `codebase-memory-mcp` — Graph database semantic code analysis (`/Users/justinfischman/.local/bin/codebase-memory-mcp`).
-- `maestro` — Framework documentation & architecture server.
-- `playwright` — Automated browser testing and rendering.
-- `github`, `linear`, `context7` — Issue tracking, PR reviews, and live library documentation.
+Modular rules installed as skills are **on demand**. Installing `rule-*` does not inject always-on guardrails into a system prompt. For mandatory constraints, use your client's instruction file or rule mechanism.
 
-### 7. Templates & Certificates
-- **PowerPoint Architect:**
-  - `PwC_ppt_template.potx` — Primary corporate design authority (99 slides, 75 layouts).
-  - `Slide Template.pptx` — Minimal/generic layout base (25 slides, 14 layouts).
-  - `GenAI_RFP_Template_Slides.pptx` — AI/tech RFP slide deck (27 slides, 43 layouts).
-  - `CATALOG.md` & `COMMON_UPDATES.md` — Spatial rules, color palettes, typography, and fix heuristics.
-- **Corporate SSL Certificates:**
-  - `corporate-ca-bundle.pem` & `merged-ca-bundle.pem` for enterprise network proxies.
+## Authoring and bundled servers
 
----
+Edit canonical commands and modular rules, then regenerate their portable packages:
 
-## Routine Maintenance
+```sh
+npm run build
+npm run check
+npm test
+```
 
-To update or add new rules, agents, or commands:
-1. Make your edits inside `ai-dev-tooling/`.
-2. Commit your changes:
-   ```bash
-   git add .
-   git commit -m "feat: add new agent/command/rule"
-   git push origin main
-   ```
-3. Run `./sync.sh sync --all` to propagate updates across all tools on your laptop.
+The generator reads source metadata, normalizes skill names, and bundles transitively referenced command and agent definitions in `references/workflows.md`. Generated files are checked for drift; an authored skill is never overwritten. Prefixes keep generated packages separate from custom skills and existing deleted skills.
+
+For a hand-authored skill, create `skills/<name>/SKILL.md` with YAML `name` and `description`; add `scripts/`, `templates/`, `references/`, or `server/` as needed. These files travel with the skill. Add a stdio server to `mcp/mcp-catalog.json` using `command`, `args`, optional `env`, and a description.
+
+For a server hosted in this checkout, the repository installer replaces `{{packageRoot}}` in command/argument/environment values with the absolute checkout path. This token is an **installer convention**, not a standard supported directly by coding clients. Build a bundled TypeScript server before registering its compiled entry point. Keep the checkout at that path, and rerun registration with `--force` if it moves. Installing only a skill via `npx skills` does not register its server or make it discoverable in the MCP catalog automatically.
+
+There is no custom MCP server implementation in this repository today; the routing and database servers in a proposed platform layout would be future packages, not existing features.
+
+## Legacy broad sync
+
+`./sync.sh status`, `./sync.sh sync --tool claude`, and `./sync.sh project /path/to/project` remain available for the older bulk deployment workflow. This engine has broader overwrite behavior and inconsistent client coverage: its dry run can create directories, project bootstrap replaces instruction files, Codex deployment does not translate native agent definitions, and some client MCP snapshots/settings paths are outdated. Prefer the Skills CLI and selective MCP installer for new setup.
+
+Hooks and native agent definitions are not portable across all clients simply by copying them. Additional adapters are needed for Codex/Copilot MCP registration, native agent conversion, hook registration, and safe always-on rule merging.

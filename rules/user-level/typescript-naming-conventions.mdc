@@ -1,8 +1,0 @@
----
-description: "typescript-naming-conventions"
-alwaysApply: true
----
-
-# Typescript Naming Conventions
-
-Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.

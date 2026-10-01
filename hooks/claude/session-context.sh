@@ -1,10 +1,10 @@
 #!/bin/bash
-# UserPromptSubmit hook: inject git/env/notes context + agent reference on every prompt.
-# stdout is injected into Claude's context before it processes the user's message.
+# Universal Session Context Hook (UserPromptSubmit)
+# Injects git status and available autonomous agents into the LLM context.
 set +e
 
 main() {
-  local input root branch commits dirty active notes_list notes_line ctx
+  local input root branch commits dirty ctx
 
   input="$(cat 2>/dev/null)" || input="{}"
 
@@ -25,26 +25,11 @@ main() {
   dirty="$(cd "$root" 2>/dev/null && git status --porcelain 2>/dev/null | wc -l | tr -d ' ')" || dirty="0"
   [[ -z "$dirty" ]] && dirty="0"
 
-  active=""
-  if [[ -f "$root/.maestro/envs/.active" ]]; then
-    active="$(tr -d '\n' <"$root/.maestro/envs/.active" 2>/dev/null)" || active=""
-  fi
-  [[ -z "$active" ]] && active="(none)"
-
-  notes_line="(none)"
-  if [[ -d "$root/_notes" ]]; then
-    notes_list="$(find "$root/_notes" -name "*.note-md" -mtime -7 2>/dev/null \
-      | while read -r p; do basename "$p"; done | sort -u | paste -sd ', ' -)"
-    [[ -n "$notes_list" ]] && notes_line="$notes_list"
-  fi
-
   ctx="## Session Context (Auto-Injected)
 - **Branch:** ${branch}
 - **Recent commits:**
 ${commits}
-- **Uncommitted files:** ${dirty}
-- **Active env:** ${active}
-- **Recent notes:** ${notes_line}"
+- **Uncommitted files:** ${dirty}"
 
   if [[ "$dirty" =~ ^[0-9]+$ ]] && (( dirty > 10 )); then
     ctx+="
@@ -53,20 +38,18 @@ ${commits}
 
   ctx+="
 
-## Available Agents (use Agent tool — spawn in parallel for independent work)
-- **Explore** — Fast codebase search (files, keywords, patterns). Levels: quick, medium, very thorough.
-- **Plan** — Architecture and implementation planning before writing code.
-- **deep-context** — Recursive import tracing and dependency mapping. Use before complex/critical changes.
-- **impact-check** — Analyze scope, pattern conflicts, and consumer impact before modifications.
-- **validate** — Run mypy/ruff/pytest after implementation to verify correctness.
-- **change-audit** — Map changed files to docs/tests, identify stale references, run tests.
-- **maestro-advisor** — Package selection, wiring patterns, architecture guidance for this project.
-- **maestro-app-builder** — Scaffold/modify apps (main.py, handlers, config.yaml, pyproject.toml).
-- **maestro-service-builder** — Create/modify services (models, repos, service classes).
-- **maestro-wiring-guide** — DI wiring, config resolution, resource registration order.
-- **maestro-infra-catalog** — Reference catalog of all 16 infra packages with ABCs and defaults.
-- **maestro-cli-reference** — Complete CLI command reference.
-- **knowledge-navigator** — Navigate _notes/ knowledge base, follow wikilinks, extract deep context."
+## Available Autonomous Agents (use Agent tool or spawn in parallel)
+- **analyze-and-plan** — Master planner: deep understanding, impact checking, and ordered step plan.
+- **execute-plan** — Phased execution coordinator: tiers steps into parallel agent dispatches.
+- **deep-context** — Recursive import tracing and dependency graph mapping.
+- **impact-check** — Blast-radius analyst returning RED/YELLOW/GREEN risk rating.
+- **validate** — Post-implementation verification specialist (type checking, linting, tests).
+- **change-audit** — Maps changed files to docs/tests, identifies stale references.
+- **write-code** — Code authoring specialist enforcing SOLID and strict typing.
+- **write-tests** — Test generation specialist focusing on TDD and edge cases.
+- **update-docs** — Documentation synchronizer.
+- **devlang-orchestrator** — State-machine orchestrator for structured DEVLANG XML tasks.
+- **codebase-memory** — Structural queries and call-chain tracing via knowledge graph."
 
   printf '%s\n' "$ctx"
 }

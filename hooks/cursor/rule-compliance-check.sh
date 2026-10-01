@@ -1,5 +1,5 @@
 #!/bin/bash
-# Cursor afterAgentResponse hook: scan response for rule violations; append to /tmp log. stdout: {}
+# Universal Cursor afterAgentResponse hook: scan edited Python files for rule violations.
 set +e
 
 log_violation() {
@@ -9,59 +9,55 @@ log_violation() {
   printf '[%s] %s: %s\n' "$ts" "$rule" "$msg" >>"$log" 2>/dev/null || true
 }
 
-check_import_logging() {
-  local text="$1"
-  local line
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    if [[ "$line" != *"import logging"* && "$line" != *"from logging"* ]]; then
+main() {
+  local input session_id edits_log violations_log py_files
+
+  input="$(cat 2>/dev/null)" || input="{}"
+  session_id="$(/usr/bin/jq -r '.session_id // "unknown"' <<<"$input" 2>/dev/null)" || session_id="unknown"
+  session_id="$(echo "$session_id" | tr -cd '[:alnum:]_.-')"
+  [[ -z "$session_id" ]] && session_id="unknown"
+
+  edits_log="/tmp/cursor-edits-${session_id}.log"
+  violations_log="/tmp/cursor-violations-${session_id}.log"
+
+  [[ -s "$edits_log" ]] || { echo '{}'; return 0; }
+
+  py_files="$(grep '\.py$' "$edits_log" 2>/dev/null | sort -u)" || py_files=""
+  [[ -z "$py_files" ]] && { echo '{}'; return 0; }
+
+  while IFS= read -r fpath || [[ -n "$fpath" ]]; do
+    [[ -f "$fpath" ]] || continue
+    local content fname
+    content="$(cat "$fpath" 2>/dev/null)" || continue
+    fname="$(basename "$fpath")"
+
+    if [[ "$fname" == test_* || "$fname" == *_test.py || "$fpath" == */tests/* || "$fname" == conftest.py ]]; then
+      if echo "$content" | grep -qiE 'TODO:[[:space:]]*add tests|I'"'"'ll add tests later' 2>/dev/null; then
+        log_violation "$violations_log" "test-driven-development" "Deferred test TODO in $fpath — tests must be written first"
+      fi
       continue
     fi
-    [[ "$line" == *"tests/"* || "$line" == *"test_"* || "$line" == *"conftest"* ]] && continue
-    if [[ "$line" == *"import logging"* || "$line" =~ from[[:space:]]+logging[[:space:]]+import ]]; then
-      return 0
+
+    if echo "$content" | grep -qF '# type: ignore' 2>/dev/null; then
+      log_violation "$violations_log" "never-relax-constraints" "# type: ignore in $fpath — fix the type error instead"
     fi
-  done <<<"$text"
-  return 1
-}
 
-extract_code_blocks() {
-  awk '/^```/{flag=!flag; next} flag{print}' 2>/dev/null
-}
+    if echo "$content" | grep -Eq ': Any([^[:alnum:]]|$)' 2>/dev/null; then
+      log_violation "$violations_log" "require-type-hints" "Bare \`Any\` type in $fpath — use concrete type, Protocol, or \`object\`"
+    fi
 
-main() {
-  local input text cid log code
-  input="$(cat 2>/dev/null)" || input="{}"
+    if echo "$content" | grep -qF 'dict[str, Any]' 2>/dev/null; then
+      log_violation "$violations_log" "strict-type-precision" "dict[str, Any] in $fpath — use dict[str, object] or TypedDict"
+    fi
 
-  text="$(/usr/bin/jq -r '.text // ""' <<<"$input" 2>/dev/null)" || text=""
-  cid="$(/usr/bin/jq -r '.conversation_id // "unknown"' <<<"$input" 2>/dev/null)" || cid="unknown"
+    if echo "$content" | grep -qE '^[[:space:]]*print\(' 2>/dev/null; then
+      log_violation "$violations_log" "logging-and-error-handling-standards" "Bare print() call in $fpath — use structured logger with extra={}"
+    fi
 
-  cid="$(echo "$cid" | tr -cd '[:alnum:]_.-')"
-  [[ -z "$cid" ]] && cid="unknown"
-
-  log="/tmp/cursor-violations-${cid}.log"
-
-  code="$(echo "$text" | extract_code_blocks)" || code=""
-  [[ -z "$code" ]] && { echo '{}'; return; }
-
-  if echo "$code" | grep -qF '# type: ignore' 2>/dev/null; then
-    log_violation "$log" "never-relax-constraints" "# type: ignore detected — fix the type error instead"
-  fi
-  if echo "$code" | grep -Eq ': Any([^[:alnum:]]|$)' 2>/dev/null; then
-    log_violation "$log" "require-type-hints" "Bare \`Any\` type used — use a concrete type, Protocol, or \`object\`"
-  fi
-  # Match only the forbidden basenames, not e.g. ``_field_helpers.py`` (substring false positive).
-  if echo "$code" | grep -qE '(^|[^0-9A-Za-z])(_helpers\.py|_utils\.py|_common\.py)' 2>/dev/null; then
-    log_violation "$log" "object-thinking" "Helper/utils file — put behavior on a class instead"
-  fi
-  if check_import_logging "$code"; then
-    log_violation "$log" "require-structured-logging" "Use \`MaestroLogger.get_logger(__name__)\`, not stdlib logging"
-  fi
-  if echo "$code" | grep -qF 'dict[str, Any]' 2>/dev/null; then
-    log_violation "$log" "strict-type-precision" "Use \`dict[str, object]\` or TypedDict instead"
-  fi
-  if echo "$code" | grep -qiE 'TODO:[[:space:]]*add tests|I'\''ll add tests later' 2>/dev/null; then
-    log_violation "$log" "test-driven-development" "Tests must be written first, not deferred"
-  fi
+    if echo "$content" | grep -qiE 'TODO:[[:space:]]*add tests|I'"'"'ll add tests later' 2>/dev/null; then
+      log_violation "$violations_log" "test-driven-development" "Deferred test TODO in $fpath — tests must be written first"
+    fi
+  done <<<"$py_files"
 
   echo '{}'
 }

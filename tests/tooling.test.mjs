@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, writeFile, readdir, rm, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { adapters, installMcp, convert } from '../scripts/mcp-install.mjs';
+import { buildSkills, parsePrompt } from '../scripts/build-skills.mjs';
+
+async function temporary(t) {
+  const directory = await mkdtemp(join(tmpdir(), 'ai-tooling-test-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  return directory;
+}
+
+test('generated skills match canonical sources', async () => {
+  const commandCount = (await readdir(new URL('../commands/', import.meta.url))).filter(name => name.endsWith('.md') && name !== 'AGENTS.md').length;
+  const ruleCount = (await readdir(new URL('../rules/modular/', import.meta.url))).filter(name => name.endsWith('.mdc')).length;
+  assert.equal(await buildSkills({ check: true }), commandCount + ruleCount);
+});
+
+test('multiline descriptions retain trigger text', () => {
+  assert.deepEqual(parsePrompt('---\nname: example\ndescription: |\n  First line\n  Second line\n---\nBody'),
+    { description: 'First line Second line', body: 'Body' });
+});
+
+test('each adapter supports project and global add/remove without changing unrelated settings', async t => {
+  for (const agent of Object.keys(adapters)) {
+    for (const global of [false, true]) {
+      const directory = await temporary(t);
+      const options = { names: ['playwright'], agents: [agent], project: directory, home: directory, global };
+      const [plan] = await installMcp(options);
+      const initial = JSON.parse(await readFile(plan.path, 'utf8'));
+      initial.preference = { keep: true };
+      await writeFile(plan.path, JSON.stringify(initial));
+      const [second] = await installMcp(options);
+      assert.equal(second.changed, false);
+      await installMcp({ ...options, remove: true });
+      const updated = JSON.parse(await readFile(plan.path, 'utf8'));
+      assert.deepEqual(updated.preference, { keep: true });
+      assert.deepEqual(updated[adapters[agent].key], {});
+      assert.ok((await readdir(join(plan.path, '..'))).some(name => name.includes('.backup-')));
+    }
+  }
+});
+
+test('dry run creates no directories or files', async t => {
+  const directory = await temporary(t);
+  await installMcp({ names: ['playwright'], agents: Object.keys(adapters), project: directory, dryRun: true });
+  assert.deepEqual(await readdir(directory), []);
+});
+
+test('conflicts across targets fail before the first target is written', async t => {
+  const directory = await temporary(t);
+  const existing = JSON.stringify({ mcp: { playwright: { command: ['custom'] } }, keep: 1 });
+  await writeFile(join(directory, 'opencode.json'), existing);
+  await assert.rejects(installMcp({ names: ['playwright'], agents: ['claude-code', 'opencode'], project: directory }), /different settings/);
+  assert.deepEqual(await readdir(directory), ['opencode.json']);
+  assert.equal(await readFile(join(directory, 'opencode.json'), 'utf8'), existing);
+  await installMcp({ names: ['playwright'], agents: ['opencode'], project: directory, force: true });
+  assert.equal(JSON.parse(await readFile(join(directory, 'opencode.json'), 'utf8')).keep, 1);
+});
+
+test('malformed config and JSONC fail without overwriting', async t => {
+  const directory = await temporary(t);
+  await writeFile(join(directory, '.mcp.json'), '{invalid');
+  await assert.rejects(installMcp({ names: ['playwright'], agents: ['claude-code'], project: directory }));
+  assert.equal(await readFile(join(directory, '.mcp.json'), 'utf8'), '{invalid');
+  await writeFile(join(directory, 'opencode.jsonc'), '{}');
+  await assert.rejects(installMcp({ names: ['playwright'], agents: ['opencode'], project: directory }), /JSONC/);
+});
+
+test('unknown names, agents and symlink targets are refused', async t => {
+  const directory = await temporary(t);
+  await assert.rejects(installMcp({ names: ['../../bad'], agents: ['opencode'], project: directory }), /Unknown MCP/);
+  await assert.rejects(installMcp({ names: ['playwright'], agents: ['../../bad'], project: directory }), /Unsupported/);
+  const target = join(directory, 'target.json');
+  await writeFile(target, '{}');
+  await symlink(target, join(directory, '.mcp.json'));
+  await assert.rejects(installMcp({ names: ['playwright'], agents: ['claude-code'], project: directory }), /symlink/);
+  assert.equal(await readFile(target, 'utf8'), '{}');
+});
+
+test('environment references use client syntax and package roots become absolute', () => {
+  const server = { command: 'node', args: ['{{packageRoot}}/server/index.js'], env: { TOKEN: '${GITHUB_TOKEN}' } };
+  assert.equal(convert(server, 'opencode').environment.TOKEN, '{env:GITHUB_TOKEN}');
+  assert.equal(convert(server, 'cursor').env.TOKEN, '${env:GITHUB_TOKEN}');
+  assert.equal(convert(server, 'claude-code').env.TOKEN, '${GITHUB_TOKEN}');
+  assert.ok(convert(server, 'opencode').command[1].startsWith('/'));
+});
+
+test('modified server removal requires force', async t => {
+  const directory = await temporary(t);
+  await writeFile(join(directory, '.mcp.json'), JSON.stringify({ mcpServers: { playwright: { command: 'custom' } } }));
+  const options = { names: ['playwright'], agents: ['claude-code'], project: directory, remove: true };
+  await assert.rejects(installMcp(options), /modified MCP/);
+  await installMcp({ ...options, force: true });
+  assert.deepEqual(JSON.parse(await readFile(join(directory, '.mcp.json'), 'utf8')).mcpServers, {});
+});

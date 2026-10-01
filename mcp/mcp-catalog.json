@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "codebase-memory-mcp": {
-      "command": "/Users/justinfischman/.local/bin/codebase-memory-mcp",
+      "command": "codebase-memory-mcp",
       "args": [],
       "description": "Codebase Memory Knowledge Graph MCP server for semantic & structural code analysis",
       "scope": [
@@ -12,24 +12,10 @@
         "copilot"
       ]
     },
-    "maestro": {
-      "command": "/Users/justinfischman/.local/bin/maestro",
-      "args": [
-        "mcp",
-        "run",
-        "--scan-dir",
-        "/Users/justinfischman/client-work/maestro/code/maestro-packages"
-      ],
-      "description": "Maestro Framework Documentation & Architecture MCP server",
-      "scope": [
-        "maestro-project",
-        "claude",
-        "cursor"
-      ]
-    },
     "playwright": {
       "command": "npx",
       "args": [
+        "-y",
         "@playwright/mcp@latest"
       ],
       "description": "Playwright Browser Automation MCP server",
@@ -40,14 +26,19 @@
       ]
     },
     "github": {
-      "command": "npx",
+      "command": "docker",
       "args": [
-        "@modelcontextprotocol/server-github"
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "ghcr.io/github/github-mcp-server"
       ],
       "env": {
         "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
       },
-      "description": "GitHub PR and issue management MCP server",
+      "description": "Official GitHub MCP server (requires running Docker and exported GITHUB_TOKEN)",
       "scope": [
         "global",
         "git"
@@ -56,7 +47,9 @@
     "linear": {
       "command": "npx",
       "args": [
-        "@modelcontextprotocol/server-linear"
+        "-y",
+        "mcp-remote",
+        "https://mcp.linear.app/mcp"
       ],
       "description": "Linear issue tracking MCP server",
       "scope": [
@@ -67,7 +60,8 @@
     "context7": {
       "command": "npx",
       "args": [
-        "context7-mcp@latest"
+        "-y",
+        "@upstash/context7-mcp@latest"
       ],
       "description": "Context7 documentation and API search MCP server",
       "scope": [

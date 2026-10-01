@@ -1,8 +1,0 @@
----
-description: "pydantic-for-validation"
-alwaysApply: true
----
-
-# Pydantic For Validation
-
-Use Pydantic models for data validation, configuration, and API request/response serialization.

@@ -1,8 +1,0 @@
----
-description: "implementation-plan-discipline"
-alwaysApply: true
----
-
-# Implementation Plan Discipline
-
-Implementation plans are read-only during execution. Complete Phase 1 fully before Phase 2. Pilot before broad application.

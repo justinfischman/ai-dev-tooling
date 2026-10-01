@@ -1,8 +1,0 @@
----
-description: "logging-and-error-handling-standards"
-alwaysApply: true
----
-
-# Logging And Error Handling Standards
-
-Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.

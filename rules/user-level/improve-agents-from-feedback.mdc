@@ -1,8 +1,0 @@
----
-description: "improve-agents-from-feedback"
-alwaysApply: true
----
-
-# Improve Agents From Feedback
-
-When user corrects the agent or refines an approach, update the corresponding agent definition or rule to codify the learning.

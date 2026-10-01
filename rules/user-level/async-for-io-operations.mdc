@@ -1,8 +1,0 @@
----
-description: "async-for-io-operations"
-alwaysApply: true
----
-
-# Async For Io Operations
-
-Use async/await for all I/O-bound operations (network, database, file streaming).

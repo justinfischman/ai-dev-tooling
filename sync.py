@@ -2,13 +2,15 @@
 """
 ai-dev-tooling Universal Synchronization Engine & CLI
 
-Manages, converts, and synchronizes AI developer tooling assets across:
+Manages, converts, and synchronizes global AI developer tooling assets across:
 - Claude Code (~/.claude)
 - Cursor (~/.cursor, .cursor)
 - Google Antigravity / Gemini CLI (~/.gemini)
 - GitHub Copilot (~/.copilot, .github)
 - OpenAI Codex (~/.codex)
 - Windsurf, Cline, Roo Code, etc.
+
+Only manages global-level, tool-agnostic developer tooling.
 """
 
 import argparse
@@ -27,7 +29,6 @@ RULES_DIR = REPO_ROOT / "rules"
 HOOKS_DIR = REPO_ROOT / "hooks"
 MCP_DIR = REPO_ROOT / "mcp"
 CONFIG_DIR = REPO_ROOT / "config"
-TEMPLATES_DIR = REPO_ROOT / "templates"
 
 HOME = Path(os.path.expanduser("~"))
 CLAUDE_HOME = HOME / ".claude"
@@ -105,23 +106,18 @@ class ClaudeAdapter:
 
     def sync(self) -> Dict[str, int]:
         log(f"Syncing to Claude Code at {self.target}...")
-        results = {"commands": 0, "agents": 0, "skills": 0, "hooks": 0, "templates": 0, "certs": 0, "rules": 0}
+        results = {"commands": 0, "agents": 0, "skills": 0, "hooks": 0, "rules": 0}
 
         # 1. Commands
         cmd_target = ensure_dir(self.target / "commands")
         for p in COMMANDS_DIR.rglob("*.md"):
-            # Put commands directly into ~/.claude/commands/
-            dst_name = p.name
-            if p.parent.name == "maestro":
-                dst_name = f"maestro-{p.name}"
-            if deploy_file(p, cmd_target / dst_name, self.mode, self.dry_run):
+            if deploy_file(p, cmd_target / p.name, self.mode, self.dry_run):
                 results["commands"] += 1
 
         # 2. Agents
         agent_target = ensure_dir(self.target / "agents")
         for p in AGENTS_DIR.rglob("*.md"):
-            dst_name = p.name
-            if deploy_file(p, agent_target / dst_name, self.mode, self.dry_run):
+            if deploy_file(p, agent_target / p.name, self.mode, self.dry_run):
                 results["agents"] += 1
 
         # 3. Skills
@@ -146,28 +142,16 @@ class ClaudeAdapter:
                                 pass
                         results["hooks"] += 1
 
-        # 5. Templates (pptx)
-        pptx_target = ensure_dir(self.target / "pptx-templates")
-        pptx_src = TEMPLATES_DIR / "pptx"
-        if pptx_src.exists():
-            results["templates"] += deploy_tree(pptx_src, pptx_target, self.mode, self.dry_run)
-
-        # 6. Corporate CA Certificates
-        certs_target = ensure_dir(self.target / "certs")
-        certs_src = CONFIG_DIR / "certs"
-        if certs_src.exists():
-            results["certs"] += deploy_tree(certs_src, certs_target, self.mode, self.dry_run)
-
-        # 7. Global CLAUDE.md
+        # 5. Global CLAUDE.md
         global_claude_md = RULES_DIR / "global" / "CLAUDE.md"
         if global_claude_md.exists():
             if deploy_file(global_claude_md, self.target / "CLAUDE.md", self.mode, self.dry_run):
                 results["rules"] += 1
 
-        # 8. Settings & Permissions merging
+        # 6. Settings & Permissions merging
         self._sync_settings()
 
-        # 9. MCP Servers in ~/.claude.json
+        # 7. MCP Servers in ~/.claude.json
         self._sync_mcp()
 
         log(f"Claude Code sync complete: {results}", "SUCCESS")
@@ -186,7 +170,6 @@ class ClaudeAdapter:
                     existing = json.loads(settings_path.read_text(encoding="utf-8"))
                 except Exception:
                     pass
-            # Merge keys without destroying existing custom user configurations
             for k, v in unified_data.items():
                 if k == "hooks":
                     existing.setdefault("hooks", {})
@@ -245,9 +228,9 @@ class CursorAdapter:
         log(f"Syncing to Cursor at {self.target}...")
         results = {"rules": 0, "skills": 0, "agents": 0, "hooks": 0}
 
-        # 1. User-level Rules
+        # 1. Modular Rules
         rules_target = ensure_dir(self.target / "rules")
-        for r_file in (RULES_DIR / "user-level").glob("*.mdc"):
+        for r_file in (RULES_DIR / "modular").glob("*.mdc"):
             if deploy_file(r_file, rules_target / r_file.name, self.mode, self.dry_run):
                 results["rules"] += 1
 
@@ -421,7 +404,7 @@ def bootstrap_project(project_path: Path, mode: str = "copy", dry_run: bool = Fa
 
     # 2. Project .cursor/
     cursor_dir = project_path / ".cursor"
-    deploy_tree(RULES_DIR / "cursor", cursor_dir / "rules", mode, dry_run)
+    deploy_tree(RULES_DIR / "modular", cursor_dir / "rules", mode, dry_run)
     deploy_tree(HOOKS_DIR / "cursor", cursor_dir / "hooks", mode, dry_run)
     deploy_file(HOOKS_DIR / "cursor" / "hooks.json", cursor_dir / "hooks.json", mode, dry_run)
     deploy_file(MCP_DIR / "cursor.mcp.json", project_path / ".mcp.json", mode, dry_run)
@@ -454,8 +437,6 @@ def show_status():
         ("Rules", RULES_DIR),
         ("Hooks", HOOKS_DIR),
         ("MCP Configs", MCP_DIR),
-        ("Templates", TEMPLATES_DIR),
-        ("Archive Plans", REPO_ROOT / "archive" / "plans"),
     ]:
         if p.exists():
             count = len([x for x in p.rglob("*") if x.is_file()])
@@ -499,6 +480,7 @@ def main():
     # Sync parser
     sync_parser = subparsers.add_parser("sync", help="Sync assets to tools")
     sync_parser.add_argument("--tool", choices=["claude", "cursor", "gemini", "copilot", "codex", "all"], default="all", help="Target tool")
+    sync_parser.add_argument("--all", dest="all_flag", action="store_true", help="Sync all tools (default)")
     sync_parser.add_argument("--mode", choices=["copy", "symlink"], default="copy", help="Deployment mode")
     sync_parser.add_argument("--dry-run", action="store_true", help="Preview actions without writing")
 
@@ -518,7 +500,7 @@ def main():
         return
 
     if args.action == "sync":
-        tool = args.tool
+        tool = "all" if getattr(args, "all_flag", False) else args.tool
         mode = args.mode
         dry = args.dry_run
 

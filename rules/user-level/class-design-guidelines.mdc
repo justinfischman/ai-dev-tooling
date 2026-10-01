@@ -1,8 +1,0 @@
----
-description: "class-design-guidelines"
-alwaysApply: true
----
-
-# Class Design Guidelines
-
-Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).

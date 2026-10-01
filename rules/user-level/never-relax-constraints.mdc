@@ -1,8 +1,0 @@
----
-description: "never-relax-constraints"
-alwaysApply: true
----
-
-# Never Relax Constraints
-
-When code violates a type constraint, interface contract, or validation rule: fix the code, never weaken the constraint. Do NOT change fields to `type` or `dict`.

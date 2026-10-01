@@ -1,7 +1,5 @@
 #!/bin/bash
-# Stop hook: scan edited Python files for rule violations. Writes to violations log.
-# Runs before final-audit.sh which surfaces the violations as context.
-# Rewrites the Cursor afterAgentResponse approach: scans actual files instead of response text.
+# Universal Rule Compliance Check Hook: scan edited Python files for rule violations.
 set +e
 
 log_violation() {
@@ -16,7 +14,6 @@ main() {
 
   input="$(cat 2>/dev/null)" || input="{}"
 
-  # Skip re-runs triggered by this hook's output to prevent infinite loops
   stop_hook_active="$(/usr/bin/jq -r '.stop_hook_active // false' <<<"$input" 2>/dev/null)" || stop_hook_active="false"
   if [[ "$stop_hook_active" == "true" ]]; then
     exit 0
@@ -26,8 +23,8 @@ main() {
   session_id="$(echo "$session_id" | tr -cd '[:alnum:]_.-')"
   [[ -z "$session_id" ]] && session_id="unknown"
 
-  edits_log="/tmp/claude-edits-${session_id}.log"
-  violations_log="/tmp/claude-violations-${session_id}.log"
+  edits_log="/tmp/ai-edits-${session_id}.log"
+  violations_log="/tmp/ai-violations-${session_id}.log"
 
   [[ -s "$edits_log" ]] || exit 0
 
@@ -40,9 +37,8 @@ main() {
     content="$(cat "$fpath" 2>/dev/null)" || continue
     fname="$(basename "$fpath")"
 
-    # Skip test files for most checks (they legitimately use different patterns)
+    # Skip test files for internal implementation rules
     if [[ "$fname" == test_* || "$fname" == *_test.py || "$fpath" == */tests/* || "$fname" == conftest.py ]]; then
-      # Still catch deferred test markers
       if echo "$content" | grep -qiE 'TODO:[[:space:]]*add tests|I'"'"'ll add tests later' 2>/dev/null; then
         log_violation "$violations_log" "test-driven-development" "Deferred test TODO in $fpath — tests must be written first"
       fi
@@ -57,12 +53,12 @@ main() {
       log_violation "$violations_log" "require-type-hints" "Bare \`Any\` type in $fpath — use concrete type, Protocol, or \`object\`"
     fi
 
-    if echo "$content" | grep -qE '^import logging$|^from logging import' 2>/dev/null; then
-      log_violation "$violations_log" "require-structured-logging" "stdlib logging in $fpath — use MaestroLogger.get_logger(__name__)"
-    fi
-
     if echo "$content" | grep -qF 'dict[str, Any]' 2>/dev/null; then
       log_violation "$violations_log" "strict-type-precision" "dict[str, Any] in $fpath — use dict[str, object] or TypedDict"
+    fi
+
+    if echo "$content" | grep -qE '^[[:space:]]*print\(' 2>/dev/null; then
+      log_violation "$violations_log" "logging-and-error-handling-standards" "Bare print() call in $fpath — use structured logger with extra={}"
     fi
 
     if echo "$content" | grep -qiE 'TODO:[[:space:]]*add tests|I'"'"'ll add tests later' 2>/dev/null; then

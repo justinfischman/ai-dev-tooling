@@ -1,0 +1,73 @@
+{
+  "mcpServers": {
+    "codebase-memory-mcp": {
+      "command": "codebase-memory-mcp",
+      "args": [],
+      "description": "Codebase Memory Knowledge Graph MCP server for semantic & structural code analysis",
+      "scope": [
+        "global",
+        "claude",
+        "cursor",
+        "gemini",
+        "copilot"
+      ]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ],
+      "description": "Playwright Browser Automation MCP server",
+      "scope": [
+        "global",
+        "testing",
+        "browser"
+      ]
+    },
+    "github": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "ghcr.io/github/github-mcp-server"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      },
+      "description": "Official GitHub MCP server (requires running Docker and exported GITHUB_TOKEN)",
+      "scope": [
+        "global",
+        "git"
+      ]
+    },
+    "linear": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.linear.app/mcp"
+      ],
+      "description": "Linear issue tracking MCP server",
+      "scope": [
+        "global",
+        "project-management"
+      ]
+    },
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@latest"
+      ],
+      "description": "Context7 documentation and API search MCP server",
+      "scope": [
+        "global",
+        "docs"
+      ]
+    }
+  }
+}
