@@ -15,7 +15,7 @@ export const adapters = {
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 export async function catalog() {
-  const data = JSON.parse(await readFile(join(root, 'mcp/mcp-catalog.json'), 'utf8'));
+  const data = JSON.parse(await readFile(join(root, 'mcp-servers/mcp-catalog.json'), 'utf8'));
   if (!object(data.mcpServers)) throw new Error('Invalid MCP catalog');
   return data.mcpServers;
 }

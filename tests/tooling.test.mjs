@@ -12,10 +12,9 @@ async function temporary(t) {
   return directory;
 }
 
-test('generated skills match canonical sources', async () => {
-  const commandCount = (await readdir(new URL('../commands/', import.meta.url))).filter(name => name.endsWith('.md') && name !== 'AGENTS.md').length;
-  const ruleCount = (await readdir(new URL('../rules/modular/', import.meta.url))).filter(name => name.endsWith('.mdc')).length;
-  assert.equal(await buildSkills({ check: true }), commandCount + ruleCount);
+test('authored capsules match the repository catalog', async () => {
+  const count = (await readdir(new URL('../skills/', import.meta.url), { withFileTypes: true })).filter(entry => entry.isDirectory()).length;
+  assert.equal(await buildSkills({ check: true }), count);
 });
 
 test('multiline descriptions retain trigger text', () => {
@@ -95,4 +94,33 @@ test('modified server removal requires force', async t => {
   await assert.rejects(installMcp(options), /modified MCP/);
   await installMcp({ ...options, force: true });
   assert.deepEqual(JSON.parse(await readFile(join(directory, '.mcp.json'), 'utf8')).mcpServers, {});
+});
+
+
+test('portable validation rejects missing resources and folder name mismatches', async t => {
+  const directory = await temporary(t);
+  const { mkdir } = await import('node:fs/promises');
+  const skill = join(directory, 'skills', 'example');
+  await mkdir(skill, { recursive: true });
+  await writeFile(join(skill, 'SKILL.md'), '---\nname: example\ndescription: "Example trigger"\n---\nRead [resource](references/missing.md).');
+  await assert.rejects(buildSkills({ repository: directory }), /Missing skill resource/);
+  await writeFile(join(skill, 'SKILL.md'), '---\nname: wrong\ndescription: "Example trigger"\n---\nBody');
+  await assert.rejects(buildSkills({ repository: directory }), /match folder/);
+});
+
+test('MCP capsules install from an isolated copy without repository dependencies', async t => {
+  const { cp } = await import('node:fs/promises');
+  const { execFile } = await import('node:child_process');
+  const { promisify } = await import('node:util');
+  const execute = promisify(execFile);
+  for (const name of ['browser-automation', 'github-operations', 'linear-issue-tracking', 'library-documentation', 'codebase-knowledge-graph']) {
+    const directory = await temporary(t);
+    const capsule = join(directory, 'capsule');
+    await cp(new URL(`../skills/${name}/`, import.meta.url), capsule, { recursive: true });
+    const declaration = JSON.parse(await readFile(join(capsule, 'mcp.json'), 'utf8'));
+    const server = Object.keys(declaration.mcpServers)[0];
+    await execute(process.execPath, [join(capsule, 'bin/ai-dev-tooling.mjs'), 'mcp', 'add', server, '--agent', 'claude-code', '--project', directory]);
+    const installed = JSON.parse(await readFile(join(directory, '.mcp.json'), 'utf8'));
+    assert.equal(installed.mcpServers[server].command, declaration.mcpServers[server].command);
+  }
 });

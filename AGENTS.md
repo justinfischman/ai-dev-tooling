@@ -1,8 +1,12 @@
-# Command Authoring Guide
+# Repository Authoring Guide
+
+`skills/<name>/` capsules are canonical. Edit their entrypoints and bundled resources directly. `npm run build` refreshes only the catalogs; `npm run check` and `npm test` validate changes. Keep resources inside each capsule and preserve standalone installation. The root MCP CLI reads `mcp-servers/mcp-catalog.json`; bundled MCP installers must remain self-contained.
+
+## Command Authoring Guide
 
 Commands are sequencing procedures. They dispatch agents, wait for results, and report. They do not contain domain knowledge, quality rules, or direct file I/O.
 
-There are two valid types of files in this directory:
+Workflow definitions inside the skill capsules have two valid types:
 
 - **Procedure commands** — numbered steps that sequence agent calls (e.g., `orchestrate-change`, `refactor`, `code-review`)
 - **Reference commands** — knowledge documents invoked by name to return standards or conventions (e.g., `testing-standards`, `python-naming-conventions`)

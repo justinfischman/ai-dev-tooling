@@ -3,12 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "bin": { "ai-dev-tooling": "bin/ai-dev-tooling.mjs" },
-  "engines": { "node": ">=20" },
+  "bin": {
+    "ai-dev-tooling": "bin/ai-dev-tooling.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/build-skills.mjs",
     "check": "node scripts/build-skills.mjs --check",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "validate": "node scripts/build-skills.mjs --check"
   },
-  "files": ["bin", "scripts", "skills", "mcp/mcp-catalog.json", "README.md", "INDEX.md"]
+  "files": [
+    "bin",
+    "scripts",
+    "skills",
+    "mcp-servers",
+    "README.md",
+    "INDEX.md"
+  ]
 }

@@ -1,6 +1,6 @@
 # AI Developer Tooling
 
-One repository for reusable coding-agent skills, workflow definitions, engineering rules, hooks, and MCP server setup. Install only what you need, for a project or across your machine.
+One repository for reusable coding-agent skills, workflow definitions, engineering rules, and MCP server setup. Install only what you need, for a project or across your machine.
 
 ## Install skills with the Vercel Skills CLI
 
@@ -68,44 +68,43 @@ Server prerequisites:
 - `linear`: Node/npm; `mcp-remote` connects to [Linear's official endpoint](https://linear.app/docs/mcp) and handles its login flow.
 - `github`: a running Docker installation and an exported `GITHUB_TOKEN`; uses the [official GitHub MCP image](https://github.com/github/github-mcp-server). Tokens remain environment references, translated for each client, rather than being written into configuration.
 
-The catalog currently uses upstream floating package/image versions. Pin versions or digests in `mcp/mcp-catalog.json` if you require reproducible runtime deployments.
+The catalog currently uses upstream floating package/image versions. Pin versions or digests in `mcp-servers/mcp-catalog.json` if you require reproducible runtime deployments.
 
 ## How the repository works
 
-| Asset | Canonical source | Installation behavior |
-| --- | --- | --- |
-| Workflow skills | `commands/*.md` | Generated `command-*` skills, installed by `npx skills` |
-| Modular rule skills | `rules/modular/*.mdc` | Generated `rule-*` skills, loaded when invoked |
-| Workflow support | `agents/`, `commands/` | Referenced definitions bundled into each generated workflow skill |
-| Always-on rules | `rules/global/` | Must be configured through the client's instruction mechanism |
-| MCP servers | `mcp/mcp-catalog.json` | Selectively registered with the repository CLI |
-| Native agent definitions and hooks | `agents/`, `hooks/`, `config/` | Client-specific assets; legacy sync available |
-| Local model definitions | `local-modelfiles/` | Separate model-runtime assets |
+Every installable capability has a purpose-named `skills/<name>/SKILL.md` entrypoint with YAML `name` and `description`. Existing `command-*` and `rule-*` names remain stable so installation commands continue to work. Bundled `references/`, `templates/`, and scripts travel with the capsule. Edit these capsules directly; they are the canonical installation artifacts.
 
-A skill is instructions plus optional supporting files. Native agent delegation, tool names, hooks, and MCP configuration are client capabilities, not features that `npx skills` installs. Generated workflow skills explain how to use bundled role definitions and how to proceed when native delegation is unavailable. Workflows requiring external MCPs, knowledge graphs, or DEVLANG schemas still require those dependencies.
+Rules installed as skills apply when invoked. For mandatory always-on constraints, configure your client's instruction mechanism. Native delegation, hooks, models, and MCP connections are client capabilities. Bundled role definitions do not create native agent APIs. DEVLANG workflows require the external schema/toolchain when specified, and graph workflows require a configured graph server. User-home paths in those workflows identify external client configuration or task inputs; they are not automatically installed resources.
 
-Modular rules installed as skills are **on demand**. Installing `rule-*` does not inject always-on guardrails into a system prompt. For mandatory constraints, use your client's instruction file or rule mechanism.
+MCP capabilities are also installable through Skills:
 
-## Authoring and bundled servers
+```sh
+npx skills add . --skill browser-automation --agent codex --copy
+npx skills add . --skill github-operations --agent claude-code --copy
+npx skills add . --skill library-documentation --agent opencode --copy
+npx skills add . --skill linear-issue-tracking --agent cursor --copy
+npx skills add . --skill codebase-knowledge-graph --agent claude-code --copy
+```
 
-Edit canonical commands and modular rules, then regenerate their portable packages:
+Each MCP capsule includes its own declaration and installer. Follow its `SKILL.md` to register it for a supported client without retaining this repository checkout. Skills CLI copies files; it does **not** automatically register `mcp.json`, install runtimes, or authenticate. The bundled setup runs when requested or authorized. Consequently MCP integrations cannot promise zero setup across every client. Text workflows and rules need no repository-relative post-install setup.
+
+## Authoring and validation
+
+Create or edit `skills/<purpose>/SKILL.md` with matching folder/name metadata and a concise description stating when to use it. Reference supporting files relative to the file containing the link. Resolve executable script paths against the installed skill directory, not the project working directory. Keep all local support inside the capsule; document genuine external dependencies explicitly.
 
 ```sh
 npm run build
 npm run check
+npm run validate
 npm test
 ```
 
-The generator reads source metadata, normalizes skill names, and bundles transitively referenced command and agent definitions in `references/workflows.md`. Generated files are checked for drift; an authored skill is never overwritten. Prefixes keep generated packages separate from custom skills and existing deleted skills.
+Build validates every capsule and refreshes `INDEX.md` and `.skills/manifest.json`. Check/validate perform the same validation without writing. The manifest is an internal catalog, **not a requirement or registration format for Skills CLI**. Validation checks local Markdown resource links outside fenced examples and rejects missing targets, links escaping the capsule, symlinks, invalid names, duplicate required metadata fields, and excessive descriptions. It does not interpret example code or validate every prose path; actual Skills CLI discovery and installation provide the compatibility check. Tests cover configuration preservation, conflict safety, malformed inputs, and installation from isolated capsule copies.
 
-For a hand-authored skill, create `skills/<name>/SKILL.md` with YAML `name` and `description`; add `scripts/`, `templates/`, `references/`, or `server/` as needed. These files travel with the skill. Add a stdio server to `mcp/mcp-catalog.json` using `command`, `args`, optional `env`, and a description.
+The root CLI reads `mcp-servers/mcp-catalog.json`. Its `{{packageRoot}}` token expands to the absolute checkout location; it is an installer convention, not client syntax. For checkout-hosted server code, build first and re-register if the checkout moves. The existing MCPs use upstream executable/package/image dependencies rather than custom server implementations.
 
-For a server hosted in this checkout, the repository installer replaces `{{packageRoot}}` in command/argument/environment values with the absolute checkout path. This token is an **installer convention**, not a standard supported directly by coding clients. Build a bundled TypeScript server before registering its compiled entry point. Keep the checkout at that path, and rerun registration with `--force` if it moves. Installing only a skill via `npx skills` does not register its server or make it discoverable in the MCP catalog automatically.
+## Optional local models
 
-There is no custom MCP server implementation in this repository today; the routing and database servers in a proposed platform layout would be future packages, not existing features.
+`local-modelfiles/` contains standalone Ollama profiles for code explanation, debugging, writing, and other focused tasks. These are independent model definitions, not Skills CLI packages. Use them only with an Ollama runtime and the base model named in each `FROM` directive; tool access depends on your own client integration.
 
-## Legacy broad sync
-
-`./sync.sh status`, `./sync.sh sync --tool claude`, and `./sync.sh project /path/to/project` remain available for the older bulk deployment workflow. This engine has broader overwrite behavior and inconsistent client coverage: its dry run can create directories, project bootstrap replaces instruction files, Codex deployment does not translate native agent definitions, and some client MCP snapshots/settings paths are outdated. Prefer the Skills CLI and selective MCP installer for new setup.
-
-Hooks and native agent definitions are not portable across all clients simply by copying them. Additional adapters are needed for Codex/Copilot MCP registration, native agent conversion, hook registration, and safe always-on rule merging.
+The previous bulk sync engine, client hook/settings snapshots, and migration compiler have been removed. Use Skills CLI for capsules and the selective MCP installer for server registration. Configure always-on instructions and native hooks through your client's supported settings.

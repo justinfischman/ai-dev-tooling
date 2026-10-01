@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ],
+      "description": "Playwright Browser Automation MCP server",
+      "scope": [
+        "global",
+        "testing",
+        "browser"
+      ]
+    }
+  }
+}
