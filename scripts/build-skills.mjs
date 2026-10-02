@@ -18,6 +18,14 @@ export async function validateSkill(directory) {
   const declared = metadata?.[1].match(/^name:\s*(.+)$/m)?.[1].trim().replace(/^["']|["']$/g, '');
   if (declared !== name) throw new Error(`Skill name must match folder: ${name}`);
   const { description } = parsePrompt(text);
+  const dependencyField = metadata[1].match(/^dependencies:\s*(.+)$/m);
+  const dependencies = dependencyField ? JSON.parse(dependencyField[1]) : [];
+  if (!Array.isArray(dependencies) || dependencies.some((dependency) => typeof dependency !== 'string') || new Set(dependencies).size !== dependencies.length) throw new Error(`Invalid dependencies: ${name}`);
+  dependencies.sort();
+  for (const duplicate of ['agents', 'commands']) {
+    try { await lstat(join(directory, 'references', duplicate)); throw new Error(`Duplicate bundled role definitions: ${name}/references/${duplicate}`); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
   if (description.length > 1024 || !description.trim()) throw new Error(`Invalid description: ${name}`);
   async function inspect(path) {
     for (const entry of await readdir(path, { withFileTypes: true })) {
@@ -41,7 +49,7 @@ export async function validateSkill(directory) {
     }
   }
   await inspect(directory);
-  return { name, path: `skills/${name}`, description };
+  return { name, path: `skills/${name}`, description, dependencies };
 }
 
 export async function buildSkills({ check = false, only, repository = root } = {}) {
@@ -52,10 +60,26 @@ export async function buildSkills({ check = false, only, repository = root } = {
     skills.push(await validateSkill(join(repository, 'skills', entry.name)));
   }
   if (!skills.length) throw new Error('No matching skills');
+  const available = new Set(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+  for (const skill of skills) for (const dependency of skill.dependencies) {
+    if (!available.has(dependency)) throw new Error(`Unknown dependency: ${skill.name} -> ${dependency}`);
+  }
+  const byName = new Map(skills.map((skill) => [skill.name, skill]));
+  const visited = new Set();
+  const visiting = new Set();
+  function visit(name) {
+    if (visiting.has(name)) throw new Error(`Circular skill dependency: ${name}`);
+    if (visited.has(name)) return;
+    visiting.add(name);
+    for (const dependency of byName.get(name)?.dependencies ?? []) visit(dependency);
+    visiting.delete(name);
+    visited.add(name);
+  }
+  for (const skill of skills) visit(skill.name);
   if (!only) {
     const outputs = new Map([
       ['.skills/manifest.json', JSON.stringify({ name: 'ai-dev-tooling', version: '1.0.0', skills }, null, 2) + '\n'],
-      ['INDEX.md', '# Package catalog\n\nInstall with `npx skills add . --skill <name> --copy`. Use `--global` for user scope.\n\n' + skills.map(skill => `- [${skill.name}](${skill.path}/SKILL.md): ${skill.description}`).join('\n') + '\n'],
+      ['INDEX.md', '# Package catalog\n\nInstall with `npx skills add . --skill <name> --copy`. Use `--global` for user scope.\n\n' + skills.map(skill => `- [${skill.name}](${skill.path}/SKILL.md): ${skill.description}${skill.dependencies.length ? ` Dependencies: ${skill.dependencies.join(', ')}.` : ''}`).join('\n') + '\n'],
     ]);
     for (const [path, content] of outputs) {
       const target = join(repository, path);

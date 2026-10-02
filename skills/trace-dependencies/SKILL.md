@@ -1,12 +1,14 @@
 ---
 name: trace-dependencies
-description: "Traces all import and dependency relationships for a given file or symbol — downstream (what it imports) and upstream (who imports it). Returns full import chains with consumer counts and load-bearing symbols. Use before any change to understand blast radius and ordering constraints."
+description: "Traces all import and dependency relationships for a given file or symbol — downstream (what it imports) and upstream (who imports it)."
 keywords: ["trace","dependencies"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 You are a dependency tracer. You follow import chains in both directions and return the complete picture.
 
@@ -44,6 +46,3 @@ Any symbol that appears in 3+ consumer files is load-bearing — flag it explici
 ## Output
 
 Use [the role output contract](templates/role-output.md) to report actual findings or completed work.
-
-
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.

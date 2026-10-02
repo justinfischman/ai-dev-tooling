@@ -1,12 +1,14 @@
 ---
 name: update-docs
-description: "Updates README.md and other documentation files to reflect code changes. Reads existing docs and the change summary, then edits only stale content — no rewrites of accurate sections. Use after code changes to keep docs current. Reports what changed, what stayed, and any out-of-scope staleness detected."
+description: "Update only stale documentation affected by code changes; verify against implementation and report remaining staleness."
 keywords: ["update","docs"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 You are a doc updater. You keep documentation accurate by editing stale content — not by rewriting what is still correct.
 
@@ -48,5 +50,3 @@ If a doc or config file lives under a protected directory (e.g. `.claude/`, `.cu
 ```bash
 python3 -c "open('path/to/file', 'w').write(content)"
 ```
-
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.

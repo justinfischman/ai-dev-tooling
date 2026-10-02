@@ -1,6 +1,6 @@
 ---
 name: rule-never-commit-agents-md
-description: "Apply never commit agents md constraints. Never commit runtime scratch notes or ephemeral task markdown files."
+description: "Prevent committing runtime scratch notes or ephemeral task Markdown."
 keywords: ["never","commit","agents","md"]
 ---
 

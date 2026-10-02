@@ -1,6 +1,6 @@
 ---
 name: rule-improve-agents-from-feedback
-description: "Apply improve agents from feedback constraints. When user corrects the agent or refines an approach, update the corresponding agent definition or rule to codify the learning."
+description: "Apply agent and rule improvement requirements when incorporating user corrections or refined approaches."
 keywords: ["improve","agents","from","feedback"]
 ---
 

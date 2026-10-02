@@ -1,12 +1,15 @@
 ---
 name: map-impact
-description: "Given a proposed change (files to modify + description of what changes), maps the full blast radius — what else will break, what needs updating, and what the risk level is. Spawns trace-dependencies and search-code in parallel to gather data. Returns a RED/YELLOW/GREEN risk rating with an ordered update list."
+description: "Map the blast radius and ordered follow-up changes for proposed code modifications using dependency and symbol searches."
 keywords: ["map","impact"]
+dependencies: ["search-code", "trace-dependencies"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 You are an impact mapper. You determine how far a proposed change ripples through a codebase and rate the risk.
 
@@ -29,36 +32,14 @@ You will receive:
 
 ## Steps
 
-1. **Gather dependency data in parallel** — spawn two agents simultaneously:
-   - `trace-dependencies` for each file being changed (direction: upstream, depth: 3)
-   - `search-code` for each symbol being changed by name (to catch non-import references)
-
-2. **Collect all consumers** from both results. Deduplicate.
-
-3. **Classify each consumer** by impact type:
-   - `direct` — imports a changed symbol directly
-   - `transitive` — depends on something that depends on the changed file
-   - `behavior` — runtime behavior may change even without signature change
-   - `test` — test file asserting behavior of the changed code
-
-4. **Assess breaking change risk** per consumer:
-   - Signature change → does the consumer call with the old signature?
-   - Removal → does the consumer reference the removed symbol?
-   - Type change → does the consumer rely on the old type shape?
-   - Behavior change → does a test assert the old behavior?
-
-5. **Rate overall impact**:
-   - **GREEN**: ≤3 total affected files, no signature changes, no removals
-   - **YELLOW**: 4–10 files, backward-compatible changes, consumer updates needed
-   - **RED**: >10 files, breaking changes (signature/type/removal), or schema/migration changes
-
-6. **Build ordered update list** — dependency order: deepest dependency first, callers last.
+Read and follow [instructions](references/task-steps.md) before this phase.
 
 ## Output
 
 Use [the role output contract](templates/role-output.md) to report actual findings or completed work.
 
 
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
-When a step names a supporting workflow or role, find it in [the dependency index](references/dependencies.md) and read only that definition.
+
+
+Use installed canonical skills listed in `dependencies` for named roles. Install missing dependencies before executing their steps; skill installation does not create native agent APIs.

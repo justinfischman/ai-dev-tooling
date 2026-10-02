@@ -1,6 +1,6 @@
 ---
 name: rule-post-change-audit
-description: "Apply post change audit constraints. After EVERY prompt with code changes, audit docs and tests and REPORT what is stale. Only fix files that are directly part of your current task. Report, don't cascade."
+description: "Require scoped documentation and test audits after every prompt with code changes."
 keywords: ["post","change","audit"]
 ---
 

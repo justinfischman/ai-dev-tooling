@@ -1,6 +1,6 @@
 ---
 name: rule-interface-first-design
-description: "Apply interface first design constraints. All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions."
+description: "Apply interface-first design requirements when defining or extending functionality."
 keywords: ["interface","first","design"]
 ---
 

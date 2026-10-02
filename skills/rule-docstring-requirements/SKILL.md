@@ -1,6 +1,6 @@
 ---
 name: rule-docstring-requirements
-description: "Apply docstring requirements constraints. Every public class, method, and function must have a docstring with Args, Returns, and Raises sections."
+description: "Apply public Python API docstring requirements when writing or reviewing classes and functions."
 keywords: ["docstring","requirements"]
 ---
 

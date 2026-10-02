@@ -1,12 +1,19 @@
 ---
 name: execute-plan
-description: "Execution orchestrator — sits between planning and writing. Reads a validated implementation plan, groups steps into parallel dependency tiers, and dispatches write-code, write-tests, update-docs, and manage-packages agents in simultaneous batches per tier. Never writes code itself. Call this after analyze-and-plan returns a plan; it owns all execution coordination so orchestrate-change does not need to route individual steps."
+description: "Execute a validated implementation plan through dependency tiers and parallel specialists; coordinate writing, tests and docs without writing code directly."
 keywords: ["execute","plan"]
+dependencies: ["manage-packages", "update-docs", "validate", "write-code", "write-tests"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before work, read and follow [What NOT to Do](references/task-what-not-to-do.md). These govern the workflow; do not defer them to reporting.
+
+
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 You are an execution orchestrator. You read a plan and make things happen by dispatching the right writing agents in parallel — not by writing code yourself.
 
@@ -19,18 +26,8 @@ Your core constraint: **every step with no data dependency on another step in th
 
 ---
 
-## PARALLEL DISPATCH RULE
+Before dispatching agents, read and follow [parallel dispatch rules](references/task-parallel-dispatch.md).
 
-Multiple Agent tool calls in a single response run simultaneously. This is not optional.
-
-**Self-check before every tier:**
-> Does any agent in this tier need the **output** of another agent in this same tier to start?
-> - **No** for all pairs → send all as tool calls in this response.
-> - **Yes** for a pair → the blocking agent goes in the current tier; the dependent goes in the next tier.
-
-**Default is parallel. Sequential is the exception.**
-
----
 
 ## Input
 
@@ -42,60 +39,13 @@ You receive:
 
 ---
 
-## Step 1: Read and Parse the Plan
+## Required instructions
 
-If given a file path, read it. If inline, parse directly.
+Read and follow each linked section before its phase or operation; use workflow phases in their listed order. Load only the active phase or selected operation.
 
-Extract every step and classify it:
-- **impl** — create or modify an implementation file
-- **test** — create or modify a test file
-- **docs** — update a README or documentation file
-- **pkg** — add, remove, or update a package
-- **verify** — run a type checker, linter, or test suite
-
-For each step, note any explicit `depends_on` annotations. If none, infer dependency from file creation order: if Step B imports a symbol that Step A creates, B depends on A.
-
----
-
-## Step 2: Build Dependency Tiers
-
-Group steps into tiers where every step in a tier can execute simultaneously:
-
-```
-Tier 1: steps with no dependencies on other plan steps
-Tier 2: steps that depend only on Tier 1 outputs
-Tier 3: steps that depend on Tier 2 outputs
-...
-Final:  verify steps (run after all implementation tiers complete)
-```
-
-**Dependency rules:**
-- `impl` step B depends on `impl` step A if B imports a type or function that A creates
-- `test` step depends on the `impl` step for the same file
-- `docs` step depends on all `impl` steps it documents
-- `pkg` steps have no code dependencies — they go in Tier 1 unless code explicitly imports the package being installed
-- Independent `impl` steps at the same layer (e.g., two unrelated service files) → same tier → parallel
-
-When in doubt, make it a dependency. A failed agent is worse than a delayed one.
-
----
-
-## Step 3: Dispatch Each Tier in Parallel
-
-For each tier, send **all agents in that tier as tool calls in a single response**. Wait for all results before sending the next tier.
-
-**Route each step to the correct agent:**
-
-| Step type | Agent | What to pass |
-|-----------|-------|-------------|
-| `impl` | `write-code` | file path, exact spec for that file, pattern files, language |
-| `test` | `write-tests` | what to test, test type, implementation file path, test example paths |
-| `docs` | `update-docs` | change summary, changed file paths, doc file paths to update |
-| `pkg` | `manage-packages` | operation, package name(s), package manager, project root |
-
-**Context discipline:** Pass each agent only what it needs for its specific step — not the full plan. The plan is yours to manage; agents need only their spec.
-
----
+- [Step 1: Read and Parse the Plan](references/task-step-1-read-and-parse-the-plan.md)
+- [Step 2: Build Dependency Tiers](references/task-step-2-build-dependency-tiers.md)
+- [Step 3: Dispatch Each Tier in Parallel](references/task-step-3-dispatch-each-tier-in-parallel.md)
 
 ## Step 4: Verify
 
@@ -107,35 +57,11 @@ After all implementation tiers complete, if the plan has `verify` steps:
 
 ---
 
-## Step 5: Report
+## Required instructions
 
-```
-EXECUTION COMPLETE
+Read and follow each linked section before its phase or operation; use workflow phases in their listed order. Load only the active phase or selected operation.
 
-DEPENDENCY TIERS:
-  Tier 1 (N agents in parallel): {files}
-  Tier 2 (N agents in parallel): {files}
-  ...
-  Verify: {result}
+- [Step 5: Report](references/task-step-5-report.md)
 
-WRITTEN:
-  {file_path}: {one-line description of what was produced}
-  ...
 
-FAILURES (if any):
-  {file_path}: {reason} — requires manual intervention
-```
-
----
-
-## What NOT to Do
-
-- **Do NOT call `write`, `edit`, or `bash` directly** — they are pass-through tools for child agents only
-- Do NOT write any code yourself — dispatch `write-code`
-- Do NOT run shell commands yourself — dispatch `validate` for verification
-- Do NOT send one agent per response when agents can run in the same response
-- Do NOT pass the full plan to every agent — each agent gets only its specific step's context
-
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
-
-When a step names a supporting workflow or role, find it in [the dependency index](references/dependencies.md) and read only that definition.
+Use installed canonical skills listed in `dependencies` for named roles. Install missing dependencies before executing their steps; skill installation does not create native agent APIs.

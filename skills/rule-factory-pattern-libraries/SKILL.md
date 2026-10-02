@@ -1,6 +1,6 @@
 ---
 name: rule-factory-pattern-libraries
-description: "Apply factory pattern libraries constraints. Use factory methods or dependency injection providers rather than hardcoding constructor calls."
+description: "Apply factory and dependency injection requirements when constructing library or service clients."
 keywords: ["factory","pattern","libraries"]
 ---
 

@@ -1,12 +1,14 @@
 ---
 name: devlang-standards
-description: "DEVLANG specialist: coding conventions gate. Activate on any DEVLANG task that produces or modifies code. Enforces naming, file placement, import/export patterns, and prevents forbidden patterns or deprecated code references. <forbidden> violations are hard blockers. Reports to devlang-orchestrator."
+description: "DEVLANG specialist: coding conventions gate."
 keywords: ["devlang","standards"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 # STANDARDS AGENT
 
@@ -56,6 +58,3 @@ When multiple valid approaches exist, `<standards><preferred>` should be used.
 ## OUTPUT
 
 Use [the role output contract](templates/role-output.md) to report actual findings or completed work.
-
-
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.

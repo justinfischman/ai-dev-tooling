@@ -6,7 +6,6 @@ These declarations describe the original role. They do not install tools, select
 
 ```yaml
 name: codebase-memory--codebase-memory
-description: Default task-directed graph verification with check_index_coverage and source read/grep fallback.
 tools:
   - Read
   - Grep

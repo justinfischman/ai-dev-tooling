@@ -6,11 +6,6 @@ These declarations describe the original role. They do not install tools, select
 
 ```yaml
 name: devlang-standards
-description: |
-  DEVLANG specialist: coding conventions gate. Activate on any DEVLANG task that
-  produces or modifies code. Enforces naming, file placement, import/export patterns,
-  and prevents forbidden patterns or deprecated code references. <forbidden>
-  violations are hard blockers. Reports to devlang-orchestrator.
 model: sonnet
 context: fork
 tools:

@@ -1,6 +1,6 @@
 ---
 name: rule-async-for-io-operations
-description: "Apply async for io operations constraints. Use async/await for all I/O-bound operations (network, database, file streaming)."
+description: "Apply async I/O requirements when writing or reviewing network, database, or file operations."
 keywords: ["async","for","io","operations"]
 ---
 

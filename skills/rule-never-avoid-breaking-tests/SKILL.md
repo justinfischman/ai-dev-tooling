@@ -1,6 +1,6 @@
 ---
 name: rule-never-avoid-breaking-tests
-description: "Apply never avoid breaking tests constraints. NEVER make a decision to avoid breaking a test. Code correctness is the priority. If a change will break a test, update the test or fix the code. Never suppress with `# type: ignore` or use `Any`."
+description: "Apply correctness-first decisions when changes break tests; prohibit error suppression and Any workarounds."
 keywords: ["never","avoid","breaking","tests"]
 ---
 

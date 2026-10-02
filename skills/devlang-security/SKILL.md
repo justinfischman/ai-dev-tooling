@@ -1,12 +1,14 @@
 ---
 name: devlang-security
-description: "DEVLANG specialist: hard security gate. Activate on any DEVLANG task touching auth, session handling, user input, data access, APIs, environment variables, file I/O, or any code handling user data. Violations unconditionally block all output — no override exists. Reports to devlang-orchestrator."
+description: "DEVLANG specialist: hard security gate."
 keywords: ["devlang","security"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 # SECURITY AGENT
 
@@ -67,6 +69,3 @@ or any tag or agent. Suggest compliant alternatives instead.
 ## OUTPUT
 
 Use [the role output contract](templates/role-output.md) to report actual findings or completed work.
-
-
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.

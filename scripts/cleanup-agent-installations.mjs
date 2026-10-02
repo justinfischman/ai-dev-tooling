@@ -80,8 +80,9 @@ export async function inventory(home, evidence) {
   }
   const globalRuleTexts = [];
   for (const name of ['claude', 'gemini', 'cursor', 'copilot', 'windsurf']) {
-    const content = await fs.readFile(path.join(repository, 'skills', `rule-global-${name}`, 'SKILL.md'), 'utf8');
-    globalRuleTexts.push(content.slice(content.indexOf('# Global Rules')));
+    const sections = ['core', 'design', 'python', 'typescript', 'security-git', 'devlang'];
+    const rules = await Promise.all(sections.map((section) => fs.readFile(path.join(repository, 'skills', `rule-global-${name}`, 'references', `${section}.md`), 'utf8')));
+    globalRuleTexts.push(rules.join(''));
   }
   for (const relative of configPaths) {
     try { await safeParents(home, relative); } catch (error) { review.push(error.message); continue; }

@@ -124,3 +124,60 @@ test('MCP capsules install from an isolated copy without repository dependencies
     assert.equal(installed.mcpServers[server].command, declaration.mcpServers[server].command);
   }
 });
+
+test('canonical skill dependencies are explicit and no workflow capsules retain duplicated role trees', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../.skills/manifest.json', import.meta.url), 'utf8'));
+  const names = new Set(manifest.skills.map((skill) => skill.name));
+  assert.equal(names.size, 106);
+  for (const skill of manifest.skills) {
+    assert.ok(!skill.name.startsWith('command-'), skill.name);
+    assert.ok(Array.isArray(skill.dependencies), skill.name);
+    for (const dependency of skill.dependencies) assert.ok(names.has(dependency), `${skill.name}: ${dependency}`);
+    const resources = await readdir(new URL(`../${skill.path}/references/`, import.meta.url)).catch((error) => { if (error.code === 'ENOENT') return []; throw error; });
+    assert.ok(!resources.includes('agents'), skill.name);
+    assert.ok(!resources.includes('commands'), skill.name);
+  }
+});
+
+test('missing, cyclic and duplicate bundled dependencies fail validation', async t => {
+  const { mkdir } = await import('node:fs/promises');
+  const directory = await temporary(t);
+  const first = join(directory, 'skills', 'first');
+  const second = join(directory, 'skills', 'second');
+  await mkdir(first, { recursive: true });
+  await mkdir(second, { recursive: true });
+  const prompt = (name, dependencies) => `---\nname: ${name}\ndescription: "Example workflow"\ndependencies: ${JSON.stringify(dependencies)}\n---\nBody`;
+  await writeFile(join(first, 'SKILL.md'), prompt('first', ['missing']));
+  await writeFile(join(second, 'SKILL.md'), prompt('second', []));
+  await assert.rejects(buildSkills({ repository: directory }), /Unknown dependency/);
+  await writeFile(join(first, 'SKILL.md'), prompt('first', ['second']));
+  await writeFile(join(second, 'SKILL.md'), prompt('second', ['first']));
+  await assert.rejects(buildSkills({ repository: directory }), /Circular skill dependency/);
+  await writeFile(join(second, 'SKILL.md'), prompt('second', []));
+  await mkdir(join(first, 'references', 'agents'), { recursive: true });
+  await assert.rejects(buildSkills({ repository: directory }), /Duplicate bundled role definitions/);
+});
+
+test('graph consumer declarations match the canonical server executable and arguments', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../mcp-servers/mcp-catalog.json', import.meta.url), 'utf8'));
+  for (const name of ['codebase-memory-codebase-memory', 'codebase-memory-codebase-memory-auditor', 'codebase-memory-codebase-memory-scout']) {
+    const declaration = JSON.parse(await readFile(new URL(`../skills/${name}/mcp.json`, import.meta.url), 'utf8'));
+    assert.deepEqual(Object.keys(declaration.mcpServers), ['codebase-memory-mcp']);
+    assert.equal(declaration.mcpServers['codebase-memory-mcp'].command, catalog.mcpServers['codebase-memory-mcp'].command);
+    assert.deepEqual(declaration.mcpServers['codebase-memory-mcp'].args, catalog.mcpServers['codebase-memory-mcp'].args);
+  }
+});
+
+test('shell, filesystem and Obsidian declarations match catalog with explicit scope and secret references', async () => {
+  const root = new URL('../', import.meta.url).pathname;
+  const catalog = JSON.parse(await readFile(join(root, 'mcp-servers/mcp-catalog.json'), 'utf8'));
+  for (const [skill, server] of [['shell-execution', 'bash'], ['filesystem-access', 'filesystem'], ['obsidian-notes', 'obsidian']]) {
+    const declaration = JSON.parse(await readFile(join(root, 'skills', skill, 'mcp.json'), 'utf8')).mcpServers[server];
+    const { description, scope, ...runtime } = catalog.mcpServers[server];
+    assert.deepEqual(declaration, runtime);
+  }
+  assert.deepEqual(catalog.mcpServers.filesystem.args.slice(2), ['${FILESYSTEM_ROOT}']);
+  assert.equal(catalog.mcpServers.obsidian.env.OBSIDIAN_AUTH_HEADER, '${OBSIDIAN_AUTH_HEADER}');
+  assert.equal(catalog.mcpServers.obsidian.env.NODE_EXTRA_CA_CERTS, '${OBSIDIAN_CA_CERT}');
+  assert.ok(!catalog.mcpServers.obsidian.args.includes('--allow-http'));
+});

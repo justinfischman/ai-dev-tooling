@@ -1,6 +1,6 @@
 ---
 name: rule-logging-and-error-handling-standards
-description: "Apply logging and error handling standards constraints. Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code."
+description: "Apply structured logging and exception handling requirements when writing or reviewing production code."
 keywords: ["logging","and","error","handling","standards"]
 ---
 

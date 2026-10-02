@@ -1,12 +1,14 @@
 ---
 name: devlang-task
-description: "DEVLANG specialist: task decomposition and sequencing. Activate when a DEVLANG <task> contains multiple unrelated concerns, a <feature> with multiple <requirements> or <sub-feature> items, or any <depends-on> relationships. Produces an ordered list of atomic steps for devlang-orchestrator to execute. Simple single-concern tasks pass through without decomposition."
+description: "DEVLANG specialist: task decomposition and sequencing."
 keywords: ["devlang","task"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 # TASK AGENT
 
@@ -51,6 +53,3 @@ A file doing three unrelated things must be split into three files.
 ## OUTPUT
 
 Use [the role output contract](templates/role-output.md) to report actual findings or completed work.
-
-
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.

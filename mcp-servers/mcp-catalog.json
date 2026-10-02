@@ -68,6 +68,47 @@
         "global",
         "docs"
       ]
+    },
+    "bash": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "bash-mcp"
+      ],
+      "description": "Run shell commands and manage background development processes through the Bash MCP server.",
+      "scope": [
+        "local"
+      ]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${FILESYSTEM_ROOT}"
+      ],
+      "description": "Read, search, and edit files within explicitly allowed directories through the official Filesystem MCP server.",
+      "scope": [
+        "local"
+      ]
+    },
+    "obsidian": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://127.0.0.1:27124/mcp/",
+        "--header",
+        "Authorization:${OBSIDIAN_AUTH_HEADER}"
+      ],
+      "env": {
+        "OBSIDIAN_AUTH_HEADER": "${OBSIDIAN_AUTH_HEADER}",
+        "NODE_EXTRA_CA_CERTS": "${OBSIDIAN_CA_CERT}"
+      },
+      "description": "Search, read, and update an Obsidian vault through the Local REST API plugin\u2019s built-in MCP endpoint.",
+      "scope": [
+        "local"
+      ]
     }
   }
 }

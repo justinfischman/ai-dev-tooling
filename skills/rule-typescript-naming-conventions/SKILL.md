@@ -1,6 +1,6 @@
 ---
 name: rule-typescript-naming-conventions
-description: "Apply typescript naming conventions constraints. Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants."
+description: "Apply TypeScript naming conventions when writing or reviewing TypeScript code."
 keywords: ["typescript","naming","conventions"]
 ---
 

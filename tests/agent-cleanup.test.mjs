@@ -47,7 +47,7 @@ test('restore refuses replacement files without overwriting them', async (t) => 
 
 test('symlink parents fail closed and repository symlinks remove only the link', async (t) => {
   const { root, home, evidence } = await fixture(t);
-  const external = path.resolve('skills/command-go');
+  const external = path.resolve('skills/go');
   const original = await fs.readFile(path.join(external, 'SKILL.md'), 'utf8');
   await fs.symlink(external, path.join(home, '.codex', 'skills', 'linked'));
   const plan = await inventory(home, evidence);

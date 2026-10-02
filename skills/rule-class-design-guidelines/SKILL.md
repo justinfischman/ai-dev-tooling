@@ -1,6 +1,6 @@
 ---
 name: rule-class-design-guidelines
-description: "Apply class design guidelines constraints. Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies)."
+description: "Apply composition, injection, and class complexity limits when designing or reviewing classes."
 keywords: ["class","design","guidelines"]
 ---
 

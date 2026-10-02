@@ -6,10 +6,6 @@ These declarations describe the original role. They do not install tools, select
 
 ```yaml
 name: search-code
-description: >
-  Searches the codebase for patterns, symbol names, import paths, or text using grep and find.
-  Returns matches with file path, line number, and surrounding context. Use to locate where
-  something is used, defined, or referenced. Single-tool agent: Bash only.
 context: fork
 tools:
   - Bash

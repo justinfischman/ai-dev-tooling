@@ -1,6 +1,6 @@
 ---
 name: rule-command-index-sync
-description: "Apply command index sync constraints. Keep agent and command indexes synchronized with newly added or modified tools."
+description: "Keep command and agent indexes current when adding or changing their definitions."
 keywords: ["command","index","sync"]
 ---
 

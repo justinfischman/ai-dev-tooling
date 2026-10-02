@@ -1,6 +1,6 @@
 ---
 name: rule-solid-principles
-description: "Apply solid principles constraints. Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion."
+description: "Apply SOLID requirements when designing or reviewing software responsibilities and dependencies."
 keywords: ["solid","principles"]
 ---
 

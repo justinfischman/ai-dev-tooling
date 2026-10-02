@@ -1,6 +1,6 @@
 ---
 name: rule-command-self-improvement
-description: "Apply command self improvement constraints. Evaluate recurring workflows for extraction into reusable commands."
+description: "Evaluate recurring workflows for reusable command extraction."
 keywords: ["command","self","improvement"]
 ---
 

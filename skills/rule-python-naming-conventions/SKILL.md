@@ -1,6 +1,6 @@
 ---
 name: rule-python-naming-conventions
-description: "Apply python naming conventions constraints. Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants."
+description: "Apply Python naming conventions when writing or reviewing Python code."
 keywords: ["python","naming","conventions"]
 ---
 

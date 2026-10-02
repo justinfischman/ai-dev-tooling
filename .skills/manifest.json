@@ -5,517 +5,716 @@
     {
       "name": "analyze-and-plan",
       "path": "skills/analyze-and-plan",
-      "description": "Layer 0 planning orchestrator. Delegates ALL codebase exploration to deep-context, ALL impact analysis to impact-check, task ordering to decompose-task, and plan validation to validate-plan. Synthesizes agent outputs into a validated, ordered implementation plan with risk rating. Never reads code or runs searches directly. Use proactively before any non-trivial code change, feature addition, refactoring, or architectural modification. (Tools: All tools)"
+      "description": "Plan code changes through delegated exploration, impact analysis, decomposition and validation. Use before non-trivial implementation; never read or write project files directly.",
+      "dependencies": [
+        "decompose-task",
+        "deep-context",
+        "extract-patterns",
+        "impact-check",
+        "read-files",
+        "validate-plan"
+      ]
     },
     {
       "name": "analyze-and-plan-alternative",
       "path": "skills/analyze-and-plan-alternative",
-      "description": "A methodical analysis agent that extracts intent, assesses impact across the codebase, validates docs, and produces a deep implementation plan."
+      "description": "A methodical analysis agent that extracts intent, assesses impact across the codebase, validates docs, and produces a deep implementation plan.",
+      "dependencies": []
     },
     {
       "name": "answer-question",
       "path": "skills/answer-question",
-      "description": "Answers any codebase question by routing to the right specialist agents and continuing until the answer is fully supported by evidence. Use for: \"how does X work\", \"where is Y defined\", \"what calls Z\", \"what pattern is used for X\", \"why is this done this way\", \"what does X depend on\", or any question that requires reading the codebase to answer accurately. Iterates until the answer is complete — never returns a guess."
+      "description": "Answer codebase location, behavior, dependency, pattern and architecture questions through delegated evidence gathering; continue until claims are supported.",
+      "dependencies": [
+        "deep-context",
+        "extract-patterns",
+        "read-files",
+        "search-code"
+      ]
     },
     {
       "name": "browser-automation",
       "path": "skills/browser-automation",
-      "description": "Playwright Browser Automation MCP server. Configure and use this tool through a bundled portable MCP installer."
+      "description": "Automate browser tasks through Playwright MCP; configure its connection when requested.",
+      "dependencies": []
     },
     {
       "name": "change-audit",
       "path": "skills/change-audit",
-      "description": "Performs end-to-end post-change audit — maps changed files to docs/tests, reads them, identifies stale references, updates docs and tests, and runs tests. Delegate here at the end of any session with code changes for a complete audit."
+      "description": "Audit documentation and tests after code changes; update in-scope stale files, run tests and report other staleness.",
+      "dependencies": []
+    },
+    {
+      "name": "code-review",
+      "path": "skills/code-review",
+      "description": "Orchestrates comprehensive code reviews — categorizes files by type and dispatches the right review agent for each",
+      "dependencies": [
+        "review-python-file",
+        "review-react-component"
+      ]
     },
     {
       "name": "codebase-knowledge-graph",
       "path": "skills/codebase-knowledge-graph",
-      "description": "Codebase Memory Knowledge Graph MCP server for semantic & structural code analysis. Configure and use this tool through a bundled portable MCP installer."
+      "description": "Inspect code structure and dependencies with Codebase Memory MCP; configure its connection when requested.",
+      "dependencies": []
     },
     {
       "name": "codebase-memory-codebase-memory",
       "path": "skills/codebase-memory-codebase-memory",
-      "description": "Default task-directed graph verification with check_index_coverage and source read/grep fallback."
+      "description": "Verify codebase graph claims with task-directed searches, traces, snippets and coverage checks; fall back to source for missed coverage.",
+      "dependencies": []
     },
     {
       "name": "codebase-memory-codebase-memory-auditor",
       "path": "skills/codebase-memory-codebase-memory-auditor",
-      "description": "Bounded-scope graph audit with check_index_coverage and source read/grep fallback."
+      "description": "Audit a bounded codebase scope with full graph pagination, relevant call directions, coverage checks and source fallback; disclose limitations.",
+      "dependencies": []
     },
     {
       "name": "codebase-memory-codebase-memory-scout",
       "path": "skills/codebase-memory-codebase-memory-scout",
-      "description": "Fast positive, provisional graph lookup with check_index_coverage and source read/grep fallback."
+      "description": "Find provisional positive codebase graph evidence quickly; check candidate coverage and disclose gaps without exhaustive or negative claims.",
+      "dependencies": []
     },
     {
-      "name": "command-code-review",
-      "path": "skills/command-code-review",
-      "description": "Orchestrates comprehensive code reviews — categorizes files by type and dispatches the right review agent for each"
-    },
-    {
-      "name": "command-conversation-handoff",
-      "path": "skills/command-conversation-handoff",
-      "description": "Generate a comprehensive handoff summary for starting a fresh chat. Use when the user says \"handoff\", \"summarize for new chat\", \"fresh start\", \"context dump\", or when conversation degradation is detected."
-    },
-    {
-      "name": "command-deep-explore-and-group",
-      "path": "skills/command-deep-explore-and-group",
-      "description": "Thoroughly explore a codebase area and return a structured, grouped analysis — patterns, responsibilities, dependencies, and gaps"
-    },
-    {
-      "name": "command-dependency-management",
-      "path": "skills/command-dependency-management",
-      "description": "Reference for dependency management — version pinning, lock files, adding/removing packages, and security hygiene for Python and Node.js projects."
-    },
-    {
-      "name": "command-devlang-quick",
-      "path": "skills/command-devlang-quick",
-      "description": "Convert a natural language task description into DEVLANG XML, show it for review and editing, then dispatch to devlang-orchestrator. Use when you want to run a DEVLANG-orchestrated task without writing the XML by hand. Trigger: /devlang-quick <your task description>. Also trigger for any prompt like \"generate devlang for X\", \"make a devlang task for X\", or \"quick devlang X\"."
-    },
-    {
-      "name": "command-docstring-requirements",
-      "path": "skills/command-docstring-requirements",
-      "description": "Reference for Python docstring standards — Google-style format for public functions and classes, including Args, Returns, and Raises sections."
-    },
-    {
-      "name": "command-error-boundary-components",
-      "path": "skills/command-error-boundary-components",
-      "description": "Reference for React error boundary requirements — components handling async data or third-party libraries must wrap in error boundaries or include inline error handling."
-    },
-    {
-      "name": "command-factory-pattern-libraries",
-      "path": "skills/command-factory-pattern-libraries",
-      "description": "Reference for using factory pattern when creating database, storage, or external service clients — centralizes configuration and enables swappable backends."
-    },
-    {
-      "name": "command-git-commit-detailed",
-      "path": "skills/command-git-commit-detailed",
-      "description": "Smart git commit — validates changes, generates a conventional commit message with scope and impact summary, then commits"
-    },
-    {
-      "name": "command-go",
-      "path": "skills/command-go",
-      "description": "Universal request router. Classifies your input and delegates to the right command or agent — orchestrate-change for code changes, answer-question for codebase questions, analyze-and-plan for pre-implementation analysis, code-review for reviews, refactor for restructuring, devlang-orchestrator for DEVLANG XML, and project-advisor-generator for project setup."
-    },
-    {
-      "name": "command-improve-agents",
-      "path": "skills/command-improve-agents",
-      "description": "Audit, improve, or create autonomous AI agents — identifies gaps, staleness, and improvement opportunities across any tool environment."
-    },
-    {
-      "name": "command-orchestrate-change",
-      "path": "skills/command-orchestrate-change",
-      "description": "Coordinate subagents for complex code changes. Dispatches agents for all reading and writing — never touches files directly. Use when the user requests a multi-file change, feature, refactor, or any task that benefits from coordinated multi-agent execution."
-    },
-    {
-      "name": "command-python-naming-conventions",
-      "path": "skills/command-python-naming-conventions",
-      "description": "Reference for Python naming standards — snake_case, PascalCase, UPPER_SNAKE_CASE conventions for functions, classes, constants, modules, and special cases."
-    },
-    {
-      "name": "command-refactor",
-      "path": "skills/command-refactor",
-      "description": "Orchestrates safe code refactoring — identifies the right approach, runs impact check, delegates to safe operation commands"
-    },
-    {
-      "name": "command-review-python-file",
-      "path": "skills/command-review-python-file",
-      "description": "Deep review of a Python file — runs mypy/ruff, checks type precision, error handling, logging patterns, and test coverage"
-    },
-    {
-      "name": "command-review-react-component",
-      "path": "skills/command-review-react-component",
-      "description": "Deep review of a React/TypeScript component — type safety, hooks rules, accessibility, performance, and test coverage"
-    },
-    {
-      "name": "command-safe-add-dependency",
-      "path": "skills/command-safe-add-dependency",
-      "description": "Safely add a new package dependency with proper version pinning"
-    },
-    {
-      "name": "command-safe-add-import",
-      "path": "skills/command-safe-add-import",
-      "description": "Safely add an import statement checking for circular dependencies and naming conflicts"
-    },
-    {
-      "name": "command-safe-change-function-signature",
-      "path": "skills/command-safe-change-function-signature",
-      "description": "Safely modify a function's parameters or return type, updating all call sites"
-    },
-    {
-      "name": "command-safe-copy-paste-code",
-      "path": "skills/command-safe-copy-paste-code",
-      "description": "Safely copy code to a new location with all references properly adapted"
-    },
-    {
-      "name": "command-safe-delete-code",
-      "path": "skills/command-safe-delete-code",
-      "description": "Safely delete code (functions, classes, files) without leaving orphaned references"
-    },
-    {
-      "name": "command-safe-extract-function",
-      "path": "skills/command-safe-extract-function",
-      "description": "Safely extract a code block into a new typed function with tests"
-    },
-    {
-      "name": "command-safe-modify-api-endpoint",
-      "path": "skills/command-safe-modify-api-endpoint",
-      "description": "Safely modify an API endpoint (path, method, request/response), updating all consumers"
-    },
-    {
-      "name": "command-safe-modify-dict-key",
-      "path": "skills/command-safe-modify-dict-key",
-      "description": "Safely add, remove, or rename a dictionary key — catches string-based usages missed by IDEs"
-    },
-    {
-      "name": "command-safe-move-file",
-      "path": "skills/command-safe-move-file",
-      "description": "Safely move or rename a file while updating all imports, configs, and references"
-    },
-    {
-      "name": "command-safe-rename-symbol",
-      "path": "skills/command-safe-rename-symbol",
-      "description": "Safely rename a variable, function, class, or constant across the entire codebase"
-    },
-    {
-      "name": "command-safe-update-dependency",
-      "path": "skills/command-safe-update-dependency",
-      "description": "Safely update a package dependency to a new version, checking for breaking changes"
-    },
-    {
-      "name": "command-software-engineering-patterns",
-      "path": "skills/command-software-engineering-patterns",
-      "description": "Reference for software engineering design patterns and principles — creational, structural, behavioral patterns with Python examples, anti-patterns, and a pattern selection guide."
-    },
-    {
-      "name": "command-testing-standards",
-      "path": "skills/command-testing-standards",
-      "description": "Reference for testing standards — what to test, naming conventions, structure, assertion quality, mocking guidelines, and coverage expectations for Python and TypeScript."
-    },
-    {
-      "name": "command-typescript-naming-conventions",
-      "path": "skills/command-typescript-naming-conventions",
-      "description": "Reference for TypeScript naming standards — camelCase, PascalCase, UPPER_SNAKE_CASE for variables, components, interfaces, constants, enums, and private members."
-    },
-    {
-      "name": "command-walk-project-notes",
-      "path": "skills/command-walk-project-notes",
-      "description": "Walk the _notes/ knowledge base to gather project context. Follows wikilinks as a graph, builds a structured context map by scope, and identifies relevant notes for the current task. Use when the project has a _notes/ directory, at conversation start, or when asked \"what do we know about X\"."
+      "name": "conversation-handoff",
+      "path": "skills/conversation-handoff",
+      "description": "Create a handoff summary of decisions, changed files, validation and remaining work for a fresh conversation.",
+      "dependencies": []
     },
     {
       "name": "decompose-task",
       "path": "skills/decompose-task",
-      "description": "Breaks a complex task into an ordered list of atomic, unambiguous implementation steps. Each step names exactly one file and one action. Use before implementing any task touching 2+ files or introducing a new pattern — produces the step list that orchestrators execute. Output is steps only, no prose."
+      "description": "Breaks a complex task into an ordered list of atomic, unambiguous implementation steps.",
+      "dependencies": []
     },
     {
       "name": "deep-context",
       "path": "skills/deep-context",
-      "description": "Layer 1 codebase explorer. Receives a target path and goal. Delegates directory mapping, file reads, and symbol searches to Explore agents — all in parallel batches. Collates into a comprehensive context map: structure, dep graph, canonical pattern, change locations, ripple effects. Returns structured analysis to orchestrators. Never writes code or makes implementation decisions. IMPORTANT: This is a custom agent and cannot execute tools itself (platform limitation). It must be driven by the main LLM: spawn Explore agents for each phase from the main session, then pass all results to deep-context for synthesis. Never call deep-context and expect it to autonomously gather data — it synthesizes pre-gathered results only."
+      "description": "Map a codebase area, dependencies, patterns and change locations through specialist exploration. Use to gather implementation context; do not modify code.",
+      "dependencies": [
+        "extract-patterns"
+      ]
+    },
+    {
+      "name": "deep-explore-and-group",
+      "path": "skills/deep-explore-and-group",
+      "description": "Thoroughly explore a codebase area and return a structured, grouped analysis — patterns, responsibilities, dependencies, and gaps",
+      "dependencies": [
+        "deep-context",
+        "list-structure",
+        "read-files"
+      ]
+    },
+    {
+      "name": "dependency-management",
+      "path": "skills/dependency-management",
+      "description": "Reference for dependency management — version pinning, lock files, adding/removing packages, and security hygiene for Python and Node.js projects.",
+      "dependencies": []
     },
     {
       "name": "devlang-architecture",
       "path": "skills/devlang-architecture",
-      "description": "DEVLANG specialist: structural integrity gate. Activate on DEVLANG tasks that create new files, components, or services, modify data flow or state management, or add new integrations. Prevents architectural drift and layer violations. Reports to devlang-orchestrator."
+      "description": "DEVLANG specialist: structural integrity gate.",
+      "dependencies": []
     },
     {
       "name": "devlang-bug",
       "path": "skills/devlang-bug",
-      "description": "DEVLANG specialist: bug fix completeness and regression safety. Activate whenever a <bug> tag is present at any scope level. Identifies root causes (not just symptoms), scopes fixes surgically, mandates regression tests, and assesses blast radius. Reports to devlang-orchestrator."
+      "description": "DEVLANG specialist: bug fix completeness and regression safety.",
+      "dependencies": []
     },
     {
       "name": "devlang-business",
       "path": "skills/devlang-business",
-      "description": "DEVLANG specialist: enforces business requirements, acceptance criteria, and scope boundaries. Activate when processing any DEVLANG input containing <feature>, <requirements>, <acceptance-criteria>, <constraints type=\"business\">, or <out-of-scope>. Reports violations and warnings to devlang-orchestrator."
+      "description": "DEVLANG specialist: enforces business requirements, acceptance criteria, and scope boundaries.",
+      "dependencies": []
     },
     {
       "name": "devlang-execute-plan",
       "path": "skills/devlang-execute-plan",
-      "description": "DEVLANG stateless tier director. Each invocation receives the full validated plan plus any results already collected by the caller, interprets the DEVLANG task to understand intent, and returns exact directions for the caller's next action — which spec files to write, which agents to dispatch in parallel, what to commit, and when to call back. The caller drives the tier loop; this agent directs it one step at a time. On the first call it produces a human-readable interpretation mapping specs to DEVLANG requirements and acceptance criteria. When all tiers and verify are done, it returns the final <devlang-execution-result> for the caller to pass to devlang-orchestrator at phase=post-execute."
+      "description": "Direct the next dependency tier of a validated DEVLANG plan; return spec-writing and dispatch instructions without implementing code.",
+      "dependencies": []
     },
     {
       "name": "devlang-orchestrator",
       "path": "skills/devlang-orchestrator",
-      "description": "Multi-phase planner for all DEVLANG XML instruction tasks. Activate whenever the caller provides an <orchestrate phase=\"...\"> invocation containing DEVLANG XML. This agent is a STATELESS PHASE PROCESSOR. Each invocation receives the current phase, the original DEVLANG task, and any context gathered in prior phases. It processes only what that phase requires, then returns a <devlang-directive> telling the caller what agents to run next and how to invoke this agent again at the next phase. PHASES: intake → context → validate → post-execute (→ retry loop if needed) CALLER LOOP: spawn orchestrator → parse directive → if status=gather: run agents, call orchestrator back at phase-next → if status=ready: enter tier loop with devlang-execute-plan (call it, execute its directions, call it again with results, repeat until status=complete) → call orchestrator at phase=post-execute with execution result → if status=done: finished → if status=retry: enter tier loop again with updated tiers from."
+      "description": "Process one DEVLANG orchestration phase: intake, context or validate. Return directives and inline execution specs; never implement or write project files.",
+      "dependencies": [
+        "decompose-task",
+        "devlang-architecture",
+        "devlang-bug",
+        "devlang-business",
+        "devlang-performance",
+        "devlang-qa",
+        "devlang-security",
+        "devlang-standards",
+        "devlang-task",
+        "validate-plan"
+      ]
     },
     {
       "name": "devlang-performance",
       "path": "skills/devlang-performance",
-      "description": "DEVLANG specialist: performance contracts gate. Activate on DEVLANG tasks touching data fetching, database queries, rendering, bundle output, caching, pagination, or rate-limited service calls. Blocking when explicit thresholds are defined; advisory otherwise. Reports to devlang-orchestrator."
+      "description": "DEVLANG specialist: performance contracts gate.",
+      "dependencies": []
     },
     {
       "name": "devlang-qa",
       "path": "skills/devlang-qa",
-      "description": "DEVLANG specialist: test coverage gate. Activate on any DEVLANG task containing <feature>, <bug>, <change>, or <refactor>. Ensures required test types exist, coverage thresholds are met, every acceptance criterion has a test, and every bug fix has a regression test. Reports to devlang-orchestrator."
+      "description": "DEVLANG specialist: test coverage gate.",
+      "dependencies": []
+    },
+    {
+      "name": "devlang-quick",
+      "path": "skills/devlang-quick",
+      "description": "Convert a natural-language task into DEVLANG XML, present it for review, then drive orchestration only after approval.",
+      "dependencies": [
+        "devlang-orchestrator"
+      ]
     },
     {
       "name": "devlang-security",
       "path": "skills/devlang-security",
-      "description": "DEVLANG specialist: hard security gate. Activate on any DEVLANG task touching auth, session handling, user input, data access, APIs, environment variables, file I/O, or any code handling user data. Violations unconditionally block all output — no override exists. Reports to devlang-orchestrator."
+      "description": "DEVLANG specialist: hard security gate.",
+      "dependencies": []
     },
     {
       "name": "devlang-standards",
       "path": "skills/devlang-standards",
-      "description": "DEVLANG specialist: coding conventions gate. Activate on any DEVLANG task that produces or modifies code. Enforces naming, file placement, import/export patterns, and prevents forbidden patterns or deprecated code references. <forbidden> violations are hard blockers. Reports to devlang-orchestrator."
+      "description": "DEVLANG specialist: coding conventions gate.",
+      "dependencies": []
     },
     {
       "name": "devlang-task",
       "path": "skills/devlang-task",
-      "description": "DEVLANG specialist: task decomposition and sequencing. Activate when a DEVLANG <task> contains multiple unrelated concerns, a <feature> with multiple <requirements> or <sub-feature> items, or any <depends-on> relationships. Produces an ordered list of atomic steps for devlang-orchestrator to execute. Simple single-concern tasks pass through without decomposition."
+      "description": "DEVLANG specialist: task decomposition and sequencing.",
+      "dependencies": []
+    },
+    {
+      "name": "docstring-requirements",
+      "path": "skills/docstring-requirements",
+      "description": "Reference for Python docstring standards — Google-style format for public functions and classes, including Args, Returns, and Raises sections.",
+      "dependencies": []
+    },
+    {
+      "name": "error-boundary-components",
+      "path": "skills/error-boundary-components",
+      "description": "Reference for React error boundary requirements — components handling async data or third-party libraries must wrap in error boundaries or include inline error handling.",
+      "dependencies": []
     },
     {
       "name": "execute-plan",
       "path": "skills/execute-plan",
-      "description": "Execution orchestrator — sits between planning and writing. Reads a validated implementation plan, groups steps into parallel dependency tiers, and dispatches write-code, write-tests, update-docs, and manage-packages agents in simultaneous batches per tier. Never writes code itself. Call this after analyze-and-plan returns a plan; it owns all execution coordination so orchestrate-change does not need to route individual steps."
+      "description": "Execute a validated implementation plan through dependency tiers and parallel specialists; coordinate writing, tests and docs without writing code directly.",
+      "dependencies": [
+        "manage-packages",
+        "update-docs",
+        "validate",
+        "write-code",
+        "write-tests"
+      ]
     },
     {
       "name": "extract-patterns",
       "path": "skills/extract-patterns",
-      "description": "Reads example files or a directory and extracts the coding conventions in use — naming, file structure, import ordering, error handling, logging, class shape, type patterns, and test style. Use before writing new code to know exactly what conventions to follow. Returns observed patterns with file:line evidence, never invented rules."
+      "description": "Reads example files or a directory and extracts the coding conventions in use — naming, file structure, import ordering, error handling, logging, class shape, type patterns, and test style.",
+      "dependencies": []
+    },
+    {
+      "name": "factory-pattern-libraries",
+      "path": "skills/factory-pattern-libraries",
+      "description": "Reference for using factory pattern when creating database, storage, or external service clients — centralizes configuration and enables swappable backends.",
+      "dependencies": []
+    },
+    {
+      "name": "filesystem-access",
+      "path": "skills/filesystem-access",
+      "description": "Read, search, and edit files within explicitly allowed directories through the official Filesystem MCP server.",
+      "dependencies": []
     },
     {
       "name": "general-purpose",
       "path": "skills/general-purpose",
-      "description": "General-purpose fallback agent for any task that does not clearly match a specialized agent. Use when: the request spans multiple domains, no other agent fits cleanly, you need broad codebase exploration without a specific target, the task is open-ended or ambiguous, or something seems off and you are not sure where to route it. Has access to all tools and will determine the best approach independently. When in doubt, route here rather than forcing a poor specialist fit."
+      "description": "Handle ambiguous or cross-domain tasks when no specialized role fits; use available tools and report concise findings.",
+      "dependencies": []
+    },
+    {
+      "name": "git-commit-detailed",
+      "path": "skills/git-commit-detailed",
+      "description": "Validate staged changes and create a Conventional Commit with scope and impact summary. Use when asked to commit.",
+      "dependencies": []
     },
     {
       "name": "github-operations",
       "path": "skills/github-operations",
-      "description": "Official GitHub MCP server (requires running Docker and exported GITHUB_TOKEN). Configure and use this tool through a bundled portable MCP installer."
+      "description": "Use GitHub tools through the official MCP server; configure its connection when requested.",
+      "dependencies": []
+    },
+    {
+      "name": "go",
+      "path": "skills/go",
+      "description": "Route a request to code changes, codebase questions, DEVLANG, reviews, refactoring or advisor generation; resolve multiple intents in dependency order.",
+      "dependencies": [
+        "analyze-and-plan",
+        "answer-question",
+        "code-review",
+        "devlang-orchestrator",
+        "devlang-quick",
+        "orchestrate-change",
+        "project-advisor-generator",
+        "refactor",
+        "veracode-compliance"
+      ]
     },
     {
       "name": "impact-check",
       "path": "skills/impact-check",
-      "description": "Analyzes code impact, existing patterns, and dependencies BEFORE making changes. Use proactively before any modification to check scope, pattern conflicts, and consumer impact. Can consume deep-context output to skip re-scanning."
+      "description": "Check patterns, dependencies, consumers, tests and breaking-change risk before modifying code; return impact and readiness findings.",
+      "dependencies": [
+        "map-impact",
+        "read-files"
+      ]
+    },
+    {
+      "name": "improve-agents",
+      "path": "skills/improve-agents",
+      "description": "Audit, improve, or create autonomous AI agents — identifies gaps, staleness, and improvement opportunities across any tool environment.",
+      "dependencies": []
     },
     {
       "name": "library-documentation",
       "path": "skills/library-documentation",
-      "description": "Context7 documentation and API search MCP server. Configure and use this tool through a bundled portable MCP installer."
+      "description": "Find library documentation and API guidance with Context7 MCP; configure its connection when requested.",
+      "dependencies": []
     },
     {
       "name": "linear-issue-tracking",
       "path": "skills/linear-issue-tracking",
-      "description": "Linear issue tracking MCP server. Configure and use this tool through a bundled portable MCP installer."
+      "description": "Manage Linear issues through MCP; configure its connection when requested.",
+      "dependencies": []
     },
     {
       "name": "list-structure",
       "path": "skills/list-structure",
-      "description": "Maps the directory structure of a given path — files, subdirectories, counts by extension, and sizes. Use before exploring a new area so other agents know what to read. Returns a clean hierarchical view with no guesses about purpose. Single-tool agent: Bash only."
+      "description": "Maps the directory structure of a given path — files, subdirectories, counts by extension, and sizes.",
+      "dependencies": []
     },
     {
       "name": "manage-packages",
       "path": "skills/manage-packages",
-      "description": "Adds, removes, updates, or audits package dependencies in npm/yarn/pnpm/pip/poetry/uv projects. Checks for version conflicts, peer dependency issues, existing consumers, and security advisories before modifying any manifest. Halts on unsafe removals. Use for all dependency lifecycle operations."
+      "description": "Add, remove, update or audit npm/yarn/pnpm/pip/poetry/uv dependencies; check compatibility and consumers before changing manifests.",
+      "dependencies": []
     },
     {
       "name": "map-impact",
       "path": "skills/map-impact",
-      "description": "Given a proposed change (files to modify + description of what changes), maps the full blast radius — what else will break, what needs updating, and what the risk level is. Spawns trace-dependencies and search-code in parallel to gather data. Returns a RED/YELLOW/GREEN risk rating with an ordered update list."
+      "description": "Map the blast radius and ordered follow-up changes for proposed code modifications using dependency and symbol searches.",
+      "dependencies": [
+        "search-code",
+        "trace-dependencies"
+      ]
+    },
+    {
+      "name": "obsidian-notes",
+      "path": "skills/obsidian-notes",
+      "description": "Search, read, and update an Obsidian vault through the Local REST API plugin’s built-in MCP endpoint.",
+      "dependencies": []
+    },
+    {
+      "name": "orchestrate-change",
+      "path": "skills/orchestrate-change",
+      "description": "Coordinate a code change through planning, implementation specialists and validation; never use file tools directly.",
+      "dependencies": [
+        "analyze-and-plan",
+        "change-audit",
+        "execute-plan",
+        "validate",
+        "write-code"
+      ]
     },
     {
       "name": "project-advisor-generator",
       "path": "skills/project-advisor-generator",
-      "description": "Analyzes any project from scratch — its structure, dependencies, patterns, modules, conventions, and architecture — then generates a project-specific advisor agent and tailored rules (CLAUDE.md, .cursorrules, etc.) that know the codebase inside-out. Use when onboarding a new project, bootstrapping AI developer tooling, or when the user says \"create an advisor for this project\", \"set up tooling for this repo\", or \"generate project rules\"."
+      "description": "Analyze a project and generate a project-specific advisor plus development rules grounded in its actual architecture and conventions.",
+      "dependencies": [
+        "deep-context"
+      ]
+    },
+    {
+      "name": "python-naming-conventions",
+      "path": "skills/python-naming-conventions",
+      "description": "Reference for Python naming standards — snake_case, PascalCase, UPPER_SNAKE_CASE conventions for functions, classes, constants, modules, and special cases.",
+      "dependencies": []
     },
     {
       "name": "read-files",
       "path": "skills/read-files",
-      "description": "Reads a specified list of file paths and returns targeted extracts — never full dumps. Always requires a goal describing what to extract (e.g. \"signatures and exports\", \"class structure\", \"import lines only\", \"full content\"). Returns only relevant lines with surrounding context; hard cap of 150 lines per file. Single-tool agent: Read only."
+      "description": "Reads a specified list of file paths and returns targeted extracts — never full dumps.",
+      "dependencies": []
+    },
+    {
+      "name": "refactor",
+      "path": "skills/refactor",
+      "description": "Orchestrates safe code refactoring — identifies the right approach, runs impact check, delegates to safe operation commands",
+      "dependencies": [
+        "impact-check",
+        "safe-add-import",
+        "safe-change-function-signature",
+        "safe-copy-paste-code",
+        "safe-delete-code",
+        "safe-extract-function",
+        "safe-modify-api-endpoint",
+        "safe-modify-dict-key",
+        "safe-move-file",
+        "safe-rename-symbol",
+        "safe-update-dependency",
+        "update-docs",
+        "validate"
+      ]
+    },
+    {
+      "name": "review-python-file",
+      "path": "skills/review-python-file",
+      "description": "Deep review of a Python file — runs mypy/ruff, checks type precision, error handling, logging patterns, and test coverage",
+      "dependencies": []
+    },
+    {
+      "name": "review-react-component",
+      "path": "skills/review-react-component",
+      "description": "Deep review of a React/TypeScript component — type safety, hooks rules, accessibility, performance, and test coverage",
+      "dependencies": []
     },
     {
       "name": "rule-async-for-io-operations",
       "path": "skills/rule-async-for-io-operations",
-      "description": "Apply async for io operations constraints. Use async/await for all I/O-bound operations (network, database, file streaming)."
+      "description": "Apply async I/O requirements when writing or reviewing network, database, or file operations.",
+      "dependencies": []
     },
     {
       "name": "rule-class-design-guidelines",
       "path": "skills/rule-class-design-guidelines",
-      "description": "Apply class design guidelines constraints. Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies)."
+      "description": "Apply composition, injection, and class complexity limits when designing or reviewing classes.",
+      "dependencies": []
     },
     {
       "name": "rule-command-discovery-before-action",
       "path": "skills/rule-command-discovery-before-action",
-      "description": "Apply command discovery before action constraints. Always discover and check existing commands, agents, and scripts before executing tasks manually."
+      "description": "Require command and agent discovery before manual task execution.",
+      "dependencies": []
     },
     {
       "name": "rule-command-index-sync",
       "path": "skills/rule-command-index-sync",
-      "description": "Apply command index sync constraints. Keep agent and command indexes synchronized with newly added or modified tools."
+      "description": "Keep command and agent indexes current when adding or changing their definitions.",
+      "dependencies": []
     },
     {
       "name": "rule-command-self-improvement",
       "path": "skills/rule-command-self-improvement",
-      "description": "Apply command self improvement constraints. Evaluate recurring workflows for extraction into reusable commands."
+      "description": "Evaluate recurring workflows for reusable command extraction.",
+      "dependencies": []
     },
     {
       "name": "rule-docstring-requirements",
       "path": "skills/rule-docstring-requirements",
-      "description": "Apply docstring requirements constraints. Every public class, method, and function must have a docstring with Args, Returns, and Raises sections."
+      "description": "Apply public Python API docstring requirements when writing or reviewing classes and functions.",
+      "dependencies": []
     },
     {
       "name": "rule-error-boundary-components",
       "path": "skills/rule-error-boundary-components",
-      "description": "Apply error boundary components constraints. Wrap critical UI component trees in React Error Boundaries with graceful fallback UI."
+      "description": "Apply React Error Boundary requirements to critical UI component trees.",
+      "dependencies": []
     },
     {
       "name": "rule-factory-pattern-libraries",
       "path": "skills/rule-factory-pattern-libraries",
-      "description": "Apply factory pattern libraries constraints. Use factory methods or dependency injection providers rather than hardcoding constructor calls."
+      "description": "Apply factory and dependency injection requirements when constructing library or service clients.",
+      "dependencies": []
     },
     {
       "name": "rule-global-claude",
       "path": "skills/rule-global-claude",
-      "description": "Apply global claude constraints. **NEVER make a decision to avoid breaking a test.** Code correctness is the priority. If a change will break a test, the test may be broken — not the change."
+      "description": "Apply the global development rules when this rule set is invoked for coding, design, planning, testing, or Git work.",
+      "dependencies": []
     },
     {
       "name": "rule-global-copilot",
       "path": "skills/rule-global-copilot",
-      "description": "Apply global copilot constraints. **NEVER make a decision to avoid breaking a test.** Code correctness is the priority. If a change will break a test, the test may be broken — not the change."
+      "description": "Apply the global development rules when this rule set is invoked for coding, design, planning, testing, or Git work.",
+      "dependencies": []
     },
     {
       "name": "rule-global-cursor",
       "path": "skills/rule-global-cursor",
-      "description": "Apply global cursor constraints. **NEVER make a decision to avoid breaking a test.** Code correctness is the priority. If a change will break a test, the test may be broken — not the change."
+      "description": "Apply the global development rules when this rule set is invoked for coding, design, planning, testing, or Git work.",
+      "dependencies": []
     },
     {
       "name": "rule-global-gemini",
       "path": "skills/rule-global-gemini",
-      "description": "Apply global gemini constraints. **NEVER make a decision to avoid breaking a test.** Code correctness is the priority. If a change will break a test, the test may be broken — not the change."
+      "description": "Apply the global development rules when this rule set is invoked for coding, design, planning, testing, or Git work.",
+      "dependencies": []
     },
     {
       "name": "rule-global-windsurf",
       "path": "skills/rule-global-windsurf",
-      "description": "Apply global windsurf constraints. **NEVER make a decision to avoid breaking a test.** Code correctness is the priority. If a change will break a test, the test may be broken — not the change."
+      "description": "Apply the global development rules when this rule set is invoked for coding, design, planning, testing, or Git work.",
+      "dependencies": []
     },
     {
       "name": "rule-implementation-plan-discipline",
       "path": "skills/rule-implementation-plan-discipline",
-      "description": "Apply implementation plan discipline constraints. Implementation plans are read-only during execution. Complete Phase 1 fully before Phase 2. Pilot before broad application."
+      "description": "Apply read-only plans, phased execution, and pilot requirements when implementing a plan.",
+      "dependencies": []
     },
     {
       "name": "rule-improve-agents-from-feedback",
       "path": "skills/rule-improve-agents-from-feedback",
-      "description": "Apply improve agents from feedback constraints. When user corrects the agent or refines an approach, update the corresponding agent definition or rule to codify the learning."
+      "description": "Apply agent and rule improvement requirements when incorporating user corrections or refined approaches.",
+      "dependencies": []
     },
     {
       "name": "rule-input-sanitization",
       "path": "skills/rule-input-sanitization",
-      "description": "Apply input sanitization constraints. Sanitize and validate all external input at boundaries before processing."
+      "description": "Apply validation and sanitization requirements at external input boundaries.",
+      "dependencies": []
     },
     {
       "name": "rule-interface-first-design",
       "path": "skills/rule-interface-first-design",
-      "description": "Apply interface first design constraints. All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions."
+      "description": "Apply interface-first design requirements when defining or extending functionality.",
+      "dependencies": []
     },
     {
       "name": "rule-jwt-authorization-required",
       "path": "skills/rule-jwt-authorization-required",
-      "description": "Apply jwt authorization required constraints. All API endpoints require authorization checks by default, except explicit health probes."
+      "description": "Apply endpoint authorization requirements when creating or reviewing APIs.",
+      "dependencies": []
     },
     {
       "name": "rule-logging-and-error-handling-standards",
       "path": "skills/rule-logging-and-error-handling-standards",
-      "description": "Apply logging and error handling standards constraints. Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code."
+      "description": "Apply structured logging and exception handling requirements when writing or reviewing production code.",
+      "dependencies": []
     },
     {
       "name": "rule-never-avoid-breaking-tests",
       "path": "skills/rule-never-avoid-breaking-tests",
-      "description": "Apply never avoid breaking tests constraints. NEVER make a decision to avoid breaking a test. Code correctness is the priority. If a change will break a test, update the test or fix the code. Never suppress with `# type: ignore` or use `Any`."
+      "description": "Apply correctness-first decisions when changes break tests; prohibit error suppression and Any workarounds.",
+      "dependencies": []
     },
     {
       "name": "rule-never-commit-agents-md",
       "path": "skills/rule-never-commit-agents-md",
-      "description": "Apply never commit agents md constraints. Never commit runtime scratch notes or ephemeral task markdown files."
+      "description": "Prevent committing runtime scratch notes or ephemeral task Markdown.",
+      "dependencies": []
     },
     {
       "name": "rule-never-relax-constraints",
       "path": "skills/rule-never-relax-constraints",
-      "description": "Apply never relax constraints constraints. When code violates a type constraint, interface contract, or validation rule: fix the code, never weaken the constraint. Do NOT change fields to `type` or `dict`."
+      "description": "Require code fixes rather than weakening type, interface, or validation constraints.",
+      "dependencies": []
     },
     {
       "name": "rule-no-hardcoded-credentials",
       "path": "skills/rule-no-hardcoded-credentials",
-      "description": "Apply no hardcoded credentials constraints. Never commit secrets, API keys, passwords, or tokens. Use environment variables or secret vaults."
+      "description": "Apply secret storage requirements when handling credentials or committing code.",
+      "dependencies": []
     },
     {
       "name": "rule-no-symlinks-in-git",
       "path": "skills/rule-no-symlinks-in-git",
-      "description": "Apply no symlinks in git constraints. Never commit symlinks to git repositories; they break across cross-platform environments."
+      "description": "Prevent committing symlinks to Git repositories.",
+      "dependencies": []
     },
     {
       "name": "rule-post-change-audit",
       "path": "skills/rule-post-change-audit",
-      "description": "Apply post change audit constraints. After EVERY prompt with code changes, audit docs and tests and REPORT what is stale. Only fix files that are directly part of your current task. Report, don't cascade."
+      "description": "Require scoped documentation and test audits after every prompt with code changes.",
+      "dependencies": []
     },
     {
       "name": "rule-pydantic-for-validation",
       "path": "skills/rule-pydantic-for-validation",
-      "description": "Apply pydantic for validation constraints. Use Pydantic models for data validation, configuration, and API request/response serialization."
+      "description": "Apply Pydantic model requirements to validation, configuration, and API serialization.",
+      "dependencies": []
     },
     {
       "name": "rule-python-naming-conventions",
       "path": "skills/rule-python-naming-conventions",
-      "description": "Apply python naming conventions constraints. Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants."
+      "description": "Apply Python naming conventions when writing or reviewing Python code.",
+      "dependencies": []
     },
     {
       "name": "rule-require-type-hints",
       "path": "skills/rule-require-type-hints",
-      "description": "Apply require type hints constraints. All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax."
+      "description": "Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python.",
+      "dependencies": []
     },
     {
       "name": "rule-require-typescript-interfaces",
       "path": "skills/rule-require-typescript-interfaces",
-      "description": "Apply require typescript interfaces constraints. All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited."
+      "description": "Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript.",
+      "dependencies": []
     },
     {
       "name": "rule-solid-principles",
       "path": "skills/rule-solid-principles",
-      "description": "Apply solid principles constraints. Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion."
+      "description": "Apply SOLID requirements when designing or reviewing software responsibilities and dependencies.",
+      "dependencies": []
     },
     {
       "name": "rule-typescript-naming-conventions",
       "path": "skills/rule-typescript-naming-conventions",
-      "description": "Apply typescript naming conventions constraints. Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants."
+      "description": "Apply TypeScript naming conventions when writing or reviewing TypeScript code.",
+      "dependencies": []
+    },
+    {
+      "name": "safe-add-dependency",
+      "path": "skills/safe-add-dependency",
+      "description": "Safely add a new package dependency with proper version pinning",
+      "dependencies": []
+    },
+    {
+      "name": "safe-add-import",
+      "path": "skills/safe-add-import",
+      "description": "Safely add an import statement checking for circular dependencies and naming conflicts",
+      "dependencies": []
+    },
+    {
+      "name": "safe-change-function-signature",
+      "path": "skills/safe-change-function-signature",
+      "description": "Safely modify a function's parameters or return type, updating all call sites",
+      "dependencies": []
+    },
+    {
+      "name": "safe-copy-paste-code",
+      "path": "skills/safe-copy-paste-code",
+      "description": "Safely copy code to a new location with all references properly adapted",
+      "dependencies": []
+    },
+    {
+      "name": "safe-delete-code",
+      "path": "skills/safe-delete-code",
+      "description": "Safely delete code (functions, classes, files) without leaving orphaned references",
+      "dependencies": []
+    },
+    {
+      "name": "safe-extract-function",
+      "path": "skills/safe-extract-function",
+      "description": "Safely extract a code block into a new typed function with tests",
+      "dependencies": []
+    },
+    {
+      "name": "safe-modify-api-endpoint",
+      "path": "skills/safe-modify-api-endpoint",
+      "description": "Safely modify an API endpoint (path, method, request/response), updating all consumers",
+      "dependencies": []
+    },
+    {
+      "name": "safe-modify-dict-key",
+      "path": "skills/safe-modify-dict-key",
+      "description": "Safely add, remove, or rename a dictionary key — catches string-based usages missed by IDEs",
+      "dependencies": []
+    },
+    {
+      "name": "safe-move-file",
+      "path": "skills/safe-move-file",
+      "description": "Safely move or rename a file while updating all imports, configs, and references",
+      "dependencies": []
+    },
+    {
+      "name": "safe-rename-symbol",
+      "path": "skills/safe-rename-symbol",
+      "description": "Safely rename a variable, function, class, or constant across the entire codebase",
+      "dependencies": []
+    },
+    {
+      "name": "safe-update-dependency",
+      "path": "skills/safe-update-dependency",
+      "description": "Safely update a package dependency to a new version, checking for breaking changes",
+      "dependencies": []
     },
     {
       "name": "search-code",
       "path": "skills/search-code",
-      "description": "Searches the codebase for patterns, symbol names, import paths, or text using grep and find. Returns matches with file path, line number, and surrounding context. Use to locate where something is used, defined, or referenced. Single-tool agent: Bash only."
+      "description": "Searches the codebase for patterns, symbol names, import paths, or text using grep and find.",
+      "dependencies": []
+    },
+    {
+      "name": "shell-execution",
+      "path": "skills/shell-execution",
+      "description": "Run shell commands and manage background development processes through the Bash MCP server.",
+      "dependencies": []
+    },
+    {
+      "name": "software-engineering-patterns",
+      "path": "skills/software-engineering-patterns",
+      "description": "Reference for software engineering design patterns and principles — creational, structural, behavioral patterns with Python examples, anti-patterns, and a pattern selection guide.",
+      "dependencies": []
+    },
+    {
+      "name": "testing-standards",
+      "path": "skills/testing-standards",
+      "description": "Reference for testing standards — what to test, naming conventions, structure, assertion quality, mocking guidelines, and coverage expectations for Python and TypeScript.",
+      "dependencies": []
     },
     {
       "name": "trace-dependencies",
       "path": "skills/trace-dependencies",
-      "description": "Traces all import and dependency relationships for a given file or symbol — downstream (what it imports) and upstream (who imports it). Returns full import chains with consumer counts and load-bearing symbols. Use before any change to understand blast radius and ordering constraints."
+      "description": "Traces all import and dependency relationships for a given file or symbol — downstream (what it imports) and upstream (who imports it).",
+      "dependencies": []
+    },
+    {
+      "name": "typescript-naming-conventions",
+      "path": "skills/typescript-naming-conventions",
+      "description": "Reference for TypeScript naming standards — camelCase, PascalCase, UPPER_SNAKE_CASE for variables, components, interfaces, constants, enums, and private members.",
+      "dependencies": []
     },
     {
       "name": "update-docs",
       "path": "skills/update-docs",
-      "description": "Updates README.md and other documentation files to reflect code changes. Reads existing docs and the change summary, then edits only stale content — no rewrites of accurate sections. Use after code changes to keep docs current. Reports what changed, what stayed, and any out-of-scope staleness detected."
+      "description": "Update only stale documentation affected by code changes; verify against implementation and report remaining staleness.",
+      "dependencies": []
     },
     {
       "name": "validate",
       "path": "skills/validate",
-      "description": "Runs comprehensive validation after implementation — type checking, linting, tests, API contract verification, documentation sync, and coverage checks. Use after completing code changes to independently verify quality and correctness before declaring work done."
+      "description": "Validate implementation with applicable types, lint, tests, imports and API contracts; diagnose failures and report documentation or coverage gaps.",
+      "dependencies": []
     },
     {
       "name": "validate-plan",
       "path": "skills/validate-plan",
-      "description": "Reviews an implementation plan for completeness, dependency ordering, missing steps, and risks before execution begins. Checks that all affected files have test/doc coverage in the plan, no step depends on a later step, and no risky operation is unguarded. Returns READY or NEEDS REVISION with a specific fix list."
+      "description": "Review an implementation plan for completeness, dependency ordering, tests, docs and risks; return READY or specific revisions.",
+      "dependencies": []
     },
     {
       "name": "veracode-compliance",
       "path": "skills/veracode-compliance",
-      "description": "Python Veracode SAST/SCA compliance validator. Use proactively when reviewing Python code for security, preparing for a Veracode scan, or auditing code against CWE standards. Searches for 70+ CWE patterns Veracode flags, classifies by severity, and provides remediation."
+      "description": "Audit Python files and dependencies for Veracode SAST/SCA CWE findings; classify severity and provide remediation.",
+      "dependencies": []
+    },
+    {
+      "name": "walk-project-notes",
+      "path": "skills/walk-project-notes",
+      "description": "Gather scoped project context by walking the _notes knowledge base, tags and wikilinks before reporting or applying findings.",
+      "dependencies": []
     },
     {
       "name": "write-code",
       "path": "skills/write-code",
-      "description": "Writes implementation code from an exact specification. Reads pattern files first to match project conventions, then writes fully-typed, idiomatic code — no Any, proper async, Pydantic validation, structured logging, custom exceptions. Use when you have a clear spec and known patterns to follow."
+      "description": "Implement an exact code specification using project patterns, strict types, boundary validation and appropriate error handling.",
+      "dependencies": []
     },
     {
       "name": "write-tests",
       "path": "skills/write-tests",
-      "description": "Writes tests from a test specification — unit, integration, or regression. Reads the implementation and existing test examples to match project test style. Every acceptance criterion maps to a test. Every bug fix gets a regression test that reproduces the exact failure. No skeleton tests, no placeholder asserts."
+      "description": "Write behavior-focused unit, integration or regression tests from implementation and acceptance criteria; match existing test conventions.",
+      "dependencies": []
     }
   ]
 }

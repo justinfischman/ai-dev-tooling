@@ -1,12 +1,14 @@
 ---
 name: devlang-architecture
-description: "DEVLANG specialist: structural integrity gate. Activate on DEVLANG tasks that create new files, components, or services, modify data flow or state management, or add new integrations. Prevents architectural drift and layer violations. Reports to devlang-orchestrator."
+description: "DEVLANG specialist: structural integrity gate."
 keywords: ["devlang","architecture"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 # ARCHITECTURE AGENT
 
@@ -54,8 +56,3 @@ In event-driven architectures, side effects must be events/handlers.
 ## OUTPUT
 
 Use [the role output contract](templates/role-output.md) to report actual findings or completed work.
-
-
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
-
-When a step names a supporting workflow or role, find it in [the dependency index](references/dependencies.md) and read only that definition.

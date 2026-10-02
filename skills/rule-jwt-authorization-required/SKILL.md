@@ -1,6 +1,6 @@
 ---
 name: rule-jwt-authorization-required
-description: "Apply jwt authorization required constraints. All API endpoints require authorization checks by default, except explicit health probes."
+description: "Apply endpoint authorization requirements when creating or reviewing APIs."
 keywords: ["jwt","authorization","required"]
 ---
 

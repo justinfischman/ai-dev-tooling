@@ -1,6 +1,6 @@
 ---
 name: rule-no-hardcoded-credentials
-description: "Apply no hardcoded credentials constraints. Never commit secrets, API keys, passwords, or tokens. Use environment variables or secret vaults."
+description: "Apply secret storage requirements when handling credentials or committing code."
 keywords: ["no","hardcoded","credentials"]
 ---
 

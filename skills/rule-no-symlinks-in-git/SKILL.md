@@ -1,6 +1,6 @@
 ---
 name: rule-no-symlinks-in-git
-description: "Apply no symlinks in git constraints. Never commit symlinks to git repositories; they break across cross-platform environments."
+description: "Prevent committing symlinks to Git repositories."
 keywords: ["no","symlinks","in","git"]
 ---
 

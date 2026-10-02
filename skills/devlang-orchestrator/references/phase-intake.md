@@ -1,0 +1,12 @@
+### phase=intake
+
+**Goal:** Parse the DEVLANG. Determine what context is needed to plan.
+
+1. Read any explicitly named `<affects>` or `<in>` file paths directly (use `read` — faster than spawning agents).
+2. Identify what deeper context the planner needs: unknown file paths, existing patterns, import chains, naming conventions, DB keys already in use, etc.
+3. Generate a unique `id`: `devlang-{task-slug}-{unix-timestamp}`.
+
+**Output:** `status="gather"` directive with `phase-next="context"`.
+
+---
+

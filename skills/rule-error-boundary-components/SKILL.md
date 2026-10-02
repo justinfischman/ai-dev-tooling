@@ -1,6 +1,6 @@
 ---
 name: rule-error-boundary-components
-description: "Apply error boundary components constraints. Wrap critical UI component trees in React Error Boundaries with graceful fallback UI."
+description: "Apply React Error Boundary requirements to critical UI component trees."
 keywords: ["error","boundary","components"]
 ---
 

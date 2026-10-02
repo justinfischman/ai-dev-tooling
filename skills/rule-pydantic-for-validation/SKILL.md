@@ -1,6 +1,6 @@
 ---
 name: rule-pydantic-for-validation
-description: "Apply pydantic for validation constraints. Use Pydantic models for data validation, configuration, and API request/response serialization."
+description: "Apply Pydantic model requirements to validation, configuration, and API serialization."
 keywords: ["pydantic","for","validation"]
 ---
 

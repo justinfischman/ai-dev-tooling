@@ -6,10 +6,6 @@ These declarations describe the original role. They do not install tools, select
 
 ```yaml
 name: list-structure
-description: >
-  Maps the directory structure of a given path — files, subdirectories, counts by extension,
-  and sizes. Use before exploring a new area so other agents know what to read. Returns a
-  clean hierarchical view with no guesses about purpose. Single-tool agent: Bash only.
 context: fork
 tools:
   - Bash

@@ -1,6 +1,6 @@
 ---
 name: rule-never-relax-constraints
-description: "Apply never relax constraints constraints. When code violates a type constraint, interface contract, or validation rule: fix the code, never weaken the constraint. Do NOT change fields to `type` or `dict`."
+description: "Require code fixes rather than weakening type, interface, or validation constraints."
 keywords: ["never","relax","constraints"]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: rule-command-discovery-before-action
-description: "Apply command discovery before action constraints. Always discover and check existing commands, agents, and scripts before executing tasks manually."
+description: "Require command and agent discovery before manual task execution."
 keywords: ["command","discovery","before","action"]
 ---
 

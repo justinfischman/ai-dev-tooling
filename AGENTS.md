@@ -1,10 +1,10 @@
 # Repository Authoring Guide
 
-`skills/<name>/` capsules are canonical. Edit their entrypoints and bundled resources directly. `npm run build` refreshes only the catalogs; `npm run check` and `npm test` validate changes. Keep resources inside each capsule and preserve standalone installation. The root MCP CLI reads `mcp-servers/mcp-catalog.json`; bundled MCP installers must remain self-contained.
+`skills/<name>/` capsules are canonical. Edit their entrypoints and bundled resources directly. `npm run build` refreshes only the catalogs; `npm run check` and `npm test` validate changes. Keep skill-owned resources inside each capsule. Declare canonical skill dependencies in frontmatter and the manifest; never bundle duplicate agent/workflow definitions in references/agents or references/commands. Dependency installation remains an explicit Skills CLI selection. The root MCP CLI reads `mcp-servers/mcp-catalog.json`; bundled MCP installers must remain self-contained.
 
-## Command Authoring Guide
+## Workflow Skill Authoring Guide
 
-Commands are sequencing procedures. They dispatch agents, wait for results, and report. They do not contain domain knowledge, quality rules, or direct file I/O.
+Workflow skills are sequencing procedures. They dispatch agents, wait for results, and report. They do not contain domain knowledge, quality rules, or direct file I/O.
 
 Workflow definitions inside the skill capsules have two valid types:
 

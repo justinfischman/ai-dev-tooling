@@ -1,6 +1,6 @@
 ---
 name: rule-require-type-hints
-description: "Apply require type hints constraints. All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax."
+description: "Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python."
 keywords: ["require","type","hints"]
 ---
 

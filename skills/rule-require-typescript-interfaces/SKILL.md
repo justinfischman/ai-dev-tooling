@@ -1,6 +1,6 @@
 ---
 name: rule-require-typescript-interfaces
-description: "Apply require typescript interfaces constraints. All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited."
+description: "Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript."
 keywords: ["require","typescript","interfaces"]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: rule-input-sanitization
-description: "Apply input sanitization constraints. Sanitize and validate all external input at boundaries before processing."
+description: "Apply validation and sanitization requirements at external input boundaries."
 keywords: ["input","sanitization"]
 ---
 

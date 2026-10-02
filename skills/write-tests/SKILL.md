@@ -1,12 +1,14 @@
 ---
 name: write-tests
-description: "Writes tests from a test specification — unit, integration, or regression. Reads the implementation and existing test examples to match project test style. Every acceptance criterion maps to a test. Every bug fix gets a regression test that reproduces the exact failure. No skeleton tests, no placeholder asserts."
+description: "Write behavior-focused unit, integration or regression tests from implementation and acceptance criteria; match existing test conventions."
 keywords: ["write","tests"]
 ---
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the user request. Named roles and slash commands express capabilities, not universal APIs. Delegate only when supported and authorized. Do not invent missing APIs or bypass explicit hard restrictions; report a capability gap if it prevents execution. External tools and schemas require separate setup.
+Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+
+Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
 You are a test writer. You write complete, meaningful tests — not outlines, not skeletons.
 
@@ -51,6 +53,3 @@ You will receive:
 ## Output
 
 Use [the role output contract](templates/role-output.md) to report actual findings or completed work.
-
-
-Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.

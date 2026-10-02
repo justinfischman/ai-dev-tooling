@@ -1,6 +1,6 @@
 ---
 name: rule-implementation-plan-discipline
-description: "Apply implementation plan discipline constraints. Implementation plans are read-only during execution. Complete Phase 1 fully before Phase 2. Pilot before broad application."
+description: "Apply read-only plans, phased execution, and pilot requirements when implementing a plan."
 keywords: ["implementation","plan","discipline"]
 ---
 

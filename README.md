@@ -8,7 +8,7 @@ From this checkout:
 
 ```sh
 npx skills add . --list
-npx skills add . --skill command-safe-add-import --global --agent claude-code --agent opencode --copy
+npx skills add . --skill safe-add-import --global --agent claude-code --agent opencode --copy
 npx skills add . --skill rule-solid-principles --agent codex --copy
 ```
 
@@ -17,13 +17,13 @@ The first command lists skills without installing. Omit `--global` for project i
 From another project, use an absolute local source path:
 
 ```sh
-npx skills add /path/to/ai-dev-tooling --skill command-code-review --agent claude-code --copy
+npx skills add /path/to/ai-dev-tooling --skill code-review --agent claude-code --copy
 ```
 
 Once these changes are committed and pushed, the remote equivalent is:
 
 ```sh
-npx skills add justinfischman/ai-dev-tooling --skill command-safe-add-import --global --agent opencode --copy
+npx skills add justinfischman/ai-dev-tooling --skill safe-add-import --global --agent opencode --copy
 ```
 
 `ai-dev-tooling` alone is not a GitHub repository identifier: use `owner/repo`, a Git URL, or a local path. Remote installation requires access to the repository. [INDEX.md](INDEX.md) lists the available packages.
@@ -72,7 +72,7 @@ The catalog currently uses upstream floating package/image versions. Pin version
 
 ## How the repository works
 
-Every installable capability has a purpose-named `skills/<name>/SKILL.md` entrypoint with YAML `name` and `description`. Existing `command-*` and `rule-*` names remain stable so installation commands continue to work. Bundled `references/`, `templates/`, and scripts travel with the capsule. Edit these capsules directly; they are the canonical installation artifacts.
+Every installable capability has a purpose-named `skills/<name>/SKILL.md` entrypoint with YAML `name` and `description`. Workflow skills use purpose names such as `code-review` and `safe-add-import`; rules retain their `rule-*` names. Bundled `references/`, `templates/`, and scripts travel with the capsule. Edit these capsules directly; they are the canonical installation artifacts.
 
 Rules installed as skills apply when invoked. For mandatory always-on constraints, configure your client's instruction mechanism. Native delegation, hooks, models, and MCP connections are client capabilities. Bundled role definitions do not create native agent APIs. DEVLANG workflows require the external schema/toolchain when specified, and graph workflows require a configured graph server. User-home paths in those workflows identify external client configuration or task inputs; they are not automatically installed resources.
 
@@ -86,7 +86,7 @@ npx skills add . --skill linear-issue-tracking --agent cursor --copy
 npx skills add . --skill codebase-knowledge-graph --agent claude-code --copy
 ```
 
-Each MCP capsule includes its own declaration and installer. Follow its `SKILL.md` to register it for a supported client without retaining this repository checkout. Skills CLI copies files; it does **not** automatically register `mcp.json`, install runtimes, or authenticate. The bundled setup runs when requested or authorized. Consequently MCP integrations cannot promise zero setup across every client. Text workflows and rules need no repository-relative post-install setup.
+Each MCP capsule includes its own declaration; the original five setup capsules also bundle an installer. Follow its `SKILL.md` to register it for a supported client without retaining this repository checkout. Skills CLI copies files; it does **not** automatically register `mcp.json`, install runtimes, or authenticate. The bundled setup runs when requested or authorized. Consequently MCP integrations cannot promise zero setup across every client. Text workflows and rules need no repository-relative post-install setup.
 
 ## Authoring and validation
 
@@ -129,3 +129,23 @@ node scripts/cleanup-agent-installations.mjs --restore "$HOME/ai-dev-tooling-bac
 ```
 
 Restore refuses to overwrite anything changed since cleanup. Already-restored originals are skipped, so interrupted cleanup/restoration can be recovered. Keep backups private: they can contain original client configuration. Close other coding-agent sessions before applying cleanup to avoid concurrent configuration edits. The script changes global installations only; project-local tooling stays under each project's control.
+
+## Shared skill dependencies
+
+Each capability has one canonical `skills/<name>/` directory. Workflows invoke those skills instead of carrying copies of their agent or workflow definitions. Direct dependencies are listed in the skill's YAML `dependencies` and in `.skills/manifest.json`; an empty array means no other skill is required. Follow dependencies recursively when selecting a workflow.
+
+These dependency declarations are repository metadata. `npx skills` does not install them automatically. Select the workflow and its needed dependencies explicitly, or install all skills. For example, the complete planning workflow can be selected with:
+
+```sh
+npx skills add . --skill analyze-and-plan deep-context impact-check extract-patterns decompose-task validate-plan read-files map-impact search-code trace-dependencies --agent codex --copy
+```
+
+Keep descriptions concise and load only the relevant standards or task templates. Named skills do not create native agent APIs: use supported, authorized delegation. Consumer `mcp.json` files declare the tools those skills actually use; the client still registers the server, and its executable/authentication prerequisites still apply.
+
+### Shell, filesystem, and Obsidian
+
+```bash
+npx skills add justinfischman/ai-dev-tooling --skill shell-execution filesystem-access obsidian-notes
+```
+
+These three skills include standalone `mcp.json` declarations to register with your client. `shell-execution` uses `bash-mcp` with your local user privileges. `filesystem-access` requires an explicitly selected absolute `FILESYSTEM_ROOT`; clients without argument interpolation must substitute that path locally. `obsidian-notes` requires Obsidian's Local REST API plugin, an `OBSIDIAN_AUTH_HEADER` secret containing `Bearer <API key>`, and `OBSIDIAN_CA_CERT` pointing to the plugin certificate. Their entrypoints explain registration and scope. Installing a skill does not register MCP servers or supply credentials. The root MCP CLI also exposes `bash`, `filesystem`, and `obsidian`.

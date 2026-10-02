@@ -6,7 +6,6 @@ These declarations describe the original role. They do not install tools, select
 
 ```yaml
 name: veracode-compliance
-description: Python Veracode SAST/SCA compliance validator. Use proactively when reviewing Python code for security, preparing for a Veracode scan, or auditing code against CWE standards. Searches for 70+ CWE patterns Veracode flags, classifies by severity, and provides remediation.
 context: fork
 tools:
   - Read
