@@ -6,7 +6,7 @@
 2. If any `violations[]` are non-empty → output `status="blocked"`.
 3. If two specialists return contradictory violations → output `status="conflict"`.
 4. If clear:
-   - If multiple unrelated concerns: optionally dispatch `devlang-task` (via `agent` tool) to decompose into ordered steps.
+   - If multiple unrelated concerns: optionally dispatch `devlang-task` (through the advertised delegation capability) to decompose into ordered steps.
    - Compose all spec content for every tier and include it **inline** inside the `<devlang-directive>`. The caller extracts each `<spec>` block and writes it to disk before dispatching agents.
    - Output `status="ready"` directive with tiers.
 

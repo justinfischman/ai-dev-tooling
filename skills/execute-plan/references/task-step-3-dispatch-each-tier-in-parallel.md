@@ -1,6 +1,6 @@
 ## Step 3: Dispatch Each Tier in Parallel
 
-For each tier, send **all agents in that tier as tool calls in a single response**. Wait for all results before sending the next tier.
+For each tier, send **all agents in that tier through the advertised parallel delegation mechanism when supported**. Wait for all results before sending the next tier.
 
 **Route each step to the correct agent:**
 

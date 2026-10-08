@@ -567,6 +567,12 @@
       "dependencies": []
     },
     {
+      "name": "rule-task-intent-and-execution-fit",
+      "path": "skills/rule-task-intent-and-execution-fit",
+      "description": "Resolve intent and relevant context on every user request, including questions, corrections, and continuations, without requiring trigger words; apply execution-fit checks when relevant.",
+      "dependencies": []
+    },
+    {
       "name": "rule-typescript-naming-conventions",
       "path": "skills/rule-typescript-naming-conventions",
       "description": "Apply TypeScript naming conventions when writing or reviewing TypeScript code.",

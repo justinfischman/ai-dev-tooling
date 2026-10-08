@@ -1,3 +1,5 @@
+Use only fields supported by the target client’s configuration schema. Fill tool restrictions with exact advertised identifiers for the intended capabilities; the placeholders below are not callable names. If tools are wrapped, preserve their execution boundary.
+
 <!-- Portable skill; edit this capsule directly. -->
 
 # Creating a new agent

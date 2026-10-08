@@ -1,8 +1,8 @@
 ## Phase 5: Generate Project CLAUDE.md
 
-> **`.claude/` write restriction:** Same as Phase 4 — use `python3` via `Bash` to write `.claude/CLAUDE.md`.
+> Use the current client’s supported project-instructions location and authorized writing capability. `.claude/CLAUDE.md` is a conditional Claude-specific example only. Respect denied paths; if writing is unavailable, return the intended content and explain the missing capability.
 
-Create `.claude/CLAUDE.md` with rules tailored to the project's conventions.
+Create project rules at the current client’s supported project-instructions location. Conditional Claude-specific example: `.claude/CLAUDE.md`.
 
 ### Rule selection matrix
 
@@ -22,7 +22,7 @@ Select rules based on what you discovered:
 
 ### Rule format
 
-Structure `.claude/CLAUDE.md` as `##` sections, one per rule group:
+Structure the project-instructions file as `##` sections, one per rule group:
 
 ```markdown
 # Project Rules
@@ -49,7 +49,7 @@ Rules must:
 - Reference actual patterns from the codebase (not generic best practices)
 - Include real file paths as examples where helpful
 - Be specific enough to follow mechanically
-- Not duplicate global rules in `~/.claude/CLAUDE.md`
+- Not duplicate rules in the current client’s supported global-instructions location (conditional Claude-specific example: `~/.claude/CLAUDE.md`)
 
 ---
 

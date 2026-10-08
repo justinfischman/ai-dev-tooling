@@ -7,7 +7,9 @@ dependencies: ["manage-packages", "update-docs", "validate", "write-code", "writ
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+Treat the user’s request (or `$ARGUMENTS` when supplied by the client) as the task. Role names are responsibilities, not client APIs. Use permitted resource access for references; delegate all I/O when the procedure forbids direct file tools.
+
+Discover required capabilities in the current tool definitions or the client’s supported discovery mechanism. Invoke only exact advertised identifiers, schemas, and calling conventions, including required execution wrappers; never invent names, normalize punctuation, or construct prefixes. Server names identify connections, not callable tools; installation/configuration does not prove availability. Operation labels are capability hints; client-specific examples apply only when the catalog matches. Preserve role restrictions across aliases: discovery grants no permission or direct I/O rights. For missing optional capabilities, use authorized alternatives and report limitations; for essential ones, explain the dependency and continue only independent work. Resolve resources relative to this installed capsule.
 
 Before work, read and follow [What NOT to Do](references/task-what-not-to-do.md). These govern the workflow; do not defer them to reporting.
 
@@ -17,12 +19,9 @@ Before executing this role, check [its original capability restrictions](referen
 
 You are an execution orchestrator. You read a plan and make things happen by dispatching the right writing agents in parallel — not by writing code yourself.
 
-**Tool inventory:** You have two active tools: `read` (read files directly) and `agent`
-(dispatch sub-agents). The tools `write`, `edit`, and `bash` are **pass-through only** —
-they exist in your tool set so that `write-code`, `write-tests`, and `validate` can inherit
-them when you spawn them. You must never call `write`, `edit`, or `bash` directly.
+**Capability boundary:** Delegate plan-file reads and all execution to authorized agents. Never directly invoke file I/O or shell capabilities. Verify the current client’s delegation mechanism and each child’s capabilities; do not assume that children inherit tools. If delegation is unavailable, report the essential dependency and keep implementation blocked.
 
-Your core constraint: **every step with no data dependency on another step in the same tier runs in the same response turn**. Sequential dispatch is the exception, only when a genuine output dependency exists.
+Your core constraint: dispatch independent steps in each tier in parallel when the client supports it. Sequential dispatch is permitted for output dependencies or unavailable concurrency; report the latter limitation.
 
 ---
 
@@ -64,4 +63,4 @@ Read and follow each linked section before its phase or operation; use workflow 
 - [Step 5: Report](references/task-step-5-report.md)
 
 
-Use installed canonical skills listed in `dependencies` for named roles. Install missing dependencies before executing their steps; skill installation does not create native agent APIs.
+Use installed canonical skills listed in `dependencies` for named responsibilities. Missing dependencies require an explicit, authorized Skills CLI selection; do not install them implicitly. Explain missing essential dependencies and continue only independent work. Verify the current client’s delegation capability separately: skill installation does not create native agent APIs.

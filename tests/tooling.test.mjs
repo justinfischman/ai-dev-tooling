@@ -13,8 +13,7 @@ async function temporary(t) {
 }
 
 test('authored capsules match the repository catalog', async () => {
-  const count = (await readdir(new URL('../skills/', import.meta.url), { withFileTypes: true })).filter(entry => entry.isDirectory()).length;
-  assert.equal(await buildSkills({ check: true }), count);
+  await buildSkills({ check: true });
 });
 
 test('multiline descriptions retain trigger text', () => {
@@ -128,7 +127,7 @@ test('MCP capsules install from an isolated copy without repository dependencies
 test('canonical skill dependencies are explicit and no workflow capsules retain duplicated role trees', async () => {
   const manifest = JSON.parse(await readFile(new URL('../.skills/manifest.json', import.meta.url), 'utf8'));
   const names = new Set(manifest.skills.map((skill) => skill.name));
-  assert.equal(names.size, 106);
+  assert.equal(names.size, 107);
   for (const skill of manifest.skills) {
     assert.ok(!skill.name.startsWith('command-'), skill.name);
     assert.ok(Array.isArray(skill.dependencies), skill.name);

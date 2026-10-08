@@ -2,7 +2,7 @@
 
 **Spawn in parallel — one response, multiple search agents:**
 
-**Explore** agents for import searches (all in the same response):
+**Explore** agents for import searches (through advertised concurrency when supported; otherwise sequentially with the limitation reported):
 - Search for `"from {target_module}"` across project root
 - Search for `"import {target_module}"` across project root
 - Search for `"{symbol_name}"` scoped to source files if goal targets a specific symbol

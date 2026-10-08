@@ -2,12 +2,8 @@
 
 # Phase 4: Generate the Advisor Agent
 
-> **`.claude/` write restriction:** The `Write` and `Edit` tools are blocked for the `.claude/` directory by a platform-level policy. Use `python3` via `Bash` to write these files:
-> ```bash
-> python3 -c "open('.claude/agents/name-advisor.md', 'w').write(content)"
-> ```
-
-Create `.claude/agents/{project-name}-advisor.md` with this structure:
+> Discover the current client’s agent-definition location, schema, and authorized file-writing capability. Do not assume `.claude/` restrictions or bypass a denied path through shell execution. If writing is unavailable, return the advisor content and explain the missing capability.
+Create the advisor at the current client’s advertised agent-definition location using its supported schema. Conditional Claude Code example: `.claude/agents/{project-name}-advisor.md` and the structure below apply only when that client supports them.
 
 ```markdown
 ---

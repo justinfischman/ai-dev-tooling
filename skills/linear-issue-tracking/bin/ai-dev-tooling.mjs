@@ -8,7 +8,7 @@ const help = `AI developer tooling (Node 20+)
 Options: --global, --project PATH, --dry-run, --force
 Use --agent all for all supported MCP clients: ${Object.keys(adapters).join(', ')}.
 Skills: npx skills add . --list; npx skills add . --skill NAME --global
-Install skills from the repository root; MCP configuration never starts a server.`;
+This installed capsule is self-contained; MCP configuration never starts a server.`;
 
 try {
   const [category, action, ...args] = process.argv.slice(2);

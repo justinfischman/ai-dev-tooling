@@ -5,6 +5,8 @@ keywords: ["analyze","and","plan"]
 dependencies: ["decompose-task", "deep-context", "extract-patterns", "impact-check", "read-files", "validate-plan"]
 ---
 
+Discover required capabilities in the current tool definitions or the client’s supported discovery mechanism. Invoke only exact advertised identifiers, schemas, and calling conventions, including required execution wrappers; never invent names, normalize punctuation, or construct prefixes. Server names identify connections, not callable tools; installation/configuration does not prove availability. Operation labels are capability hints; client-specific examples apply only when the catalog matches. Preserve role restrictions across aliases: discovery grants no permission or direct I/O rights. For missing optional capabilities, use authorized alternatives and report limitations; for essential ones, explain the dependency and continue only independent work. Resolve resources relative to this installed capsule.
+
 # Plan a code change
 
 Use available, authorized agent capabilities. Never read, search, or write project files directly; delegate I/O. Before dispatch, honor [the role's tool restrictions](references/client-capabilities.md). Run independent agents in parallel; wait for an output before dispatching an agent that requires it.

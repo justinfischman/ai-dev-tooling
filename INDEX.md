@@ -83,6 +83,7 @@ Install with `npx skills add . --skill <name> --copy`. Use `--global` for user s
 - [rule-require-type-hints](skills/rule-require-type-hints/SKILL.md): Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python.
 - [rule-require-typescript-interfaces](skills/rule-require-typescript-interfaces/SKILL.md): Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript.
 - [rule-solid-principles](skills/rule-solid-principles/SKILL.md): Apply SOLID requirements when designing or reviewing software responsibilities and dependencies.
+- [rule-task-intent-and-execution-fit](skills/rule-task-intent-and-execution-fit/SKILL.md): Resolve intent and relevant context on every user request, including questions, corrections, and continuations, without requiring trigger words; apply execution-fit checks when relevant.
 - [rule-typescript-naming-conventions](skills/rule-typescript-naming-conventions/SKILL.md): Apply TypeScript naming conventions when writing or reviewing TypeScript code.
 - [safe-add-dependency](skills/safe-add-dependency/SKILL.md): Safely add a new package dependency with proper version pinning
 - [safe-add-import](skills/safe-add-import/SKILL.md): Safely add an import statement checking for circular dependencies and naming conflicts

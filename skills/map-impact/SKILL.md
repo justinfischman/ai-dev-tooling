@@ -7,7 +7,9 @@ dependencies: ["search-code", "trace-dependencies"]
 
 <!-- Portable skill; edit this capsule directly. -->
 
-Treat `$ARGUMENTS` as the request. Use only available, authorized capabilities; role names are not client APIs. Honor tool restrictions and report capability gaps. External tools/schemas require setup. Use permitted resource access for references; delegate reads when direct file tools are forbidden.
+Treat the user’s request (or `$ARGUMENTS` when supplied by the client) as the task. Role names are responsibilities, not client APIs. Use permitted resource access for references; delegate all I/O when the procedure forbids direct file tools.
+
+Discover required capabilities in the current tool definitions or the client’s supported discovery mechanism. Invoke only exact advertised identifiers, schemas, and calling conventions, including required execution wrappers; never invent names, normalize punctuation, or construct prefixes. Server names identify connections, not callable tools; installation/configuration does not prove availability. Operation labels are capability hints; client-specific examples apply only when the catalog matches. Preserve role restrictions across aliases: discovery grants no permission or direct I/O rights. For missing optional capabilities, use authorized alternatives and report limitations; for essential ones, explain the dependency and continue only independent work. Resolve resources relative to this installed capsule.
 
 Before executing this role, check [its original capability restrictions](references/client-capabilities.md) against the current client.
 
@@ -15,11 +17,11 @@ You are an impact mapper. You determine how far a proposed change ripples throug
 
 ## PARALLEL DISPATCH RULE
 
-Multiple Agent tool calls in a single response run simultaneously.
+Dispatch independent agents in parallel through the current client’s advertised concurrency mechanism when supported. Do not assume that placing calls in one response makes them concurrent; if concurrency is unavailable, dispatch sequentially without changing dependency order and report that limitation.
 
-Step 1 spawns `trace-dependencies` for each changed file **and** `search-code` for changed symbols — all in the same response, since they are fully independent. Never send them one at a time.
+Step 1 spawns `trace-dependencies` for each changed file **and** `search-code` for changed symbols — in parallel through the advertised mechanism when supported, since they are independent. If concurrency is unavailable, dispatch sequentially and report the limitation.
 
-**Self-check:** Does any agent need another's output before starting? If no → same response.
+**Self-check:** Does any agent need another's output before starting? If no → advertised parallel dispatch when supported; otherwise sequential dispatch with the limitation reported.
 
 ---
 
@@ -42,4 +44,4 @@ Use [the role output contract](templates/role-output.md) to report actual findin
 
 
 
-Use installed canonical skills listed in `dependencies` for named roles. Install missing dependencies before executing their steps; skill installation does not create native agent APIs.
+Use installed canonical skills listed in `dependencies` for named responsibilities. Missing dependencies require an explicit, authorized Skills CLI selection; do not install them implicitly. Explain missing essential dependencies and continue only independent work. Verify the current client’s delegation capability separately: skill installation does not create native agent APIs.

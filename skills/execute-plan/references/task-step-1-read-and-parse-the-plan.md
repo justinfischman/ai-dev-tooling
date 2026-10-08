@@ -1,6 +1,6 @@
 ## Step 1: Read and Parse the Plan
 
-If given a file path, read it. If inline, parse directly.
+If given a file path, dispatch a file-reading agent through the advertised delegation capability and wait for its result. If inline, parse directly.
 
 Extract every step and classify it:
 - **impl** — create or modify an implementation file

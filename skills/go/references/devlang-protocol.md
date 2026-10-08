@@ -42,7 +42,7 @@ When `status="gather"`:
 2. Read the `id` attribute — carry this forward in every subsequent call.
 3. For each `<call id="..." agent="...">` inside `<gather>`:
    - Use the call's text content as the agent prompt.
-   - Dispatch all calls **in parallel (single message)**.
+   - Dispatch independent calls through the current client’s advertised concurrency mechanism when supported; otherwise dispatch sequentially and report the limitation.
 4. Collect all results.
 5. Read `<understand>` — use it to know which parts of each result to summarize/extract.
 6. Build the next invocation and spawn the orchestrator again:
@@ -67,7 +67,7 @@ When `status="ready"`:
 
 For each `<tier n="...">` in ascending `n` order:
 1. For each `<dispatch agent="...">` in the tier: extract the text content of its `<spec>` child element — that is the complete, self-contained agent prompt. Do not read a file; the spec is inline in the directive.
-2. Send all agents in the tier as **parallel Agent tool calls in a single message**, each receiving its extracted `<spec>` content as the prompt.
+2. Send all agents in the tier through the advertised parallel delegation mechanism when supported, each receiving its extracted `<spec>` content as the prompt.
 3. Wait for all results, then move to the next tier.
 
 Agent routing:
