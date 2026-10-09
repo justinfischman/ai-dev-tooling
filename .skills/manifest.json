@@ -302,6 +302,15 @@
       "dependencies": []
     },
     {
+      "name": "llm-workflow",
+      "path": "skills/llm-workflow",
+      "description": "Delegate bounded work through the llm-workflow MCP runtime, track durable requests, and retrieve proposals for agent validation.",
+      "dependencies": [
+        "general-purpose",
+        "validate"
+      ]
+    },
+    {
       "name": "manage-packages",
       "path": "skills/manage-packages",
       "description": "Add, remove, update or audit npm/yarn/pnpm/pip/poetry/uv dependencies; check compatibility and consumers before changing manifests.",

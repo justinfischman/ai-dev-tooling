@@ -127,7 +127,7 @@ test('MCP capsules install from an isolated copy without repository dependencies
 test('canonical skill dependencies are explicit and no workflow capsules retain duplicated role trees', async () => {
   const manifest = JSON.parse(await readFile(new URL('../.skills/manifest.json', import.meta.url), 'utf8'));
   const names = new Set(manifest.skills.map((skill) => skill.name));
-  assert.equal(names.size, 107);
+  assert.equal(names.size, 108);
   for (const skill of manifest.skills) {
     assert.ok(!skill.name.startsWith('command-'), skill.name);
     assert.ok(Array.isArray(skill.dependencies), skill.name);

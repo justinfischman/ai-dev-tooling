@@ -43,6 +43,7 @@ Install with `npx skills add . --skill <name> --copy`. Use `--global` for user s
 - [library-documentation](skills/library-documentation/SKILL.md): Find library documentation and API guidance with Context7 MCP; configure its connection when requested.
 - [linear-issue-tracking](skills/linear-issue-tracking/SKILL.md): Manage Linear issues through MCP; configure its connection when requested.
 - [list-structure](skills/list-structure/SKILL.md): Maps the directory structure of a given path — files, subdirectories, counts by extension, and sizes.
+- [llm-workflow](skills/llm-workflow/SKILL.md): Delegate bounded work through the llm-workflow MCP runtime, track durable requests, and retrieve proposals for agent validation. Dependencies: general-purpose, validate.
 - [manage-packages](skills/manage-packages/SKILL.md): Add, remove, update or audit npm/yarn/pnpm/pip/poetry/uv dependencies; check compatibility and consumers before changing manifests.
 - [map-impact](skills/map-impact/SKILL.md): Map the blast radius and ordered follow-up changes for proposed code modifications using dependency and symbol searches. Dependencies: search-code, trace-dependencies.
 - [obsidian-notes](skills/obsidian-notes/SKILL.md): Search, read, and update an Obsidian vault through the Local REST API plugin’s built-in MCP endpoint.

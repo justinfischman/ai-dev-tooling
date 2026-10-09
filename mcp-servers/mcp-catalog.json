@@ -109,6 +109,18 @@
       "scope": [
         "local"
       ]
+    },
+    "llm-workflow": {
+      "command": "llm-workflow-mcp",
+      "args": [
+        "--config",
+        "${LLM_WORKFLOW_CONFIG}"
+      ],
+      "description": "Durable LLM workflow and named task delegation (requires llm-workflow[mcp] and LLM_WORKFLOW_CONFIG)",
+      "scope": [
+        "local",
+        "delegation"
+      ]
     }
   }
 }
