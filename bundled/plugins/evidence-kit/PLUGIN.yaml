@@ -1,0 +1,9 @@
+schemaVersion: 1
+kind: plugin
+name: evidence-kit
+description: Portable evidence recording procedures, constraints, and command.
+version: 1.0.0
+components:
+  - skill:evidence-notes
+  - rule:cite-evidence
+  - command:record-evidence

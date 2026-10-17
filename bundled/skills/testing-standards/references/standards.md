@@ -39,7 +39,7 @@ describe("UserService", () => {
 
 ## Test Structure (AAA Pattern)
 
-Adapt the test shape and replace domain-specific fixtures and assertions. Read [arrange-act-assert.md](../templates/arrange-act-assert.md).
+Adapt the test shape and replace domain-specific fixtures and assertions. Read [arrange-act-assert.md](<../templates/arrange-act-assert.md>).
 
 ## Assertion Quality
 

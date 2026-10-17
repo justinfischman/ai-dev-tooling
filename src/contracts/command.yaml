@@ -1,0 +1,84 @@
+schemaVersion: 1
+kind: command
+directory: commands
+layout:
+  type: directory
+  entrypoint: COMMAND.yaml
+  additionalEntries: false
+  entries:
+    - path: COMMAND.yaml
+      type: file
+      required: true
+    - path: references
+      type: directory
+      required: false
+      recursive: true
+    - path: templates
+      type: directory
+      required: false
+      recursive: true
+    - path: scripts
+      type: directory
+      required: false
+      recursive: true
+    - path: assets
+      type: directory
+      required: false
+      recursive: true
+    - path: README.md
+      type: file
+      required: false
+    - path: LICENSE
+      type: file
+      required: false
+definition:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  additionalProperties: false
+  required:
+    - schemaVersion
+    - kind
+    - name
+    - description
+    - version
+    - prompt
+  properties:
+    schemaVersion:
+      const: 1
+    kind:
+      const: command
+    name:
+      $ref: common.yaml#/$defs/slug
+    description:
+      $ref: common.yaml#/$defs/text
+    version:
+      $ref: common.yaml#/$defs/text
+    dependencies:
+      $ref: common.yaml#/$defs/dependencies
+    annotations:
+      type: object
+      description: Optional opaque authoring/discovery metadata; never overrides typed fields.
+    prompt:
+      $ref: common.yaml#/$defs/text
+    argumentHint:
+      $ref: common.yaml#/$defs/text
+    agent:
+      $ref: common.yaml#/$defs/slug
+    model:
+      $ref: common.yaml#/$defs/text
+    arguments:
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required:
+          - name
+          - description
+          - required
+        properties:
+          name:
+            $ref: common.yaml#/$defs/slug
+          description:
+            $ref: common.yaml#/$defs/text
+          required:
+            type: boolean

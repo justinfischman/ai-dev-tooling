@@ -6,8 +6,10 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { withSource } from './lib/source.js';
 import { harnessNames, loadHarness } from './lib/harness.js';
-import { createTool } from './lib/authoring.js';
-import { itemId } from './lib/validation.js';
+import { loadContract } from './lib/contracts.js';
+import { KINDS, type Kind } from './types.js';
+import { createEntity } from './lib/authoring.js';
+import { entityId } from './lib/validation.js';
 import { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planUpdate, summarizePlan, type Plan } from './lib/installation.js';
 import { recoverInstallation } from './lib/storage.js';
 import type { SourceSpec } from './types.js';
@@ -15,6 +17,7 @@ import type { SourceSpec } from './types.js';
 const HELP = `ai-dev-tooling — portable coding-agent tooling
 
   harnesses
+  describe <skill|rule|mcp|plugin|command|agent>
   create <source-root> <kind:name> --description <text> [--body-file <file>]
   validate|list <source> [--source-root <subdirectory>] [--ref <git-ref>]
   plan|install <source> <kind:name...> --harness <name> [--all]
@@ -40,7 +43,7 @@ interface Arguments { command: string; positionals: string[]; values: Map<string
 const valueOptions = ['home', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version'];
 const flagOptions = ['json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
 const allowed: Record<string, string[]> = {
-  harnesses: [], create: ['description', 'body-file', 'dependency', 'version'],
+  harnesses: [], describe: [], create: ['description', 'body-file', 'dependency', 'version'],
   validate: ['bundled', 'source-root', 'ref'], list: ['bundled', 'source-root', 'ref'],
   plan: ['bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
   install: ['bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
@@ -110,11 +113,16 @@ export async function main(argv: string[]): Promise<void> {
       })) };
       break;
     }
+    case 'describe': {
+      if (args.positionals.length !== 1 || !KINDS.includes(args.positionals[0] as Kind)) throw new Error('describe requires a definition kind');
+      result = await loadContract(args.positionals[0] as Kind);
+      break;
+    }
     case 'create': {
       if (args.positionals.length !== 2) throw new Error('create requires a collection root and kind:name');
       const description = args.values.get('description');
       if (!description) throw new Error('create requires --description');
-      result = { created: await createTool(path.resolve(args.positionals[0]), itemId(args.positionals[1]), {
+      result = { created: await createEntity(path.resolve(args.positionals[0]), entityId(args.positionals[1]), {
         description, version: args.values.get('version'), bodyFile: args.values.get('body-file'), dependencies: args.dependencies,
       }) };
       break;
@@ -124,7 +132,7 @@ export async function main(argv: string[]): Promise<void> {
       noArguments(args);
       result = await withSource(spec, async collection => ({
         valid: true, source: collection.source, revision: collection.revision,
-        items: [...collection.items.values()].map(({ id, version, description, dependencies }) => ({ id, version, description, dependencies })),
+        items: [...collection.items.values()].map(({ id, definition, dependencies }) => ({ id, version: definition.version, description: definition.description, dependencies })),
       }));
       break;
     }

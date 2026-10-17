@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { parse as toml } from 'smol-toml';
-import { fixture, completeCollection, writeTool } from './helpers.js';
+import { fixture, completeCollection, writeEntity } from './helpers.js';
 import { loadSource } from '../src/lib/source.js';
 import { select } from '../src/lib/selection.js';
 import { loadHarness } from '../src/lib/harness.js';
@@ -37,7 +37,7 @@ for (const name of ['codex', 'claude-code', 'opencode']) test(`${name} transform
 
 test('different canonical objects cannot silently overwrite a native path', async t => {
   const f = await fixture(t);
-  await writeTool(f.source, 'skill', 'same'); await writeTool(f.source, 'command', 'same');
+  await writeEntity(f.source, 'skill', 'same'); await writeEntity(f.source, 'command', 'same');
   const selected = select(await loadSource(f.source), [], true);
   const profile = await loadHarness('codex');
   assert.throws(() => render(selected, profile, f.target), /collision/);
@@ -45,12 +45,12 @@ test('different canonical objects cannot silently overwrite a native path', asyn
 
 test('remote MCP maps environment headers and rejects SSE on incompatible harnesses', async t => {
   const f = await fixture(t);
-  await writeTool(f.source, 'mcp', 'remote', { config: { url: 'https://example.com/mcp', headers: { Authorization: '${TOKEN}' } } });
+  await writeEntity(f.source, 'mcp', 'remote', { transport: { type: 'http', url: 'https://example.com/mcp', headers: { Authorization: '${TOKEN}' } } });
   const codex = await loadHarness('codex');
   const selected = select(await loadSource(f.source), [], true);
   const config = render(selected, codex, f.target).configs[0].entries.remote as { env_http_headers: { Authorization: string } };
   assert.equal(config.env_http_headers.Authorization, 'TOKEN');
-  await writeTool(f.source, 'mcp', 'remote', { config: { url: 'https://example.com/mcp', type: 'sse' } });
+  await writeEntity(f.source, 'mcp', 'remote', { transport: { type: 'sse', url: 'https://example.com/mcp' } });
   const sse = select(await loadSource(f.source), [], true);
   assert.throws(() => render(sse, codex, f.target), /cannot represent SSE/);
   assert.equal((render(sse, await loadHarness('claude-code'), f.target).configs[0].entries.remote as { type: string }).type, 'sse');
@@ -58,21 +58,23 @@ test('remote MCP maps environment headers and rejects SSE on incompatible harnes
 
 test('resource links and owned executable paths are translated to the selected target', async t => {
   const f = await fixture(t);
-  const skill = await writeTool(f.source, 'skill', 'helper', { body: 'Use [helper](run.py).' });
-  await writeFile(path.join(skill, 'run.py'), 'print("hello")');
-  await writeTool(f.source, 'mcp', 'helper', { dependencies: ['skill:helper'], config: { command: 'python', args: ['${AI_DEV_TOOLING_HOME}/skills/helper/run.py'] } });
+  const skill = await writeEntity(f.source, 'skill', 'helper', { instructions: 'Use [helper](scripts/run.py).' });
+  await mkdir(path.join(skill, 'scripts'));
+  await writeFile(path.join(skill, 'scripts/run.py'), 'print("hello")');
+  await writeEntity(f.source, 'mcp', 'helper', { dependencies: ['skill:helper'], transport: { type: 'stdio', command: 'python', args: ['${AI_DEV_TOOLING_HOME}/skills/helper/scripts/run.py'] } });
   const projection = render(select(await loadSource(f.source), ['mcp:helper']), await loadHarness('codex'), f.target);
-  assert.deepEqual((projection.configs[0].entries.helper as { args: string[] }).args, [path.join(f.target, '.agents/skills/helper/run.py')]);
-  await writeTool(f.source, 'skill', 'helper', { body: 'Missing [file](missing.md).' });
+  assert.deepEqual((projection.configs[0].entries.helper as { args: string[] }).args, [path.join(f.target, '.agents/skills/helper/scripts/run.py')]);
+  await writeEntity(f.source, 'skill', 'helper', { instructions: 'Missing [file](missing.md).' });
   await assert.rejects(loadSource(f.source), /unresolved or undeclared resource link/);
 });
 
 test('folder agent resources and reference-style links use the correct native locations', async t => {
   const f = await fixture(t);
-  const directory = await writeTool(f.source, 'agent', 'research', { body: 'Read [notes][ref].\n\n[ref]: notes.md' });
-  await writeFile(path.join(directory, 'notes.md'), 'Research instructions.');
+  const directory = await writeEntity(f.source, 'agent', 'research', { instructions: 'Read [notes][ref].\n\n[ref]: references/notes.md' });
+  await mkdir(path.join(directory, 'references'));
+  await writeFile(path.join(directory, 'references/notes.md'), 'Research instructions.');
   const projection = render(select(await loadSource(f.source), ['agent:research']), await loadHarness('codex'), f.target);
   const agent = projection.files.find(file => file.path.endsWith('research.toml'))!;
-  assert.match(String(toml(agent.bytes.toString('utf8')).developer_instructions), /\[ref\]: <resources\/research\/notes.md>/);
-  assert.ok(projection.files.some(file => file.path === '.codex/agents/resources/research/notes.md'));
+  assert.match(String(toml(agent.bytes.toString('utf8')).developer_instructions), /\[ref\]: <resources\/research\/references\/notes.md>/);
+  assert.ok(projection.files.some(file => file.path === '.codex/agents/resources/research/references/notes.md'));
 });

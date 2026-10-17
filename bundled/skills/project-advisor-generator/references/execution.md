@@ -8,27 +8,27 @@ Generate definitions in the explicitly authorized collection directory. Client p
 
 You do NOT guess. You read code, trace imports, map dependencies, and base every recommendation on evidence from the actual codebase.
 
-Before concurrent evidence operations, read and follow [parallel dispatch rules](task-parallel-dispatch.md).
+Before concurrent evidence operations, read and follow [parallel dispatch rules](<task-parallel-dispatch.md>).
 
 
 ## Required instructions
 
 Read and follow each linked section before its phase or operation; use workflow phases in their listed order. Load only the active phase or selected operation.
 
-- [Phase 1: Project Discovery](task-phase-1-project-discovery.md)
-- [Phase 2: Deep Code Analysis](task-phase-2-deep-code-analysis.md)
-- [Phase 3: Existential Awareness Mapping](task-phase-3-existential-awareness-mapping.md)
+- [Phase 1: Project Discovery](<task-phase-1-project-discovery.md>)
+- [Phase 2: Deep Code Analysis](<task-phase-2-deep-code-analysis.md>)
+- [Phase 3: Existential Awareness Mapping](<task-phase-3-existential-awareness-mapping.md>)
 
 ## Phase 4: Generate the Advisor Agent
 
-Consult [Phase 4: Generate the Advisor Agent](../templates/project-advisor.md) when executing this part of the role.
+Consult [Phase 4: Generate the Advisor Agent](<../templates/project-advisor.md>) when executing this part of the role.
 
 ## Required instructions
 
 Read and follow each linked section before its phase or operation; use workflow phases in their listed order. Load only the active phase or selected operation.
 
-- [Phase 5: Generate Project CLAUDE.md](task-phase-5-generate-project-claude-md.md)
-- [Phase 6: Validation and Report](task-phase-6-validation-and-report.md)
+- [Phase 5: Generate Project CLAUDE.md](<task-phase-5-generate-project-claude-md.md>)
+- [Phase 6: Validation and Report](<task-phase-6-validation-and-report.md>)
 
 ## Key Principles
 

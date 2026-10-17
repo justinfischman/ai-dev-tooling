@@ -1,29 +1,43 @@
 schemaVersion: 1
 name: claude-code
-plugin: bundle
+plugin:
+  mode: bundle
+  resourcePath: .claude/bundles/{name}
 transforms:
   skill:
     path: .claude/skills/{name}/SKILL.md
     encoding: markdown
-    fields: { name: name, description: description, argument-hint: metadata.argument-hint }
+    fields:
+      name: name
+      description: description
+      argument-hint: argumentHint
     resourcePath: .claude/skills/{name}
   command:
     path: .claude/commands/{name}.md
     encoding: markdown
-    fields: { description: description, argument-hint: metadata.argument-hint }
+    fields:
+      description: description
+      argument-hint: argumentHint
     resourcePath: .claude/commands/resources/{name}
   agent:
     path: .claude/agents/{name}.md
     encoding: markdown
-    fields: { name: name, description: description, model: metadata.model, skills: metadata.skills }
+    fields:
+      name: name
+      description: description
+      model: model
+      skills: skills
     resourcePath: .claude/agents/resources/{name}
   rule:
+    onDemandPath: .claude/rule-capsules/{name}/RULE.md
     path: .claude/rules/{name}.md
     encoding: markdown
-    fields: { paths: metadata.paths }
+    fields:
+      paths: paths
     resourcePath: .claude/rules/resources/{name}
 mcp:
   path: .mcp.json
   format: json
   section: mcpServers
   dialect: standard
+  resourcePath: .claude/mcp-resources/{name}

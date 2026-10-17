@@ -1,0 +1,74 @@
+schemaVersion: 1
+kind: skill
+directory: skills
+layout:
+  type: directory
+  entrypoint: SKILL.yaml
+  additionalEntries: false
+  entries:
+    - path: SKILL.yaml
+      type: file
+      required: true
+    - path: references
+      type: directory
+      required: false
+      recursive: true
+    - path: templates
+      type: directory
+      required: false
+      recursive: true
+    - path: scripts
+      type: directory
+      required: false
+      recursive: true
+    - path: assets
+      type: directory
+      required: false
+      recursive: true
+    - path: README.md
+      type: file
+      required: false
+    - path: LICENSE
+      type: file
+      required: false
+    - path: tests
+      type: directory
+      required: false
+      recursive: true
+definition:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  additionalProperties: false
+  required:
+    - schemaVersion
+    - kind
+    - name
+    - description
+    - version
+    - instructions
+    - inputSchema
+    - keywords
+  properties:
+    schemaVersion:
+      const: 1
+    kind:
+      const: skill
+    name:
+      $ref: common.yaml#/$defs/slug
+    description:
+      $ref: common.yaml#/$defs/text
+    version:
+      $ref: common.yaml#/$defs/text
+    dependencies:
+      $ref: common.yaml#/$defs/dependencies
+    annotations:
+      type: object
+      description: Optional opaque authoring/discovery metadata; never overrides typed fields.
+    instructions:
+      $ref: common.yaml#/$defs/text
+    inputSchema:
+      $ref: common.yaml#/$defs/inputSchema
+    keywords:
+      $ref: common.yaml#/$defs/strings
+    argumentHint:
+      $ref: common.yaml#/$defs/text

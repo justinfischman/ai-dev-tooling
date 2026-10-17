@@ -1,0 +1,59 @@
+schemaVersion: 1
+kind: agent
+directory: agents
+layout:
+  type: directory
+  entrypoint: AGENT.yaml
+  additionalEntries: false
+  entries:
+    - path: AGENT.yaml
+      type: file
+      required: true
+    - path: references
+      type: directory
+      required: false
+      recursive: true
+    - path: assets
+      type: directory
+      required: false
+      recursive: true
+    - path: README.md
+      type: file
+      required: false
+    - path: LICENSE
+      type: file
+      required: false
+definition:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  additionalProperties: false
+  required:
+    - schemaVersion
+    - kind
+    - name
+    - description
+    - version
+    - instructions
+    - capabilities
+  properties:
+    schemaVersion:
+      const: 1
+    kind:
+      const: agent
+    name:
+      $ref: common.yaml#/$defs/slug
+    description:
+      $ref: common.yaml#/$defs/text
+    version:
+      $ref: common.yaml#/$defs/text
+    dependencies:
+      $ref: common.yaml#/$defs/dependencies
+    annotations:
+      type: object
+      description: Optional opaque authoring/discovery metadata; never overrides typed fields.
+    instructions:
+      $ref: common.yaml#/$defs/text
+    capabilities:
+      $ref: common.yaml#/$defs/strings
+    model:
+      $ref: common.yaml#/$defs/text

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
-import { KINDS, isRecord, type Data, type DataMap, type ItemId, type Kind } from '../types.js';
+import { KINDS, isRecord, type Data, type DataMap, type EntityId, type Kind } from '../types.js';
 
 export const digest = (bytes: string | Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
@@ -12,12 +12,12 @@ export function slug(value: unknown, context = 'name'): string {
   return value;
 }
 
-export function itemId(value: unknown): ItemId {
+export function entityId(value: unknown): EntityId {
   if (typeof value !== 'string') throw new Error('Expected kind:name');
   const parts = value.split(':');
   if (parts.length !== 2 || !KINDS.includes(parts[0] as Kind)) throw new Error(`Invalid item ID: ${value}`);
   slug(parts[1], 'item name');
-  return value as ItemId;
+  return value as EntityId;
 }
 
 /** All persisted paths use POSIX separators and remain strictly below their root. */

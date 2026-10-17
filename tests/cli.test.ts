@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { lstat, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixture, completeCollection, writeTool } from './helpers.js';
+import { fixture, completeCollection, writeEntity } from './helpers.js';
 
 const run = promisify(execFile);
 const executable = fileURLToPath(new URL('../src/cli.js', import.meta.url));
@@ -17,7 +17,7 @@ const cli = async (...args: string[]) => {
 test('CLI performs a complete create, install, connect, update and remove lifecycle', async t => {
   const f = await fixture(t);
   const created = await cli('create', f.source, 'skill:example', '--description', 'Example task');
-  assert.equal(created.created, path.join(f.source, 'skills/example/tool.yaml'));
+  assert.equal(created.created, path.join(f.source, 'skills/example/SKILL.yaml'));
   const listing = await cli('list', f.source);
   assert.equal((listing.items as unknown[]).length, 1);
   const args = ['--home', f.home, '--harness', 'codex'];
@@ -28,7 +28,7 @@ test('CLI performs a complete create, install, connect, update and remove lifecy
   await cli('connect', '--home', f.home, '--target', f.target, '--dry-run');
   await assert.rejects(lstat(f.target), { code: 'ENOENT' });
   await cli('connect', '--home', f.home, '--target', f.target);
-  await writeTool(f.source, 'skill', 'example', { version: '2.0.0', body: 'Updated task.' });
+  await writeEntity(f.source, 'skill', 'example', { version: '2.0.0', instructions: 'Updated task.' });
   const check = await cli('status', '--home', f.home, '--check-updates');
   assert.equal((check.updates as unknown[]).length, 1);
   await cli('update', '--home', f.home);

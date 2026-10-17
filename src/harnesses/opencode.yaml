@@ -1,24 +1,35 @@
 schemaVersion: 1
 name: opencode
-plugin: bundle
+plugin:
+  mode: bundle
+  resourcePath: .opencode/bundles/{name}
 transforms:
   skill:
     path: .opencode/skills/{name}/SKILL.md
     encoding: markdown
-    fields: { name: name, description: description }
+    fields:
+      name: name
+      description: description
     resourcePath: .opencode/skills/{name}
   command:
     path: .opencode/commands/{name}.md
     encoding: markdown
-    fields: { description: description, agent: metadata.agent, model: metadata.model }
+    fields:
+      description: description
+      agent: agent
+      model: model
     resourcePath: .opencode/commands/resources/{name}
   agent:
     path: .opencode/agents/{name}.md
     encoding: markdown
-    fields: { description: description, model: metadata.model }
-    defaults: { mode: subagent }
+    fields:
+      description: description
+      model: model
+    defaults:
+      mode: subagent
     resourcePath: .opencode/agents/resources/{name}
   rule:
+    onDemandPath: .opencode/rule-capsules/{name}/RULE.md
     path: AGENTS.md
     encoding: text
     aggregate: true
@@ -28,3 +39,4 @@ mcp:
   format: json
   section: mcp
   dialect: opencode
+  resourcePath: .opencode/mcp-resources/{name}

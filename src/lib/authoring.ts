@@ -1,36 +1,43 @@
 import { lstat, mkdir, open, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { stringify as yaml } from 'yaml';
-import { isErrno, kindFolder, type ItemId } from '../types.js';
-import { itemId, nonempty } from './validation.js';
+import { isErrno, type DataMap, type EntityId, type Kind } from '../types.js';
+import { entityId, nonempty } from './validation.js';
+import { loadContract, parseDefinition } from './contracts.js';
 import { safePath } from './storage.js';
 
-/** Scaffold one canonical record; existing definitions are never overwritten. */
-export async function createTool(root: string, id: ItemId, options: {
+/** Scaffold the selected kind's validated definition and required package layout. */
+export async function createEntity(root: string, id: EntityId, options: {
   description: string; version?: string; bodyFile?: string; dependencies?: string[];
 }): Promise<string> {
-  itemId(id);
-  const [kind, name] = id.split(':') as [Parameters<typeof kindFolder>[0], string];
-  const description = nonempty(options.description, 'description');
-  const dependencies = (options.dependencies ?? []).map(itemId);
+  entityId(id);
+  const [kind, name] = id.split(':') as [Kind, string];
+  const contract = await loadContract(kind);
+  const dependencies = (options.dependencies ?? []).map(entityId);
   if (kind === 'plugin' && !dependencies.length) throw new Error('Plugin bundles require at least one --dependency');
-  const folder = `${kindFolder(kind)}/${name}`;
-  for (const candidate of [`${kindFolder(kind)}/${name}.yaml`, `${kindFolder(kind)}/${name}.yml`, `${folder}/tool.yml`, `${folder}/SKILL.md`,
-    ...(kind === 'agent' ? [`agents/${name}.md`] : [])]) {
-    try { await lstat(await safePath(root, candidate)); throw new Error(`Definition already exists: ${candidate}`); }
-    catch (error) { if (!isErrno(error, 'ENOENT')) throw error; }
+  if (options.bodyFile && (kind === 'mcp' || kind === 'plugin')) throw new Error(`${kind} has no instruction body`);
+  const instructions = options.bodyFile ? nonempty(await readFile(options.bodyFile, 'utf8'), 'body file') :
+    '# Input\n\nDescribe the input.\n\n# Procedure\n\n1. Describe the procedure.\n\n# Output\n\nDescribe the output.\n';
+  const base = { schemaVersion: 1, kind, name, description: nonempty(options.description, 'description'),
+    version: nonempty(options.version ?? '1.0.0', 'version'), ...(dependencies.length && kind !== 'plugin' ? { dependencies } : {}) };
+  let fields: DataMap;
+  switch (kind) {
+    case 'skill': fields = { instructions, inputSchema: { type: 'object' }, keywords: [] }; break;
+    case 'rule': fields = { instructions, activation: { mode: 'always' } }; break;
+    case 'agent': fields = { instructions, capabilities: [] }; break;
+    case 'command': fields = { prompt: instructions }; break;
+    case 'mcp': fields = { transport: { type: 'stdio', command: 'REPLACE_WITH_SERVER_EXECUTABLE', args: [] } }; break;
+    case 'plugin': fields = { components: dependencies }; break;
   }
-  const file = await safePath(root, `${folder}/tool.yaml`);
-  const body = options.bodyFile ? nonempty(await readFile(options.bodyFile, 'utf8'), 'body file') :
-    kind === 'skill' ? '# Input\n\nDescribe the input.\n\n# Procedure\n\n1. Describe the procedure.\n\n# Output\n\nDescribe the output.\n' :
-    `# ${name}\n\nDescribe the ${kind} instructions.\n`;
-  const definition = {
-    schemaVersion: 1, kind, name, description, version: nonempty(options.version ?? '1.0.0', 'version'),
-    ...(dependencies.length ? { dependencies } : {}),
-    ...(kind === 'mcp' ? { config: { command: 'REPLACE_WITH_SERVER_EXECUTABLE', args: [] } } : kind === 'plugin' ? {} : { body }),
-  };
-  await mkdir(path.dirname(file), { recursive: true });
+  const definition = await parseDefinition({ ...base, ...fields }, kind, name);
+  const directory = `${contract.directory}/${name}`;
+  const folder = await safePath(root, directory);
+  try { await lstat(folder); throw new Error(`Definition package already exists: ${directory}`); }
+  catch (error) { if (!isErrno(error, 'ENOENT')) throw error; }
+  await mkdir(path.dirname(folder), { recursive: true });
+  await mkdir(folder);
+  const file = await safePath(root, `${directory}/${contract.layout.entrypoint}`);
   const handle = await open(file, 'wx', 0o644);
-  try { await handle.writeFile(yaml(definition, { lineWidth: 0 })); } finally { await handle.close(); }
+  try { await handle.writeFile(yaml(definition, { lineWidth: 0, blockQuote: 'literal' })); } finally { await handle.close(); }
   return file;
 }

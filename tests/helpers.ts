@@ -15,23 +15,30 @@ export async function fixture(t: TestContext) {
   return { root, source, home, target };
 }
 
-export async function writeTool(source: string, kind: Kind, name: string, fields: DataMap = {}) {
+export async function writeEntity(source: string, kind: Kind, name: string, fields: DataMap = {}) {
   const directory = path.join(source, kindFolder(kind), name);
   await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, 'tool.yaml'), stringify({
-    schemaVersion: 1, kind, name, description: `${name} description`, version: '1.0.0',
-    ...(!['mcp', 'plugin'].includes(kind) ? { body: `Follow ${name} instructions.` } : {}), ...fields,
+  const defaults: Record<Kind, DataMap> = {
+    skill: { instructions: `Follow ${name} instructions.`, inputSchema: { type: 'object' }, keywords: [] },
+    rule: { instructions: `Follow ${name} instructions.`, activation: { mode: 'always' } },
+    agent: { instructions: `Follow ${name} instructions.`, capabilities: [] },
+    command: { prompt: `Follow ${name} instructions.` },
+    mcp: { transport: { type: 'stdio', command: 'fixture-mcp' } },
+    plugin: { components: ['skill:inspect'] },
+  };
+  await writeFile(path.join(directory, `${kind.toUpperCase()}.yaml`), stringify({
+    schemaVersion: 1, kind, name, description: `${name} description`, version: '1.0.0', ...defaults[kind], ...fields,
   }));
   return directory;
 }
 
 export async function completeCollection(source: string) {
-  const skill = await writeTool(source, 'skill', 'inspect', { body: 'Read [reference](references/details.md).' });
+  const skill = await writeEntity(source, 'skill', 'inspect', { instructions: 'Read [reference](references/details.md).' });
   await mkdir(path.join(skill, 'references'));
   await writeFile(path.join(skill, 'references/details.md'), 'Inspect the implementation.\n');
-  await writeTool(source, 'rule', 'quality', { body: 'Verify observable behavior.' });
-  await writeTool(source, 'agent', 'reviewer', { dependencies: ['skill:inspect', 'rule:quality', 'mcp:search'] });
-  await writeTool(source, 'command', 'review', { body: 'Review $ARGUMENTS.', dependencies: ['agent:reviewer'] });
-  await writeTool(source, 'mcp', 'search', { config: { command: 'search-mcp', args: [], env: { TOKEN: '${TOKEN}' } } });
-  await writeTool(source, 'plugin', 'review-kit', { dependencies: ['command:review'] });
+  await writeEntity(source, 'rule', 'quality', { instructions: 'Verify observable behavior.' });
+  await writeEntity(source, 'agent', 'reviewer', { dependencies: ['skill:inspect', 'rule:quality', 'mcp:search'] });
+  await writeEntity(source, 'command', 'review', { prompt: 'Review $ARGUMENTS.', dependencies: ['agent:reviewer'] });
+  await writeEntity(source, 'mcp', 'search', { transport: { type: 'stdio', command: 'search-mcp', args: [], env: { TOKEN: '${TOKEN}' } } });
+  await writeEntity(source, 'plugin', 'review-kit', { components: ['command:review'] });
 }

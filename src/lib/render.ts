@@ -1,17 +1,26 @@
 import path from 'node:path';
 import { stringify as yaml } from 'yaml';
 import { stringify as toml } from 'smol-toml';
-import { type Data, type DataMap, type Harness, type Projection, type Selection, type Tool } from '../types.js';
+import { type Data, type DataMap, type Harness, type Projection, type Selection, type EntityPackage } from '../types.js';
 import { dataMap, mcpConfig, relativePath } from './validation.js';
 import { mapMarkdownLinks } from './references.js';
+import { instructionsFor, type MCPDefinition } from '../definitions/index.js';
 
 const expand = (template: string, name: string): string => relativePath(template.replaceAll('{name}', name));
 
-function field(tool: Tool, reference: string, body: string): Data | undefined {
-  if (reference === 'body') return body;
-  if (reference === 'name') return tool.name;
-  if (reference === 'description') return tool.description;
-  return tool.metadata[reference.slice('metadata.'.length)];
+function field(entity: EntityPackage, reference: string, body: string): Data | undefined {
+  const definition = entity.definition;
+  switch (reference) {
+    case 'body': return body;
+    case 'name': return definition.name;
+    case 'description': return definition.description;
+    case 'model': return 'model' in definition ? definition.model : undefined;
+    case 'argumentHint': return 'argumentHint' in definition ? definition.argumentHint : undefined;
+    case 'agent': return definition.kind === 'command' ? definition.agent : undefined;
+    case 'skills': return entity.dependencies.filter(id => id.startsWith('skill:')).map(id => id.slice(6));
+    case 'paths': return definition.kind === 'rule' && definition.activation.mode === 'paths' ? definition.activation.paths : undefined;
+    default: throw new Error(`Unsupported definition field mapping: ${reference}`);
+  }
 }
 
 function env(value: string): string {
@@ -19,13 +28,13 @@ function env(value: string): string {
   return value.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, '{env:$1}');
 }
 
-function renderMcp(tool: Tool, harness: Harness, resolve: (value: string) => string, notes: string[]): DataMap {
-  const config = mcpConfig(tool.metadata.config, tool.id);
+function renderMcp(definition: MCPDefinition, id: string, harness: Harness, resolve: (value: string) => string, notes: string[]): DataMap {
+  const config = mcpConfig(definition.transport, id);
   const local = typeof config.command === 'string';
   const dialect = harness.mcp.dialect;
-  if (config.type === 'sse' && dialect !== 'standard') throw new Error(`${tool.id}: ${harness.name} cannot represent SSE transport`);
+  if (config.type === 'sse' && dialect !== 'standard') throw new Error(`${id}: ${harness.name} cannot represent SSE transport`);
   const strings = (value: Data | undefined): Record<string, string> => Object.fromEntries(
-    Object.entries(dataMap(value ?? {}, tool.id)).map(([key, entry]) => [key, resolve(String(entry))]),
+    Object.entries(dataMap(value ?? {}, id)).map(([key, entry]) => [key, resolve(String(entry))]),
   );
   const args = (config.args as string[] | undefined)?.map(resolve) ?? [];
   const environment = strings(config.env);
@@ -45,7 +54,7 @@ function renderMcp(tool: Tool, harness: Harness, resolve: (value: string) => str
     const forwarded: string[] = [];
     for (const [key, value] of Object.entries(environment)) {
       if (value === `\${${key}}`) forwarded.push(key);
-      else if (/\$\{/.test(value)) throw new Error(`${tool.id}: Codex cannot alias/interpolate env ${key}; use \${${key}} or a literal`);
+      else if (/\$\{/.test(value)) throw new Error(`${id}: Codex cannot alias/interpolate env ${key}; use \${${key}} or a literal`);
       else literals[key] = value;
     }
     const literalHeaders: DataMap = {};
@@ -53,10 +62,10 @@ function renderMcp(tool: Tool, harness: Harness, resolve: (value: string) => str
     for (const [key, value] of Object.entries(headers)) {
       const match = /^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$/.exec(value);
       if (match) envHeaders[key] = match[1];
-      else if (/\$\{/.test(value)) throw new Error(`${tool.id}: Codex cannot interpolate header ${key}`);
+      else if (/\$\{/.test(value)) throw new Error(`${id}: Codex cannot interpolate header ${key}`);
       else literalHeaders[key] = value;
     }
-    if (args.some(arg => /\$\{/.test(arg))) notes.push(`${tool.id}: Codex passes placeholders in arguments literally; supply literal arguments or a server that reads its environment.`);
+    if (args.some(arg => /\$\{/.test(arg))) notes.push(`${id}: Codex passes placeholders in arguments literally; supply literal arguments or a server that reads its environment.`);
     return local ? {
       command: resolve(String(config.command)), ...(args.length ? { args } : {}),
       ...(Object.keys(literals).length ? { env: literals } : {}), ...(forwarded.length ? { env_vars: forwarded } : {}),
@@ -70,26 +79,40 @@ function renderMcp(tool: Tool, harness: Harness, resolve: (value: string) => str
     { type: config.type === 'sse' ? 'sse' : 'http', url: resolve(String(config.url)), ...(config.headers ? { headers } : {}) };
 }
 
+function entryTarget(entity: EntityPackage, harness: Harness): string {
+  if (entity.definition.kind === 'mcp') return harness.mcp.path;
+  if (entity.definition.kind === 'plugin') return `${expand(harness.plugin.resourcePath, entity.definition.name)}/PLUGIN.yaml`;
+  const transform = harness.transforms[entity.definition.kind];
+  const template = entity.definition.kind === 'rule' && entity.definition.activation.mode === 'on-demand' ? transform.onDemandPath : transform.path;
+  if (!template) throw new Error(`${harness.name}: profile cannot represent on-demand rules`);
+  return expand(template, entity.definition.name);
+}
+
+function resourceTarget(entity: EntityPackage, harness: Harness): string | undefined {
+  const kind = entity.definition.kind;
+  const template = kind === 'mcp' ? harness.mcp.resourcePath : kind === 'plugin' ? harness.plugin.resourcePath : harness.transforms[kind].resourcePath;
+  return template ? expand(template, entity.definition.name) : undefined;
+}
+
 /** Pure transformation: all bytes come from an immutable, validated collection snapshot. */
 export function render(selection: Selection, harness: Harness, destination: string): Projection {
   const projection: Projection = { files: [], configs: [], notes: [] };
   const paths = new Map<string, string>();
   const entrypoints = new Map<string, string>();
-  for (const tool of selection.items) {
-    if (tool.kind === 'mcp' || tool.kind === 'plugin') continue;
-    const transform = harness.transforms[tool.kind];
-    const target = expand(transform.path, tool.name);
-    entrypoints.set(tool.id, target);
-    paths.set(tool.entryPath, target);
-    if (transform.resourcePath) paths.set(tool.resourceBase, expand(transform.resourcePath, tool.name));
-    for (const resource of tool.resources) {
-      if (!transform.resourcePath) throw new Error(`${tool.id}: profile lacks resourcePath`);
-      const sourcePath = `${tool.resourceBase}/${resource.path}`;
-      const outputPath = `${expand(transform.resourcePath, tool.name)}/${resource.path}`;
+  for (const entity of selection.items) {
+    const target = entryTarget(entity, harness);
+    if (!['mcp', 'plugin'].includes(entity.definition.kind)) entrypoints.set(entity.id, target);
+    paths.set(entity.entryPath, target);
+    const resourceRoot = resourceTarget(entity, harness);
+    if (resourceRoot) paths.set(entity.resourceBase, resourceRoot);
+    for (const resource of entity.resources) {
+      if (!resourceRoot) throw new Error(`${entity.id}: profile lacks resourcePath`);
+      const sourcePath = `${entity.resourceBase}/${resource.path}`;
+      const outputPath = `${resourceRoot}/${resource.path}`;
       paths.set(sourcePath, outputPath);
       let sourceDirectory = path.posix.dirname(sourcePath);
       let outputDirectory = path.posix.dirname(outputPath);
-      while (sourceDirectory.startsWith(`${tool.resourceBase}/`)) {
+      while (sourceDirectory.startsWith(`${entity.resourceBase}/`)) {
         paths.set(sourceDirectory, outputDirectory);
         sourceDirectory = path.posix.dirname(sourceDirectory);
         outputDirectory = path.posix.dirname(outputDirectory);
@@ -111,68 +134,60 @@ export function render(selection: Selection, harness: Harness, destination: stri
     occupied.add(target);
     projection.files.push({ path: target, bytes, executable });
   };
-  for (const tool of [...selection.items].sort((a, b) => a.id.localeCompare(b.id))) {
-    if (tool.kind === 'plugin') {
-      projection.notes.push(`${tool.id}: installed as a portable dependency bundle; native plugin hooks and runtime code are not executed.`);
+  for (const entity of [...selection.items].sort((a, b) => a.id.localeCompare(b.id))) {
+    const resourceRoot = resourceTarget(entity, harness);
+    const rewrite = (body: string, sourceFile: string, targetFile: string): string => mapMarkdownLinks(body, reference => {
+      if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(reference)) return reference;
+      const suffix = /[?#].*$/.exec(reference)?.[0] ?? '';
+      const clean = decodeURIComponent(reference.slice(0, reference.length - suffix.length));
+      const logical = path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile), clean));
+      const mapped = paths.get(logical);
+      if (!mapped) throw new Error(`${entity.id}: unresolved resource link ${reference}`);
+      return `${path.posix.relative(path.posix.dirname(targetFile), mapped)}${suffix}`;
+    });
+    for (const resource of entity.resources) {
+      if (!resourceRoot) throw new Error(`${entity.id}: missing resource path`);
+      const target = `${resourceRoot}/${resource.path}`;
+      addFile(target, resource.path.endsWith('.md') ? Buffer.from(rewrite(resource.bytes.toString('utf8'), `${entity.resourceBase}/${resource.path}`, target)) : resource.bytes, resource.executable);
+    }
+    if (entity.definition.kind === 'plugin') {
+      projection.notes.push(`${entity.id}: installed as a portable dependency bundle; native plugin hooks and runtime code are not executed.`);
+      addFile(entryTarget(entity, harness), Buffer.from(yaml(entity.definition, { lineWidth: 0 })));
       continue;
     }
-    if (tool.kind === 'mcp') {
-      servers[tool.name] = renderMcp(tool, harness, resolveHome, projection.notes);
+    if (entity.definition.kind === 'mcp') {
+      servers[entity.definition.name] = renderMcp(entity.definition, entity.id, harness, resolveHome, projection.notes);
       continue;
     }
-    const transform = harness.transforms[tool.kind];
-    const target = expand(transform.path, tool.name);
-    const resourceRoot = transform.resourcePath ? expand(transform.resourcePath, tool.name) : undefined;
-    const sourceBase = tool.resourceBase;
-    const sourceEntry = tool.entryPath;
-    const rewrite = (body: string, sourceFile: string, targetFile: string): string => {
-      const link = (reference: string): string => {
-        if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(reference)) return reference;
-        const suffix = /[?#].*$/.exec(reference)?.[0] ?? '';
-        const clean = decodeURIComponent(reference.slice(0, reference.length - suffix.length));
-        const logical = path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile), clean));
-        const mapped = paths.get(logical);
-        if (!mapped) throw new Error(`${tool.id}: unresolved resource link ${reference}`);
-        return `${path.posix.relative(path.posix.dirname(targetFile), mapped)}${suffix}`;
-      };
-      return mapMarkdownLinks(body, link);
-    };
-    let body = rewrite(tool.body.trim(), sourceEntry, target);
-    const related = tool.dependencies.filter(id => entrypoints.has(id)).map(id => {
+    const transform = harness.transforms[entity.definition.kind];
+    const target = entryTarget(entity, harness);
+    const sourceEntry = entity.entryPath;
+    let body = rewrite(instructionsFor(entity.definition).trim(), sourceEntry, target);
+    const related = entity.dependencies.filter(id => entrypoints.has(id)).map(id => {
       const dependency = entrypoints.get(id)!;
       return `- ${id}: [instructions](<${path.posix.relative(path.posix.dirname(target), dependency)}>)`;
     });
     if (related.length) body += `\n\nRequired instructions:\n${related.join('\n')}`;
-    if (Array.isArray(tool.metadata.rules)) for (const rule of tool.metadata.rules) {
-      if (typeof rule === 'string' && /\s/.test(rule)) body += `\n\n${rule}`;
-      else if (rule && typeof rule === 'object' && !Array.isArray(rule) && typeof rule.inline === 'string') body += `\n\n${rule.inline}`;
+    if (entity.definition.kind === 'agent' && entity.definition.capabilities.length) {
+      body += `\n\nRequired capabilities: ${entity.definition.capabilities.join(', ')}.`;
+      projection.notes.push(`${entity.id}: capability names remain in instructions; no native permission policy is inferred.`);
     }
-    if (Array.isArray(tool.metadata.tools) && tool.metadata.tools.length) {
-      body += `\n\nRequired tool capabilities: ${tool.metadata.tools.join(', ')}.`;
-      projection.notes.push(`${tool.id}: tool capability names remain in instructions; no native permission policy is inferred.`);
+    if (entity.definition.kind === 'rule' && entity.definition.activation.mode === 'paths' && harness.name !== 'claude-code') {
+      throw new Error(`${entity.id}: ${harness.name} cannot preserve path-scoped rules`);
     }
-    if (tool.kind === 'rule' && tool.metadata.paths && harness.name !== 'claude-code') {
-      throw new Error(`${tool.id}: ${harness.name} cannot preserve path-scoped rules`);
-    }
-    if (transform.aggregate) {
+    if (transform.aggregate && !(entity.definition.kind === 'rule' && entity.definition.activation.mode === 'on-demand')) {
       const blocks = aggregated.get(target) ?? [];
-      blocks.push(`## ${tool.name}\n\n${body}\n`);
+      blocks.push(`## ${entity.definition.name}\n\n${body}\n`);
       aggregated.set(target, blocks);
     } else {
       const front: DataMap = { ...transform.defaults };
       for (const [key, reference] of Object.entries(transform.fields)) {
-        const value = field(tool, reference, body);
+        const value = field(entity, reference, body);
         if (value !== undefined) front[key] = value;
       }
       const content = transform.encoding === 'toml' ? toml(front) : transform.encoding === 'markdown' ?
         `${Object.keys(front).length ? `---\n${yaml(front, { lineWidth: 0 })}---\n` : ''}${body}\n` : `${body}\n`;
       addFile(target, Buffer.from(content));
-    }
-    for (const resource of tool.resources) {
-      if (!resourceRoot) throw new Error(`${tool.id}: missing resource path`);
-      const resourceTarget = `${resourceRoot}/${resource.path}`;
-      const bytes = resource.path.endsWith('.md') ? Buffer.from(rewrite(resource.bytes.toString('utf8'), `${sourceBase}/${resource.path}`, resourceTarget)) : resource.bytes;
-      addFile(resourceTarget, bytes, resource.executable);
     }
   }
   for (const [target, blocks] of aggregated) addFile(target, Buffer.from(blocks.join('\n')));

@@ -16,7 +16,7 @@ You receive:
 
 ## Process
 
-Read and follow [instructions](task-process.md) before this phase.
+Read and follow [instructions](<task-process.md>) before this phase.
 
 ## Key Principles
 

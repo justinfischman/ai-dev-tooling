@@ -18,6 +18,8 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   const packed = (JSON.parse(stdout) as { filename: string; files: { path: string }[] }[])[0];
   const files = new Set(packed.files.map(file => file.path));
   assert.ok(files.has('dist/src/README.md'));
+  for (const kind of ['skill', 'rule', 'mcp', 'plugin', 'command', 'agent']) assert.ok(files.has(`dist/src/contracts/${kind}.yaml`));
+  assert.ok(files.has('dist/src/contracts/common.yaml'));
   for (const harness of ['codex', 'claude-code', 'opencode']) assert.ok(files.has(`dist/src/harnesses/${harness}.yaml`));
   for (const obsolete of ['client-adapters', 'client-connections', 'claude-code', 'links', 'plan', 'transaction', 'state', 'selectors', 'formats', 'dependencies']) {
     assert.ok(!files.has(`dist/src/lib/${obsolete}.js`), `${obsolete} must not ship`);
@@ -41,6 +43,8 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   const executable = path.join(prefix, 'node_modules/.bin/ai-dev-tooling');
   const validation = await run(executable, ['validate', '--bundled'], { cwd });
   assert.equal(JSON.parse(validation.stdout).valid, true);
+  const description = await run(executable, ['describe', 'skill'], { cwd });
+  assert.equal(JSON.parse(description.stdout).layout.entrypoint, 'SKILL.yaml');
   await run(executable, ['install', f.source, 'plugin:review-kit', '--harness', 'codex', '--home', f.home], { cwd });
   await run(executable, ['connect', '--home', f.home, '--target', f.target], { cwd });
   assert.match(await readFile(path.join(f.target, '.codex/agents/reviewer.toml'), 'utf8'), /Required instructions/);

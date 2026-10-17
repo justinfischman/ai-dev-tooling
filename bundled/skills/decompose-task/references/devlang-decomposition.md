@@ -34,4 +34,4 @@ A file doing three unrelated things must be split into three files.
 
 ## OUTPUT
 
-Use [DEVLANG execution-step report](../templates/devlang-execution-steps.md) to report actual findings or completed work.
+Use [DEVLANG execution-step report](<../templates/devlang-execution-steps.md>) to report actual findings or completed work.

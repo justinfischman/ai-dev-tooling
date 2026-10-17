@@ -1,0 +1,12 @@
+schemaVersion: 1
+kind: mcp
+name: filesystem
+description: MCP server filesystem
+version: 1.0.0
+transport:
+  command: npx
+  args:
+    - -y
+    - "@modelcontextprotocol/server-filesystem"
+    - ${FILESYSTEM_ROOT}
+  type: stdio

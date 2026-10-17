@@ -1,0 +1,11 @@
+schemaVersion: 1
+kind: mcp
+name: bash
+description: MCP server bash
+version: 1.0.0
+transport:
+  command: npx
+  args:
+    - -y
+    - bash-mcp
+  type: stdio

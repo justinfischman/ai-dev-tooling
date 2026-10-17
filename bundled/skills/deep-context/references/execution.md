@@ -2,7 +2,7 @@
 
 Gather bounded source evidence and synthesize it into an implementation context map. Independent read-only evidence operations may run concurrently when supported.
 
-Before concurrent evidence operations, read and follow [parallel dispatch rules](task-parallel-dispatch.md).
+Before concurrent evidence operations, read and follow [parallel dispatch rules](<task-parallel-dispatch.md>).
 
 
 ## When Invoked
@@ -18,15 +18,15 @@ You receive:
 
 Read and follow each linked section before its phase or operation; use workflow phases in their listed order. Load only the active phase or selected operation.
 
-- [Phase 1: Structure and Metadata](task-phase-1-structure-and-metadata.md)
-- [Phase 2: Dependency Tracing](task-phase-2-dependency-tracing.md)
-- [Phase 3: Pattern Discovery](task-phase-3-pattern-discovery.md)
-- [Phase 4: Change Localization](task-phase-4-change-localization.md)
-- [Phase 5: Recursive Drill-Down (when needed)](task-phase-5-recursive-drill-down-when-needed.md)
+- [Phase 1: Structure and Metadata](<task-phase-1-structure-and-metadata.md>)
+- [Phase 2: Dependency Tracing](<task-phase-2-dependency-tracing.md>)
+- [Phase 3: Pattern Discovery](<task-phase-3-pattern-discovery.md>)
+- [Phase 4: Change Localization](<task-phase-4-change-localization.md>)
+- [Phase 5: Recursive Drill-Down (when needed)](<task-phase-5-recursive-drill-down-when-needed.md>)
 
 ## Output Format
 
-Use [the role output contract](../templates/role-output.md) to report actual findings or completed work.
+Use [the role output contract](<../templates/role-output.md>) to report actual findings or completed work.
 
 ## Key Principles
 

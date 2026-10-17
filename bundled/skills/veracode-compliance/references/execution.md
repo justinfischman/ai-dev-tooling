@@ -12,8 +12,8 @@
 
 ## Detection Categories
 
-Consult [Detection Categories](detection-categories.md) when executing this part of the role.
+Consult [Detection Categories](<detection-categories.md>) when executing this part of the role.
 
 ## Report Format
 
-Use [the role output contract](../templates/role-output.md) to report actual findings or completed work.
+Use [the role output contract](<../templates/role-output.md>) to report actual findings or completed work.

@@ -33,4 +33,4 @@ Any symbol that appears in 3+ consumer files is load-bearing — flag it explici
 
 ## Output
 
-Use [the role output contract](../templates/role-output.md) to report actual findings or completed work.
+Use [the role output contract](<../templates/role-output.md>) to report actual findings or completed work.

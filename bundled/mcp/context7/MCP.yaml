@@ -1,0 +1,15 @@
+schemaVersion: 1
+kind: mcp
+name: context7
+description: Context7 documentation and API search MCP server
+version: 1.0.0
+transport:
+  command: npx
+  args:
+    - -y
+    - "@upstash/context7-mcp@latest"
+  type: stdio
+annotations:
+  scope:
+    - global
+    - docs

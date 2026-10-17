@@ -1,0 +1,16 @@
+schemaVersion: 1
+kind: mcp
+name: linear
+description: Linear issue tracking MCP server
+version: 1.0.0
+transport:
+  command: npx
+  args:
+    - -y
+    - mcp-remote
+    - https://mcp.linear.app/mcp
+  type: stdio
+annotations:
+  scope:
+    - global
+    - project-management

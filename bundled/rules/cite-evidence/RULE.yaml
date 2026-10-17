@@ -1,0 +1,12 @@
+schemaVersion: 1
+kind: rule
+name: cite-evidence
+description: Support technical claims with inspectable source evidence.
+version: 1.0.0
+activation:
+  mode: always
+keywords:
+  - evidence
+  - accuracy
+instructions: |
+  Cite an inspected file or authoritative document for material technical claims. Label inferences and do not invent execution results.

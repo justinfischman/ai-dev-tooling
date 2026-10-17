@@ -2,25 +2,27 @@ import path from 'node:path';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 import { stringify as yaml } from 'yaml';
-import { isRecord, type Collection, type DataMap, type Harness, type ItemId, type SourceSpec, type Tool } from '../types.js';
-import { dataMap, digest, itemId, relativePath, slug, yamlMap } from './validation.js';
+import { isRecord, type Collection, type DataMap, type Harness, type EntityId, type SourceSpec, type EntityPackage } from '../types.js';
+import { dataMap, digest, entityId, relativePath, slug, yamlMap } from './validation.js';
 import { loadHarness } from './harness.js';
 import { expandSelectors, select } from './selection.js';
 import { render } from './render.js';
 import { change, commit, fileDigest, optionalFile, type Change } from './storage.js';
 import { normalizeSource, withSource } from './source.js';
+import { KINDS, type Kind } from '../types.js';
+import { packageDefinition, parseDefinition } from './contracts.js';
 
-export interface InstalledTool { tool: Tool; source: SourceSpec; revision?: string }
+export interface InstalledEntity { entity: EntityPackage; source: SourceSpec; revision?: string }
 interface FileOwnership { kind: 'file' | 'block'; path: string; digest: string; content?: string }
 interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap }
 type Ownership = FileOwnership | ConfigOwnership;
 export interface Installation {
-  schemaVersion: 1;
+  schemaVersion: 2;
   mode: 'artifact' | 'connected';
   harness: string;
   profileDigest: string;
-  roots: ItemId[];
-  items: Map<ItemId, InstalledTool>;
+  roots: EntityId[];
+  items: Map<EntityId, InstalledEntity>;
   outputs: Ownership[];
 }
 export interface Plan {
@@ -39,8 +41,8 @@ const sameSource = (left: SourceSpec, right: SourceSpec): boolean => left.locati
 function serialize(state: Installation): string {
   return yaml({
     ...state,
-    items: [...state.items.values()].sort((a, b) => a.tool.id.localeCompare(b.tool.id)).map(entry => ({
-      ...entry, tool: { ...entry.tool, resources: entry.tool.resources.map(resource => ({ ...resource, bytes: resource.bytes.toString('base64') })) },
+    items: [...state.items.values()].sort((a, b) => a.entity.id.localeCompare(b.entity.id)).map(entry => ({
+      ...entry, entity: { ...entry.entity, resources: entry.entity.resources.map(resource => ({ ...resource, bytes: resource.bytes.toString('base64') })) },
     })),
   }, { lineWidth: 0 });
 }
@@ -50,19 +52,18 @@ export async function readInstallation(root: string): Promise<Installation | nul
   const bytes = await optionalFile(root, statePath);
   if (!bytes) return null;
   const raw = yamlMap(bytes.bytes.toString('utf8'), statePath);
-  if (raw.schemaVersion !== 1 || !['artifact', 'connected'].includes(String(raw.mode)) ||
+  if (raw.schemaVersion !== 2 || !['artifact', 'connected'].includes(String(raw.mode)) ||
       !Array.isArray(raw.roots) || !Array.isArray(raw.items) || !Array.isArray(raw.outputs) ||
       typeof raw.profileDigest !== 'string') throw new Error('Unsupported installer state');
   const harness = slug(raw.harness, 'state harness');
-  const items = new Map<ItemId, InstalledTool>();
+  const items = new Map<EntityId, InstalledEntity>();
   for (const entry of raw.items) {
-    if (!isRecord(entry) || !isRecord(entry.tool) || !isRecord(entry.source)) throw new Error('Malformed installed object');
-    const object = entry.tool;
-    const id = itemId(object.id);
-    if (id !== `${object.kind}:${object.name}` || typeof object.description !== 'string' || typeof object.version !== 'string' ||
-        typeof object.body !== 'string' || typeof object.digest !== 'string' || !/^[a-f0-9]{64}$/.test(object.digest) ||
-        !Array.isArray(object.dependencies) || !Array.isArray(object.resources)) throw new Error('Malformed installed object');
-    const metadata = dataMap(object.metadata, id);
+    if (!isRecord(entry) || !isRecord(entry.entity) || !isRecord(entry.source)) throw new Error('Malformed installed object');
+    const object = entry.entity;
+    const id = entityId(object.id);
+    if (!isRecord(object.definition) || !KINDS.includes(object.definition.kind as Kind) || !Array.isArray(object.resources)) throw new Error('Malformed installed definition');
+    const definition = await parseDefinition(object.definition, object.definition.kind as Kind);
+    if (id !== `${definition.kind}:${definition.name}`) throw new Error('Malformed installed definition identity');
     const entryPath = relativePath(object.entryPath);
     const resourceBase = relativePath(object.resourceBase);
     const resources = object.resources.map(resource => {
@@ -75,10 +76,11 @@ export async function readInstallation(root: string): Promise<Installation | nul
     const source = normalizeSource(entry.source as unknown as SourceSpec);
     if (entry.revision !== undefined && (typeof entry.revision !== 'string' || !/^[a-f0-9]{40,64}$/.test(entry.revision))) throw new Error('Malformed Git revision');
     if (items.has(id)) throw new Error('Duplicate installed object');
-    items.set(id, { tool: { ...object, id, metadata, entryPath, resourceBase, resources, dependencies: object.dependencies.map(itemId) } as Tool,
-      source, ...(typeof entry.revision === 'string' ? { revision: entry.revision } : {}) });
+    const entity = packageDefinition(definition, resources, entryPath, resourceBase);
+    if (entity.digest !== object.digest || JSON.stringify(entity.dependencies) !== JSON.stringify(object.dependencies)) throw new Error('Installed definition snapshot was modified');
+    items.set(id, { entity, source, ...(typeof entry.revision === 'string' ? { revision: entry.revision } : {}) });
   }
-  const roots = raw.roots.map(itemId);
+  const roots = raw.roots.map(entityId);
   const outputs: Ownership[] = [];
   const paths = new Set<string>();
   for (const output of raw.outputs) {
@@ -96,7 +98,7 @@ export async function readInstallation(root: string): Promise<Installation | nul
         ...(typeof output.content === 'string' ? { content: output.content } : {}) });
     }
   }
-  const result: Installation = { schemaVersion: 1, mode: raw.mode as Installation['mode'], harness, profileDigest: raw.profileDigest, roots, items, outputs };
+  const result: Installation = { schemaVersion: 2, mode: raw.mode as Installation['mode'], harness, profileDigest: raw.profileDigest, roots, items, outputs };
   selectionFor(result);
   stateSnapshots.set(result, { bytes: bytes.bytes.toString('base64'), mode: bytes.mode });
   return result;
@@ -107,7 +109,7 @@ function selectionFor(state: Installation) {
     if (state.items.size) throw new Error('Installer state has unreferenced objects');
     return { roots: [], items: [] };
   }
-  const selected = select({ source: { location: 'snapshot' }, items: new Map([...state.items].map(([id, entry]) => [id, entry.tool])) }, state.roots);
+  const selected = select({ source: { location: 'snapshot' }, items: new Map([...state.items].map(([id, entry]) => [id, entry.entity])) }, state.roots);
   if (selected.items.length !== state.items.size) throw new Error('Installer state has unreferenced objects');
   return selected;
 }
@@ -225,30 +227,30 @@ export async function planInstall(collection: Collection, selectors: readonly st
   if (previous && previous.harness !== harness.name) throw new Error(`Directory is managed for ${previous.harness}; use a separate directory`);
   const selected = select(collection, selectors, options.all);
   const items = new Map(previous?.items ?? []);
-  for (const tool of selected.items) {
-    const installed = items.get(tool.id);
+  for (const entity of selected.items) {
+    const installed = items.get(entity.id);
     if (installed) {
-      if (!sameSource(installed.source, collection.source) && !options.replace) throw new Error(`${tool.id}: different source; use --replace`);
-      if (installed.tool.digest !== tool.digest && !options.update && !options.replace) throw new Error(`${tool.id}: source changed; use update or --update`);
+      if (!sameSource(installed.source, collection.source) && !options.replace) throw new Error(`${entity.id}: different source; use --replace`);
+      if (installed.entity.digest !== entity.digest && !options.update && !options.replace) throw new Error(`${entity.id}: source changed; use update or --update`);
     }
-    items.set(tool.id, { tool, source: collection.source, ...(collection.revision ? { revision: collection.revision } : {}) });
+    items.set(entity.id, { entity, source: collection.source, ...(collection.revision ? { revision: collection.revision } : {}) });
   }
   const roots = [...new Set([...(previous?.roots ?? []), ...selected.roots])].sort();
-  const reachable = select({ ...collection, items: new Map([...items].map(([id, entry]) => [id, entry.tool])) }, roots);
-  const kept = new Map(reachable.items.map(tool => [tool.id, items.get(tool.id)!]));
-  const next: Installation = { schemaVersion: 1, mode: 'artifact', harness: harness.name, profileDigest: harness.digest, roots, items: kept, outputs: [] };
+  const reachable = select({ ...collection, items: new Map([...items].map(([id, entry]) => [id, entry.entity])) }, roots);
+  const kept = new Map(reachable.items.map(entity => [entity.id, items.get(entity.id)!]));
+  const next: Installation = { schemaVersion: 2, mode: 'artifact', harness: harness.name, profileDigest: harness.digest, roots, items: kept, outputs: [] };
   return planSnapshot(options.root, next, previous, harness);
 }
 
 export async function planRemove(root: string, selectors: readonly string[], all = false): Promise<Plan> {
   const previous = await readInstallation(root);
   if (!previous) throw new Error('No managed installation');
-  const catalog: Collection = { source: { location: 'snapshot' }, items: new Map([...previous.items].map(([id, entry]) => [id, entry.tool])) };
+  const catalog: Collection = { source: { location: 'snapshot' }, items: new Map([...previous.items].map(([id, entry]) => [id, entry.entity])) };
   const removed = all && !selectors.length ? previous.roots : expandSelectors(selectors, previous.roots, all);
   for (const id of removed) if (!previous.roots.includes(id)) throw new Error(`${id}: dependency is not an explicit installed selection`);
   const roots = previous.roots.filter(id => !removed.includes(id));
   const reachable = roots.length ? select(catalog, roots).items : [];
-  const items = new Map(reachable.map(tool => [tool.id, previous.items.get(tool.id)!]));
+  const items = new Map(reachable.map(entity => [entity.id, previous.items.get(entity.id)!]));
   return planSnapshot(root, { ...previous, roots, items }, previous, await loadHarness(previous.harness));
 }
 
@@ -270,20 +272,20 @@ export async function planUpdate(root: string): Promise<Plan> {
   const previous = await readInstallation(root);
   if (!previous) throw new Error('No managed installation');
   const items = new Map(previous.items);
-  const groups: { source: SourceSpec; roots: ItemId[] }[] = [];
+  const groups: { source: SourceSpec; roots: EntityId[] }[] = [];
   for (const id of previous.roots) {
     const source = previous.items.get(id)!.source;
     let group = groups.find(group => sameSource(group.source, source));
     if (!group) { group = { source, roots: [] }; groups.push(group); }
     group.roots.push(id);
   }
-  const updated = new Map<ItemId, InstalledTool>();
+  const updated = new Map<EntityId, InstalledEntity>();
   for (const group of groups) await withSource(group.source, async collection => {
-    for (const tool of select(collection, group.roots).items) {
-      const existing = updated.get(tool.id) ?? items.get(tool.id);
-      if (existing && !sameSource(existing.source, collection.source) && existing.tool.digest !== tool.digest) throw new Error(`Conflicting shared object across sources: ${tool.id}`);
-      const entry: InstalledTool = { tool, source: collection.source, ...(collection.revision ? { revision: collection.revision } : {}) };
-      updated.set(tool.id, entry);
+    for (const entity of select(collection, group.roots).items) {
+      const existing = updated.get(entity.id) ?? items.get(entity.id);
+      if (existing && !sameSource(existing.source, collection.source) && existing.entity.digest !== entity.digest) throw new Error(`Conflicting shared object across sources: ${entity.id}`);
+      const entry: InstalledEntity = { entity, source: collection.source, ...(collection.revision ? { revision: collection.revision } : {}) };
+      updated.set(entity.id, entry);
     }
   });
   return planSnapshot(root, { ...previous, items: updated }, previous, await loadHarness(previous.harness));
@@ -308,20 +310,20 @@ export async function installationStatus(root: string) {
   const profile = await loadHarness(installation.harness);
   return { root: path.resolve(root), installed: true, mode: installation.mode, harness: installation.harness,
     profileChanged: profile.digest !== installation.profileDigest, selections: installation.roots,
-    items: [...installation.items.values()].map(({ tool, source, revision }) => ({ id: tool.id, version: tool.version, digest: tool.digest, source, revision })), drift };
+    items: [...installation.items.values()].map(({ entity, source, revision }) => ({ id: entity.id, version: entity.definition.version, digest: entity.digest, source, revision })), drift };
 }
 
 export async function checkUpdates(root: string) {
   const installation = await readInstallation(root);
   if (!installation) throw new Error('No managed installation');
-  const updates: { id: ItemId; installed: string; available?: string; removed?: boolean }[] = [];
+  const updates: { id: EntityId; installed: string; available?: string; removed?: boolean }[] = [];
   const groups: SourceSpec[] = [];
   for (const entry of installation.items.values()) if (!groups.some(source => sameSource(source, entry.source))) groups.push(entry.source);
   for (const source of groups) await withSource(source, async collection => {
     for (const [id, installed] of installation.items) if (sameSource(installed.source, source)) {
       const available = collection.items.get(id);
-      if (!available) updates.push({ id, installed: installed.tool.version, removed: true });
-      else if (available.digest !== installed.tool.digest) updates.push({ id, installed: installed.tool.version, available: available.version });
+      if (!available) updates.push({ id, installed: installed.entity.definition.version, removed: true });
+      else if (available.digest !== installed.entity.digest) updates.push({ id, installed: installed.entity.definition.version, available: available.definition.version });
     }
   });
   return { ...await installationStatus(root), updates };

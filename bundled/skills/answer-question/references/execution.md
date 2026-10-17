@@ -15,10 +15,10 @@ Identify independent read/search/analysis work and its expected evidence. Depend
 
 Read and follow each linked section before its phase or operation; use workflow phases in their listed order. Load only the active phase or selected operation.
 
-- [Step 1: Classify the Question](task-step-1-classify-the-question.md)
-- [Step 2: Gather Evidence](task-step-2-initial-dispatch.md)
-- [Step 3: Assess Completeness](task-step-3-assess-completeness.md)
-- [Step 4: Synthesize the Answer](task-step-4-synthesize-the-answer.md)
+- [Step 1: Classify the Question](<task-step-1-classify-the-question.md>)
+- [Step 2: Gather Evidence](<task-step-2-initial-dispatch.md>)
+- [Step 3: Assess Completeness](<task-step-3-assess-completeness.md>)
+- [Step 4: Synthesize the Answer](<task-step-4-synthesize-the-answer.md>)
 
 ## Key Principles
 

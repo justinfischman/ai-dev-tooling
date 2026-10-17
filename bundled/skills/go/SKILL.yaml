@@ -1,0 +1,53 @@
+schemaVersion: 1
+kind: skill
+name: go
+description: Convert a user request into an ordered selection of task procedures.
+version: 1.0.0
+dependencies:
+  - rule:skill-execution
+  - skill:analyze-and-plan
+  - skill:answer-question
+  - skill:code-review
+  - skill:devlang
+  - skill:orchestrate-change
+  - skill:project-advisor-generator
+  - skill:refactor
+  - skill:veracode-compliance
+inputSchema:
+  type: object
+  properties:
+    request:
+      type: string
+      description: Original user request with intent and authorization.
+    context:
+      type: string
+      description: Relevant repository and conversation context.
+  required:
+    - request
+keywords:
+  - routing
+  - intent
+  - workflow
+annotations:
+  metadata:
+    opencode/autoinvoke: false
+instructions: |
+  # Route a task by intent
+
+  ## Input
+
+  Provide the task and target scope with acceptance criteria and constraints.
+
+  ## Procedure
+
+  1. Extract the intended outcome, explicit action authorization, target, and constraints. Distinguish explanation, planning, change, review, refactoring, agent authoring, and DEVLANG conversion.
+  2. Use [the route table](<references/routes.md>) to select the relevant procedures and required operations. Skills supply procedures; actors execute them with their permitted tools.
+  3. Separate multiple intents and order them by dependencies. Complete investigation needed by a change before implementation; preserve all requested outcomes.
+  4. Return the selected skill IDs, complete inputs, scope, required operations and dependency order as neutral work requests. The applying actor can perform authorized work or choose equipped executors; consume returned evidence to report actual outcomes.
+  5. Report fulfilled outcomes and remaining work. Ask for a missing essential input only when it prevents progress.
+
+  ## Output
+
+  A task route and completed outcomes or a concrete blocking input; do not substitute classification for requested execution.
+
+  Apply `skill-execution`: perform permitted steps through the equipped actor, or return neutral work requests for unmet operations. The actor chooses available tools and executors; the skill does not select them. Resolve owned resources relative to this capsule.

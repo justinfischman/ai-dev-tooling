@@ -30,6 +30,12 @@ await mkdir(destination, { recursive: true });
 for (const profile of await readdir(path.join(root, 'src/harnesses'))) {
   if (profile.endsWith('.yaml')) await copyFile(path.join(root, 'src/harnesses', profile), path.join(destination, profile));
 }
+const contracts = path.join(root, 'dist/src/contracts');
+await rm(contracts, { recursive: true, force: true });
+await mkdir(contracts, { recursive: true });
+for (const name of await readdir(path.join(root, 'src/contracts'))) {
+  if (name.endsWith('.yaml')) await copyFile(path.join(root, 'src/contracts', name), path.join(contracts, name));
+}
 // Build every owned TypeScript capsule helper without a second hand-maintained registry.
 for (const source of await walk(path.join(root, 'bundled'))) {
   if (!source.endsWith('.ts') || source.endsWith('.d.ts')) continue;

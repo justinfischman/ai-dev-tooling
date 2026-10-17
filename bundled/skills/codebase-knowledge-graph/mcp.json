@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "codebase-memory-mcp": {
-      "command": "codebase-memory-mcp",
-      "args": [],
-      "description": "Codebase Memory Knowledge Graph MCP server for semantic & structural code analysis"
-    }
-  }
-}

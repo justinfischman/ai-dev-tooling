@@ -17,7 +17,7 @@ Each request has:
 | expected_output | Required artifacts and evidence for the next step. |
 | acceptance_criteria | Observable completion checks, including mandatory validation. |
 
-The [request schema](work-request.schema.json) specifies this reusable shape. Inputs may include prior results: `id`, `status` (`completed`, `partial`, `failed`, `blocked`), `artifacts`, `evidence`, and `blockers`. Evidence must describe actual observations/checks and outcomes; transport success or a worker status alone is insufficient.
+The [request schema](<work-request.schema.json>) specifies this reusable shape. Inputs may include prior results: `id`, `status` (`completed`, `partial`, `failed`, `blocked`), `artifacts`, `evidence`, and `blockers`. Evidence must describe actual observations/checks and outcomes; transport success or a worker status alone is insufficient.
 
 Workflow output contains `status` (`needs_work`, `complete`, `blocked`), `work_requests`, `completed`, and `blockers`. Return only ready requests in the active phase/tier; report dependent pending work separately in blockers or progress context. Emit prerequisite evidence requests first when a supplied plan path has not been read. Preserve stable IDs and consume accepted prior results to avoid repeated work. `complete` requires every acceptance criterion and required check to be supported; otherwise return precise missing work or blockers.
 

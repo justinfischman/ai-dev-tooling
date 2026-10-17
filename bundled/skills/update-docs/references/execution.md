@@ -30,7 +30,7 @@ You will receive:
 
 ## Output
 
-Use [the role output contract](../templates/role-output.md) to report actual findings or completed work.
+Use [the role output contract](<../templates/role-output.md>) to report actual findings or completed work.
 
 ## Protected Configuration Directories
 

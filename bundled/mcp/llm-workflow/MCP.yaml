@@ -1,0 +1,15 @@
+schemaVersion: 1
+kind: mcp
+name: llm-workflow
+description: Durable LLM workflow and named task delegation (requires llm-workflow[mcp] and LLM_WORKFLOW_CONFIG)
+version: 1.0.0
+transport:
+  command: llm-workflow-mcp
+  args:
+    - --config
+    - ${LLM_WORKFLOW_CONFIG}
+  type: stdio
+annotations:
+  scope:
+    - local
+    - delegation

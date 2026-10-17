@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { chmod, lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseToml } from 'smol-toml';
-import { completeCollection, fixture, writeTool } from './helpers.js';
+import { completeCollection, fixture, writeEntity } from './helpers.js';
 import { loadSource } from '../src/lib/source.js';
 import { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planSnapshot, planUpdate, readInstallation } from '../src/lib/installation.js';
 import { loadHarness } from '../src/lib/harness.js';
@@ -82,7 +82,7 @@ test('local drift in managed files, modes, configs and instruction blocks blocks
 
 test('updates detect content changes even with the same version and prune stale dependencies', async t => {
   const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
-  await writeTool(f.source, 'command', 'review', { body: 'New behavior.', dependencies: ['skill:inspect'] });
+  await writeEntity(f.source, 'command', 'review', { prompt: 'New behavior.', dependencies: ['skill:inspect'] });
   const check = await checkUpdates(f.home);
   assert.deepEqual(check.updates, [{ id: 'command:review', installed: '1.0.0', available: '1.0.0' }]);
   const plan = await planUpdate(f.home);
@@ -96,7 +96,7 @@ test('updates detect content changes even with the same version and prune stale 
 test('updates preserve explicitly selected dependencies and require source replacement authorization', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await install(f.source, f.home, 'codex', ['plugin:review-kit', 'agent:reviewer']);
-  await writeTool(f.source, 'plugin', 'review-kit', { dependencies: ['skill:inspect'] });
+  await writeEntity(f.source, 'plugin', 'review-kit', { components: ['skill:inspect'] });
   await applyPlan(await planUpdate(f.home));
   assert.ok((await readInstallation(f.home))?.items.has('agent:reviewer'));
   const other = path.join(f.root, 'other'); await mkdir(other); await completeCollection(other);
@@ -105,11 +105,11 @@ test('updates preserve explicitly selected dependencies and require source repla
 });
 
 test('multiple independent collection sources install and update together', async t => {
-  const f = await fixture(t); await writeTool(f.source, 'skill', 'first');
+  const f = await fixture(t); await writeEntity(f.source, 'skill', 'first');
   await install(f.source, f.home, 'codex', ['skill:first']);
-  const second = path.join(f.root, 'second'); await mkdir(second); await writeTool(second, 'skill', 'second');
+  const second = path.join(f.root, 'second'); await mkdir(second); await writeEntity(second, 'skill', 'second');
   await install(second, f.home, 'codex', ['skill:second']);
-  await writeTool(second, 'skill', 'second', { version: '2.0.0', body: 'New second instructions.' });
+  await writeEntity(second, 'skill', 'second', { version: '2.0.0', instructions: 'New second instructions.' });
   await applyPlan(await planUpdate(f.home));
   const status = await installationStatus(f.home);
   assert.equal(status.items.length, 2);
@@ -117,10 +117,10 @@ test('multiple independent collection sources install and update together', asyn
 });
 
 test('updated artifact connections require --update and resolve paths against their target', async t => {
-  const f = await fixture(t); await writeTool(f.source, 'skill', 'one');
+  const f = await fixture(t); await writeEntity(f.source, 'skill', 'one');
   await install(f.source, f.home, 'codex', ['skill:one']);
   await applyPlan(await planConnect(f.home, f.target));
-  await writeTool(f.source, 'skill', 'one', { version: '2.0.0', body: 'New instructions.' });
+  await writeEntity(f.source, 'skill', 'one', { version: '2.0.0', instructions: 'New instructions.' });
   await applyPlan(await planUpdate(f.home));
   await assert.rejects(planConnect(f.home, f.target), /--update/);
   await applyPlan(await planConnect(f.home, f.target, true));
@@ -204,14 +204,15 @@ test('transaction input validation rejects duplicate paths before writing', asyn
 
 test('resource executable-bit updates work without changing resource bytes', async t => {
   const f = await fixture(t);
-  const skill = await writeTool(f.source, 'skill', 'runner');
-  const script = path.join(skill, 'run.sh'); await writeFile(script, '#!/bin/sh\nexit 0\n', { mode: 0o644 });
+  const skill = await writeEntity(f.source, 'skill', 'runner');
+  await mkdir(path.join(skill, 'scripts'));
+  const script = path.join(skill, 'scripts/run.sh'); await writeFile(script, '#!/bin/sh\nexit 0\n', { mode: 0o644 });
   await install(f.source, f.home, 'codex', ['skill:runner']);
   await chmod(script, 0o755);
   const plan = await planUpdate(f.home);
   assert.ok(plan.changes.some(change => change.path.endsWith('run.sh')));
   await applyPlan(plan);
-  assert.equal((await lstat(path.join(f.home, '.agents/skills/runner/run.sh'))).mode & 0o111, 0o111);
+  assert.equal((await lstat(path.join(f.home, '.agents/skills/runner/scripts/run.sh'))).mode & 0o111, 0o111);
   assert.deepEqual((await installationStatus(f.home)).drift, []);
 });
 
@@ -227,7 +228,7 @@ test('removal wildcards match explicit selections and retain other selections de
 test('a stale state snapshot cannot be used to overwrite a newer installation during planning', async t => {
   const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
   const stale = (await readInstallation(f.home))!;
-  await writeTool(f.source, 'skill', 'additional');
+  await writeEntity(f.source, 'skill', 'additional');
   await install(f.source, f.home, 'codex', ['skill:additional']);
   await assert.rejects(planSnapshot(f.home, stale, stale, await loadHarness('codex')), /state changed during planning/);
   assert.ok((await readInstallation(f.home))?.items.has('skill:additional'));

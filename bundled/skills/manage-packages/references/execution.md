@@ -11,8 +11,8 @@ You will receive:
 
 ## Operations
 
-Read and follow [instructions](task-operations.md) before this phase.
+Read and follow [instructions](<task-operations.md>) before this phase.
 
 ## Output
 
-Use [the role output contract](../templates/role-output.md) to report actual findings or completed work.
+Use [the role output contract](<../templates/role-output.md>) to report actual findings or completed work.

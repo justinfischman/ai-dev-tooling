@@ -1,0 +1,14 @@
+schemaVersion: 1
+kind: command
+name: record-evidence
+description: Record verified observations with source evidence.
+version: 1.0.0
+dependencies:
+  - skill:evidence-notes
+argumentHint: <observations>
+arguments:
+  - name: observations
+    description: Observations to organize into evidence notes.
+    required: true
+prompt: |
+  Apply the evidence-notes skill to $ARGUMENTS. Return verified observations, their sources, and unresolved questions.

@@ -28,7 +28,7 @@ rg -n 'Field\(.*alias.*{key_name}' --type py
 ```
 
 If renaming, update the Pydantic model:
-Read [example 1](../references/examples.md#example-1) for this pattern.
+Read [example 1](<examples.md#example-1>) for this pattern.
 
 ### Step 3: Check API Contracts
 
@@ -45,10 +45,10 @@ rg -n "{key_name}" src/ frontend/
 ### Step 5: Plan Migration Strategy
 
 **For API response keys (breaking change):**
-Read [example 2](../references/examples.md#example-2) for this pattern.
+Read [example 2](<examples.md#example-2>) for this pattern.
 
 **For database attributes:**
-Read [example 3](../references/examples.md#example-3) for this pattern.
+Read [example 3](<examples.md#example-3>) for this pattern.
 
 **For internal-only dicts:**
 Just rename everywhere — no backward compatibility needed.

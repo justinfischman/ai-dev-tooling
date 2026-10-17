@@ -13,7 +13,7 @@ Identify independent read/search/analysis work and its expected evidence. Depend
 
 Read and follow each linked section before its phase or operation; use workflow phases in their listed order. Load only the active phase or selected operation.
 
-- [Process](task-process.md)
+- [Process](<task-process.md>)
 
 ## Key Principles
 

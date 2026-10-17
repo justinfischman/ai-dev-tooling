@@ -2,7 +2,7 @@
 
 Prerequisites: Node.js 20+ and npm.
 
-Resolve all resource paths against this installed skill directory, not the user's project. Read [the server declaration](../mcp.json). The universal installer copies these resources and merges declared MCP configurations into ~/.agents/mcp.json; client registration remains separate. The actor binds required operations through its current tool schemas and permissions; this setup resource describes connection prerequisites, not runtime calls.
+Resolve all resource paths against this installed skill directory, not the user's project. Read [the server declaration](<../../../mcp/playwright/MCP.yaml>). The universal installer copies these resources and merges declared MCP configurations into ~/.agents/mcp.json; client registration remains separate. The actor binds required operations through its current tool schemas and permissions; this setup resource describes connection prerequisites, not runtime calls.
 
 When MCP setup is requested or authorized, use the installed universal CLI. Installing this skill also installs its declared MCP dependency. Select a supported client and review the dry run before connecting:
 

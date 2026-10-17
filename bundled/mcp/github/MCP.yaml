@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: mcp
+name: github
+description: Official GitHub MCP server (requires running Docker and exported GITHUB_TOKEN)
+version: 1.0.0
+transport:
+  command: docker
+  args:
+    - run
+    - -i
+    - --rm
+    - -e
+    - GITHUB_PERSONAL_ACCESS_TOKEN
+    - ghcr.io/github/github-mcp-server
+  env:
+    GITHUB_PERSONAL_ACCESS_TOKEN: ${GITHUB_TOKEN}
+  type: stdio
+annotations:
+  scope:
+    - global
+    - git

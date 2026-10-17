@@ -34,7 +34,7 @@ s3 = boto3.client("s3")
 
 ## Factory Implementation
 
-Adapt the abstract storage and registration blueprint to the actual constructors. Read [storage-factory.md](../templates/storage-factory.md).
+Adapt the abstract storage and registration blueprint to the actual constructors. Read [storage-factory.md](<../templates/storage-factory.md>).
 
 ## Export Discipline
 

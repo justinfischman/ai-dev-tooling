@@ -1,0 +1,12 @@
+schemaVersion: 1
+kind: mcp
+name: workspace
+description: MCP server workspace
+version: 1.0.0
+transport:
+  command: npx
+  args:
+    - -y
+    - "@modelcontextprotocol/server-filesystem"
+    - ${WORKSPACE_ROOT}
+  type: stdio

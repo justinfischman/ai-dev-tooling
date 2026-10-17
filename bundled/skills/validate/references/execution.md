@@ -9,8 +9,8 @@
 
 Read and follow each linked section before its phase or operation; use workflow phases in their listed order. Load only the active phase or selected operation.
 
-- [Process](task-process.md)
-- [On Test Breakage](task-on-test-breakage.md)
+- [Process](<task-process.md>)
+- [On Test Breakage](<task-on-test-breakage.md>)
 
 ## Scope Awareness
 

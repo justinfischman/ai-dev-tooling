@@ -1,0 +1,17 @@
+schemaVersion: 1
+kind: mcp
+name: devlang
+description: MCP server devlang
+version: 1.0.0
+dependencies:
+  - skill:devlang
+transport:
+  command: uv
+  args:
+    - run
+    - --locked
+    - --script
+    - ${AI_DEV_TOOLING_HOME}/skills/devlang/scripts/devlang_mcp.py
+  env:
+    PYTHONDONTWRITEBYTECODE: "1"
+  type: stdio

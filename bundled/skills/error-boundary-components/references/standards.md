@@ -6,7 +6,7 @@ Components that fetch data from APIs, perform async operations, display user-gen
 
 ## Examples
 
-Adapt the rendering boundary and request-error patterns; code examples need project imports and types. Read [error-handling-patterns.md](../templates/error-handling-patterns.md).
+Adapt the rendering boundary and request-error patterns; code examples need project imports and types. Read [error-handling-patterns.md](<../templates/error-handling-patterns.md>).
 
 ## Rules
 
