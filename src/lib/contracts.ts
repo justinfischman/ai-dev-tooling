@@ -5,7 +5,7 @@ import { KINDS, isRecord, type DataMap, type EntityId, type Kind, type Resource 
 import { dataMap, digest, entityId, relativePath, yamlMap } from './validation.js';
 
 export interface LayoutEntry { path: string; type: 'file' | 'directory'; required: boolean; recursive?: boolean }
-export interface PackageLayout { type: 'directory'; entrypoint: string; additionalEntries: false; entries: LayoutEntry[] }
+export interface PackageLayout { type: 'directory'; entrypoint: string; additionalEntries: boolean; entries: LayoutEntry[] }
 export interface DefinitionContract { schemaVersion: 1; kind: Kind; directory: string; layout: PackageLayout; definition: DataMap }
 
 const documents = new Map<string, Promise<DataMap>>();
@@ -23,7 +23,7 @@ export async function loadContract(kind: Kind): Promise<DefinitionContract> {
   const raw = await document(kind);
   const layout = dataMap(raw.layout, `${kind}.layout`);
   if (raw.schemaVersion !== 1 || raw.kind !== kind || typeof raw.directory !== 'string' ||
-      layout.type !== 'directory' || layout.additionalEntries !== false || !Array.isArray(layout.entries)) throw new Error(`Invalid package contract: ${kind}`);
+      layout.type !== 'directory' || typeof layout.additionalEntries !== 'boolean' || !Array.isArray(layout.entries)) throw new Error(`Invalid package contract: ${kind}`);
   const entrypoint = relativePath(layout.entrypoint);
   const entries: LayoutEntry[] = layout.entries.map(entry => {
     if (!isRecord(entry) || !['file', 'directory'].includes(String(entry.type)) || typeof entry.required !== 'boolean' ||
@@ -32,7 +32,7 @@ export async function loadContract(kind: Kind): Promise<DefinitionContract> {
       ...(typeof entry.recursive === 'boolean' ? { recursive: entry.recursive } : {}) };
   });
   if (!entries.some(entry => entry.path === entrypoint && entry.type === 'file' && entry.required)) throw new Error(`Missing entrypoint contract: ${kind}`);
-  return { schemaVersion: 1, kind, directory: relativePath(raw.directory), layout: { type: 'directory', entrypoint, additionalEntries: false, entries },
+  return { schemaVersion: 1, kind, directory: relativePath(raw.directory), layout: { type: 'directory', entrypoint, additionalEntries: layout.additionalEntries, entries },
     definition: dataMap(raw.definition, `${kind}.definition`) };
 }
 
@@ -147,10 +147,10 @@ export function definitionDependencies(definition: Definition): EntityId[] {
   return [...new Set(result)].sort();
 }
 
-export function packageDefinition(definition: Definition, resources: Resource[], entryPath: string, resourceBase: string): AgenticDevItem {
+export function packageDefinition(definition: Definition, resources: Resource[], entryPath: string, resourceBase: string, directories: string[] = []): AgenticDevItem {
   const dependencies = definitionDependencies(definition);
-  return new AgenticDevItem({ id: entityId(`${definition.kind}:${definition.name}`), definition, dependencies, resources, entryPath, resourceBase,
-    digest: digest(JSON.stringify({ definition, entryPath, resourceBase, resources: resources.map(resource => [resource.path, digest(resource.bytes), resource.executable]) })) });
+  return new AgenticDevItem({ id: entityId(`${definition.kind}:${definition.name}`), definition, dependencies, resources, directories, entryPath, resourceBase,
+    digest: digest(JSON.stringify({ definition, entryPath, resourceBase, ...(directories.length ? { directories } : {}), resources: resources.map(resource => [resource.path, digest(resource.bytes), resource.executable]) })) });
 }
 
 export function validateLayout(contract: DefinitionContract, entries: { path: string; type: 'file' | 'directory' }[]): void {
@@ -162,6 +162,6 @@ export function validateLayout(contract: DefinitionContract, entries: { path: st
   for (const actual of entries) {
     const allowed = contract.layout.entries.find(entry => actual.path === entry.path ||
       entry.type === 'directory' && entry.recursive && actual.path.startsWith(`${entry.path}/`));
-    if (!allowed) throw new Error(`${contract.kind}: unexpected package entry ${actual.path}`);
+    if (!allowed && !contract.layout.additionalEntries) throw new Error(`${contract.kind}: unexpected package entry ${actual.path}`);
   }
 }

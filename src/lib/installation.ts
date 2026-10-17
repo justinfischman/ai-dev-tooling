@@ -8,7 +8,7 @@ import { dataMap, digest, entityId, relativePath, slug, yamlMap } from './valida
 import { loadHarness } from './harness.js';
 import { expandSelectors, select } from './selection.js';
 import { render } from './render.js';
-import { change, commit, fileDigest, optionalFile, type Change } from './storage.js';
+import { change, commit, directoryChange, directoryTree, optionalDirectory, fileDigest, optionalFile, type Change } from './storage.js';
 import { normalizeSource, withSource } from './source.js';
 import { KINDS, type Kind } from '../types.js';
 import { packageDefinition, parseDefinition } from './contracts.js';
@@ -16,7 +16,8 @@ import { packageDefinition, parseDefinition } from './contracts.js';
 export interface InstalledEntity { entity: AgenticDevItem; source: SourceSpec; revision?: string }
 interface FileOwnership { kind: 'file' | 'block'; path: string; digest: string; content?: string }
 interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap }
-type Ownership = FileOwnership | ConfigOwnership;
+interface DirectoryOwnership { kind: 'directory'; path: string }
+type Ownership = FileOwnership | ConfigOwnership | DirectoryOwnership;
 export interface Installation {
   schemaVersion: 3;
   mode: 'artifact' | 'connected';
@@ -77,7 +78,10 @@ export async function readInstallation(root: string): Promise<Installation | nul
     const source = normalizeSource(entry.source as unknown as SourceSpec);
     if (entry.revision !== undefined && (typeof entry.revision !== 'string' || !/^[a-f0-9]{40,64}$/.test(entry.revision))) throw new Error('Malformed Git revision');
     if (items.has(id)) throw new Error('Duplicate installed object');
-    const entity = packageDefinition(definition, resources, entryPath, resourceBase);
+    if (object.directories !== undefined && (!Array.isArray(object.directories) || object.directories.some(directory => typeof directory !== 'string'))) throw new Error('Malformed installed directories');
+    const directories = (object.directories as string[] | undefined ?? []).map(relativePath);
+    if (new Set(directories).size !== directories.length) throw new Error('Duplicate installed directory');
+    const entity = packageDefinition(definition, resources, entryPath, resourceBase, directories);
     if (entity.digest !== object.digest || JSON.stringify(entity.dependencies) !== JSON.stringify(object.dependencies)) throw new Error('Installed definition snapshot was modified');
     items.set(id, { entity, source, ...(typeof entry.revision === 'string' ? { revision: entry.revision } : {}) });
   }
@@ -89,7 +93,9 @@ export async function readInstallation(root: string): Promise<Installation | nul
     const target = relativePath(output.path);
     if (target.startsWith('.ai-dev-tooling/') || paths.has(target)) throw new Error('Unsafe ownership path');
     paths.add(target);
-    if (output.kind === 'config') {
+    if (output.kind === 'directory') {
+      outputs.push({ kind: 'directory', path: target });
+    } else if (output.kind === 'config') {
       if (!['json', 'toml'].includes(String(output.format)) || typeof output.section !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$/.test(output.section) || output.section.split('.').some(key => ['__proto__', 'prototype', 'constructor'].includes(key))) throw new Error('Malformed config ownership');
       outputs.push({ kind: 'config', path: target, format: output.format as 'json' | 'toml', section: output.section, entries: dataMap(output.entries, 'owned entries') });
     } else {
@@ -161,6 +167,9 @@ export async function planSnapshot(root: string, next: Installation, previous: I
   const projection = render(selectionFor(next), harness, root);
   const plan: Plan = { root, next: { ...next, outputs: [], profileDigest: harness.digest }, changes: [], conflicts: [], notes: projection.notes };
   const desired = new Map(projection.files.map(file => [file.path, file]));
+  const directories = new Set(projection.directories);
+  const creations: Change[] = [];
+  const removals: Change[] = [];
   const configs = new Map<string, (typeof projection.configs)[number]>();
   for (const config of projection.configs) {
     const candidates = [config.path, ...(config.alternatePaths ?? [])];
@@ -169,16 +178,33 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     for (const candidate of candidates) if (await optionalFile(root, candidate)) present.push(candidate);
     if (present.length > 1) throw new Error(`Ambiguous configuration files: ${present.join(', ')}; consolidate them before connecting`);
     const target = ownedPath ?? present[0] ?? config.path;
-    if (desired.has(target)) throw new Error(`Harness config collision: ${target}`);
+    if (desired.has(target) || directories.has(target)) throw new Error(`Harness config collision: ${target}`);
     configs.set(target, { ...config, path: target });
   }
   const old = new Map(previous?.outputs.map(output => [output.path, output]) ?? []);
-  const targets = [...new Set([...desired.keys(), ...configs.keys(), ...old.keys()])].sort();
+  const targets = [...new Set([...desired.keys(), ...directories, ...configs.keys(), ...old.keys()])].sort();
   for (const target of targets) {
-    const existing = await optionalFile(root, target);
     const owned = old.get(target);
     const file = desired.get(target);
     const config = configs.get(target);
+    if (directories.has(target) || owned?.kind === 'directory') {
+      if (file || config || (owned && owned.kind !== 'directory')) throw new Error(`Output ownership type changed: ${target}`);
+      const existing = await optionalDirectory(root, target);
+      if (owned && !existing) { plan.conflicts.push(`Missing managed directory: ${target}`); continue; }
+      if (directories.has(target)) {
+        if (owned || !existing) plan.next.outputs.push({ kind: 'directory', path: target });
+        const operation = await directoryChange(root, target, true);
+        if (operation) creations.push(operation);
+      } else if (existing) {
+        const children = await directoryTree(root, target);
+        if (children.every(child => old.has(child) && !desired.has(child) && !directories.has(child) && !configs.has(child))) {
+          const operation = await directoryChange(root, target, false);
+          if (operation) removals.push(operation);
+        }
+      }
+      continue;
+    }
+    const existing = await optionalFile(root, target);
     if (owned && ((owned.kind === 'config' && file) || (owned.kind !== 'config' && config))) throw new Error(`Output ownership type changed: ${target}`);
     if (config || owned?.kind === 'config') {
       const format = config?.format ?? (owned as ConfigOwnership).format;
@@ -266,6 +292,8 @@ export async function planSnapshot(root: string, next: Installation, previous: I
       plan.changes.push(operation);
     }
   }
+  const depth = (entry: Change): number => entry.path.split('/').length;
+  plan.changes = [...creations.sort((a, b) => depth(a) - depth(b)), ...plan.changes, ...removals.sort((a, b) => depth(b) - depth(a))];
   const stateChange = await change(root, statePath, Buffer.from(serialize(plan.next)), 0o600);
   if ((stateChange?.before ?? currentState?.bytes.toString('base64') ?? null) !== (expectedState?.bytes ?? null)) {
     throw new Error('Installation state changed during planning; generate a fresh plan');
@@ -352,6 +380,10 @@ export async function installationStatus(root: string) {
   if (!installation) return { root: path.resolve(root), installed: false, items: [], drift: [] as string[] };
   const drift: string[] = [];
   for (const owned of installation.outputs) {
+    if (owned.kind === 'directory') {
+      if (!await optionalDirectory(root, owned.path)) drift.push(owned.path);
+      continue;
+    }
     const current = await optionalFile(root, owned.path);
     if (owned.kind === 'file') {
       if (!current || fileDigest(current.bytes, (current.mode & 0o111) !== 0) !== owned.digest) drift.push(owned.path);

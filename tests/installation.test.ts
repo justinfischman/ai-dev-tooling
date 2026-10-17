@@ -148,8 +148,9 @@ test('stale plans fail; ordinary failures restore bytes and interrupted operatio
 test('rollback never discards edits made after an interrupted transaction', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' });
-  await assert.rejects(applyPlan(plan, { failAfter: 1, simulateCrash: true }), /Injected/);
-  const first = plan.changes[0];
+  const firstIndex = plan.changes.findIndex(change => change.kind !== 'directory');
+  await assert.rejects(applyPlan(plan, { failAfter: firstIndex + 1, simulateCrash: true }), /Injected/);
+  const first = plan.changes[firstIndex];
   await writeFile(path.join(f.home, first.path), 'Personal edit after crash.');
   await assert.rejects(recoverInstallation(f.home), /Modified destination blocks recovery/);
   assert.equal(await readFile(path.join(f.home, first.path), 'utf8'), 'Personal edit after crash.');

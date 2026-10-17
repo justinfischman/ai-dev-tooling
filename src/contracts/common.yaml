@@ -311,6 +311,11 @@ $defs:
           - yaml
       fields:
         $ref: common.yaml#/$defs/harnessFields
+      resourceMappings:
+        type: object
+        additionalProperties:
+          type: string
+          minLength: 1
       resourcePath:
         type: string
         minLength: 1

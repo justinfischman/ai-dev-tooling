@@ -9,6 +9,7 @@ export const kindFolder = (kind: Kind): string => kind === 'mcp' ? 'mcp' : `${ki
 export type Data = null | boolean | number | string | Data[] | DataMap;
 export interface DataMap { [key: string]: Data }
 
+export interface DirectoryPackage { type: 'directory'; entrypoint: string; directories: string[]; files: string[] }
 export interface Resource { path: string; bytes: Buffer; executable: boolean }
 export interface EntityPackage<D extends Definition = Definition> {
   id: `${D['kind']}:${string}`;
@@ -17,6 +18,7 @@ export interface EntityPackage<D extends Definition = Definition> {
   resourceBase: string;
   dependencies: EntityId[];
   resources: Resource[];
+  directories?: string[];
   digest: string;
 }
 export interface SourceSpec { location: string; root?: string; ref?: string }
@@ -35,6 +37,7 @@ export interface FileTransform {
   fields: Record<string, FieldBinding>;
   defaults: DataMap;
   resourcePath?: string;
+  resourceMappings?: Record<string, string>;
   aggregate?: boolean;
   supportedActivations?: ('always' | 'on-demand' | 'paths')[];
   onDemandPath?: string;
@@ -52,7 +55,7 @@ export interface HarnessDefinition {
 }
 export interface OutputFile { managedBlock?: boolean; path: string; bytes: Buffer; executable: boolean }
 export interface ConfigOutput { alternatePaths?: string[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
-export interface Projection { files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }
+export interface Projection { directories: string[]; files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);

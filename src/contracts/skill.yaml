@@ -4,37 +4,11 @@ directory: skills
 layout:
   type: directory
   entrypoint: SKILL.yaml
-  additionalEntries: false
+  additionalEntries: true
   entries:
     - path: SKILL.yaml
       type: file
       required: true
-    - path: references
-      type: directory
-      required: false
-      recursive: true
-    - path: templates
-      type: directory
-      required: false
-      recursive: true
-    - path: scripts
-      type: directory
-      required: false
-      recursive: true
-    - path: assets
-      type: directory
-      required: false
-      recursive: true
-    - path: README.md
-      type: file
-      required: false
-    - path: LICENSE
-      type: file
-      required: false
-    - path: tests
-      type: directory
-      required: false
-      recursive: true
 definition:
   $schema: https://json-schema.org/draft/2020-12/schema
   type: object

@@ -24,9 +24,20 @@ function resourceTarget(entity: EntityPackage, harness: Harness): string | undef
   return template ? expand(template, entity.definition.name) : undefined;
 }
 
+/** Longest matching source path relocates a file or a whole directory subtree. */
+function resourceEntryTarget(entity: EntityPackage, harness: Harness, source: string): string {
+  const kind = entity.definition.kind;
+  const mappings = kind === 'mcp' || kind === 'plugin' ? {} : harness.transforms[kind].resourceMappings ?? {};
+  const prefix = Object.keys(mappings).sort((a, b) => b.length - a.length).find(prefix => source === prefix || source.startsWith(`${prefix}/`));
+  if (prefix) return relativePath(`${expand(mappings[prefix], entity.definition.name)}${source.slice(prefix.length)}`);
+  const root = resourceTarget(entity, harness);
+  if (!root) throw new Error(`${entity.id}: profile lacks resourcePath`);
+  return relativePath(`${root}/${source}`);
+}
+
 /** Pure transformation: all bytes come from an immutable, validated collection snapshot. */
 export function render(selection: Selection, harness: Harness, destination: string): Projection {
-  const projection: Projection = { files: [], configs: [], notes: [] };
+  const projection: Projection = { directories: [], files: [], configs: [], notes: [] };
   const paths = new Map<string, string>();
   const entrypoints = new Map<string, string>();
   for (const entity of selection.items) {
@@ -34,16 +45,23 @@ export function render(selection: Selection, harness: Harness, destination: stri
     if (!['mcp', 'plugin'].includes(entity.definition.kind)) entrypoints.set(entity.id, target);
     paths.set(entity.entryPath, target);
     const resourceRoot = resourceTarget(entity, harness);
-    if (resourceRoot) paths.set(entity.resourceBase, resourceRoot);
+    if (resourceRoot) {
+      paths.set(entity.resourceBase, resourceRoot);
+      for (const directory of entity.directories) {
+        const target = resourceEntryTarget(entity, harness, directory);
+        paths.set(`${entity.resourceBase}/${directory}`, target);
+        projection.directories.push(target);
+      }
+    }
     for (const resource of entity.resources) {
       if (!resourceRoot) throw new Error(`${entity.id}: profile lacks resourcePath`);
       const sourcePath = `${entity.resourceBase}/${resource.path}`;
-      const outputPath = `${resourceRoot}/${resource.path}`;
+      const outputPath = resourceEntryTarget(entity, harness, resource.path);
       paths.set(sourcePath, outputPath);
       let sourceDirectory = path.posix.dirname(sourcePath);
       let outputDirectory = path.posix.dirname(outputPath);
       while (sourceDirectory.startsWith(`${entity.resourceBase}/`)) {
-        paths.set(sourceDirectory, outputDirectory);
+        if (!paths.has(sourceDirectory)) paths.set(sourceDirectory, outputDirectory);
         sourceDirectory = path.posix.dirname(sourceDirectory);
         outputDirectory = path.posix.dirname(outputDirectory);
       }
@@ -85,14 +103,14 @@ export function render(selection: Selection, harness: Harness, destination: stri
       if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(reference)) return reference;
       const suffix = /[?#].*$/.exec(reference)?.[0] ?? '';
       const clean = decodeURIComponent(reference.slice(0, reference.length - suffix.length));
-      const logical = path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile), clean));
+      const logical = path.posix.normalize(path.posix.join(path.posix.dirname(sourceFile), clean)).replace(/\/$/, '');
       const mapped = paths.get(logical);
       if (!mapped) throw new Error(`${entity.id}: unresolved resource link ${reference}`);
       return `${path.posix.relative(path.posix.dirname(targetFile), mapped)}${suffix}`;
     });
     for (const resource of entity.resources) {
       if (!resourceRoot) throw new Error(`${entity.id}: missing resource path`);
-      const target = `${resourceRoot}/${resource.path}`;
+      const target = resourceEntryTarget(entity, harness, resource.path);
       addFile(target, resource.path.endsWith('.md') ? Buffer.from(rewrite(resource.bytes.toString('utf8'), `${entity.resourceBase}/${resource.path}`, target)) : resource.bytes, resource.executable);
     }
     if (entity.definition.kind === 'plugin') {
@@ -141,6 +159,11 @@ export function render(selection: Selection, harness: Harness, destination: stri
   if (Object.keys(servers).length) {
     if (occupied.has(harness.mcp.path)) throw new Error(`Harness config collision: ${harness.mcp.path}`);
     projection.configs.push({ path: harness.mcp.path, alternatePaths: harness.mcp.alternatePaths, previousSections: harness.mcp.previousSections, format: harness.mcp.format, section: harness.mcp.section, entries: servers });
+  }
+  projection.directories = [...new Set(projection.directories)].sort();
+  for (const directory of projection.directories) {
+    relativePath(directory);
+    if (directory.startsWith('.ai-dev-tooling/') || occupied.has(directory)) throw new Error(`Harness directory collision: ${directory}`);
   }
   projection.files.sort((a, b) => a.path.localeCompare(b.path));
   return projection;

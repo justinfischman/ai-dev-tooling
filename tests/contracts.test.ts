@@ -22,7 +22,7 @@ for (const kind of KINDS) {
     const contract = await loadContract(kind);
     assert.equal(contract.layout.entrypoint, `${kind.toUpperCase()}.yaml`);
     assert.equal(contract.layout.type, 'directory');
-    assert.equal(contract.layout.additionalEntries, false);
+    assert.equal(contract.layout.additionalEntries, kind === 'skill');
     assert.ok(contract.layout.entries.some(entry => entry.path === contract.layout.entrypoint && entry.required));
     const main = await createEntity(f.source, `${kind}:example`, { description: 'Example', ...(kind === 'plugin' ? { dependencies: ['skill:component'] } : {}) });
     const data = yamlMap(await readFile(main, 'utf8'), kind);
@@ -35,17 +35,18 @@ for (const kind of KINDS) {
     await assert.rejects(loadSource(f.source), new RegExp(`required file ${kind.toUpperCase()}.yaml`));
   });
 
-  test(`${kind} allows only the optional resource entries declared by its layout`, async t => {
+  test(`${kind} follows its resource layout policy`, async t => {
     const f = await fixture(t);
     if (kind === 'plugin') await writeEntity(f.source, 'skill', 'inspect');
     const directory = await writeEntity(f.source, kind, 'example');
     const contract = await loadContract(kind);
-    const optional = contract.layout.entries.find(entry => entry.type === 'directory' && !entry.required)!;
+    const optional = contract.layout.entries.find(entry => entry.type === 'directory' && !entry.required) ?? { path: 'any-folder' };
     await mkdir(path.join(directory, optional.path, 'nested'), { recursive: true });
     await writeFile(path.join(directory, optional.path, 'nested/example.txt'), 'Owned resource');
     assert.ok((await loadSource(f.source)).items.has(`${kind}:example`));
     await mkdir(path.join(directory, 'unrecognized'));
-    await assert.rejects(loadSource(f.source), /unexpected package entry unrecognized/);
+    if (kind === 'skill') assert.ok((await loadSource(f.source)).items.has('skill:example'));
+    else await assert.rejects(loadSource(f.source), /unexpected package entry unrecognized/);
   });
 }
 

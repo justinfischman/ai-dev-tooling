@@ -22,7 +22,7 @@ function fieldBindings(value: unknown): Record<string, FieldBinding> {
 function transform(value: unknown, context: string): FileTransform {
   const object = dataMap(value, context);
   for (const key of Object.keys(object)) {
-    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'aggregate', 'onDemandPath', 'companions', 'supportedActivations'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
+    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'resourceMappings', 'aggregate', 'onDemandPath', 'companions', 'supportedActivations'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
   }
   const target = templatePath(object.path);
   if (!['markdown', 'toml', 'text', 'json', 'yaml'].includes(String(object.encoding))) throw new Error(`${context}: invalid encoding`);
@@ -32,6 +32,7 @@ function transform(value: unknown, context: string): FileTransform {
     path: target, encoding: object.encoding as FileTransform['encoding'],
     ...(object.supportedActivations ? { supportedActivations: object.supportedActivations as FileTransform['supportedActivations'] } : {}),
     fields, defaults: dataMap(object.defaults ?? {}, context),
+    ...(object.resourceMappings === undefined ? {} : { resourceMappings: Object.fromEntries(Object.entries(dataMap(object.resourceMappings, 'resourceMappings')).map(([source, target]) => [relativePath(source), templatePath(target)])) }),
     ...(object.resourcePath === undefined ? {} : { resourcePath: templatePath(object.resourcePath) }),
     ...(object.onDemandPath === undefined ? {} : { onDemandPath: templatePath(object.onDemandPath) }),
     ...(object.aggregate === undefined ? {} : { aggregate: object.aggregate }),

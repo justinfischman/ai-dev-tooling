@@ -12,7 +12,7 @@ import { mapMarkdownLinks } from './references.js';
 import { select } from './selection.js';
 
 export type { SkillDefinition, RuleDefinition, MCPDefinition, PluginDefinition, CommandDefinition, AgentDefinition, Definition, JsonSchema, JsonSchemaObject, CapabilityRequirements, ConditionalCapabilities, AgentPermissions, InvocationPolicy, SkillInterface } from '../definitions/index.js';
-export type { EntityPackage, EntityId, Collection, HarnessDefinition } from '../types.js';
+export type { DirectoryPackage, EntityPackage, EntityId, Collection, HarnessDefinition } from '../types.js';
 export { loadContract, parseDefinition } from './contracts.js';
 
 const run = promisify(execFile);
@@ -62,7 +62,7 @@ export async function loadSource(directory: string, source?: SourceSpec, revisio
       const main = contents.files.find(resource => resource.path === contract.layout.entrypoint)!;
       const definition = await parseDefinition(yamlMap(main.bytes.toString('utf8'), `${directory}/${main.path}`), kind, name);
       const resourceBase = `${contract.directory}/${name}`;
-      const entity = packageDefinition(definition, contents.files.filter(resource => resource !== main), `${resourceBase}/${main.path}`, resourceBase);
+      const entity = packageDefinition(definition, contents.files.filter(resource => resource !== main), `${resourceBase}/${main.path}`, resourceBase, contents.entries.filter(entry => entry.type === 'directory').map(entry => entry.path));
       if (items.has(entity.id)) throw new Error(`Duplicate definition: ${entity.id}`);
       items.set(entity.id, entity);
     }
@@ -80,6 +80,7 @@ function validateReferences(collection: Collection): void {
   const owners = new Map<string, EntityId[]>();
   for (const entity of collection.items.values()) {
     owners.set(entity.entryPath, [entity.id]);
+    for (const directory of entity.directories) owners.set(`${entity.resourceBase}/${directory}`, [entity.id]);
     for (const resource of entity.resources) owners.set(`${entity.resourceBase}/${resource.path}`, [entity.id]);
   }
   for (const entity of collection.items.values()) {
@@ -90,7 +91,7 @@ function validateReferences(collection: Collection): void {
       if (/^(?:[a-z][a-z0-9+.-]*:|#)/i.test(reference)) return reference;
       const clean = decodeURIComponent(reference.split(/[?#]/)[0]);
       if (!clean) return reference;
-      const target = path.posix.normalize(path.posix.join(path.posix.dirname(file.path), clean));
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(file.path), clean)).replace(/\/$/, '');
       const linked = owners.get(target) ?? [...owners].filter(([name]) => name.startsWith(`${target}/`)).flatMap(([, ids]) => ids);
       if (!linked.length || linked.some(id => !allowed.has(id))) throw new Error(`${entity.id}: unresolved or undeclared resource link ${reference}`);
       return reference;

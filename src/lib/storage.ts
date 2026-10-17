@@ -1,10 +1,10 @@
-import { lstat, mkdir, open, readFile, readlink, rename, rm, chmod } from 'node:fs/promises';
+import { lstat, mkdir, open, readFile, readlink, rename, rm, chmod, readdir, rmdir } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { isErrno, isRecord } from '../types.js';
 import { digest, relativePath } from './validation.js';
 
-export interface Change { path: string; before: string | null; after: string | null; beforeMode: number | null; afterMode: number | null }
+export interface Change { kind?: 'directory'; path: string; before: string | null; after: string | null; beforeMode: number | null; afterMode: number | null }
 interface Journal { schemaVersion: 1; committed: boolean; changes: Change[] }
 const journalPath = '.ai-dev-tooling/journal.json';
 
@@ -36,6 +36,32 @@ export async function optionalFile(root: string, relative: string): Promise<{ by
   } catch (error) { if (isErrno(error, 'ENOENT')) return null; throw error; }
 }
 
+export async function optionalDirectory(root: string, relative: string): Promise<{ mode: number } | null> {
+  try {
+    const stat = await lstat(await safePath(root, relative));
+    if (!stat.isDirectory()) throw new Error(`Expected destination directory: ${relative}`);
+    return { mode: stat.mode & 0o777 };
+  } catch (error) { if (isErrno(error, 'ENOENT')) return null; throw error; }
+}
+
+/** List descendants without following personal symlinks. */
+export async function directoryTree(root: string, relative: string): Promise<string[]> {
+  const result: string[] = [];
+  for (const entry of await readdir(await safePath(root, relative), { withFileTypes: true })) {
+    const child = `${relative}/${entry.name}`;
+    result.push(child);
+    if (entry.isDirectory() && !entry.isSymbolicLink()) result.push(...await directoryTree(root, child));
+  }
+  return result;
+}
+
+export async function directoryChange(root: string, relative: string, present: boolean): Promise<Change | null> {
+  const existing = await optionalDirectory(root, relative);
+  if (Boolean(existing) === present) return null;
+  return { kind: 'directory', path: relative, before: existing ? '' : null, after: present ? '' : null,
+    beforeMode: existing?.mode ?? null, afterMode: present ? existing?.mode ?? 0o755 : null };
+}
+
 export async function atomic(root: string, relative: string, bytes: Buffer, mode = 0o600): Promise<void> {
   const file = await safePath(root, relative);
   await mkdir(path.dirname(file), { recursive: true });
@@ -62,11 +88,13 @@ function validateChanges(value: unknown): asserts value is Change[] {
   const paths = new Set<string>();
   for (const entry of value) {
     if (!isRecord(entry)) throw new Error('Malformed transaction entry');
+    if (entry.kind !== undefined && entry.kind !== 'directory') throw new Error('Malformed transaction kind');
     const target = relativePath(entry.path);
     if (paths.has(target) || target === journalPath || target === '.ai-dev-tooling/lock') throw new Error('Duplicate or reserved transaction path');
     paths.add(target);
     for (const key of ['before', 'after']) {
       const bytes = entry[key];
+      if (entry.kind === 'directory' && bytes !== null && bytes !== '') throw new Error('Malformed directory transaction');
       if (bytes !== null && (typeof bytes !== 'string' || Buffer.from(bytes, 'base64').toString('base64') !== bytes)) throw new Error('Malformed transaction bytes');
       const mode = entry[`${key}Mode`];
       if (bytes === null ? mode !== null : typeof mode !== 'number' || !Number.isInteger(mode) || mode < 0 || mode > 0o777) throw new Error('Malformed transaction mode');
@@ -75,18 +103,38 @@ function validateChanges(value: unknown): asserts value is Change[] {
 }
 
 async function image(root: string, entry: Change): Promise<{ bytes: string | null; mode: number | null }> {
+  if (entry.kind === 'directory') {
+    const current = await optionalDirectory(root, entry.path);
+    return { bytes: current ? '' : null, mode: current?.mode ?? null };
+  }
   const current = await optionalFile(root, entry.path);
   return { bytes: current?.bytes.toString('base64') ?? null, mode: current?.mode ?? null };
 }
 
 async function writeImage(root: string, entry: Change, side: 'before' | 'after'): Promise<void> {
   const bytes = entry[side];
+  if (entry.kind === 'directory') {
+    const target = await safePath(root, entry.path);
+    if (bytes === null) {
+      try { await rmdir(target); } catch (error) { if (!isErrno(error, 'ENOENT')) throw error; }
+    } else {
+      await mkdir(target, { recursive: true });
+      await chmod(target, entry[`${side}Mode`] ?? 0o755);
+    }
+    return;
+  }
   if (bytes === null) await rm(await safePath(root, entry.path), { force: true });
   else await atomic(root, entry.path, Buffer.from(bytes, 'base64'), entry[`${side}Mode`] ?? 0o600);
 }
 
 async function rollback(root: string, changes: Change[]): Promise<void> {
   // Validate every postimage before reverting anything, so unexpected edits survive recovery.
+  const owned = new Set(changes.map(entry => entry.path));
+  for (const entry of changes) {
+    if (entry.kind === 'directory' && entry.before === null && await optionalDirectory(root, entry.path)) {
+      for (const child of await directoryTree(root, entry.path)) if (!owned.has(child)) throw new Error(`Modified destination blocks recovery: ${child}`);
+    }
+  }
   for (const entry of changes) {
     const current = await image(root, entry);
     if (!(current.bytes === entry.before && current.mode === entry.beforeMode) &&
