@@ -1,0 +1,35 @@
+<project>
+    <context>
+        This project ("the/this solution") is a dynamic and easily configured solution to handle the creation, update, installation, management, etc. of any and all agent-related tooling that is used / run by primary harnesses like Codex, Claude Code, OpenCode, etc.
+    </context>
+    <requirements>
+        - Each tool-type is able to be stored / created by this solution and updated as specified by users
+        - Users are able to use the CLI to install any object of a given tool-type to their chosen harness
+        - There is monitoring / tracking of tools locally that are installed via this solution to keep track of versioning and ensure up-to-date objects are used
+        - All tool-types have a specific format / structure they follow for storage as a generic version - able to be translated for a given harness
+        - All available harnesses (Claude OpenCode, Codex, etc.) have specifically formatted configurations that tell the solution how to transform the object to its harness to enable it without extra configuration.
+        - Users are able to install objects of these tool types from local or remote folders/repositories so long as the right root is specified and the configurations are in the correct folder. Note - only this repo should have harness configuration files, others should ONLY have objects in them
+
+        <dependencies type="tool-types">
+            - agents
+            - skills
+            - plugins
+            - mcp
+            - rules
+            - commands
+        </dependencies>
+        <dependencies type="harnesses">
+            First harnesses to include:
+            - OpenCode
+            - Claude Code
+            - Codex
+        </dependencies>
+    </requirements>
+    <design>
+        - This should be a simple package with a CLI that can dynamically read a tool-type file/folder and a given harness' configuration file.
+        - These files should really all be yaml
+
+        <dependencies>This is only done in TypeScript</dependencies>
+    </design>
+
+</project>

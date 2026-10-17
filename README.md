@@ -1,151 +1,83 @@
-# AI Developer Tooling
+# AI developer tooling
 
-One repository for reusable coding-agent skills, workflow definitions, engineering rules, and MCP server setup. Install only what you need, for a project or across your machine.
+An npm-installable CLI that copies portable agents, skills, rules, and MCP configurations into `~/.agents`. Selecting one agent installs every declared dependency, including skills, recursive agents, named rules, and MCP servers. The installer combines server definitions into one standard `mcp.json`.
 
-## Install skills with the Vercel Skills CLI
-
-From this checkout:
+The executable, runtime, checks, tests, and active capsule helper programs are authored in strict TypeScript. Requires Node.js 20 or newer. Build and install the distributable locally:
 
 ```sh
-npx skills add . --list
-npx skills add . --skill safe-add-import --global --agent claude-code --agent opencode --copy
-npx skills add . --skill rule-solid-principles --agent codex --copy
-```
-
-The first command lists skills without installing. Omit `--global` for project installation. `--copy` avoids symlinks in repositories. The CLI handles agent-specific installation directories, listing, updates, and removal; this repository supplies standard `skills/<name>/SKILL.md` packages. See the [Skills CLI documentation](https://github.com/vercel-labs/skills).
-
-From another project, use an absolute local source path:
-
-```sh
-npx skills add /path/to/ai-dev-tooling --skill code-review --agent claude-code --copy
-```
-
-Once these changes are committed and pushed, the remote equivalent is:
-
-```sh
-npx skills add justinfischman/ai-dev-tooling --skill safe-add-import --global --agent opencode --copy
-```
-
-`ai-dev-tooling` alone is not a GitHub repository identifier: use `owner/repo`, a Git URL, or a local path. Remote installation requires access to the repository. [INDEX.md](INDEX.md) lists the available packages.
-
-## Install MCP configurations
-
-Node.js 20+ is required for the repository CLI. From this checkout:
-
-```sh
-node bin/ai-dev-tooling.mjs mcp list
-node bin/ai-dev-tooling.mjs mcp add playwright --agent opencode --global --dry-run
-node bin/ai-dev-tooling.mjs mcp add playwright --agent opencode --global
-node bin/ai-dev-tooling.mjs mcp add context7 linear --agent claude-code --project /path/to/project
-node bin/ai-dev-tooling.mjs mcp add playwright --agent all --global
-node bin/ai-dev-tooling.mjs mcp remove playwright --agent opencode --global
-```
-
-For the same command through npm, from this checkout:
-
-```sh
-npm exec --package=. -- ai-dev-tooling mcp list
-```
-
-The package is private and unpublished. No public `npx ai-dev-tooling` package is claimed. `--agent all` means the four supported MCP adapters below, independent of which clients are installed; select specific clients to avoid creating unused configurations.
-
-| Client | Project configuration | Global configuration |
-| --- | --- | --- |
-| Claude Code (`claude-code`) | `.mcp.json` | `~/.claude.json` |
-| OpenCode (`opencode`) | `opencode.json` | `$XDG_CONFIG_HOME/opencode/opencode.json` or `~/.config/opencode/opencode.json` |
-| Cursor (`cursor`) | `.cursor/mcp.json` | `~/.cursor/mcp.json` |
-| Gemini CLI (`gemini-cli`) | `.gemini/settings.json` | `~/.gemini/settings.json` |
-
-The installer preserves unrelated settings and servers, detects conflicts before writing any target, backs up changed existing files, and replaces each file atomically. Identical entries are unchanged. `--force` explicitly replaces conflicting entries or removes modified entries. Malformed JSON, config symlinks, and existing OpenCode JSONC are refused rather than overwritten. Multi-client writes are validated together but do not form a transaction if an operating-system write fails. Don't run simultaneous installers against the same config.
-
-It registers stdio server definitions; it does not start servers, install every runtime, authenticate, or verify a live MCP connection. Claude Code may request approval for project MCPs. See the client documentation for [Claude](https://code.claude.com/docs/en/mcp), [OpenCode](https://opencode.ai/docs/mcp-servers/), [Cursor](https://cursor.com/docs/mcp), and [Gemini](https://geminicli.com/docs/tools/mcp-server/).
-
-Server prerequisites:
-
-- `codebase-memory-mcp`: install that executable separately and make it available on PATH.
-- `playwright`: Node/npm; the client starts the official `@playwright/mcp` package.
-- `context7`: Node/npm; uses `@upstash/context7-mcp`. See [Context7](https://github.com/upstash/context7).
-- `linear`: Node/npm; `mcp-remote` connects to [Linear's official endpoint](https://linear.app/docs/mcp) and handles its login flow.
-- `github`: a running Docker installation and an exported `GITHUB_TOKEN`; uses the [official GitHub MCP image](https://github.com/github/github-mcp-server). Tokens remain environment references, translated for each client, rather than being written into configuration.
-
-The catalog currently uses upstream floating package/image versions. Pin versions or digests in `mcp-servers/mcp-catalog.json` if you require reproducible runtime deployments.
-
-## How the repository works
-
-Every installable capability has a purpose-named `skills/<name>/SKILL.md` entrypoint with YAML `name` and `description`. Workflow skills use purpose names such as `code-review` and `safe-add-import`; rules retain their `rule-*` names. Bundled `references/`, `templates/`, and scripts travel with the capsule. Edit these capsules directly; they are the canonical installation artifacts.
-
-Rules installed as skills apply when invoked. For mandatory always-on constraints, configure your client's instruction mechanism. Native delegation, hooks, models, and MCP connections are client capabilities. Bundled role definitions do not create native agent APIs. DEVLANG workflows require the external schema/toolchain when specified, and graph workflows require a configured graph server. User-home paths in those workflows identify external client configuration or task inputs; they are not automatically installed resources.
-
-MCP capabilities are also installable through Skills:
-
-```sh
-npx skills add . --skill browser-automation --agent codex --copy
-npx skills add . --skill github-operations --agent claude-code --copy
-npx skills add . --skill library-documentation --agent opencode --copy
-npx skills add . --skill linear-issue-tracking --agent cursor --copy
-npx skills add . --skill codebase-knowledge-graph --agent claude-code --copy
-```
-
-Each MCP capsule includes its own declaration; the original five setup capsules also bundle an installer. Follow its `SKILL.md` to register it for a supported client without retaining this repository checkout. Skills CLI copies files; it does **not** automatically register `mcp.json`, install runtimes, or authenticate. The bundled setup runs when requested or authorized. Consequently MCP integrations cannot promise zero setup across every client. Text workflows and rules need no repository-relative post-install setup.
-
-## Authoring and validation
-
-Create or edit `skills/<purpose>/SKILL.md` with matching folder/name metadata and a concise description stating when to use it. Reference supporting files relative to the file containing the link. Resolve executable script paths against the installed skill directory, not the project working directory. Keep all local support inside the capsule; document genuine external dependencies explicitly.
-
-```sh
+npm install
 npm run build
 npm run check
-npm run validate
 npm test
+npm pack
+npm install --global ./justinfischman-ai-dev-tooling-0.2.0.tgz
+ai-dev-tooling --help
 ```
 
-Build validates every capsule and refreshes `INDEX.md` and `.skills/manifest.json`. Check/validate perform the same validation without writing. The manifest is an internal catalog, **not a requirement or registration format for Skills CLI**. Validation checks local Markdown resource links outside fenced examples and rejects missing targets, links escaping the capsule, symlinks, invalid names, duplicate required metadata fields, and excessive descriptions. It does not interpret example code or validate every prose path; actual Skills CLI discovery and installation provide the compatibility check. Tests cover configuration preservation, conflict safety, malformed inputs, and installation from isolated capsule copies.
+The build emits the executable at `dist/src/cli.js`; run `node dist/src/cli.js --help` from the checkout after building. Installed packages include compiled JavaScript, so users do not need a TypeScript runtime.
 
-The root CLI reads `mcp-servers/mcp-catalog.json`. Its `{{packageRoot}}` token expands to the absolute checkout location; it is an installer convention, not client syntax. For checkout-hosted server code, build first and re-register if the checkout moves. The existing MCPs use upstream executable/package/image dependencies rather than custom server implementations.
-
-## Optional local models
-
-`local-modelfiles/` contains standalone Ollama profiles for code explanation, debugging, writing, and other focused tasks. These are independent model definitions, not Skills CLI packages. Use them only with an Ollama runtime and the base model named in each `FROM` directive; tool access depends on your own client integration.
-
-The previous bulk sync engine, client hook/settings snapshots, and migration compiler have been removed. Use Skills CLI for capsules and the selective MCP installer for server registration. Configure always-on instructions and native hooks through your client's supported settings.
-
-## Replace legacy global installations
-
-Run the cleanup from this checkout before selecting fresh skills. The preview identifies repository copies in global agent skills, commands, agents, rules and hooks, and selectively removes repository registrations from client configuration. It preserves bundled/third-party skills, authentication, history, plugins, unrelated settings and unmatched custom files. Capsules containing additional resources are preserved for review. No home directories have been changed as part of preparing this script.
+Inspect and install a cloned collection:
 
 ```sh
-node scripts/cleanup-agent-installations.mjs --dry-run
-node scripts/cleanup-agent-installations.mjs --apply
-npx skills add . --list
-npx skills add . --global --agent claude-code --agent codex --copy
+ai-dev-tooling validate /path/to/collection
+ai-dev-tooling list /path/to/collection
+ai-dev-tooling plan /path/to/collection agent:my-agent
+ai-dev-tooling install /path/to/collection agent:my-agent
+ai-dev-tooling install /path/to/collection skill:one skill:two rule:my-rule
+ai-dev-tooling status
 ```
 
-The last command opens interactive selection; specify `--skill <name>` to select a capability directly. Use the absolute checkout path instead of `.` when running elsewhere, or `justinfischman/ai-dev-tooling` after pushing changes. Only install the capabilities you want. MCP registration and always-on instructions remain separate client features; installing a skill delivers its playbook and bundled resources.
-
-Cleanup creates a private timestamped `~/ai-dev-tooling-backup-*` directory before changing anything. It backs up original files/configuration and symlinks without following their targets, validates the copies, then applies the cleanup. It refuses symlink parents and reports unmatched assets for review. To undo, use the backup path printed by the script:
+Try a bundled actor in an isolated destination:
 
 ```sh
-node scripts/cleanup-agent-installations.mjs --restore "$HOME/ai-dev-tooling-backup-TIMESTAMP"
+ai-dev-tooling install --bundled agent:code-repository-analyzer --home /tmp/demo-agents --dry-run
+ai-dev-tooling install --bundled agent:code-repository-analyzer --home /tmp/demo-agents
+ai-dev-tooling link agent:code-repository-analyzer --home /tmp/demo-agents --target /tmp/code-repository-analyzer.md
+ai-dev-tooling remove agent:code-repository-analyzer --home /tmp/demo-agents --dry-run
 ```
 
-Restore refuses to overwrite anything changed since cleanup. Already-restored originals are skipped, so interrupted cleanup/restoration can be recovered. Keep backups private: they can contain original client configuration. Close other coding-agent sessions before applying cleanup to avoid concurrent configuration edits. The script changes global installations only; project-local tooling stays under each project's control.
+`--home` is the `.agents` directory itself. Install everything only with explicit `--all`. Repeated identical installs are harmless; changed content requires `--update`, and source replacement requires `--replace`. Managed local edits and unmanaged collisions block overwrites. Removal preserves shared dependencies and user-modified content. Dry runs do not create the destination.
 
-## Shared skill dependencies
+Agents are actors: each Markdown file states a mission, capabilities, imported skills, and expected output. Skills are procedures: each capsule describes a defined input, numbered steps, and an output, with references, templates, and helpers for that procedure. They describe needed operations/evidence without fixed actor rosters or runtime calls. Equipped actors execute ordinary procedures; workflows return neutral work requests and consume results while the orchestrator chooses available executors. For example, `code-repository-analyzer` applies `answer-question`, `search-code`, and `trace-dependencies` through its advertised read-only tools; `software-engineer` applies `write-code` through editing tools. Importing a skill teaches an actor how to work; it does not create another actor or grant tool permissions. Rules state constraints. MCP configurations describe tools. Installation copies configurations without starting servers or installing their runtimes. Use explicit client connections to project selected items into native discovery paths and merge their MCP settings. The bundled filesystem server's `${WORKSPACE_ROOT}` placeholder must be resolved by the client before launching its filesystem server.
 
-Each capability has one canonical `skills/<name>/` directory. Workflows invoke those skills instead of carrying copies of their agent or workflow definitions. Direct dependencies are listed in the skill's YAML `dependencies` and in `.skills/manifest.json`; an empty array means no other skill is required. Follow dependencies recursively when selecting a workflow.
-
-These dependency declarations are repository metadata. `npx skills` does not install them automatically. Select the workflow and its needed dependencies explicitly, or install all skills. For example, the complete planning workflow can be selected with:
+Connect one or many installed items to a client:
 
 ```sh
-npx skills add . --skill analyze-and-plan deep-context impact-check extract-patterns decompose-task validate-plan read-files map-impact search-code trace-dependencies --agent codex --copy
+ai-dev-tooling install --bundled agent:software-engineer skill:testing-standards
+ai-dev-tooling connect opencode agent:software-engineer skill:testing-standards --dry-run
+ai-dev-tooling connect opencode agent:software-engineer skill:testing-standards
+ai-dev-tooling connect claude-code skill:one skill:two
+ai-dev-tooling connect codex --all
+ai-dev-tooling disconnect opencode agent:software-engineer skill:testing-standards
 ```
 
-Keep descriptions concise and load only the relevant standards or task templates. Named skills do not create native agent APIs: use supported, authorized delegation. Consumer `mcp.json` files declare the tools those skills actually use; the client still registers the server, and its executable/authentication prerequisites still apply.
+Clients are `opencode`, `claude-code`, `codex`, `chatgpt-desktop`, and `claude-desktop`. Connections include each selection's dependency closure. Omitted selections fail; use `--all` only when you want every installed item. `--home` chooses the universal root; `--user-home` chooses the client configuration home for isolated previews or tests. Claude desktop skills and unsupported agent/rule capabilities are manual exports. See [client compatibility](docs/client-compatibility.md) for paths and limitations. Existing global skills may already be visible to clients that discover `~/.agents/skills`. After updating universal content, reconnect to refresh generated agents, native rule files, MCP settings, and desktop exports. OpenCode and Codex agents reference installed rule capsules as needed; connections do not inline rules into global `AGENTS.md`. Bundled skills remain callable in OpenCode by ID while their descriptions stay out of each model step; generated agents name the skills relevant to their role. Disconnect affected client selections before removing their universal items.
 
-### Shell, filesystem, and Obsidian
+See [source formats](docs/format.md) and [CLI behavior](docs/cli.md). The [implementation plan](plans/universal-installer-implementation-plan.md) records the work and acceptance criteria.
 
-```bash
-npx skills add justinfischman/ai-dev-tooling --skill shell-execution filesystem-access obsidian-notes
+The active `bundled/` collection organizes the existing capabilities into 17 focused actors, 74 procedural skills, 35 rules, and 11 MCP servers. Every actor explicitly declares skills, rules, tools and distinct delegates, with required/conditional operations, resources and scope in frontmatter. The [equipment audit](docs/agent-equipment.md) records the role matrix and binding limits. All actors share a collaboration rule for tool discovery, ownership, prerequisite waits, and verified handoffs. The [all-skills audit](docs/skills-audit.md) covers all 74 capsules and 249 authored entrypoint/resource files. Agent files are self-contained; former agent instructions and output templates now belong to their task skill capsules. Standards-oriented skills teach how to apply their referenced standards, while rule capsules retain constraints. Compatible extra frontmatter is preserved. Bundled MCP configurations retain their environment placeholders; users provide the required runtimes and credentials.
+
+
+The repository contains one active collection under `bundled/`, TypeScript source under `src/`, package checks under `scripts/`, and tests under `tests/`. Unused archives, duplicate examples and catalogs, and superseded capsule-specific MCP installers have been removed. Historical plans remain under `plans/`; [the TypeScript migration plan](plans/typescript-migration-plan.md) records the current layout and verification.
+
+The [actor and skill refactor plan](plans/bundled-role-skill-refactor-plan.md) records the full catalog migration. Old task-shaped agent IDs have been replaced by role IDs: use `agent:code-repository-analyzer` for former `answer-question`, `read-files`, `search-code`, or `project-helper` selections; `agent:software-engineer` for `write-code`; `agent:test-engineer` for `write-tests`; and `agent:change-coordinator` for `execute-plan`. Their task names remain available as skills. The [format guide](docs/format.md#bundled-catalog-migration) also includes all mappings in the installed package. Existing 44 skill IDs remain selectable. Disconnect old client selections before removing their universal installations, then install and connect the new actor IDs; old actor selections are not duplicate aliases in the new bundle.
+
+
+[Devlang](bundled/skills/devlang/SKILL.md) interprets shallow project/request tags through a read-only MCP lookup that batches requested definitions from the live XSD. Install and connect it explicitly:
+
+```sh
+ai-dev-tooling install --bundled skill:devlang
+ai-dev-tooling connect codex skill:devlang
 ```
 
-These three skills include standalone `mcp.json` declarations to register with your client. `shell-execution` uses `bash-mcp` with your local user privileges. `filesystem-access` requires an explicitly selected absolute `FILESYSTEM_ROOT`; clients without argument interpolation must substitute that path locally. `obsidian-notes` requires Obsidian's Local REST API plugin, an `OBSIDIAN_AUTH_HEADER` secret containing `Bearer <API key>`, and `OBSIDIAN_CA_CERT` pointing to the plugin certificate. Their entrypoints explain registration and scope. Installing a skill does not register MCP servers or supply credentials. The root MCP CLI also exposes `bash`, `filesystem`, and `obsidian`.
+The server requires `uv` and reads `~/.devlang/schema/devlang.xsd` by default. Set `DEVLANG_SCHEMA_PATH` or provide a per-call schema override for another location. Connection resolves `${AI_DEV_TOOLING_HOME}` to the installed capsule path, including custom roots containing spaces. Installation does not launch the server. See [CLI behavior](docs/cli.md).
+
+To refresh every installed skill selection, quote wildcard selectors so the shell does not expand them. Disconnect affected client selections first when needed, then remove and reinstall:
+
+```sh
+ai-dev-tooling disconnect codex 'skill:*'
+ai-dev-tooling remove 'skill:*'
+ai-dev-tooling install --bundled 'skill:*'
+```
+
+Remaining explicitly selected agents can retain required skills, rules, and MCP configurations through their dependency closures. A skills-only refresh is not a complete reset of those actor roots. Use `--home` and `--user-home` for isolated roots; these examples are instructions, not actions performed on your installation. Wildcards apply to all selector-taking commands; see [CLI behavior](docs/cli.md).
