@@ -26,9 +26,8 @@ inputSchema:
 keywords:
   - update
   - docs
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # update-docs
 

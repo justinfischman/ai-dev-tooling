@@ -21,9 +21,8 @@ keywords:
   - handle
   - general
   - task
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # handle-general-task
 

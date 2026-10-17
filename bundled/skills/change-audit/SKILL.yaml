@@ -26,9 +26,8 @@ inputSchema:
 keywords:
   - change
   - audit
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # change-audit
 

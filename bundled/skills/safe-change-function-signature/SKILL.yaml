@@ -23,9 +23,8 @@ keywords:
   - signature
   - api
   - callers
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Change Function Signature
 

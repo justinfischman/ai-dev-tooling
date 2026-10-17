@@ -24,9 +24,8 @@ keywords:
   - verify
   - codebase
   - graph
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # verify-codebase-graph
 

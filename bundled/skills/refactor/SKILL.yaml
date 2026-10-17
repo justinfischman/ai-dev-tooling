@@ -36,9 +36,8 @@ keywords:
   - refactor
   - migration
   - impact
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Refactor a repository safely
 

@@ -11,6 +11,17 @@ transforms:
       name: name
       description: description
     resourcePath: .agents/skills/{name}
+    companions:
+      - path: .agents/skills/{name}/agents/openai.yaml
+        encoding: yaml
+        fields:
+          interface.display_name: interface.displayName
+          interface.short_description: interface.shortDescription
+          interface.default_prompt: interface.defaultPrompt
+          interface.icon_small: interface.iconSmall
+          interface.icon_large: interface.iconLarge
+          interface.brand_color: interface.brandColor
+          policy.allow_implicit_invocation: invocation.automatic
   command:
     path: .agents/skills/{name}/SKILL.md
     encoding: markdown
@@ -33,9 +44,26 @@ transforms:
     encoding: text
     aggregate: true
     resourcePath: .codex/rules/{name}
+    fields: {}
 mcp:
   path: .codex/config.toml
   format: toml
   section: mcp_servers
   dialect: codex
   resourcePath: .codex/mcp-resources/{name}
+canonicalPath: .codex/definitions/{kind}/{name}.yaml
+advisoryFields:
+  skill:
+    - invocation.userInvocable
+  rule: []
+  mcp:
+    - scope
+  plugin: []
+  command:
+    - arguments
+  agent:
+    - capabilityRequirements
+    - inputs
+    - outputs
+    - resourceRequirements
+    - permissions

@@ -30,9 +30,8 @@ inputSchema:
 keywords:
   - write
   - code
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # write-code
 

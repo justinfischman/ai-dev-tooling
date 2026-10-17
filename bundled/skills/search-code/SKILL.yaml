@@ -19,9 +19,8 @@ inputSchema:
 keywords:
   - search
   - code
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # search-code
 

@@ -25,5 +25,328 @@ $defs:
     additionalProperties:
       type: string
   inputSchema:
+    $ref: common.yaml#/$defs/jsonSchema
+  jsonSchema:
+    oneOf:
+      - type: boolean
+      - type: object
+        additionalProperties: false
+        patternProperties:
+          ^x-: {}
+        properties:
+          $schema:
+            type: string
+          $id:
+            type: string
+          $ref:
+            type: string
+          $anchor:
+            type: string
+          $dynamicRef:
+            type: string
+          $dynamicAnchor:
+            type: string
+          $comment:
+            type: string
+          title:
+            type: string
+          description:
+            type: string
+          format:
+            type: string
+          contentEncoding:
+            type: string
+          contentMediaType:
+            type: string
+          type:
+            oneOf:
+              - enum:
+                  - "null"
+                  - boolean
+                  - object
+                  - array
+                  - number
+                  - integer
+                  - string
+              - type: array
+                minItems: 1
+                uniqueItems: true
+                items:
+                  enum:
+                    - "null"
+                    - boolean
+                    - object
+                    - array
+                    - number
+                    - integer
+                    - string
+          properties:
+            type: object
+            additionalProperties:
+              $ref: common.yaml#/$defs/jsonSchema
+          patternProperties:
+            type: object
+            additionalProperties:
+              $ref: common.yaml#/$defs/jsonSchema
+          $defs:
+            type: object
+            additionalProperties:
+              $ref: common.yaml#/$defs/jsonSchema
+          definitions:
+            type: object
+            additionalProperties:
+              $ref: common.yaml#/$defs/jsonSchema
+          dependentSchemas:
+            type: object
+            additionalProperties:
+              $ref: common.yaml#/$defs/jsonSchema
+          required:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+          dependentRequired:
+            type: object
+            additionalProperties:
+              type: array
+              uniqueItems: true
+              items:
+                type: string
+          dependencies:
+            type: object
+            additionalProperties:
+              oneOf:
+                - $ref: common.yaml#/$defs/jsonSchema
+                - type: array
+                  uniqueItems: true
+                  items:
+                    type: string
+          additionalProperties:
+            $ref: common.yaml#/$defs/jsonSchema
+          unevaluatedProperties:
+            $ref: common.yaml#/$defs/jsonSchema
+          propertyNames:
+            $ref: common.yaml#/$defs/jsonSchema
+          items:
+            $ref: common.yaml#/$defs/jsonSchema
+          additionalItems:
+            $ref: common.yaml#/$defs/jsonSchema
+          contains:
+            $ref: common.yaml#/$defs/jsonSchema
+          unevaluatedItems:
+            $ref: common.yaml#/$defs/jsonSchema
+          not:
+            $ref: common.yaml#/$defs/jsonSchema
+          if:
+            $ref: common.yaml#/$defs/jsonSchema
+          then:
+            $ref: common.yaml#/$defs/jsonSchema
+          else:
+            $ref: common.yaml#/$defs/jsonSchema
+          contentSchema:
+            $ref: common.yaml#/$defs/jsonSchema
+          prefixItems:
+            type: array
+            items:
+              $ref: common.yaml#/$defs/jsonSchema
+            minItems: 1
+          allOf:
+            type: array
+            items:
+              $ref: common.yaml#/$defs/jsonSchema
+            minItems: 1
+          anyOf:
+            type: array
+            items:
+              $ref: common.yaml#/$defs/jsonSchema
+            minItems: 1
+          oneOf:
+            type: array
+            items:
+              $ref: common.yaml#/$defs/jsonSchema
+            minItems: 1
+          enum:
+            type: array
+            minItems: 1
+            uniqueItems: true
+          const: {}
+          default: {}
+          examples:
+            type: array
+          minimum:
+            type: number
+          maximum:
+            type: number
+          exclusiveMinimum:
+            type: number
+          exclusiveMaximum:
+            type: number
+          multipleOf:
+            type: number
+            exclusiveMinimum: 0
+          minLength:
+            type: integer
+            minimum: 0
+          maxLength:
+            type: integer
+            minimum: 0
+          minItems:
+            type: integer
+            minimum: 0
+          maxItems:
+            type: integer
+            minimum: 0
+          minContains:
+            type: integer
+            minimum: 0
+          maxContains:
+            type: integer
+            minimum: 0
+          minProperties:
+            type: integer
+            minimum: 0
+          maxProperties:
+            type: integer
+            minimum: 0
+          uniqueItems:
+            type: boolean
+          readOnly:
+            type: boolean
+          writeOnly:
+            type: boolean
+          deprecated:
+            type: boolean
+          pattern:
+            type: string
+            format: regex
+  capabilityRequirements:
     type: object
-    description: A JSON Schema describing the accepted input.
+    additionalProperties: false
+    required:
+      - required
+      - conditional
+    properties:
+      required:
+        $ref: common.yaml#/$defs/strings
+      conditional:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - capabilities
+            - when
+            - limits
+          properties:
+            capabilities:
+              type: array
+              minItems: 1
+              items:
+                $ref: common.yaml#/$defs/text
+            when:
+              $ref: common.yaml#/$defs/text
+            limits:
+              $ref: common.yaml#/$defs/text
+  agentPermissions:
+    type: object
+    additionalProperties: false
+    properties:
+      read:
+        $ref: common.yaml#/$defs/text
+      write:
+        $ref: common.yaml#/$defs/text
+      execute:
+        $ref: common.yaml#/$defs/text
+      delegate:
+        $ref: common.yaml#/$defs/text
+  invocation:
+    type: object
+    additionalProperties: false
+    properties:
+      automatic:
+        type: boolean
+      userInvocable:
+        type: boolean
+  skillInterface:
+    type: object
+    additionalProperties: false
+    properties:
+      displayName:
+        $ref: common.yaml#/$defs/text
+      shortDescription:
+        $ref: common.yaml#/$defs/text
+      defaultPrompt:
+        $ref: common.yaml#/$defs/text
+      iconSmall:
+        $ref: common.yaml#/$defs/text
+      iconLarge:
+        $ref: common.yaml#/$defs/text
+      brandColor:
+        $ref: common.yaml#/$defs/text
+  harnessReference:
+    type: string
+    pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|capabilityRequirements|inputs|outputs|resourceRequirements|permissions|activation|scope|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
+  harnessFields:
+    type: object
+    additionalProperties:
+      oneOf:
+        - type: string
+          pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|capabilityRequirements|inputs|outputs|resourceRequirements|permissions|activation|scope|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
+        - type: object
+          additionalProperties: false
+          required:
+            - source
+          properties:
+            source:
+              type: string
+              pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|capabilityRequirements|inputs|outputs|resourceRequirements|permissions|activation|scope|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
+            transform:
+              enum:
+                - not
+                - string
+  harnessTransform:
+    type: object
+    additionalProperties: false
+    required:
+      - path
+      - encoding
+      - fields
+      - resourcePath
+    properties:
+      path:
+        type: string
+        minLength: 1
+      encoding:
+        enum:
+          - markdown
+          - toml
+          - text
+      fields:
+        $ref: common.yaml#/$defs/harnessFields
+      resourcePath:
+        type: string
+        minLength: 1
+      defaults:
+        type: object
+      aggregate:
+        type: boolean
+      onDemandPath:
+        type: string
+        minLength: 1
+      companions:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - path
+            - encoding
+            - fields
+          properties:
+            path:
+              type: string
+              minLength: 1
+            encoding:
+              const: yaml
+            fields:
+              $ref: common.yaml#/$defs/harnessFields

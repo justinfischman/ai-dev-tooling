@@ -19,9 +19,8 @@ inputSchema:
 keywords:
   - decompose
   - task
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # decompose-task
 

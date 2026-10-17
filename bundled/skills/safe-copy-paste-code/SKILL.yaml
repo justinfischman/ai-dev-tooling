@@ -23,9 +23,8 @@ keywords:
   - copy
   - adaptation
   - references
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Copy-Paste Code
 

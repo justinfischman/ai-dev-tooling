@@ -25,23 +25,28 @@ export interface Collection {
 export interface Selection { roots: EntityId[]; items: EntityPackage[] }
 
 export type Encoding = 'markdown' | 'toml' | 'text';
+export type FieldBinding = string | { source: string; transform?: 'not' | 'string' };
 export interface FileTransform {
   path: string;
   encoding: Encoding;
-  fields: Record<string, string>;
+  fields: Record<string, FieldBinding>;
   defaults: DataMap;
   resourcePath?: string;
   aggregate?: boolean;
   onDemandPath?: string;
+  companions?: CompanionTransform[];
 }
-export interface Harness {
+export interface CompanionTransform { path: string; encoding: 'yaml'; fields: Record<string, FieldBinding> }
+export interface HarnessDefinition {
   schemaVersion: 1;
   name: string;
+  canonicalPath: string;
+  advisoryFields: Record<Kind, string[]>;
   transforms: Record<Exclude<Kind, 'plugin' | 'mcp'>, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
   mcp: { path: string; resourcePath: string; format: 'json' | 'toml'; section: string; dialect: 'standard' | 'codex' | 'opencode' };
-  digest: string;
 }
+export interface Harness extends HarnessDefinition { digest: string }
 export interface OutputFile { path: string; bytes: Buffer; executable: boolean }
 export interface ConfigOutput { path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
 export interface Projection { files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }

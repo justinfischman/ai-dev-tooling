@@ -21,9 +21,8 @@ inputSchema:
     - changed_files
 keywords:
   - validate
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # validate
 

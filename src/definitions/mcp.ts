@@ -4,4 +4,6 @@ export interface StdioTransport { type: 'stdio'; command: string; args?: string[
 export interface RemoteTransport { type: 'http' | 'sse'; url: string; headers?: Record<string, string> }
 export interface MCPDefinition extends DefinitionBase<'mcp'> {
   transport: StdioTransport | RemoteTransport;
+  /** Discovery categories such as global/docs; not a permission or installation scope. */
+  scope?: string[];
 }

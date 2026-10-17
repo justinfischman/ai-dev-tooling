@@ -24,9 +24,8 @@ keywords:
   - python
   - naming
   - pep8
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Apply python naming conventions
 

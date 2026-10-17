@@ -28,9 +28,8 @@ keywords:
   - routing
   - intent
   - workflow
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Route a task by intent
 

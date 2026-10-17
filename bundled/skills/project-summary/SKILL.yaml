@@ -21,9 +21,8 @@ keywords:
   - project
   - summary
   - architecture
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   1. Clarify the requested project path and questions.
   2. Inspect entrypoints, package metadata, and representative implementation files using available read tools.

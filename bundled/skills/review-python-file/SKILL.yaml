@@ -21,9 +21,8 @@ keywords:
   - review
   - mypy
   - ruff
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Review Python File
 

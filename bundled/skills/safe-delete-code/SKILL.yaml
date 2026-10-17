@@ -20,9 +20,8 @@ keywords:
   - delete
   - unused-code
   - exports
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Delete Code
 

@@ -1,6 +1,6 @@
 ## Phase 5: Generate project rule capsules
 
-Create `rules/{project-name}-constraints/SKILL.md` in the authorized collection output directory. Declare this rule from the generated advisor and its guidance skill. Native client instruction files are separate requested projections; do not write personal or client configuration implicitly.
+Create `rules/{project-name}-constraints/RULE.yaml` in the authorized collection output directory. Declare this rule from the generated advisor and its guidance skill. Native client instruction files are separate requested projections; do not write personal or client configuration implicitly.
 
 ### Rule selection matrix
 
@@ -20,33 +20,31 @@ Select rules based on what you discovered:
 
 ### Rule format
 
-Use canonical rule frontmatter followed by `##` sections, one per rule group:
+Use the canonical rule YAML schema and put each evidence-backed rule group inside
+`instructions`. Select activation explicitly instead of hiding a client-specific
+path flag in metadata.
 
-```markdown
----
+```yaml
+schemaVersion: 1
+kind: rule
 name: "{project-name}-constraints"
-description: "Required architecture and development constraints for {project-name}."
-keywords: ["{project-name}", architecture, conventions]
----
+description: "Required architecture and development constraints for the project."
+version: 1.0.0
+keywords: [architecture, conventions]
+activation: {mode: always}
+instructions: |
+  # Project Rules
 
-# Project Rules
+  ## Architecture layer rules
+  Describe constraints observed in the actual project.
+  1. State a specific dependency-direction rule.
+  2. State its required validation or verification.
 
-## [Category: e.g., Architecture Layer Rules]
+  ## Examples from this codebase
+  Name actual inspected files and patterns; replace these instructions with evidence.
 
-[Rule description based on actual project patterns]
-
-**Rules:**
-1. [Specific rule from codebase]
-2. [Specific rule from codebase]
-
-**Examples from this codebase:**
-- [Real file path showing the right way]
-- [Real pattern observed in the project]
-
----
-
-## [Next Category]
-...
+  ## Additional groups
+  Add the remaining discovered constraints without duplicating imported rule packages.
 ```
 
 Rules must:

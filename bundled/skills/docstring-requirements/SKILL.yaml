@@ -21,9 +21,8 @@ keywords:
   - python
   - docstrings
   - public-api
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Apply docstring requirements
 

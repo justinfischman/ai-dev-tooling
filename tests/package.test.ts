@@ -20,6 +20,7 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   assert.ok(files.has('dist/src/README.md'));
   for (const kind of ['skill', 'rule', 'mcp', 'plugin', 'command', 'agent']) assert.ok(files.has(`dist/src/contracts/${kind}.yaml`));
   assert.ok(files.has('dist/src/contracts/common.yaml'));
+  assert.ok(files.has('dist/src/contracts/harness.yaml'));
   for (const harness of ['codex', 'claude-code', 'opencode']) assert.ok(files.has(`dist/src/harnesses/${harness}.yaml`));
   for (const obsolete of ['client-adapters', 'client-connections', 'claude-code', 'links', 'plan', 'transaction', 'state', 'selectors', 'formats', 'dependencies']) {
     assert.ok(!files.has(`dist/src/lib/${obsolete}.js`), `${obsolete} must not ship`);
@@ -45,6 +46,8 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   assert.equal(JSON.parse(validation.stdout).valid, true);
   const description = await run(executable, ['describe', 'skill'], { cwd });
   assert.equal(JSON.parse(description.stdout).layout.entrypoint, 'SKILL.yaml');
+  const harnessSchema = await run(executable, ['describe', 'harness'], { cwd });
+  assert.equal(JSON.parse(harnessSchema.stdout).kind, 'harness');
   await run(executable, ['install', f.source, 'plugin:review-kit', '--harness', 'codex', '--home', f.home], { cwd });
   await run(executable, ['connect', '--home', f.home, '--target', f.target], { cwd });
   assert.match(await readFile(path.join(f.target, '.codex/agents/reviewer.toml'), 'utf8'), /Required instructions/);

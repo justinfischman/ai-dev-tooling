@@ -30,9 +30,8 @@ inputSchema:
 keywords:
   - llm
   - workflow
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # LLM Workflow
 

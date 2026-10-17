@@ -23,9 +23,8 @@ inputSchema:
 keywords:
   - browser
   - automation
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # browser automation
 

@@ -54,9 +54,8 @@ inputSchema:
 keywords:
   - execute
   - plan
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Advance a validated implementation plan
 

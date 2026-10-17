@@ -19,9 +19,8 @@ inputSchema:
 keywords:
   - evidence
   - notes
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Record evidence notes
 

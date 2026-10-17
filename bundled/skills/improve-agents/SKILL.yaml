@@ -20,9 +20,8 @@ keywords:
   - agents
   - audit
   - profiles
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Improve Agents
 

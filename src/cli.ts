@@ -6,7 +6,7 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { withSource } from './lib/source.js';
 import { harnessNames, loadHarness } from './lib/harness.js';
-import { loadContract } from './lib/contracts.js';
+import { loadContract, loadHarnessSchema } from './lib/contracts.js';
 import { KINDS, type Kind } from './types.js';
 import { createEntity } from './lib/authoring.js';
 import { entityId } from './lib/validation.js';
@@ -17,7 +17,7 @@ import type { SourceSpec } from './types.js';
 const HELP = `ai-dev-tooling — portable coding-agent tooling
 
   harnesses
-  describe <skill|rule|mcp|plugin|command|agent>
+  describe <skill|rule|mcp|plugin|command|agent|harness>
   create <source-root> <kind:name> --description <text> [--body-file <file>]
   validate|list <source> [--source-root <subdirectory>] [--ref <git-ref>]
   plan|install <source> <kind:name...> --harness <name> [--all]
@@ -109,13 +109,15 @@ export async function main(argv: string[]): Promise<void> {
       noArguments(args);
       result = { harnesses: await Promise.all((await harnessNames()).map(async name => {
         const profile = await loadHarness(name);
-        return { name, scope: 'project', plugin: profile.plugin, transforms: profile.transforms, mcp: profile.mcp };
+        return { ...profile, scope: 'project' };
       })) };
       break;
     }
     case 'describe': {
-      if (args.positionals.length !== 1 || !KINDS.includes(args.positionals[0] as Kind)) throw new Error('describe requires a definition kind');
-      result = await loadContract(args.positionals[0] as Kind);
+      if (args.positionals.length !== 1) throw new Error('describe requires a definition kind or harness');
+      const kind = args.positionals[0];
+      if (kind !== 'harness' && !KINDS.includes(kind as Kind)) throw new Error('describe requires a definition kind or harness');
+      result = kind === 'harness' ? { schemaVersion: 1, kind, definition: await loadHarnessSchema() } : await loadContract(kind as Kind);
       break;
     }
     case 'create': {

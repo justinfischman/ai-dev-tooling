@@ -10,8 +10,8 @@ import { loadContract, packageDefinition, parseDefinition, validateLayout } from
 import { mapMarkdownLinks } from './references.js';
 import { select } from './selection.js';
 
-export type { SkillDefinition, RuleDefinition, MCPDefinition, PluginDefinition, CommandDefinition, AgentDefinition, Definition } from '../definitions/index.js';
-export type { EntityPackage, EntityId, Collection } from '../types.js';
+export type { SkillDefinition, RuleDefinition, MCPDefinition, PluginDefinition, CommandDefinition, AgentDefinition, Definition, JsonSchema, JsonSchemaObject, CapabilityRequirements, ConditionalCapabilities, AgentPermissions, InvocationPolicy, SkillInterface } from '../definitions/index.js';
+export type { EntityPackage, EntityId, Collection, HarnessDefinition } from '../types.js';
 export { loadContract, parseDefinition } from './contracts.js';
 
 const run = promisify(execFile);
@@ -94,6 +94,9 @@ function validateReferences(collection: Collection): void {
       if (!linked.length || linked.some(id => !allowed.has(id))) throw new Error(`${entity.id}: unresolved or undeclared resource link ${reference}`);
       return reference;
     });
+    if (entity.definition.kind === 'skill') for (const icon of [entity.definition.interface?.iconSmall, entity.definition.interface?.iconLarge]) {
+      if (icon && !owners.has(`${entity.resourceBase}/${icon.replace(/^\.\//, '')}`)) throw new Error(`${entity.id}: missing interface icon resource ${icon}`);
+    }
   }
 }
 

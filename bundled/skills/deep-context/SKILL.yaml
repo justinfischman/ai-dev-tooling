@@ -24,9 +24,8 @@ inputSchema:
 keywords:
   - deep
   - context
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # deep-context
 

@@ -25,9 +25,8 @@ inputSchema:
 keywords:
   - library
   - documentation
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # library documentation
 

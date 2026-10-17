@@ -1,0 +1,114 @@
+schemaVersion: 1
+kind: harness
+definition:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  additionalProperties: false
+  required:
+    - schemaVersion
+    - name
+    - canonicalPath
+    - transforms
+    - plugin
+    - mcp
+    - advisoryFields
+  properties:
+    schemaVersion:
+      const: 1
+    name:
+      $ref: common.yaml#/$defs/slug
+    canonicalPath:
+      type: string
+      minLength: 1
+    transforms:
+      type: object
+      additionalProperties: false
+      required:
+        - skill
+        - rule
+        - agent
+        - command
+      properties:
+        skill:
+          $ref: common.yaml#/$defs/harnessTransform
+        rule:
+          $ref: common.yaml#/$defs/harnessTransform
+        agent:
+          $ref: common.yaml#/$defs/harnessTransform
+        command:
+          $ref: common.yaml#/$defs/harnessTransform
+    plugin:
+      type: object
+      additionalProperties: false
+      required:
+        - mode
+        - resourcePath
+      properties:
+        mode:
+          const: bundle
+        resourcePath:
+          type: string
+          minLength: 1
+    mcp:
+      type: object
+      additionalProperties: false
+      required:
+        - path
+        - resourcePath
+        - format
+        - section
+        - dialect
+      properties:
+        path:
+          type: string
+          minLength: 1
+        resourcePath:
+          type: string
+          minLength: 1
+        format:
+          enum:
+            - json
+            - toml
+        section:
+          type: string
+          pattern: ^[a-zA-Z_][a-zA-Z0-9_]*$
+        dialect:
+          enum:
+            - standard
+            - codex
+            - opencode
+    advisoryFields:
+      type: object
+      additionalProperties: false
+      required:
+        - skill
+        - rule
+        - mcp
+        - plugin
+        - command
+        - agent
+      properties:
+        skill:
+          type: array
+          items:
+            $ref: common.yaml#/$defs/harnessReference
+        rule:
+          type: array
+          items:
+            $ref: common.yaml#/$defs/harnessReference
+        mcp:
+          type: array
+          items:
+            $ref: common.yaml#/$defs/harnessReference
+        plugin:
+          type: array
+          items:
+            $ref: common.yaml#/$defs/harnessReference
+        command:
+          type: array
+          items:
+            $ref: common.yaml#/$defs/harnessReference
+        agent:
+          type: array
+          items:
+            $ref: common.yaml#/$defs/harnessReference

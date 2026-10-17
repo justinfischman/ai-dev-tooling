@@ -23,9 +23,8 @@ inputSchema:
 keywords:
   - write
   - tests
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # write-tests
 

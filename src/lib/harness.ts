@@ -1,31 +1,63 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { type DataMap, type FileTransform, type Harness, type Kind } from '../types.js';
+import { type DataMap, type FileTransform, type Harness, type HarnessDefinition, type FieldBinding, type Kind } from '../types.js';
 import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './validation.js';
+
+import { loadHarnessSchema, validateContractData } from './contracts.js';
 
 const profiles = new URL('../harnesses/', import.meta.url);
 const contentKinds: Exclude<Kind, 'plugin' | 'mcp'>[] = ['agent', 'skill', 'rule', 'command'];
 
+function fieldBindings(value: unknown): Record<string, FieldBinding> {
+  const fields = dataMap(value, 'fields');
+  for (const target of Object.keys(fields)) {
+    if (target.split('.').some(key => !/^[a-zA-Z_][a-zA-Z0-9_/-]*$/.test(key) || ['__proto__', 'constructor', 'prototype'].includes(key))) {
+      throw new Error(`Unsafe native field: ${target}`);
+    }
+  }
+  return fields as Record<string, FieldBinding>;
+}
+
 function transform(value: unknown, context: string): FileTransform {
   const object = dataMap(value, context);
   for (const key of Object.keys(object)) {
-    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'aggregate', 'onDemandPath'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
+    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'aggregate', 'onDemandPath', 'companions'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
   }
-  const target = relativePath(object.path);
-  if (target.replaceAll('{name}', '').includes('{')) throw new Error(`${context}: unknown path token`);
+  const target = templatePath(object.path);
   if (!['markdown', 'toml', 'text'].includes(String(object.encoding))) throw new Error(`${context}: invalid encoding`);
-  const fields = dataMap(object.fields ?? {}, context);
-  for (const [key, reference] of Object.entries(fields)) {
-    if (!/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(key) || typeof reference !== 'string' ||
-        !['name', 'description', 'body', 'model', 'argumentHint', 'agent', 'skills', 'paths'].includes(reference)) throw new Error(`${context}: invalid field mapping`);
-  }
+  const fields = fieldBindings(object.fields ?? {});
   if (object.aggregate !== undefined && typeof object.aggregate !== 'boolean') throw new Error(`${context}: aggregate must be boolean`);
   return {
     path: target, encoding: object.encoding as FileTransform['encoding'],
-    fields: fields as Record<string, string>, defaults: dataMap(object.defaults ?? {}, context),
-    ...(object.resourcePath === undefined ? {} : { resourcePath: relativePath(object.resourcePath) }),
-    ...(object.onDemandPath === undefined ? {} : { onDemandPath: relativePath(object.onDemandPath) }),
+    fields, defaults: dataMap(object.defaults ?? {}, context),
+    ...(object.resourcePath === undefined ? {} : { resourcePath: templatePath(object.resourcePath) }),
+    ...(object.onDemandPath === undefined ? {} : { onDemandPath: templatePath(object.onDemandPath) }),
     ...(object.aggregate === undefined ? {} : { aggregate: object.aggregate }),
+    ...(object.companions === undefined ? {} : { companions: (object.companions as DataMap[]).map(companion => ({ path: templatePath(companion.path), encoding: 'yaml' as const, fields: fieldBindings(companion.fields) })) }),
   };
+}
+
+function templatePath(value: unknown, canonical = false): string {
+  const target = relativePath(value);
+  const remaining = target.replaceAll('{name}', '').replaceAll(canonical ? '{kind}' : '{name}', '');
+  if (/[{}]/.test(remaining)) throw new Error(`Unknown path token: ${target}`);
+  if (canonical && (!target.includes('{kind}') || !target.includes('{name}'))) throw new Error('Canonical path requires {kind} and {name}');
+  return target;
+}
+
+/** Every harness file has exactly the same schema; only its data and codec choices vary. */
+export async function parseHarnessDefinition(value: unknown, expectedName?: string): Promise<HarnessDefinition> {
+  const definition = dataMap(value, 'harness');
+  await validateContractData(definition, await loadHarnessSchema(), 'harness');
+  if (expectedName !== undefined && definition.name !== expectedName) throw new Error('Harness name must match profile filename');
+  const raw = dataMap(definition.transforms, 'transforms');
+  const transforms = {} as HarnessDefinition['transforms'];
+  for (const kind of contentKinds) transforms[kind] = transform(raw[kind], `${definition.name}.${kind}`);
+  const plugin = dataMap(definition.plugin, 'plugin');
+  const mcp = dataMap(definition.mcp, 'mcp');
+  const section = nonempty(mcp.section, 'mcp.section');
+  return { schemaVersion: 1, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: definition.advisoryFields as unknown as HarnessDefinition['advisoryFields'], transforms,
+    plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
+    mcp: { path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, dialect: mcp.dialect as Harness['mcp']['dialect'] } };
 }
 
 export async function harnessNames(): Promise<string[]> {
@@ -37,18 +69,6 @@ export async function loadHarness(name: string): Promise<Harness> {
   slug(name, 'harness');
   if (!(await harnessNames()).includes(name)) throw new Error(`Unknown harness: ${name}`);
   const text = await readFile(new URL(`${name}.yaml`, profiles), 'utf8');
-  const definition = yamlMap(text, `harness:${name}`);
-  const plugin = dataMap(definition.plugin, 'plugin');
-  if (definition.schemaVersion !== 1 || definition.name !== name || plugin.mode !== 'bundle') throw new Error(`Invalid harness profile: ${name}`);
-  const raw = dataMap(definition.transforms, 'transforms');
-  const transforms = {} as Harness['transforms'];
-  for (const kind of contentKinds) transforms[kind] = transform(raw[kind], `${name}.${kind}`);
-  const mcp = dataMap(definition.mcp, 'mcp');
-  if (!['json', 'toml'].includes(String(mcp.format)) || !['standard', 'codex', 'opencode'].includes(String(mcp.dialect))) throw new Error(`Invalid MCP profile: ${name}`);
-  const section = nonempty(mcp.section, 'mcp.section');
-  if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(section)) throw new Error('Invalid MCP section');
-  return {
-    schemaVersion: 1, name, transforms, plugin: { mode: 'bundle', resourcePath: relativePath(plugin.resourcePath) }, digest: digest(text),
-    mcp: { path: relativePath(mcp.path), resourcePath: relativePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, dialect: mcp.dialect as Harness['mcp']['dialect'] },
-  };
+  const definition = await parseHarnessDefinition(yamlMap(text, `harness:${name}`), name);
+  return { ...definition, digest: digest(text) };
 }

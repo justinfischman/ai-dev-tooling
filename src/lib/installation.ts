@@ -17,7 +17,7 @@ interface FileOwnership { kind: 'file' | 'block'; path: string; digest: string; 
 interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap }
 type Ownership = FileOwnership | ConfigOwnership;
 export interface Installation {
-  schemaVersion: 2;
+  schemaVersion: 3;
   mode: 'artifact' | 'connected';
   harness: string;
   profileDigest: string;
@@ -52,9 +52,9 @@ export async function readInstallation(root: string): Promise<Installation | nul
   const bytes = await optionalFile(root, statePath);
   if (!bytes) return null;
   const raw = yamlMap(bytes.bytes.toString('utf8'), statePath);
-  if (raw.schemaVersion !== 2 || !['artifact', 'connected'].includes(String(raw.mode)) ||
+  if (raw.schemaVersion !== 3 || !['artifact', 'connected'].includes(String(raw.mode)) ||
       !Array.isArray(raw.roots) || !Array.isArray(raw.items) || !Array.isArray(raw.outputs) ||
-      typeof raw.profileDigest !== 'string') throw new Error('Unsupported installer state');
+      typeof raw.profileDigest !== 'string') throw new Error('Unsupported installer state; use a fresh artifact directory for the current definition contracts');
   const harness = slug(raw.harness, 'state harness');
   const items = new Map<EntityId, InstalledEntity>();
   for (const entry of raw.items) {
@@ -98,7 +98,7 @@ export async function readInstallation(root: string): Promise<Installation | nul
         ...(typeof output.content === 'string' ? { content: output.content } : {}) });
     }
   }
-  const result: Installation = { schemaVersion: 2, mode: raw.mode as Installation['mode'], harness, profileDigest: raw.profileDigest, roots, items, outputs };
+  const result: Installation = { schemaVersion: 3, mode: raw.mode as Installation['mode'], harness, profileDigest: raw.profileDigest, roots, items, outputs };
   selectionFor(result);
   stateSnapshots.set(result, { bytes: bytes.bytes.toString('base64'), mode: bytes.mode });
   return result;
@@ -238,7 +238,7 @@ export async function planInstall(collection: Collection, selectors: readonly st
   const roots = [...new Set([...(previous?.roots ?? []), ...selected.roots])].sort();
   const reachable = select({ ...collection, items: new Map([...items].map(([id, entry]) => [id, entry.entity])) }, roots);
   const kept = new Map(reachable.items.map(entity => [entity.id, items.get(entity.id)!]));
-  const next: Installation = { schemaVersion: 2, mode: 'artifact', harness: harness.name, profileDigest: harness.digest, roots, items: kept, outputs: [] };
+  const next: Installation = { schemaVersion: 3, mode: 'artifact', harness: harness.name, profileDigest: harness.digest, roots, items: kept, outputs: [] };
   return planSnapshot(options.root, next, previous, harness);
 }
 

@@ -27,44 +27,43 @@ capabilities:
   - bash.run_background
   - bash.list_background
   - bash.kill_background
-annotations:
-  tool_requirements:
-    required:
-      - discover_tools
-      - read_resource
-      - filesystem.list_allowed_directories
-      - filesystem.read_text_file
-    conditional:
-      - tools:
-          - filesystem.read_multiple_files
-          - filesystem.list_directory
-          - filesystem.directory_tree
-          - filesystem.search_files
-          - filesystem.get_file_info
-        when: Repository enumeration, batched reads or filename discovery.
-        limits: Read-only assigned scope; search_files matches paths, not content.
-      - tools:
-          - bash.run
-        when: Content search, read-only git inspection or authorized role-specific checks.
-        limits: The permissions.execute scope and shared command controls apply.
-      - tools:
-          - bash.run_background
-          - bash.list_background
-          - bash.kill_background
-        when: An authorized check needs background execution.
-        limits: Task-owned processes only; retain identity and inspect completion.
-  inputs:
-    - Scoped change, workload/input bounds, performance contracts and available measurements.
-  outputs:
-    - Measured risks versus hypotheses, thresholds, proposed experiments and limits.
-  resources:
-    - Installed imported skills/rules and only their applicable references/templates/helpers.
-    - Assigned repository paths, surrounding consumers/tests/docs, local policy and relevant manifests.
-  permissions:
-    read: Assigned project scope and installed dependency resources; confirm effective allowed directories before source access.
-    write: None.
-    execute: Read-only search/git inspection; existing bounded benchmarks/profilers only when task-authorized, without external load or source mutation.
-    delegate: None; apply imported procedures directly.
+capabilityRequirements:
+  required:
+    - discover_tools
+    - read_resource
+    - filesystem.list_allowed_directories
+    - filesystem.read_text_file
+  conditional:
+    - capabilities:
+        - filesystem.read_multiple_files
+        - filesystem.list_directory
+        - filesystem.directory_tree
+        - filesystem.search_files
+        - filesystem.get_file_info
+      when: Repository enumeration, batched reads or filename discovery.
+      limits: Read-only assigned scope; search_files matches paths, not content.
+    - capabilities:
+        - bash.run
+      when: Content search, read-only git inspection or authorized role-specific checks.
+      limits: The permissions.execute scope and shared command controls apply.
+    - capabilities:
+        - bash.run_background
+        - bash.list_background
+        - bash.kill_background
+      when: An authorized check needs background execution.
+      limits: Task-owned processes only; retain identity and inspect completion.
+inputs:
+  - Scoped change, workload/input bounds, performance contracts and available measurements.
+outputs:
+  - Measured risks versus hypotheses, thresholds, proposed experiments and limits.
+resourceRequirements:
+  - Installed imported skills/rules and only their applicable references/templates/helpers.
+  - Assigned repository paths, surrounding consumers/tests/docs, local policy and relevant manifests.
+permissions:
+  read: Assigned project scope and installed dependency resources; confirm effective allowed directories before source access.
+  write: None.
+  execute: Read-only search/git inspection; existing bounded benchmarks/profilers only when task-authorized, without external load or source mutation.
+  delegate: None; apply imported procedures directly.
 instructions: |
   # performance-reviewer
 

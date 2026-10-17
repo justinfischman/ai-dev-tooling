@@ -10,7 +10,6 @@ transport:
     - mcp-remote
     - https://mcp.linear.app/mcp
   type: stdio
-annotations:
-  scope:
-    - global
-    - project-management
+scope:
+  - global
+  - project-management

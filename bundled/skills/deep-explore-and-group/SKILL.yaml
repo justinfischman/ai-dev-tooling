@@ -27,9 +27,8 @@ keywords:
   - exploration
   - architecture
   - dependencies
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Explore and group repository evidence
 

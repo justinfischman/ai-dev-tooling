@@ -11,9 +11,6 @@ keywords:
   - agents
   - collaboration
   - ownership
-annotations:
-  metadata:
-    claude-code/on-demand: true
 instructions: |
   # Work together
 

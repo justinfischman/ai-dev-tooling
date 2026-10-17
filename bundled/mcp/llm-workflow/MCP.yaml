@@ -9,7 +9,6 @@ transport:
     - --config
     - ${LLM_WORKFLOW_CONFIG}
   type: stdio
-annotations:
-  scope:
-    - local
-    - delegation
+scope:
+  - local
+  - delegation

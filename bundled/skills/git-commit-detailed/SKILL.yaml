@@ -20,9 +20,8 @@ keywords:
   - git
   - commit
   - staging
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Git Commit Detailed
 

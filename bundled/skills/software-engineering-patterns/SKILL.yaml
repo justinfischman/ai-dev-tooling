@@ -24,9 +24,8 @@ keywords:
   - architecture
   - patterns
   - solid
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Apply software engineering patterns
 

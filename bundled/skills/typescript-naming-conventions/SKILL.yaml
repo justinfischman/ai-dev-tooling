@@ -24,9 +24,8 @@ keywords:
   - typescript
   - naming
   - react
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Apply typescript naming conventions
 

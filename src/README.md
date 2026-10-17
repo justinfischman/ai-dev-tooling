@@ -2,7 +2,9 @@
 
 The canonical source model has six distinct interfaces in `src/definitions/`:
 `SkillDefinition`, `RuleDefinition`, `MCPDefinition`, `PluginDefinition`,
-`CommandDefinition`, and `AgentDefinition`. Their union is `Definition`.
+`CommandDefinition`, and `AgentDefinition`. Their union is `Definition`. Nested
+agent requirements, permissions, invocation policies, UI metadata, discovery scopes,
+and recursive JSON Schema values are first-class types, not annotations.
 `EntityPackage<D>` adds loaded resources, source-relative paths, dependency closure
 inputs, and a digest to one typed definition.
 
@@ -23,7 +25,7 @@ loading, scaffolding, introspection, and installed-snapshot validation.
 Shared schema fragments live in `contracts/common.yaml`. The contract evaluator
 supports the vocabulary used in these package-owned schemas. It does not execute
 untrusted externally supplied validation programs. Skills' `inputSchema` values
-are JSON Schema objects passed to generated procedure consumers.
+are JSON Schema contracts preserved in generated procedure instructions and canonical copies.
 
 ```sh
 ai-dev-tooling describe skill
@@ -63,10 +65,14 @@ capabilities, and installer-owned MCP resource references participate in the clo
 Cycles terminate. Multiple collections can contribute distinct IDs; replacing an
 existing ID's provenance requires `--replace`.
 
-`render.ts` consumes definitions and `harnesses/*.yaml`, which declares native paths,
+`render.ts` consumes definitions and `harnesses/*.yaml`. Every harness follows the
+same `HarnessDefinition` and `contracts/harness.yaml` schema, which declares native paths,
 encodings, supported fields, on-demand rule paths, and resource locations. Instruction
 fields become native Markdown or TOML. MCP transport fields become native config
-entries. Resource links are rewritten; executable bits remain intact.
+entries. Resource links are rewritten; executable bits remain intact. Every definition also
+has a byte-identical generated canonical YAML copy across harnesses. Instruction
+outputs include all structured canonical fields in their active body. Native fields
+and companion metadata map from that same definition; advisory fields produce notes.
 
 Codex commands become invocable skills; same-name native collisions fail. Rules
 activate always, on demand, or by path. On-demand rules remain capsules rather than
@@ -93,7 +99,7 @@ dependencies while preserving shared selections. Connections are independent
 snapshots; re-run `connect --update` to refresh a project, or explicitly `update
 --home <connected-project>`. Disconnect removes managed output and keeps the ledger.
 
-`.ai-dev-tooling/state.yaml` uses schema version 2, storing each validated typed
+`.ai-dev-tooling/state.yaml` uses schema version 3, storing each validated typed
 definition and its owned resource snapshot, provenance, explicit roots, profile
 hash, and output ownership. Previous installer state is rejected; use a fresh
 artifact directory. Unmanaged files are never adopted implicitly.

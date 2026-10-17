@@ -20,9 +20,8 @@ inputSchema:
 keywords:
   - review
   - proposal
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # review-proposal
 

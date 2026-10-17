@@ -60,9 +60,8 @@ keywords:
   - implementation
   - planning
   - delegation
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Advance an authorized repository change
 

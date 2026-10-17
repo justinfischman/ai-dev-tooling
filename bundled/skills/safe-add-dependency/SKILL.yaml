@@ -26,9 +26,8 @@ keywords:
   - dependency
   - install
   - lockfile
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Add Dependency
 

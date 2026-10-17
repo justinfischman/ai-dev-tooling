@@ -27,9 +27,8 @@ keywords:
   - analyze
   - and
   - plan
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Plan a repository change
 

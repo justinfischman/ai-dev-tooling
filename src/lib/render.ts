@@ -1,26 +1,51 @@
 import path from 'node:path';
 import { stringify as yaml } from 'yaml';
 import { stringify as toml } from 'smol-toml';
-import { type Data, type DataMap, type Harness, type Projection, type Selection, type EntityPackage } from '../types.js';
+import { isRecord, type Data, type DataMap, type FieldBinding, type Harness, type Projection, type Selection, type EntityPackage } from '../types.js';
 import { dataMap, mcpConfig, relativePath } from './validation.js';
 import { mapMarkdownLinks } from './references.js';
 import { instructionsFor, type MCPDefinition } from '../definitions/index.js';
 
 const expand = (template: string, name: string): string => relativePath(template.replaceAll('{name}', name));
 
-function field(entity: EntityPackage, reference: string, body: string): Data | undefined {
+function field(entity: EntityPackage, binding: FieldBinding, body: string): Data | undefined {
   const definition = entity.definition;
+  const reference = typeof binding === 'string' ? binding : binding.source;
+  let value: Data | undefined;
   switch (reference) {
-    case 'body': return body;
-    case 'name': return definition.name;
-    case 'description': return definition.description;
-    case 'model': return 'model' in definition ? definition.model : undefined;
-    case 'argumentHint': return 'argumentHint' in definition ? definition.argumentHint : undefined;
-    case 'agent': return definition.kind === 'command' ? definition.agent : undefined;
-    case 'skills': return entity.dependencies.filter(id => id.startsWith('skill:')).map(id => id.slice(6));
-    case 'paths': return definition.kind === 'rule' && definition.activation.mode === 'paths' ? definition.activation.paths : undefined;
-    default: throw new Error(`Unsupported definition field mapping: ${reference}`);
+    case 'body': value = body; break;
+    case 'skills': value = entity.dependencies.filter(id => id.startsWith('skill:')).map(id => id.slice(6)); break;
+    case 'paths': value = definition.kind === 'rule' && definition.activation.mode === 'paths' ? definition.activation.paths : undefined; break;
+    default: {
+      let current: Data | undefined = dataMap(definition, entity.id);
+      for (const key of reference.split('.')) current = isRecord(current) && Object.hasOwn(current, key) ? current[key] as Data : undefined;
+      value = current;
+    }
   }
+  if (value === undefined || typeof binding === 'string' || !binding.transform) return value;
+  if (binding.transform === 'not') {
+    if (typeof value !== 'boolean') throw new Error(`Expected boolean for ${reference}`);
+    return !value;
+  }
+  if (value !== null && typeof value === 'object') throw new Error(`Cannot stringify structured field ${reference}`);
+  return String(value);
+}
+
+function nativeFields(entity: EntityPackage, mappings: Record<string, FieldBinding>, body: string, defaults: DataMap = {}): DataMap {
+  const result = structuredClone(defaults);
+  for (const [target, binding] of Object.entries(mappings)) {
+    const value = field(entity, binding, body);
+    if (value === undefined) continue;
+    const keys = target.split('.');
+    if (keys.some(key => !key || ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error(`Unsafe native field: ${target}`);
+    let object = result;
+    for (const key of keys.slice(0, -1)) {
+      if (object[key] === undefined) object[key] = {};
+      object = dataMap(object[key], target);
+    }
+    object[keys.at(-1)!] = value;
+  }
+  return result;
 }
 
 function env(value: string): string {
@@ -135,6 +160,12 @@ export function render(selection: Selection, harness: Harness, destination: stri
     projection.files.push({ path: target, bytes, executable });
   };
   for (const entity of [...selection.items].sort((a, b) => a.id.localeCompare(b.id))) {
+    const canonical = relativePath(harness.canonicalPath.replaceAll('{kind}', entity.definition.kind).replaceAll('{name}', entity.definition.name));
+    // These derivative copies are byte-identical across harnesses; the source remains canonical.
+    addFile(canonical, Buffer.from(yaml(entity.definition, { lineWidth: 0, blockQuote: 'literal' })));
+    for (const reference of harness.advisoryFields[entity.definition.kind]) {
+      if (field(entity, reference, '') !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${['mcp', 'plugin'].includes(entity.definition.kind) ? '' : ' and instructions'}; this profile does not enforce it natively.`);
+    }
     const resourceRoot = resourceTarget(entity, harness);
     const rewrite = (body: string, sourceFile: string, targetFile: string): string => mapMarkdownLinks(body, reference => {
       if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(reference)) return reference;
@@ -163,6 +194,9 @@ export function render(selection: Selection, harness: Harness, destination: stri
     const target = entryTarget(entity, harness);
     const sourceEntry = entity.entryPath;
     let body = rewrite(instructionsFor(entity.definition).trim(), sourceEntry, target);
+    const contract = { ...dataMap(entity.definition, entity.id) };
+    delete contract.instructions; delete contract.prompt;
+    body += `\n\n## Canonical definition contract\n\n\`\`\`yaml\n${yaml(contract, { lineWidth: 0, blockQuote: 'literal' })}\`\`\`\n`;
     const related = entity.dependencies.filter(id => entrypoints.has(id)).map(id => {
       const dependency = entrypoints.get(id)!;
       return `- ${id}: [instructions](<${path.posix.relative(path.posix.dirname(target), dependency)}>)`;
@@ -180,14 +214,14 @@ export function render(selection: Selection, harness: Harness, destination: stri
       blocks.push(`## ${entity.definition.name}\n\n${body}\n`);
       aggregated.set(target, blocks);
     } else {
-      const front: DataMap = { ...transform.defaults };
-      for (const [key, reference] of Object.entries(transform.fields)) {
-        const value = field(entity, reference, body);
-        if (value !== undefined) front[key] = value;
-      }
+      const front = nativeFields(entity, transform.fields, body, transform.defaults);
       const content = transform.encoding === 'toml' ? toml(front) : transform.encoding === 'markdown' ?
         `${Object.keys(front).length ? `---\n${yaml(front, { lineWidth: 0 })}---\n` : ''}${body}\n` : `${body}\n`;
       addFile(target, Buffer.from(content));
+    }
+    for (const companion of transform.companions ?? []) {
+      const content = nativeFields(entity, companion.fields, body);
+      if (Object.keys(content).length) addFile(expand(companion.path, entity.definition.name), Buffer.from(yaml(content, { lineWidth: 0 })));
     }
   }
   for (const [target, blocks] of aggregated) addFile(target, Buffer.from(blocks.join('\n')));

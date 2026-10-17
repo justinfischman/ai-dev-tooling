@@ -22,9 +22,8 @@ keywords:
   - project
   - advisor
   - generator
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # project-advisor-generator
 

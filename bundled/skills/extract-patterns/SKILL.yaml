@@ -22,9 +22,8 @@ inputSchema:
 keywords:
   - extract
   - patterns
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # extract-patterns
 

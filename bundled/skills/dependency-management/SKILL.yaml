@@ -24,9 +24,8 @@ keywords:
   - lockfiles
   - python
   - node
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Apply dependency management
 

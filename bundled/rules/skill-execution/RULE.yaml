@@ -9,9 +9,6 @@ keywords:
   - skills
   - execution
   - work-requests
-annotations:
-  metadata:
-    claude-code/on-demand: true
 instructions: |
   # Apply a procedure or return needed work
 

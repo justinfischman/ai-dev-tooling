@@ -20,9 +20,8 @@ inputSchema:
 keywords:
   - review
   - evidence
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # review-performance
 

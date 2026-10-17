@@ -72,3 +72,7 @@ definition:
       $ref: common.yaml#/$defs/strings
     argumentHint:
       $ref: common.yaml#/$defs/text
+    invocation:
+      $ref: common.yaml#/$defs/invocation
+    interface:
+      $ref: common.yaml#/$defs/skillInterface

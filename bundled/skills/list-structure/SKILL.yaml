@@ -19,9 +19,8 @@ inputSchema:
 keywords:
   - list
   - structure
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # list-structure
 

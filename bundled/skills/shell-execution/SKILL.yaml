@@ -26,9 +26,8 @@ inputSchema:
 keywords:
   - shell
   - execution
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Shell Execution
 

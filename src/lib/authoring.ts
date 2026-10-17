@@ -22,11 +22,11 @@ export async function createEntity(root: string, id: EntityId, options: {
     version: nonempty(options.version ?? '1.0.0', 'version'), ...(dependencies.length && kind !== 'plugin' ? { dependencies } : {}) };
   let fields: DataMap;
   switch (kind) {
-    case 'skill': fields = { instructions, inputSchema: { type: 'object' }, keywords: [] }; break;
+    case 'skill': fields = { instructions, inputSchema: { type: 'object' }, keywords: [], invocation: { automatic: false } }; break;
     case 'rule': fields = { instructions, activation: { mode: 'always' } }; break;
-    case 'agent': fields = { instructions, capabilities: [] }; break;
-    case 'command': fields = { prompt: instructions }; break;
-    case 'mcp': fields = { transport: { type: 'stdio', command: 'REPLACE_WITH_SERVER_EXECUTABLE', args: [] } }; break;
+    case 'agent': fields = { instructions, capabilities: [], capabilityRequirements: { required: [], conditional: [] }, inputs: [], outputs: [], resourceRequirements: [], permissions: {} }; break;
+    case 'command': fields = { prompt: instructions, arguments: [] }; break;
+    case 'mcp': fields = { transport: { type: 'stdio', command: 'REPLACE_WITH_SERVER_EXECUTABLE', args: [] }, scope: [] }; break;
     case 'plugin': fields = { components: dependencies }; break;
   }
   const definition = await parseDefinition({ ...base, ...fields }, kind, name);

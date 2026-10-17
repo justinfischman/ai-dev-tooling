@@ -22,9 +22,8 @@ inputSchema:
 keywords:
   - veracode
   - compliance
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # veracode-compliance
 

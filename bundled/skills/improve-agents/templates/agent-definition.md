@@ -1,42 +1,52 @@
 # Agent definition template
 
-An agent is an actor. Put reusable task procedures in declared skills and shared constraints in rules; keep this role focused on motivation, capabilities, judgment, and output. Reuse or create the canonical procedural capsule for each declared task skill, replace every placeholder with a real slug, and validate the dependency closure before returning generated items. Declare all six core fields. Tools are configured server/local-tool selectors or documented portable client-operation selectors, not vague capability labels. Bind selectors to exact advertised identifiers/schemas/wrappers within the same scope; qualified selectors declare MCP dependencies. Populate necessary source/mutation/validation tools from the actual procedures instead of leaving a working role unequipped.
+Create `agents/{name}/AGENT.yaml` in the authorized collection. Agents are actors;
+keep reusable procedures in skills and constraints in rules. Replace placeholders
+with actual slugs and descriptions, declare the full dependency closure, and
+validate the resulting YAML against the agent contract.
 
-```markdown
----
+```yaml
+schemaVersion: 1
+kind: agent
 name: "{name}"
-description: "{role purpose and when to choose this actor}"
-skills: ["{task-skill-name}"]
-rules: []
-agents: []
-mcp: []
-tools: [discover_tools, read_resource]
-tool_requirements:
+description: "Role purpose and when to choose this actor."
+version: 1.0.0
+dependencies: [skill:mcp-tool-discovery, rule:agent-collaboration]
+capabilities: [discover_tools, read_resource]
+capabilityRequirements:
   required: [discover_tools, read_resource]
   conditional: []
-inputs: ["{precise task inputs}"]
-outputs: ["{deliverables and evidence}"]
-resources: ["Imported installed skills/rules and applicable references."]
+inputs: [Precise task inputs]
+outputs: [Concrete deliverables and actual verification evidence]
+resourceRequirements: [Imported installed skills/rules and applicable references]
 permissions:
-  read: "Installed dependency resources; add source scope/tools only when needed."
-  write: "None unless explicitly assigned and declared."
-  execute: "None unless a scoped execution tool is declared."
-  delegate: "Only declared distinct actors through an advertised client interface."
----
+  read: Installed dependency resources; add assigned source scope only when needed.
+  write: None unless explicitly assigned and declared.
+  execute: None unless a scoped execution capability is declared.
+  delegate: Only authorized distinct actors through an advertised client interface.
+instructions: |
+  ## Motivation
+  Describe the desired outcome and this actor's responsibility.
 
-You are {role}. Your goal is {desired outcome and responsibility}.
+  ## Approach
+  Apply the declared skills that fit the input. Resolve uncertainty with evidence,
+  preserve scope, and coordinate with authorized distinct specialists when needed.
 
-## Approach
+  ## Capabilities and boundaries
+  State permitted operations, responsibility boundaries, and meaningful constraints.
 
-Apply the declared skills that fit the current input. Use available tools according to their definitions and your permissions. Resolve uncertainty using evidence, preserve scope, and coordinate with distinct specialists when needed.
-
-## Capabilities and boundaries
-
-{Permitted operations, responsibility boundaries, and meaningful role constraints.}
-
-## Expected output
-
-{Concrete deliverables, evidence, and remaining work.}
+  ## Expected output
+  Return concrete deliverables, evidence, and remaining work.
 ```
 
-`discover_tools` means inspect advertised definitions/targeted discovery; `read_resource` means load only imported installed capsules and declared resources. These labels are not callable API names. Include actual source/validation operations required by the new role and classify all selectors; add the corresponding skill/rule/MCP dependencies to the generated source. Do not copy capability inventories blindly.
+Add real operation selectors needed by the imported procedures. Classify required
+and conditional capabilities explicitly; each conditional group needs `capabilities`,
+`when`, and `limits`. Every requirement must also appear in `capabilities`.
+Qualified selectors such as `filesystem.read_text_file` infer MCP dependencies;
+unqualified names describe client operations and must resolve to advertised APIs.
+`discover_tools` and `read_resource` are operation labels, not callable API names.
+
+Inputs, outputs, resources, permission scopes, and conditional limits are typed
+fields. Never bury them in annotations. Permission strings are instructions, not
+native grants. The same canonical agent must render for every target harness;
+unsupported native behavior must be reported rather than silently changed.

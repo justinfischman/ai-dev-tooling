@@ -30,47 +30,46 @@ capabilities:
   - bash.run
   - codebase-memory-mcp.query_graph
   - codebase-memory-mcp.get_architecture
-annotations:
-  tool_requirements:
-    required:
-      - discover_tools
-      - read_resource
-      - filesystem.list_allowed_directories
-      - filesystem.read_text_file
-      - codebase-memory-mcp.search_graph
-      - codebase-memory-mcp.trace_path
-      - codebase-memory-mcp.get_code_snippet
-      - codebase-memory-mcp.check_index_coverage
-    conditional:
-      - tools:
-          - filesystem.read_multiple_files
-          - filesystem.list_directory
-          - filesystem.directory_tree
-          - filesystem.search_files
-          - filesystem.get_file_info
-        when: Repository enumeration, batched reads or filename discovery.
-        limits: Read-only assigned scope; search_files matches paths, not content.
-      - tools:
-          - bash.run
-        when: Content search, read-only git inspection or authorized role-specific checks.
-        limits: The permissions.execute scope and shared command controls apply.
-      - tools:
-          - codebase-memory-mcp.query_graph
-          - codebase-memory-mcp.get_architecture
-        when: The scoped structural claim requires broader relationships or architecture context.
-        limits: Read-only graph queries only; no index mutation. A graph miss is not proof of absence.
-  inputs:
-    - Exact indexed project, claim/scope and generation when known.
-  outputs:
-    - Verified graph/source claim, path/scope coverage, generation and uncertainty.
-  resources:
-    - Installed imported skills/rules and only their applicable references/templates/helpers.
-    - Assigned repository paths, surrounding consumers/tests/docs, local policy and relevant manifests.
-  permissions:
-    read: Assigned project scope and installed dependency resources; confirm effective allowed directories before source access.
-    write: None; never index or mutate graph state.
-    execute: Read-only source fallback and git inspection only.
-    delegate: None; apply imported procedures directly.
+capabilityRequirements:
+  required:
+    - discover_tools
+    - read_resource
+    - filesystem.list_allowed_directories
+    - filesystem.read_text_file
+    - codebase-memory-mcp.search_graph
+    - codebase-memory-mcp.trace_path
+    - codebase-memory-mcp.get_code_snippet
+    - codebase-memory-mcp.check_index_coverage
+  conditional:
+    - capabilities:
+        - filesystem.read_multiple_files
+        - filesystem.list_directory
+        - filesystem.directory_tree
+        - filesystem.search_files
+        - filesystem.get_file_info
+      when: Repository enumeration, batched reads or filename discovery.
+      limits: Read-only assigned scope; search_files matches paths, not content.
+    - capabilities:
+        - bash.run
+      when: Content search, read-only git inspection or authorized role-specific checks.
+      limits: The permissions.execute scope and shared command controls apply.
+    - capabilities:
+        - codebase-memory-mcp.query_graph
+        - codebase-memory-mcp.get_architecture
+      when: The scoped structural claim requires broader relationships or architecture context.
+      limits: Read-only graph queries only; no index mutation. A graph miss is not proof of absence.
+inputs:
+  - Exact indexed project, claim/scope and generation when known.
+outputs:
+  - Verified graph/source claim, path/scope coverage, generation and uncertainty.
+resourceRequirements:
+  - Installed imported skills/rules and only their applicable references/templates/helpers.
+  - Assigned repository paths, surrounding consumers/tests/docs, local policy and relevant manifests.
+permissions:
+  read: Assigned project scope and installed dependency resources; confirm effective allowed directories before source access.
+  write: None; never index or mutate graph state.
+  execute: Read-only source fallback and git inspection only.
+  delegate: None; apply imported procedures directly.
 instructions: |
   # codebase-graph-analyzer
 

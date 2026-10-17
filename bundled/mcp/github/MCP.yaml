@@ -15,7 +15,6 @@ transport:
   env:
     GITHUB_PERSONAL_ACCESS_TOKEN: ${GITHUB_TOKEN}
   type: stdio
-annotations:
-  scope:
-    - global
-    - git
+scope:
+  - global
+  - git

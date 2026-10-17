@@ -25,9 +25,8 @@ keywords:
   - imports
   - circular-dependencies
   - python
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Add Import
 

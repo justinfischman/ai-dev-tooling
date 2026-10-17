@@ -26,9 +26,8 @@ keywords:
   - dictionary
   - serialization
   - migration
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Modify Dictionary Key
 

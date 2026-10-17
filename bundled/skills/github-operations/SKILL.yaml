@@ -23,9 +23,8 @@ inputSchema:
 keywords:
   - github
   - operations
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # github operations
 

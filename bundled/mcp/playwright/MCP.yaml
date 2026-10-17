@@ -9,8 +9,7 @@ transport:
     - -y
     - "@playwright/mcp@latest"
   type: stdio
-annotations:
-  scope:
-    - global
-    - testing
-    - browser
+scope:
+  - global
+  - testing
+  - browser

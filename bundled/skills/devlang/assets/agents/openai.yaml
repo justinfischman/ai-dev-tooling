@@ -1,4 +1,0 @@
-interface:
-  display_name: "Devlang"
-  short_description: "Read and write lightweight Devlang requests"
-  default_prompt: "Use $devlang to interpret my project request and look up only unclear labels."

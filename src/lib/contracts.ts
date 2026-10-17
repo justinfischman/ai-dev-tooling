@@ -36,19 +36,19 @@ export async function loadContract(kind: Kind): Promise<DefinitionContract> {
 }
 
 /** JSON Schema evaluator for the vocabulary used by the package-owned contracts. */
-async function validate(value: unknown, raw: unknown, context: string): Promise<void> {
+export async function validateContractData(value: unknown, raw: unknown, context: string): Promise<void> {
   const schema = dataMap(raw, 'schema');
   if (typeof schema.$ref === 'string') {
     const match = /^(common\.yaml)#\/\$defs\/([a-zA-Z]+)$/.exec(schema.$ref);
     if (!match) throw new Error(`Unsupported contract reference: ${schema.$ref}`);
     const definitions = dataMap((await document('common')).$defs, 'common.$defs');
-    await validate(value, definitions[match[2]], context);
+    await validateContractData(value, definitions[match[2]], context);
     return;
   }
   if (Array.isArray(schema.oneOf)) {
     let matches = 0;
     for (const alternative of schema.oneOf) {
-      try { await validate(value, alternative, context); matches++; } catch { /* Other branches may match. */ }
+      try { await validateContractData(value, alternative, context); matches++; } catch { /* Other branches may match. */ }
     }
     if (matches !== 1) throw new Error(`${context}: expected exactly one permitted shape`);
   }
@@ -63,6 +63,14 @@ async function validate(value: unknown, raw: unknown, context: string): Promise<
         const url = new URL(value);
         if (!['http:', 'https:'].includes(url.protocol)) throw new Error(`${context}: expected HTTP(S) URL`);
       }
+      if (schema.format === 'regex') {
+        try { new RegExp(value); } catch { throw new Error(`${context}: invalid regular expression`); }
+      }
+      break;
+    }
+    case 'integer': case 'number': {
+      if (typeof value !== 'number' || !Number.isFinite(value) || schema.type === 'integer' && !Number.isInteger(value)) throw new Error(`${context}: expected ${schema.type}`);
+      if (typeof schema.minimum === 'number' && value < schema.minimum || typeof schema.exclusiveMinimum === 'number' && value <= schema.exclusiveMinimum) throw new Error(`${context}: below minimum`);
       break;
     }
     case 'boolean': if (typeof value !== 'boolean') throw new Error(`${context}: expected boolean`); break;
@@ -70,17 +78,22 @@ async function validate(value: unknown, raw: unknown, context: string): Promise<
       if (!Array.isArray(value)) throw new Error(`${context}: expected array`);
       if (typeof schema.minItems === 'number' && value.length < schema.minItems) throw new Error(`${context}: insufficient entries`);
       if (schema.uniqueItems && new Set(value.map(entry => JSON.stringify(entry))).size !== value.length) throw new Error(`${context}: duplicate entries`);
-      if (schema.items) for (const [index, entry] of value.entries()) await validate(entry, schema.items, `${context}[${index}]`);
+      if (schema.items) for (const [index, entry] of value.entries()) await validateContractData(entry, schema.items, `${context}[${index}]`);
       break;
     }
     case 'object': {
       if (!isRecord(value)) throw new Error(`${context}: expected object`);
       const properties = dataMap(schema.properties ?? {}, 'properties');
+      const patterns = dataMap(schema.patternProperties ?? {}, 'patternProperties');
       for (const key of (schema.required ?? []) as string[]) if (!Object.hasOwn(value, key)) throw new Error(`${context}.${key}: required`);
       for (const [key, child] of Object.entries(value)) {
-        if (Object.hasOwn(properties, key)) await validate(child, properties[key], `${context}.${key}`);
-        else if (schema.additionalProperties === false) throw new Error(`${context}.${key}: unknown field`);
-        else if (isRecord(schema.additionalProperties)) await validate(child, schema.additionalProperties, `${context}.${key}`);
+        const matching = Object.entries(patterns).filter(([pattern]) => new RegExp(pattern).test(key));
+        if (Object.hasOwn(properties, key)) await validateContractData(child, properties[key], `${context}.${key}`);
+        for (const [, pattern] of matching) await validateContractData(child, pattern, `${context}.${key}`);
+        if (!Object.hasOwn(properties, key) && !matching.length) {
+          if (schema.additionalProperties === false) throw new Error(`${context}.${key}: unknown field`);
+          if (isRecord(schema.additionalProperties)) await validateContractData(child, schema.additionalProperties, `${context}.${key}`);
+        }
       }
       break;
     }
@@ -90,10 +103,29 @@ async function validate(value: unknown, raw: unknown, context: string): Promise<
 /** The same contract validates source YAML, scaffolds and persisted definitions. */
 export async function parseDefinition(value: unknown, kind: Kind, expectedName?: string): Promise<Definition> {
   const data = dataMap(value, kind);
-  await validate(data, (await loadContract(kind)).definition, kind);
+  await validateContractData(data, (await loadContract(kind)).definition, kind);
   if (expectedName !== undefined && data.name !== expectedName) throw new Error(`${kind}:${expectedName}: name must match package directory`);
-  // Cast only after schema validation at the untrusted data boundary.
-  return data as unknown as Definition;
+  const definition = data as unknown as Definition;
+  const annotations = definition.annotations ?? {};
+  const reserved = ['tool_requirements', 'capabilityRequirements', 'inputs', 'outputs', 'resources', 'resourceRequirements', 'permissions', 'scope', 'invocation', 'interface'];
+  for (const key of reserved) if (Object.hasOwn(annotations, key)) throw new Error(`${kind}.annotations.${key}: use the typed definition field`);
+  if (isRecord(annotations.metadata) && Object.keys(annotations.metadata).some(key => key.startsWith('opencode/') || key.startsWith('claude-code/'))) {
+    throw new Error(`${kind}.annotations.metadata: use canonical invocation or activation fields`);
+  }
+  if (definition.kind === 'agent' && definition.capabilityRequirements) {
+    const requirements = definition.capabilityRequirements;
+    for (const capability of [...requirements.required, ...requirements.conditional.flatMap(entry => entry.capabilities)]) {
+      if (!definition.capabilities.includes(capability)) throw new Error(`agent.capabilityRequirements: undeclared capability ${capability}`);
+    }
+  }
+  if (definition.kind === 'skill') for (const icon of [definition.interface?.iconSmall, definition.interface?.iconLarge]) {
+    if (icon) relativePath(icon.replace(/^\.\//, ''));
+  }
+  return definition;
+}
+
+export async function loadHarnessSchema(): Promise<DataMap> {
+  return dataMap((await document('harness')).definition, 'harness.definition');
 }
 
 export function definitionDependencies(definition: Definition): EntityId[] {

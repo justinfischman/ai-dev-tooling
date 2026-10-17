@@ -25,9 +25,8 @@ keywords:
   - move
   - module
   - imports
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Move/Rename File
 

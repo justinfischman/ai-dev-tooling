@@ -24,39 +24,38 @@ capabilities:
   - filesystem.get_file_info
   - glob
   - grep
-annotations:
-  tool_requirements:
-    required:
-      - discover_tools
-      - read_resource
-      - filesystem.list_allowed_directories
-      - filesystem.read_text_file
-    conditional:
-      - tools:
-          - filesystem.read_multiple_files
-          - filesystem.list_directory
-          - filesystem.directory_tree
-          - filesystem.search_files
-          - filesystem.get_file_info
-        when: Repository enumeration, batched reads or filename discovery.
-        limits: Read-only assigned scope; search_files matches paths, not content.
-      - tools:
-          - glob
-          - grep
-        when: Read-only filename or content search is needed.
-        limits: Assigned project scope only; do not run tests or modify dependencies.
-  inputs:
-    - Change request, repository root, constraints and acceptance criteria.
-  outputs:
-    - Source-backed approach, owned dependency tiers, verification and unresolved decisions.
-  resources:
-    - Installed imported skills/rules and only their applicable references/templates/helpers.
-    - Assigned repository paths, surrounding consumers/tests/docs, local policy and relevant manifests.
-  permissions:
-    read: Assigned project scope and installed dependency resources; confirm effective allowed directories before source access.
-    write: None; return plan inline. Saving a plan requires a separately authorized writer.
-    execute: No shell commands; use only permitted read/search tools. Do not run tests or change dependencies.
-    delegate: None; apply imported procedures directly.
+capabilityRequirements:
+  required:
+    - discover_tools
+    - read_resource
+    - filesystem.list_allowed_directories
+    - filesystem.read_text_file
+  conditional:
+    - capabilities:
+        - filesystem.read_multiple_files
+        - filesystem.list_directory
+        - filesystem.directory_tree
+        - filesystem.search_files
+        - filesystem.get_file_info
+      when: Repository enumeration, batched reads or filename discovery.
+      limits: Read-only assigned scope; search_files matches paths, not content.
+    - capabilities:
+        - glob
+        - grep
+      when: Read-only filename or content search is needed.
+      limits: Assigned project scope only; do not run tests or modify dependencies.
+inputs:
+  - Change request, repository root, constraints and acceptance criteria.
+outputs:
+  - Source-backed approach, owned dependency tiers, verification and unresolved decisions.
+resourceRequirements:
+  - Installed imported skills/rules and only their applicable references/templates/helpers.
+  - Assigned repository paths, surrounding consumers/tests/docs, local policy and relevant manifests.
+permissions:
+  read: Assigned project scope and installed dependency resources; confirm effective allowed directories before source access.
+  write: None; return plan inline. Saving a plan requires a separately authorized writer.
+  execute: No shell commands; use only permitted read/search tools. Do not run tests or change dependencies.
+  delegate: None; apply imported procedures directly.
 instructions: |
   # change-planner
 

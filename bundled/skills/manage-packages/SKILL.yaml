@@ -25,9 +25,8 @@ inputSchema:
 keywords:
   - manage
   - packages
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # manage-packages
 

@@ -10,6 +10,12 @@ transforms:
     fields:
       name: name
       description: description
+      metadata.opencode/autoinvoke:
+        source: invocation.automatic
+        transform: string
+      metadata.opencode/slash:
+        source: invocation.userInvocable
+        transform: string
     resourcePath: .opencode/skills/{name}
   command:
     path: .opencode/commands/{name}.md
@@ -34,9 +40,26 @@ transforms:
     encoding: text
     aggregate: true
     resourcePath: .opencode/rules/{name}
+    fields: {}
 mcp:
   path: opencode.json
   format: json
   section: mcp
   dialect: opencode
   resourcePath: .opencode/mcp-resources/{name}
+canonicalPath: .opencode/definitions/{kind}/{name}.yaml
+advisoryFields:
+  skill:
+    - interface
+  rule: []
+  mcp:
+    - scope
+  plugin: []
+  command:
+    - arguments
+  agent:
+    - capabilityRequirements
+    - inputs
+    - outputs
+    - resourceRequirements
+    - permissions

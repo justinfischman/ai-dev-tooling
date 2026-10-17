@@ -20,9 +20,8 @@ inputSchema:
 keywords:
   - obsidian
   - notes
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Obsidian Notes
 

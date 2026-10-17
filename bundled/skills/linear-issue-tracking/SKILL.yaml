@@ -24,9 +24,8 @@ keywords:
   - linear
   - issue
   - tracking
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # linear issue tracking
 

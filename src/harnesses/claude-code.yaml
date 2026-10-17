@@ -11,6 +11,10 @@ transforms:
       name: name
       description: description
       argument-hint: argumentHint
+      disable-model-invocation:
+        source: invocation.automatic
+        transform: not
+      user-invocable: invocation.userInvocable
     resourcePath: .claude/skills/{name}
   command:
     path: .claude/commands/{name}.md
@@ -41,3 +45,19 @@ mcp:
   section: mcpServers
   dialect: standard
   resourcePath: .claude/mcp-resources/{name}
+canonicalPath: .claude/definitions/{kind}/{name}.yaml
+advisoryFields:
+  skill:
+    - interface
+  rule: []
+  mcp:
+    - scope
+  plugin: []
+  command:
+    - arguments
+  agent:
+    - capabilityRequirements
+    - inputs
+    - outputs
+    - resourceRequirements
+    - permissions

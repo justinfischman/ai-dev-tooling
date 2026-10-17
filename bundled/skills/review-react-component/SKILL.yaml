@@ -21,9 +21,8 @@ keywords:
   - typescript
   - review
   - accessibility
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Review React Component
 

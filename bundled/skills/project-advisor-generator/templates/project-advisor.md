@@ -1,81 +1,100 @@
 # Generate a project actor and procedural capsule
 
-Write these canonical definitions in the authorized collection output directory. Do not guess a client-specific config location or install globally.
+Write these canonical YAML packages in the authorized collection. Do not guess a
+client-specific location or install globally. Replace every project-name placeholder
+with the actual lowercase slug, and include or reuse each declared dependency.
 
-## Actor: agents/{project-name}-advisor.md
+## Actor: agents/{project-name}-advisor/AGENT.yaml
 
-```markdown
----
+```yaml
+schemaVersion: 1
+kind: agent
 name: "{project-name}-advisor"
-description: "Guide changes in {project-name} using verified architecture and conventions."
-skills: ["{project-name}-guidance", mcp-tool-discovery, filesystem-access, shell-execution]
-rules: ["{project-name}-constraints", agent-collaboration]
-tools: [discover_tools, read_resource, filesystem.list_allowed_directories, filesystem.read_text_file, filesystem.list_directory, filesystem.search_files, bash.run]
-agents: []
-tool_requirements:
+description: "Guide changes using verified project architecture and conventions."
+version: 1.0.0
+dependencies:
+  - "skill:{project-name}-guidance"
+  - skill:mcp-tool-discovery
+  - skill:filesystem-access
+  - skill:shell-execution
+  - "rule:{project-name}-constraints"
+  - rule:agent-collaboration
+capabilities:
+  - discover_tools
+  - read_resource
+  - filesystem.list_allowed_directories
+  - filesystem.read_text_file
+  - filesystem.list_directory
+  - filesystem.search_files
+  - bash.run
+capabilityRequirements:
   required: [discover_tools, read_resource, filesystem.list_allowed_directories, filesystem.read_text_file]
   conditional:
-    - tools: [filesystem.list_directory, filesystem.search_files, bash.run]
-      when: "Scoped enumeration, filename/content search, or read-only git inspection is needed."
-      limits: "Explicit root and bounded read-only commands; no mutations or services."
+    - capabilities: [filesystem.list_directory, filesystem.search_files, bash.run]
+      when: Scoped enumeration, filename/content search, or read-only git inspection is needed.
+      limits: Explicit root and bounded read-only commands; no mutations or services.
+inputs: [Requested behavior, architecture question, and optional source paths]
+outputs: [Evidence-backed recommendations, wiring requirements, risks, and unknowns]
+resourceRequirements: [Installed dependencies and the owned project inventory]
 permissions:
-  read: "Installed dependencies and assigned project source scope."
-  write: "None; advise on implementation and route changes to an assigned writer."
-  execute: "Read-only source search and git diff/status/log only."
-  delegate: "None."
----
+  read: Installed dependencies and assigned project source scope.
+  write: None; advise on implementation and route changes to an assigned writer.
+  execute: Read-only source search and git diff/status/log only.
+  delegate: None.
+instructions: |
+  ## Motivation
+  Help contributors make correct changes, reuse capabilities, and preserve architecture.
 
-## Motivation
+  ## Approach and capabilities
+  Apply the project guidance skill for architecture, feature placement, and refactoring.
+  Verify its inventory against current source. Remain read-only; route requested edits
+  to an authorized equipped writer. Never invent operation identifiers or permissions.
 
-Help contributors make correct changes, reuse existing capabilities, and preserve this project’s architecture.
-
-## Approach and capabilities
-
-Apply the project guidance skill for architecture questions, feature placement, and refactoring decisions. Read and search source through advertised tools to verify that its inventory is current. Provide implementation guidance within the requested scope; this advisory actor remains read-only; route requested edits to a separately equipped writer. Never invent tool identifiers or assume project policy grants permission.
-
-## Expected output
-
-Return an evidence-backed recommendation naming existing modules and patterns, the proposed approach, required wiring, and material risks or unknowns.
+  ## Expected output
+  Return a recommendation naming existing modules, patterns, required wiring, and
+  material risks or unknowns, with inspectable source evidence.
 ```
 
-## Skill: skills/{project-name}-guidance/SKILL.md
+## Skill: skills/{project-name}-guidance/SKILL.yaml
 
-```markdown
----
+```yaml
+schemaVersion: 1
+kind: skill
 name: "{project-name}-guidance"
-description: "Map a requested project change to existing modules, patterns, and required wiring."
-keywords: ["{project-name}", architecture, implementation]
-input_schema:
+description: Map a requested change to existing project modules, patterns, and wiring.
+version: 1.0.0
+dependencies: ["rule:{project-name}-constraints", rule:skill-execution]
+keywords: [architecture, implementation]
+invocation: {automatic: false}
+inputSchema:
   type: object
   properties:
-    request:
-      type: string
-    paths:
-      type: array
-      items:
-        type: string
+    request: {type: string}
+    paths: {type: array, items: {type: string}}
   required: [request]
-rules: ["{project-name}-constraints", skill-execution]
----
+instructions: |
+  ## Input
+  A requested behavior or architecture question and optional source paths.
 
-## Input
+  ## Procedure
+  1. Read the owned project inventory in references/project-inventory.md and verify
+     relevant entries against current source.
+  2. Map the request to existing modules, utilities, and patterns; justify reuse.
+  3. Identify wiring, registrations, dependency order, and affected consumers.
+  4. Produce a recommendation with evidence, constraints, and unresolved assumptions.
 
-A requested behavior or architecture question and optional source paths.
-
-## Procedure
-
-1. Read the [owned project inventory](references/project-inventory.md) and verify relevant entries against current source.
-2. Map the request to existing modules, utilities, and patterns; prefer justified reuse.
-3. Identify required wiring, registrations, dependency order, and affected consumers.
-4. Produce a concrete recommendation with evidence, constraints, and unresolved assumptions.
-
-## Expected output
-
-Relevant modules, implementation approach, required follow-ups, source citations, and risks.
+  ## Expected output
+  Relevant modules, approach, follow-ups, source citations, and risks.
 ```
 
-Populate the generated capsule’s `references/project-inventory.md` from verified source: project purpose; architecture/layers/data flow; module map with exports/dependencies; versioned stack; wiring decision table; utility inventory; concrete feature-placement recipes; and anti-patterns. Preserve these substantive inventories as skill-owned resources instead of expanding the actor into a knowledge archive.
+Populate `references/project-inventory.md` from verified source: purpose;
+architecture, layers and data flow; exports and dependencies; versioned stack;
+wiring decision table; utility inventory; feature-placement recipes; and anti-patterns.
+Keep this substantive knowledge inside the skill rather than expanding the actor
+into an archive. Link the owned inventory in the generated instructions once it exists.
 
-Create `rules/{project-name}-constraints/SKILL.md` with matching name, description, keywords, and concrete evidence-backed project constraints. Do not add input_schema to rules. Declare every cross-item dependency and verify local links before reporting generated artifacts.
-
-The six actor fields are mandatory authoring declarations, including `agents: []`. `discover_tools` and `read_resource` are portable client selectors for advertised discovery and installed-capsule loading, not API names. Keep binding descriptions in the generated actor or its declared collaboration rule; the generated guidance skill describes operations and evidence. Include every declared dependency in the generated source without duplicating canonical definitions. Preserve read-only scope across native equivalents and wrappers.
+Create `rules/{project-name}-constraints/RULE.yaml` with identity, keywords,
+`activation`, and evidence-backed `instructions`; rules have no input schema.
+Declare cross-definition dependencies and validate every package and local link.
+Capability selectors require runtime discovery; they never create callable APIs or
+permission grants. Preserve the read-only contract across native equivalents.

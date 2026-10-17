@@ -21,9 +21,12 @@ keywords:
   - devlang
   - project requests
   - coding requests
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
+interface:
+  displayName: Devlang
+  shortDescription: Read and write lightweight Devlang requests
+  defaultPrompt: Use $devlang to interpret my project request and look up only unclear labels.
 instructions: |
   # Devlang
 

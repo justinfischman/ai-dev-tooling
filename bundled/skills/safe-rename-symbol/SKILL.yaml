@@ -25,9 +25,8 @@ keywords:
   - rename
   - symbols
   - contracts
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Rename Symbol
 

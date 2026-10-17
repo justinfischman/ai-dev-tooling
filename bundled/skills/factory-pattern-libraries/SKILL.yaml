@@ -21,9 +21,8 @@ keywords:
   - factory
   - infrastructure
   - dependency-injection
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Apply factory pattern libraries
 

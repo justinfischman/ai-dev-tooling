@@ -20,9 +20,8 @@ keywords:
   - notes
   - wikilinks
   - knowledge
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Walk Project Notes
 

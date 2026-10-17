@@ -83,3 +83,5 @@ definition:
               format: uri
             headers:
               $ref: common.yaml#/$defs/stringMap
+    scope:
+      $ref: common.yaml#/$defs/strings

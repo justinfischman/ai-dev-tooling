@@ -57,3 +57,13 @@ definition:
       $ref: common.yaml#/$defs/strings
     model:
       $ref: common.yaml#/$defs/text
+    capabilityRequirements:
+      $ref: common.yaml#/$defs/capabilityRequirements
+    inputs:
+      $ref: common.yaml#/$defs/strings
+    outputs:
+      $ref: common.yaml#/$defs/strings
+    resourceRequirements:
+      $ref: common.yaml#/$defs/strings
+    permissions:
+      $ref: common.yaml#/$defs/agentPermissions

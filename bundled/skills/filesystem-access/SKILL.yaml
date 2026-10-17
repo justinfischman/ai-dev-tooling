@@ -20,9 +20,8 @@ inputSchema:
 keywords:
   - filesystem
   - access
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Filesystem Access
 

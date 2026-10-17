@@ -23,27 +23,26 @@ capabilities:
   - delegate_agent
   - send_agent_message
   - wait_agent_result
-annotations:
-  tool_requirements:
-    required:
-      - discover_tools
-      - read_resource
-      - delegate_agent
-      - send_agent_message
-      - wait_agent_result
-    conditional: []
-  inputs:
-    - Validated inline plan or delegated plan-file result, repository root, acceptance criteria and ownership.
-  outputs:
-    - Integrated per-task status, required verification evidence and remaining blockers.
-  resources:
-    - Installed imported skills/rules and only their applicable references/templates/helpers.
-    - Validated inline plan and returned actor artifacts; delegate every project path read.
-  permissions:
-    read: Installed dependency resources and inline/returned artifacts only; no project file I/O.
-    write: None; delegate all project reads, writes and command execution.
-    execute: None; project validation is delegated.
-    delegate: Distinct available actors verified against requested skills, resources, operations and scope; declared agents provide installed catalog choices.
+capabilityRequirements:
+  required:
+    - discover_tools
+    - read_resource
+    - delegate_agent
+    - send_agent_message
+    - wait_agent_result
+  conditional: []
+inputs:
+  - Validated inline plan or delegated plan-file result, repository root, acceptance criteria and ownership.
+outputs:
+  - Integrated per-task status, required verification evidence and remaining blockers.
+resourceRequirements:
+  - Installed imported skills/rules and only their applicable references/templates/helpers.
+  - Validated inline plan and returned actor artifacts; delegate every project path read.
+permissions:
+  read: Installed dependency resources and inline/returned artifacts only; no project file I/O.
+  write: None; delegate all project reads, writes and command execution.
+  execute: None; project validation is delegated.
+  delegate: Distinct available actors verified against requested skills, resources, operations and scope; declared agents provide installed catalog choices.
 instructions: |
   # change-coordinator
 

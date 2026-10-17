@@ -24,9 +24,8 @@ inputSchema:
 keywords:
   - map
   - impact
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # map-impact
 

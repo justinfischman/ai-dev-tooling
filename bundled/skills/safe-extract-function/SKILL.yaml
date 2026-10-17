@@ -25,9 +25,8 @@ keywords:
   - extract
   - functions
   - refactor
-annotations:
-  metadata:
-    opencode/autoinvoke: false
+invocation:
+  automatic: false
 instructions: |
   # Safe Extract Function
 
