@@ -1,48 +1,50 @@
-# Client compatibility
+# Harness translation
 
-Universal installation and client connection are separate actions. Installing selected items copies their transitive dependencies into `~/.agents`; `connect` explicitly projects that selection into a client. It never starts MCP services or authenticates connectors. `disconnect` removes unchanged contributions owned by this tool while preserving unrelated configuration and dependencies used by other connections.
+Harness profiles live in `src/harnesses/`; collections cannot override them.
+Profiles are YAML data consumed by the TypeScript renderer. Canonical input
+contracts are in `src/contracts/`; see [definition formats](definitions.md).
 
-| Client | Skills | Agents | Rules | MCP |
-| --- | --- | --- | --- | --- |
-| OpenCode V2 | `~/.agents/skills/` discovery | Generated Markdown linked into `~/.config/opencode/agents/` | Installed rule capsules referenced by relevant agents; no global `AGENTS.md` injection | Selected keys under `mcp.servers` in `~/.config/opencode/opencode.json` or an existing `opencode.jsonc` |
-| Claude Code | Individual links into `~/.claude/skills/` | Generated Markdown linked into `~/.claude/agents/` | Individual instruction files linked into `~/.claude/rules/` | Selected keys under `mcpServers` in `~/.claude.json` |
-| Codex | `~/.agents/skills/` discovery | Generated TOML linked into `~/.codex/agents/` | Installed rule capsules referenced by relevant agents; no global `AGENTS.md` injection | Selected `[mcp_servers.<name>]` tables in `~/.codex/config.toml` |
-| ChatGPT desktop | Shared local skills discovery on the documented local coding host | Codex custom subagents on that local coding host; no general ChatGPT chat agent loader | Shared installed rule capsules referenced by relevant agents | Shared Codex MCP configuration on that host |
-| Claude desktop | ZIP exports for manual account upload | Instruction exports; no documented local agent discovery | Instruction exports for manual use | Local STDIO servers under `mcpServers` in the macOS or Windows configuration below; remote connectors require UI setup |
+| Definition | Codex | Claude Code | OpenCode |
+| --- | --- | --- | --- |
+| Skill | `.agents/skills/<name>/SKILL.md` | `.claude/skills/<name>/SKILL.md` | `.opencode/skills/<name>/SKILL.md` |
+| Command | Invocable skill | `.claude/commands/<name>.md` | `.opencode/commands/<name>.md` |
+| Agent | `.codex/agents/<name>.toml` | `.claude/agents/<name>.md` | `.opencode/agents/<name>.md` |
+| Always-on rule | Managed `AGENTS.md` block | `.claude/rules/<name>.md` | Managed `AGENTS.md` block |
+| On-demand rule | `.codex/rule-capsules/<name>/RULE.md` | `.claude/rule-capsules/<name>/RULE.md` | `.opencode/rule-capsules/<name>/RULE.md` |
+| MCP | `.codex/config.toml` | `.mcp.json` | `opencode.json` |
+| Plugin | Generated portable bundle manifest plus transformed components | Same | Same |
 
-OpenCode and the OpenAI local coding host discover the shared skills directory automatically. Bundled skills set `metadata.opencode/autoinvoke: false`: OpenCode can load them explicitly by ID, but does not repeat all their descriptions in every model step. Generated agents list their declared skill IDs in a short instruction; built-in OpenCode agents can find skill IDs in `~/.agents/skills/` when needed. This flag only changes OpenCode discovery. A default universal installation therefore needs no additional skill link for these clients. With a custom `--home`, connection creates individual links for selected skills in the real user's shared directory. Skills already present there can be visible to all clients that discover it; selection does not hide preexisting global skills.
+Output targets project scope. `install` renders an isolated artifact directory;
+`connect --target` explicitly merges native output into a project. It preserves
+unrelated settings, checks ownership, and refuses edited managed output.
 
-The canonical `mcp.json` is an inventory, not a configuration path recognized by every client. Connections merge selected server keys into native JSON or TOML configuration. OpenCode local MCP commands become arrays and `${VAR}` references become `{env:VAR}`; shell-style defaults such as `${VAR:-default}` are rejected because this conversion would change their meaning. Existing OpenCode `opencode.jsonc` is edited with comments and unrelated values preserved; connection creates no competing JSON file. If both JSON and JSONC files exist, connection refuses the ambiguity. OpenCode V2 and Codex support local STDIO and remote Streamable HTTP projections; canonical SSE entries are rejected. Claude Code supports local STDIO, remote Streamable HTTP, and SSE projections.
+Skills carry input schemas in their canonical definition, while native discovery
+frontmatter uses the selected harness's supported fields. Commands preserve their
+prompt and argument hint; their argument schema is an authoring/consumer contract,
+not a promise that native CLIs validate it. Codex's command-to-skill conversion can
+collide with a same-name skill and fails explicitly.
 
-The installer resolves its own `${AI_DEV_TOOLING_HOME}` placeholder. Ordinary `${VAR}` references are translated for OpenCode and preserved for other clients. Claude Code supports native expansion; preserved references in Codex and Claude desktop are literal configuration values unless those clients expand them. Configure their native environment or credential settings, or provide concrete values, before launching a server.
+Path-scoped rules use Claude Code paths. Other harnesses reject that activation
+rather than broaden its scope. On-demand rules remain separate capsules referenced
+from imported instructions. Agents' capability names and dependencies remain in
+instructions; no native permission grants or allowlists are inferred.
 
-OpenCode connections target the V2 schema and explicitly set `codemode: true` on projected MCP servers. Server `enabled: false` becomes V2 `disabled: true`; explicit disabled states are retained. Reconnecting migrates unchanged installer-owned entries from the old flat `mcp` section into `mcp.servers`; disconnect supports owned entries in either location. User-created entries and other MCP settings remain untouched, and changed managed entries block replacement or deletion. The installer does not detect client versions or select historical configuration schemas.
+MCP stdio and HTTP transports translate to native config entries. SSE is supported
+by the Claude Code profile and rejected for incompatible profiles. Environment
+values remain symbolic: OpenCode converts placeholders to its env syntax; Codex
+forwards same-name variables and maps environment-backed headers. Unsupported
+aliases fail, and literal argument placeholders produce notes. Owned helper paths
+resolve against the target's MCP resource directory. Authentication, installed
+server executables, project trust, and runtime authorization remain client concerns.
 
-Claude desktop local MCP configuration lives at `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS and `%APPDATA%/Claude/claude_desktop_config.json` on Windows, with `~/AppData/Roaming` as the Windows fallback. A custom `--user-home` uses its own `AppData/Roaming` directory for isolated Windows connections. Linux and remote MCP connectors receive manual setup guidance. Other client paths use the chosen `--user-home`; client-specific `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, and XDG path overrides are not automatically discovered.
+Plugin components have their own canonical packages and are transformed separately.
+The portable plugin manifest and assets remain in the profile's bundle directory.
+Native runtime hooks, plugin modules, and marketplace registration are outside this
+portable composition contract. Installation runs none of those components.
 
-Canonical agent metadata is preserved in the universal collection. An actor imports its declared procedural skills; connections include those capsules and their supporting resources. Applying a skill does not automatically spawn an actor or create a client delegation API. Client derivatives contain supported native metadata and instructions with absolute resource references. Canonical `tools` selectors, their required/conditional requirements, resource/input/output contracts, permissions, and dependency paths are retained in generated instructions. Qualified selectors bind configured server/local-tool pairs to advertised client identifiers and wrappers; documented unqualified selectors bind equivalent client operations within the same scope. OpenCode projects ordered V2 `permissions`: deny all actions first, allow instruction reads, skill loading and Code Mode, then allow declared selectors. Qualified `server.tool` selectors become normalized `server_tool` actions (hyphens are retained); `server.*` allows that namespace. An MCP dependency alone never grants its entire tool catalog. Native `write`/`patch` map to `edit`, `bash` to `shell`, and declared agent dependencies receive scoped `subagent` rules after a delegation deny. Explicit ordered permission rules append last; descriptive scope contracts stay in the body. Agents default to `subagent`, or `all` when they declare child agents, so coordinators can run as primary agents; explicit modes are retained. Model and display options are preserved, and legacy `maxSteps`/`disable` translate to `steps`/`disabled`. The adapter does not choose a global default agent or override the runner’s default nesting depth of one. Portable resource and agent messaging operations still require a supported live binding; permissions do not create those tools. Other adapters retain instruction-only tool restrictions and report the lack of native enforcement. Claude desktop actor exports additionally retain the full canonical frontmatter. See [the role equipment audit](agent-equipment.md). Rule capsules become prose instructions, not Codex execution-policy `.rules` files. More-specific project instructions or override files can take precedence over global instructions.
-
-The shared collaboration rule uses the same neutral work-request IDs for partial results sent back to the direct caller. The caller rechecks evidence, prerequisites, and concurrent ownership before assigning remaining work to a sibling; repeated unchanged handoffs become blockers. In OpenCode, a primary agent can pass its remaining delegation depth in each child prompt. The user may set `experimental.subagent_depth: 2` for primary → coordinator → specialist routing; ai-dev-tooling does not change that user preference. The `change-planner` actor has read-only file/search tools but no shell permission, so verification and environment repair must be assigned to equipped actors.
-
-Generated agent, rule, and MCP projections are snapshots. After updating installed universal items, run `connect` again for affected clients; managed local edits still block replacement. Skill symlinks see universal updates directly. Restart or reload the client as its documentation requires, and complete client authentication separately.
-
-Claude desktop skill ZIP files contain one skill folder and are generated under `~/.agents/clients/claude-desktop/exports/`. Upload them through **Customize > Skills > + > + Create skill > Upload a skill**. An export is not automatic activation. Account capabilities and product surfaces may differ; the OpenAI entries refer to the documented local coding host, not cloud connector or plugin installation.
-
-## Official references
-
-- [OpenCode V2 configuration and JSONC](https://opencode.ai/v2/docs/config), [skills discovery](https://opencode.ai/v2/docs/skills), [agents](https://opencode.ai/v2/docs/agents), [MCP configuration](https://opencode.ai/v2/docs/mcp-servers), and [instructions](https://opencode.ai/v2/docs/instructions).
-- [Claude Code skills](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [memory and rules](https://code.claude.com/docs/en/memory), and [MCP](https://code.claude.com/docs/en/mcp).
-- [OpenAI skills](https://learn.chatgpt.com/docs/build-skills), [local MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), and [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
-- [Claude account skill upload](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
-- [Claude desktop local MCP setup](https://modelcontextprotocol.io/docs/develop/connect-local-servers).
-
-Research date: October 12, 2026. These mappings follow the current official documentation; they do not promise compatibility with every historical client version. Configuration discovery does not guarantee credentials, server runtimes, subscription capabilities, or tool availability.
-
-For OpenCode, Codex, and ChatGPT desktop, selecting a rule installs its capsule without copying its body into global `AGENTS.md`. Generated agents retain absolute references to their declared rules and load them when relevant. Reconnecting removes an unchanged previously owned instruction block while preserving personal text. Edited managed blocks still require explicit reconciliation; ownership checks are not bypassed. Claude desktop manual exports retain their existing behavior.
-
-Claude Code loads every `~/.claude/rules/*.md` file at launch, so its projection is tuned for context size. These options apply only to Claude Code; other clients ignore them:
-
-- Rule bodies omit portable boilerplate paragraphs about tool discovery and client installation (`CLAUDE_CODE_OMITTED_PARAGRAPHS` in `src/lib/claude-code.ts`). The installed capsules keep the full text.
-- `metadata.claude-code/paths` (a nonempty list of globs) becomes native `paths:` frontmatter, so the rule loads only when Claude works with matching files.
-- `metadata.claude-code/on-demand: true` creates no rules file. The capsule stays installed, and generated agents still reference it by path. The bundled orchestration rules (`agent-collaboration`, `skill-execution`) and the non-Claude `rule-global-*` variants use this option.
-- Generated agents receive a native `tools` allowlist translated from canonical selectors. Filesystem and shell MCP operations map to built-in `Read`/`Glob`/`Grep`/`Edit`/`Write`/`Bash`, `discover_tools` maps to `ToolSearch`, other `server.tool` selectors map to `mcp__server__tool`, and declared `agents` become `Agent(...)`. `Read` is always included, and `Skill` is added when the agent lists skills. Selectors without a native equivalent are reported as warnings. Agents that declare no `tools` keep Claude Code's inherited tool set.
+Native format references used by the implementation:
+[Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
+[Claude Code subagents](https://code.claude.com/docs/en/sub-agents),
+[Claude Code MCP](https://code.claude.com/docs/en/mcp),
+[OpenCode MCP](https://opencode.ai/docs/mcp-servers/), and
+[OpenCode commands](https://opencode.ai/docs/commands/).

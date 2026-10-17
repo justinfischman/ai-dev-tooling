@@ -1,10 +1,10 @@
 # Agent equipment audit
 
-The previous capability-only catalog omitted the original `tools` contract. Every actor now explicitly declares all six core fields (`name`, `description`, `skills`, `rules`, `tools`, `agents`) and structured task/tool/resource/permission requirements. Actor bodies remain focused on responsibility and skill selection; operational detail lives in capsules and frontmatter.
+The actor responsibilities and operational requirements below were audited before the YAML migration. Canonical actor records now live at `bundled/agents/<name>/AGENT.yaml`. `capabilities` declares operation selectors and `dependencies` imports skills, rules, agents, and MCPs. Historical task/resource/permission metadata is preserved in `annotations`; instructions retain the role's scope and behavior. See [definition contracts](definitions.md).
 
-## Tool binding and sources
+## Operation binding and sources
 
-Portable `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_message`, and `wait_agent_result` are documented operation selectors, not literal client APIs. The shared [binding contract](../bundled/rules/agent-collaboration/references/tool-bindings.md) defines their boundaries. The adapter retains the declarations and structured limits in generated instructions and desktop exports; it does not create tools. OpenCode V2 additionally projects declared selectors into ordered native permissions and restricts delegation to declared agents. Claude Code receives a native subagent `tools` allowlist translated from the same selectors, with `Agent(...)` limited to declared agents. Other clients retain instruction-only restrictions. Qualified selectors identify configured servers and documented local MCP operations; runtime discovery resolves actual client namespaces, schemas and wrappers. A verified equivalent native operation is allowed within the same action and narrower/equal scope. Missing tools use only the selected procedure's permitted fallback or leave explicit blocked work.
+Portable `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_message`, and `wait_agent_result` describe operations, not literal client APIs. The shared [binding contract](../bundled/rules/agent-collaboration/references/tool-bindings.md) defines their boundaries. The current renderer keeps capability names in actor instructions; it does not infer native permission grants or allowlists. Qualified capabilities identify MCP servers and infer their dependencies. Runtime discovery must resolve actual client namespaces, schemas, and authorized operations. Missing capabilities use a permitted fallback or leave explicit unmet requirements.
 
 Tool evidence:
 
@@ -15,7 +15,7 @@ Tool evidence:
 
 ## Shared baseline
 
-Every actor imports `mcp-tool-discovery` and `agent-collaboration`; `read_resource` loads imported installed capsules and their declared resources. It never reads project paths for the coordinator. Direct source roles declare scoped filesystem methods plus conditional `bash.run` for content search/git inspection; filesystem allowed-directory checks precede source access. Editing tools, process controls and library queries are conditional, with role-specific scopes below and in frontmatter. All declarations install their transitive skills/rules/actors/MCP dependencies; availability and client enforcement still require runtime checks.
+Every actor imports `mcp-tool-discovery` and `agent-collaboration`; `read_resource` loads imported installed capsules and their declared resources. It never reads project paths for the coordinator. Direct source roles declare scoped filesystem methods plus conditional `bash.run` for content search/git inspection; filesystem allowed-directory checks precede source access. Editing tools, process controls and library queries are conditional, with role-specific scopes below and in canonical instructions/annotations. All declarations install their transitive skills/rules/actors/MCP dependencies; availability and client enforcement still require runtime checks.
 
 ## Per-role requirements
 

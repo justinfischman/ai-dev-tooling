@@ -1,0 +1,240 @@
+# Definition types and package layouts
+
+A **definition** is a skill, rule, MCP, plugin, command, or agent. Each has a
+separate TypeScript interface, a YAML document schema, and a package layout.
+`EntityPackage<Definition>` adds source paths, resource bytes, dependencies, and a
+content digest for installation; it does not replace those six distinct types.
+
+The machine-readable contracts are in `src/contracts/<kind>.yaml`. Each contains
+`layout` (required/optional files and folders) and `definition` (a JSON Schema,
+written in YAML). The loader, `create`, `describe`, and persisted snapshot reader
+use these contracts. Shared schema fragments live in `src/contracts/common.yaml`.
+The evaluator implements the schema vocabulary used by these package-owned
+contracts; it is not an arbitrary user-supplied JSON Schema execution engine.
+
+```sh
+ai-dev-tooling describe skill
+ai-dev-tooling describe rule
+ai-dev-tooling describe mcp
+ai-dev-tooling describe plugin
+ai-dev-tooling describe command
+ai-dev-tooling describe agent
+```
+
+## Shared identity
+
+Every definition requires `schemaVersion: 1`, its literal `kind`, `name`,
+`description`, and `version`. Names are lowercase slugs matching the package
+folder. Optional `dependencies` is an array of `kind:name` IDs. Optional
+`annotations` holds opaque discovery or authoring metadata; it never replaces
+kind-specific fields or changes native permissions. Unknown top-level fields
+are rejected. A collection must contain every referenced dependency.
+
+Each package requires exactly its named YAML entrypoint. Resource directories are
+optional, may be empty, and may contain nested regular files. `README.md` and
+`LICENSE` are optional files in every package. Arbitrary root entries, a directory
+where a file is expected, symlinks, and special files are rejected.
+
+| Kind | Required entrypoint | Optional recursive resource folders | Additional required YAML fields |
+| --- | --- | --- | --- |
+| Skill | `skills/<name>/SKILL.yaml` | `references`, `templates`, `scripts`, `assets`, `tests` | `instructions`, `inputSchema`, `keywords` |
+| Rule | `rules/<name>/RULE.yaml` | `references`, `templates`, `scripts`, `assets` | `instructions`, `activation` |
+| MCP | `mcp/<name>/MCP.yaml` | `scripts`, `assets` | `transport` |
+| Plugin | `plugins/<name>/PLUGIN.yaml` | `assets` | `components` |
+| Command | `commands/<name>/COMMAND.yaml` | `references`, `templates`, `scripts`, `assets` | `prompt` |
+| Agent | `agents/<name>/AGENT.yaml` | `references`, `assets` | `instructions`, `capabilities` |
+
+## Skill
+
+A skill is a procedure with an input contract and instructions describing its
+steps and expected output. `inputSchema` is a JSON Schema object; `keywords` is a
+string array. `argumentHint` is optional. Supporting knowledge stays in references,
+output shapes in templates, executable helpers in scripts, and fixtures in tests.
+
+```text
+skills/evidence-notes/
+├── SKILL.yaml                 required
+├── references/                optional
+├── templates/                 optional
+├── scripts/                   optional
+├── assets/                    optional
+└── tests/                     optional
+```
+
+```yaml
+schemaVersion: 1
+kind: skill
+name: evidence-notes
+description: Turn observations into verifiable evidence notes.
+version: 1.0.0
+dependencies: [rule:skill-execution]
+keywords: [evidence, notes]
+inputSchema:
+  type: object
+  properties:
+    observations: {type: string}
+  required: [observations]
+instructions: |
+  ## Procedure
+  1. Check each observation against its source.
+  2. Separate evidence, inference, and unknowns.
+  ## Output
+  Concise evidence notes with source locations.
+```
+
+Type: `src/definitions/skill.ts`. Actual package:
+[`bundled/skills/evidence-notes/SKILL.yaml`](../bundled/skills/evidence-notes/SKILL.yaml).
+For a package with both references and templates, inspect
+[`bundled/skills/project-summary/`](../bundled/skills/project-summary/).
+
+## Rule
+
+A rule owns constraints. `activation` is exactly one of `{mode: always}`,
+`{mode: on-demand}`, or `{mode: paths, paths: [glob, ...]}`. Only path activation
+accepts `paths`, and its list cannot be empty. `keywords` is optional. Rules have
+no input schema. References, templates, scripts, and assets are optional.
+
+```yaml
+schemaVersion: 1
+kind: rule
+name: cite-evidence
+description: Support technical claims with inspectable source evidence.
+version: 1.0.0
+activation: {mode: always}
+keywords: [evidence, accuracy]
+instructions: |
+  Cite an inspected source for material technical claims.
+  Label inferences and do not invent execution results.
+```
+
+Type: `src/definitions/rule.ts`. Actual package:
+[`bundled/rules/cite-evidence/RULE.yaml`](../bundled/rules/cite-evidence/RULE.yaml).
+
+## MCP
+
+An MCP definition owns one server transport. `transport` is either a stdio shape
+(`type`, `command`, optional `args` and `env`) or a remote shape (`type: http|sse`,
+HTTP(S) `url`, optional `headers`). Command and URL fields cannot be mixed.
+Environment/header maps contain strings; installer processes never expand secrets.
+Optional `scripts/` can contain an owned server helper; `assets/` can contain its
+non-executable resources. Nothing runs during installation.
+
+```yaml
+schemaVersion: 1
+kind: mcp
+name: workspace
+description: Read the selected workspace through MCP.
+version: 1.0.0
+transport:
+  type: stdio
+  command: npx
+  args: [-y, '@modelcontextprotocol/server-filesystem', '${WORKSPACE_ROOT}']
+```
+
+Type: `src/definitions/mcp.ts`. Actual package:
+[`bundled/mcp/workspace/MCP.yaml`](../bundled/mcp/workspace/MCP.yaml).
+Native MCP JSON/TOML is generated from this definition, not maintained as a second
+canonical server record. Repeated skill-owned MCP declarations were consolidated.
+
+## Plugin
+
+A plugin is a portable composition manifest. Its nonempty `components` array
+references canonical definitions elsewhere in the collection, without copying
+those definitions into the plugin folder. `assets/` is optional. The plugin's
+components and their dependency closure are translated for the target harness.
+The current contract does not represent native runtime hooks or marketplace code.
+
+```yaml
+schemaVersion: 1
+kind: plugin
+name: evidence-kit
+description: Evidence recording procedures, constraints, and command.
+version: 1.0.0
+components:
+  - skill:evidence-notes
+  - rule:cite-evidence
+  - command:record-evidence
+```
+
+Type: `src/definitions/plugin.ts`. Actual package:
+[`bundled/plugins/evidence-kit/PLUGIN.yaml`](../bundled/plugins/evidence-kit/PLUGIN.yaml).
+
+## Command
+
+A command owns an invocable `prompt`. Optional `arguments` declare a slug `name`,
+`description`, and boolean `required` for each argument. `argumentHint`, `agent`,
+and `model` are optional. A named agent also becomes a dependency. References,
+templates, scripts, and assets are optional.
+
+```yaml
+schemaVersion: 1
+kind: command
+name: record-evidence
+description: Record verified observations with source evidence.
+version: 1.0.0
+dependencies: [skill:evidence-notes]
+argumentHint: '<observations>'
+arguments:
+  - name: observations
+    description: Observations to organize.
+    required: true
+prompt: |
+  Apply evidence-notes to $ARGUMENTS.
+  Return verified observations, sources, and unresolved questions.
+```
+
+Type: `src/definitions/command.ts`. Actual package:
+[`bundled/commands/record-evidence/COMMAND.yaml`](../bundled/commands/record-evidence/COMMAND.yaml).
+
+## Agent
+
+An agent owns actor instructions and a `capabilities` array. Instructions state its
+motivation, scope, behavior, and expected output. Imported skills/rules/agents are
+explicit typed dependencies. A qualified capability such as `filesystem.read_file`
+also imports its MCP server; unqualified capabilities describe client operations.
+`model` is optional. Supporting references and assets are optional. Capability
+names do not silently become permission grants.
+
+```yaml
+schemaVersion: 1
+kind: agent
+name: reviewer
+description: Review a scoped change and report source-backed findings.
+version: 1.0.0
+dependencies: [skill:code-review, rule:cite-evidence]
+capabilities: [read_resource]
+instructions: |
+  Review the assigned change within the actor's allowed scope.
+  Apply the imported procedure and report actionable findings with evidence.
+```
+
+Type: `src/definitions/agent.ts`. Actual package:
+[`bundled/agents/code-reviewer/AGENT.yaml`](../bundled/agents/code-reviewer/AGENT.yaml).
+
+## Translation and installation
+
+The flow is: **package layout validation → definition schema validation → typed
+package → dependency closure → harness profile → managed native files**.
+`src/harnesses/*.yaml` owns target paths, encodings, field mappings, and resource
+locations. Canonical instruction text remains inside YAML; translation emits the
+Markdown/TOML/JSON the selected harness consumes. Owned resource links are
+rewritten, executable bits retained, and output collisions rejected.
+
+Always-on rules become native rule files or managed instruction blocks. On-demand
+rules remain separate capsules, reachable from dependency instructions. Path-scoped
+rules use Claude Code's native paths and fail explicitly for unsupported harnesses.
+MCP-owned helpers are placed at the profile's resource path, and reserved installer
+references resolve against the target directory. Plugins retain a generated bundle
+manifest and assets while their components are rendered individually.
+
+`create <collection> kind:name --description ...` writes that kind's named YAML
+entrypoint and validates it before writing. Optional directories are created by the
+author when needed. `describe <kind>` prints the exact layout and definition schema.
+`validate <collection>` checks all packages and references.
+
+The previous generic `tool.yaml`, Markdown source entrypoints, and MCP JSON source
+records are no longer accepted. All existing bundled instructions were migrated
+into YAML; resource bytes are retained except necessary path rewrites and removal
+of duplicate MCP declarations. Generated harness output still uses native formats.
+Installed snapshots use state schema 2; earlier installation state requires a fresh
+artifact directory rather than implicit adoption.

@@ -1,5 +1,7 @@
 # All-skills procedural audit
 
+Historical procedural audit: counts below describe the earlier Markdown collection. Canonical entrypoints are now SKILL.yaml/RULE.yaml and repeated MCP declarations were consolidated into MCP.yaml packages; see [current definition contracts](definitions.md).
+
 The audit covered all 74 skill entrypoints and every owned reference, template, helper, test, schema and connection resource: 249 authored files (74 entrypoints + 175 resources), plus 3 generated helper JavaScript files inspected for agreement with their TypeScript sources. None of the 74 capsules was excluded. All entrypoints now import the shared neutral execution rule; resource edits were selective, preserving substantive knowledge and implementation examples.
 
 ## Findings and resulting contract
@@ -10,7 +12,7 @@ Ordinary investigation, editing, validation and domain-review skills remain acti
 
 Generic source/context skills no longer force a particular filesystem/graph backend. Intentional integration capsules retain MCP configurations and necessary protocol concepts—coverage/freshness, targeted definitions, receipts/revisions, transport/runtime prerequisites—and owned helper interfaces. Invocation binding lives with actors and current schemas. Generated actor templates retain exact tools/agents fields because those are the artifact being authored. Validator commands and code examples are domain implementation knowledge, not model-tool APIs; they remain within permission/authorization boundaries.
 
-The canonical rules are [skill execution](../bundled/rules/skill-execution/SKILL.md), its [request/result contract](../bundled/rules/skill-execution/references/work-request.md), and actor-side [routing guidance](../bundled/rules/agent-collaboration/references/actor-routing.md). No canonical definition is duplicated into skill resources.
+The canonical rules are [skill execution](../bundled/rules/skill-execution/RULE.yaml), its [request/result contract](../bundled/rules/skill-execution/references/work-request.md), and actor-side [routing guidance](../bundled/rules/agent-collaboration/references/actor-routing.md). No canonical definition is duplicated into skill resources.
 
 ## Complete coverage
 
