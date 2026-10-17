@@ -1,6 +1,6 @@
 # Agent equipment audit
 
-The actor responsibilities and operational requirements below were audited before the YAML migration. Canonical actor records now live at `bundled/agents/<name>/AGENT.yaml`. `capabilities` declares operation selectors and `dependencies` imports skills, rules, agents, and MCPs. Historical task/resource/permission metadata is preserved in `annotations`; instructions retain the role's scope and behavior. See [definition contracts](definitions.md).
+The actor responsibilities and operational requirements below were audited before the YAML migration. Canonical actor records now live at `bundled/agents/<name>/AGENT.yaml`. `capabilities` declares operation selectors and `dependencies` imports skills, rules, agents, and MCPs. Required and conditional capabilities, input/output contracts, resource requirements, and permissions are now typed fields, preserved in active instructions across all harnesses. See [definition contracts](definitions.md).
 
 ## Operation binding and sources
 
@@ -15,7 +15,7 @@ Tool evidence:
 
 ## Shared baseline
 
-Every actor imports `mcp-tool-discovery` and `agent-collaboration`; `read_resource` loads imported installed capsules and their declared resources. It never reads project paths for the coordinator. Direct source roles declare scoped filesystem methods plus conditional `bash.run` for content search/git inspection; filesystem allowed-directory checks precede source access. Editing tools, process controls and library queries are conditional, with role-specific scopes below and in canonical instructions/annotations. All declarations install their transitive skills/rules/actors/MCP dependencies; availability and client enforcement still require runtime checks.
+Every actor imports `mcp-tool-discovery` and `agent-collaboration`; `read_resource` loads imported installed capsules and their declared resources. It never reads project paths for the coordinator. Direct source roles declare scoped filesystem methods plus conditional `bash.run` for content search/git inspection; filesystem allowed-directory checks precede source access. Editing tools, process controls and library queries are conditional, with role-specific scopes below and in canonical instructions and typed fields. All declarations install their transitive skills/rules/actors/MCP dependencies; availability and client enforcement still require runtime checks.
 
 ## Per-role requirements
 

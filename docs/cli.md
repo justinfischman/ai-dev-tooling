@@ -7,6 +7,7 @@ updates, recovery, and native transformation limits.
 
 ```sh
 ai-dev-tooling describe skill
+ai-dev-tooling describe harness
 ai-dev-tooling create ./collection skill:inspect --description 'Inspect changes'
 ai-dev-tooling validate ./collection
 ai-dev-tooling list --bundled
@@ -23,6 +24,7 @@ ai-dev-tooling remove --all --home ./artifacts
 ```
 
 `describe <kind>` returns the actual layout object and YAML document schema.
+`describe harness` returns the common schema used by all harness profiles.
 `create` accepts optional `--version`, `--body-file`, and repeated `--dependency`;
 plugins require at least one component supplied through `--dependency`. A body file
 is not valid for MCP/plugin manifests. Optional resource directories are added by

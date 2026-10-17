@@ -1,7 +1,8 @@
 # Harness translation
 
 Harness profiles live in `src/harnesses/`; collections cannot override them.
-Profiles are YAML data consumed by the TypeScript renderer. Canonical input
+Profiles all follow the same `HarnessDefinition` and `src/contracts/harness.yaml`
+schema. They are YAML data consumed by the TypeScript renderer. Canonical input
 contracts are in `src/contracts/`; see [definition formats](definitions.md).
 
 | Definition | Codex | Claude Code | OpenCode |
@@ -18,7 +19,9 @@ Output targets project scope. `install` renders an isolated artifact directory;
 `connect --target` explicitly merges native output into a project. It preserves
 unrelated settings, checks ownership, and refuses edited managed output.
 
-Skills carry input schemas in their canonical definition, while native discovery
+Skills retain recursive input schemas, invocation policy, and UI metadata in their
+canonical definition and active instructions. Automatic invocation maps to Codex
+policy companions, Claude Code frontmatter, or OpenCode metadata. Native discovery
 frontmatter uses the selected harness's supported fields. Commands preserve their
 prompt and argument hint; their argument schema is an authoring/consumer contract,
 not a promise that native CLIs validate it. Codex's command-to-skill conversion can
@@ -48,3 +51,11 @@ Native format references used by the implementation:
 [Claude Code MCP](https://code.claude.com/docs/en/mcp),
 [OpenCode MCP](https://opencode.ai/docs/mcp-servers/), and
 [OpenCode commands](https://opencode.ai/docs/commands/).
+
+
+All outputs retain an identical derivative canonical YAML definition under the
+profile's `canonicalPath`. Conditional agent capabilities, input/output contracts,
+resource requirements, and permission scopes remain in active native instructions.
+Profiles explicitly list fields without native enforcement in `advisoryFields`;
+the renderer emits a note whenever those fields are present. See the
+[field-coverage audit](definition-field-coverage.md) for complete observed coverage.

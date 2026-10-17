@@ -1,0 +1,98 @@
+# Bundled field coverage and cross-harness preservation
+
+This audit covers every current canonical package: 17 agents, 74 skills, 35 rules,
+11 MCPs, one command, and one plugin (139 total), plus the owned Devlang UI sidecar
+and the bundled actor/skill/rule generation examples. It describes the observed
+collection, not every conceivable external native plugin or harness extension.
+
+## Promoted structures
+
+The earlier model preserved several operational contracts only in `annotations`.
+They were not fully typed or included in active native instructions. They are now
+explicit canonical fields with matching TypeScript and YAML validation:
+
+| Observed source structure | Canonical field | Observed coverage |
+| --- | --- | --- |
+| Agent `tool_requirements.required` | `capabilityRequirements.required` | All 17 agents; 81 required selectors |
+| Agent `tool_requirements.conditional[].tools` | `capabilityRequirements.conditional[].capabilities` | 58 conditional groups |
+| Conditional `when` and `limits` | Same named fields in each conditional group | All 58 groups |
+| Agent input/output descriptions | `inputs`, `outputs` | All 17 agents |
+| Agent resource descriptions | `resourceRequirements` | All 17 agents |
+| Agent read/write/execute/delegate scopes | `permissions.read/write/execute/delegate` | All 17 agents |
+| Skill `metadata.opencode/autoinvoke` | `invocation.automatic` | All 74 skills |
+| Skill UI display name, description and prompt | `interface.displayName/shortDescription/defaultPrompt` | Devlang |
+| Rule client-scoped on-demand/path flags | `activation.mode` and `activation.paths` | All 35 rules; duplicate flags removed |
+| MCP discovery scope | `scope` | Five MCPs |
+| Nested workflow input and result shapes | Recursive `JsonSchema` / `inputSchema` | All 74 skill schemas |
+| Command argument entries | `arguments[].name/description/required` | The bundled command |
+| Plugin component references | `components[]` | The bundled plugin |
+
+Every required or conditional agent selector must also be declared in its
+`capabilities` list. Nested requirements and permission strings are validated.
+Known behavioral fields in annotations are rejected. The bundled collection no
+longer needs annotations to represent any of its observed fields.
+
+Recursive schema types cover object properties, named definitions, required keys,
+array items, composition, references, enums, constraints, conditions, and annotation
+keywords, including nested result/evidence records. Invalid types, negative sizes,
+malformed patterns, and wrongly shaped nested entries fail validation. This validates
+the input-schema document; the installer does not execute a skill's input validation
+against arbitrary user task data.
+
+The Devlang UI sidecar was folded into its canonical skill definition. Codex's
+`agents/openai.yaml` is now generated. Native companion files are no longer authored
+as a second version of the skill. The bundled authoring examples now generate
+AGENT.yaml, SKILL.yaml, and RULE.yaml with these same canonical structures.
+
+## One shared harness definition
+
+`HarnessDefinition` in `src/types.ts` is the shape of every profile. The single
+schema `src/contracts/harness.yaml` validates Codex, Claude Code, and OpenCode.
+Profiles differ only in values: native paths, field mappings, codecs, defaults,
+companion files, and which fields have no native enforcement.
+
+Each profile declares the same sections:
+
+- `schemaVersion`, `name`, `canonicalPath`, and `advisoryFields`.
+- `transforms.skill/rule/agent/command`, using the same transform schema.
+- `plugin` and `mcp`, using shared section schemas.
+
+Mappings may select canonical nested fields and convert booleans by inversion or
+to portable strings. Codex skill companions, Claude Code frontmatter, and OpenCode
+metadata all derive from the same `invocation.automatic` value. Inspect this shared
+schema with `ai-dev-tooling describe harness`; inspect populated profiles with
+`ai-dev-tooling harnesses`.
+
+## Preservation versus native enforcement
+
+The source definition is harness-independent. Every rendered package includes a
+byte-identical derivative YAML copy under its profile's `canonicalPath`. Tests
+compare the parsed definitions and bytes across all three harnesses and verify that
+rendering never mutates the source.
+
+Skills, agents, rules, and commands also include the structured canonical contract
+in their active native instructions. Inputs, outputs, resource requirements,
+conditional limits, permission scopes, nested schemas, and command arguments remain
+visible to the executing actor. Native mappings supplement this portable contract.
+
+Descriptive permissions are not native permission grants. MCP `scope` values are
+discovery categories, not an installation scope or access policy. Fields that lack
+native enforcement are listed in profile `advisoryFields` and produce explicit
+notes when present. Unsupported transport or path-rule transformations still fail
+rather than silently broaden behavior. The identical canonical definition does not
+imply identical capabilities in every host runtime.
+
+The verified native invocation mappings follow the official
+[Codex skill metadata/policy](https://learn.chatgpt.com/docs/build-skills),
+[Claude Code invocation controls](https://code.claude.com/docs/en/skills), and
+[OpenCode skill metadata](https://opencode.ai/docs/skills/).
+
+## Regression evidence
+
+`tests/definition-preservation.test.ts` covers the inventory above, rich nested
+fixtures, shared profile validation, native invocation/UI mappings, annotation
+rejection, recursive input schemas, and every bundled definition's outcome against
+every harness. Unsupported outcomes must match a known explicit incompatibility.
+Package tests verify that these schemas ship and remain inspectable outside the
+checkout. Updated installation state uses schema 3; use a fresh artifact root for
+older snapshots rather than implicitly adopting their incomplete contracts.

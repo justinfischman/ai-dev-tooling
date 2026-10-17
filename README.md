@@ -3,7 +3,8 @@
 One canonical collection of skills, rules, MCPs, plugins, commands, and agents,
 translated into native project configurations for Codex, Claude Code, and OpenCode.
 Each definition has its own TypeScript type, YAML schema, and validated package
-layout. See [definition formats and bundled examples](docs/definitions.md).
+layout. All harness profiles share one configuration schema and preserve the same
+canonical definitions. See [definition formats and bundled examples](docs/definitions.md).
 
 Requires Node.js 20+. Git sources also require Git.
 
@@ -22,6 +23,7 @@ Inspect definitions and their contracts:
 ```sh
 ai-dev-tooling describe skill
 ai-dev-tooling describe agent
+ai-dev-tooling describe harness
 ai-dev-tooling validate --bundled
 ai-dev-tooling list --bundled
 ```
@@ -53,3 +55,7 @@ formats and previous installer state require migration or a fresh artifact root.
 
 See the [runtime and lifecycle guide](src/README.md),
 [canonical formats](docs/definitions.md), and [project requirements](project.devlang).
+
+The [bundled field-coverage audit](docs/definition-field-coverage.md) records the
+agent requirement/permission structures, invocation/UI metadata, nested schemas,
+and cross-harness preservation checks for the complete collection.

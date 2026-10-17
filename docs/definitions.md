@@ -19,6 +19,7 @@ ai-dev-tooling describe mcp
 ai-dev-tooling describe plugin
 ai-dev-tooling describe command
 ai-dev-tooling describe agent
+ai-dev-tooling describe harness
 ```
 
 ## Shared identity
@@ -27,7 +28,7 @@ Every definition requires `schemaVersion: 1`, its literal `kind`, `name`,
 `description`, and `version`. Names are lowercase slugs matching the package
 folder. Optional `dependencies` is an array of `kind:name` IDs. Optional
 `annotations` holds opaque discovery or authoring metadata; it never replaces
-kind-specific fields or changes native permissions. Unknown top-level fields
+kind-specific fields or changes native permissions. Known behavioral fields cannot be hidden there. Unknown top-level fields
 are rejected. A collection must contain every referenced dependency.
 
 Each package requires exactly its named YAML entrypoint. Resource directories are
@@ -47,8 +48,11 @@ where a file is expected, symlinks, and special files are rejected.
 ## Skill
 
 A skill is a procedure with an input contract and instructions describing its
-steps and expected output. `inputSchema` is a JSON Schema object; `keywords` is a
-string array. `argumentHint` is optional. Supporting knowledge stays in references,
+steps and expected output. `inputSchema` is a recursive JSON Schema (object or boolean); `keywords` is a
+string array. Optional `argumentHint` describes the command prompt. Optional
+`invocation` contains boolean `automatic` and `userInvocable` policies; optional
+`interface` contains `displayName`, `shortDescription`, `defaultPrompt`, `iconSmall`,
+`iconLarge`, and `brandColor`. Icon paths must resolve to owned resources. Supporting knowledge stays in references,
 output shapes in templates, executable helpers in scripts, and fixtures in tests.
 
 ```text
@@ -69,6 +73,7 @@ description: Turn observations into verifiable evidence notes.
 version: 1.0.0
 dependencies: [rule:skill-execution]
 keywords: [evidence, notes]
+invocation: {automatic: false}
 inputSchema:
   type: object
   properties:
@@ -116,6 +121,7 @@ An MCP definition owns one server transport. `transport` is either a stdio shape
 (`type`, `command`, optional `args` and `env`) or a remote shape (`type: http|sse`,
 HTTP(S) `url`, optional `headers`). Command and URL fields cannot be mixed.
 Environment/header maps contain strings; installer processes never expand secrets.
+Optional `scope` lists discovery categories; it does not grant access.
 Optional `scripts/` can contain an owned server helper; `assets/` can contain its
 non-executable resources. Nothing runs during installation.
 
@@ -192,8 +198,13 @@ An agent owns actor instructions and a `capabilities` array. Instructions state 
 motivation, scope, behavior, and expected output. Imported skills/rules/agents are
 explicit typed dependencies. A qualified capability such as `filesystem.read_file`
 also imports its MCP server; unqualified capabilities describe client operations.
-`model` is optional. Supporting references and assets are optional. Capability
-names do not silently become permission grants.
+Optional `capabilityRequirements` contains `required` selectors and `conditional`
+groups, each with `capabilities`, `when`, and `limits`. Every selector in either
+branch must be declared in `capabilities`. Optional `inputs`, `outputs`, and
+`resourceRequirements` are string arrays. Optional `permissions` declares descriptive
+`read`, `write`, `execute`, and `delegate` scopes. `model` is optional. Supporting
+references and assets are optional. These contracts remain in active instructions;
+capability names and permission descriptions never silently become native grants.
 
 ```yaml
 schemaVersion: 1
@@ -202,7 +213,21 @@ name: reviewer
 description: Review a scoped change and report source-backed findings.
 version: 1.0.0
 dependencies: [skill:code-review, rule:cite-evidence]
-capabilities: [read_resource]
+capabilities: [read_resource, filesystem.read_text_file]
+capabilityRequirements:
+  required: [read_resource]
+  conditional:
+    - capabilities: [filesystem.read_text_file]
+      when: Assigned source inspection is needed.
+      limits: Read only the assigned project scope.
+inputs: [Scoped diff and acceptance criteria]
+outputs: [Actionable findings with verified evidence]
+resourceRequirements: [Imported procedures and assigned source files]
+permissions:
+  read: Assigned scope and installed dependencies.
+  write: Forbidden during review.
+  execute: Read-only checks only when authorized.
+  delegate: Only authorized distinct actors.
 instructions: |
   Review the assigned change within the actor's allowed scope.
   Apply the imported procedure and report actionable findings with evidence.
@@ -215,8 +240,13 @@ Type: `src/definitions/agent.ts`. Actual package:
 
 The flow is: **package layout validation → definition schema validation → typed
 package → dependency closure → harness profile → managed native files**.
-`src/harnesses/*.yaml` owns target paths, encodings, field mappings, and resource
-locations. Canonical instruction text remains inside YAML; translation emits the
+Every file in `src/harnesses/` conforms to the same `HarnessDefinition` and
+`src/contracts/harness.yaml` schema. It owns target paths, field mappings, codecs,
+resource locations, companion files, and explicit advisory-field declarations.
+`describe harness` exposes that shared schema. A profile changes representation;
+it does not define another version of the skill, rule, MCP, plugin, command, or agent.
+Every output retains a byte-identical derivative canonical YAML record, and
+instruction-based definitions include their structured contract in native instructions. Canonical instruction text remains inside YAML; translation emits the
 Markdown/TOML/JSON the selected harness consumes. Owned resource links are
 rewritten, executable bits retained, and output collisions rejected.
 
@@ -236,5 +266,12 @@ The previous generic `tool.yaml`, Markdown source entrypoints, and MCP JSON sour
 records are no longer accepted. All existing bundled instructions were migrated
 into YAML; resource bytes are retained except necessary path rewrites and removal
 of duplicate MCP declarations. Generated harness output still uses native formats.
-Installed snapshots use state schema 2; earlier installation state requires a fresh
+Installed snapshots use state schema 3; earlier installation state requires a fresh
 artifact directory rather than implicit adoption.
+
+
+## Field coverage
+
+See [the complete bundled field audit](definition-field-coverage.md) for observed
+structures, normalized field mappings, native/advisory behavior, and regression
+evidence across all 139 definitions and all three harness profiles.
