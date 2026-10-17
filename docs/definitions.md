@@ -204,7 +204,9 @@ branch must be declared in `capabilities`. Optional `inputs`, `outputs`, and
 `resourceRequirements` are string arrays. Optional `permissions` declares descriptive
 `read`, `write`, `execute`, and `delegate` scopes. `model` is optional. Supporting
 references and assets are optional. These contracts remain in active instructions;
-capability names and permission descriptions never silently become native grants.
+native grants are defined explicitly by the selected harness's field mappings.
+OpenCode maps supported capabilities to permission entries; the descriptive
+`permissions` object remains task guidance. See [harness transforms](harness-transforms.md).
 
 ```yaml
 schemaVersion: 1
@@ -241,7 +243,7 @@ Type: `src/definitions/agent.ts`. Actual package:
 The flow is: **package layout validation → definition schema validation → typed
 package → dependency closure → harness profile → managed native files**.
 Every file in `src/harnesses/` conforms to the same `HarnessDefinition` and
-`src/contracts/harness.yaml` schema. It owns target paths, field mappings, codecs,
+`src/contracts/harness.yaml` schema. It owns target paths, field mappings, generic transform expressions,
 resource locations, companion files, and explicit advisory-field declarations.
 `describe harness` exposes that shared schema. A profile changes representation;
 it does not define another version of the skill, rule, MCP, plugin, command, or agent.

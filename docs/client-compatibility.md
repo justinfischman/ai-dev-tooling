@@ -30,7 +30,9 @@ collide with a same-name skill and fails explicitly.
 Path-scoped rules use Claude Code paths. Other harnesses reject that activation
 rather than broaden its scope. On-demand rules remain separate capsules referenced
 from imported instructions. Agents' capability names and dependencies remain in
-instructions; no native permission grants or allowlists are inferred.
+instructions. OpenCode's profile explicitly maps supported capabilities to native
+permission entries; other profiles do not inherit that mapping. Prose scopes remain
+advisory. See [declarative transforms](harness-transforms.md).
 
 MCP stdio and HTTP transports translate to native config entries. SSE is supported
 by the Claude Code profile and rejected for incompatible profiles. Environment

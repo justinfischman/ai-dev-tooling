@@ -44,7 +44,9 @@ Sources: [OpenCode agents](https://dev.opencode.ai/v2/docs/agents/),
 
 ## Limits and next work
 
-Canonical capability and permission descriptions are not native permission grants.
+OpenCode's profile now explicitly projects supported canonical capabilities into
+native permission grants. Descriptive permission scopes remain advisory; these
+allow entries do not form a deny-all policy. See [harness transforms](harness-transforms.md).
 Model identifiers remain client-specific values; the installer cannot infer a
 provider/model translation. Claude Code may skip preloading a skill whose automatic
 invocation is disabled; its canonical dependency and linked instructions remain

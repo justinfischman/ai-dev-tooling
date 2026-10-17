@@ -68,8 +68,8 @@ existing ID's provenance requires `--replace`.
 `render.ts` consumes definitions and `harnesses/*.yaml`. Every harness follows the
 same `HarnessDefinition` and `contracts/harness.yaml` schema, which declares native paths,
 encodings, supported fields, on-demand rule paths, and resource locations. Instruction
-fields become native Markdown or TOML. MCP transport fields become native config
-entries. Resource links are rewritten; executable bits remain intact. Every definition also
+fields become native Markdown, TOML, JSON or YAML through the shared interpreter.
+MCP transport fields become native config entries through those same expressions. Resource links are rewritten; executable bits remain intact. Every definition also
 has a byte-identical generated canonical YAML copy across harnesses. Instruction
 outputs include all structured canonical fields in their active body. Native fields
 and companion metadata map from that same definition; advisory fields produce notes.
@@ -122,7 +122,8 @@ is explicit status checks; no background watcher is installed.
 - `contracts/`, `lib/contracts.ts`: document schemas, layout contracts, validation,
   scaffolding inputs, and package dependency extraction.
 - `lib/source.ts`, `lib/selection.ts`: source snapshots, references, closure.
-- `lib/harness.ts`, `lib/render.ts`: native transformation policies and codecs.
+- `lib/harness.ts`, `lib/render.ts`: native output assembly and declarative profile loading.
+- `lib/transforms.ts`, `transform-types.ts`: the shared, typed expression interpreter.
 - `lib/installation.ts`, `lib/storage.ts`: planning, ownership, updates, recovery.
 - `lib/authoring.ts`, `cli.ts`: validated authoring and CLI commands.
 
