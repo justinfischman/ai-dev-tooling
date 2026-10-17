@@ -48,7 +48,7 @@ AGENT.yaml, SKILL.yaml, and RULE.yaml with these same canonical structures.
 
 `HarnessDefinition` in `src/types.ts` is the shape of every profile. The single
 schema `src/contracts/harness.yaml` validates Codex, Claude Code, and OpenCode.
-Profiles differ only in values: native paths, field mappings, expression trees, defaults,
+Profiles differ only in values: native paths, field mappings, readable object references and item templates, defaults,
 companion files, and which fields have no native enforcement.
 
 Each profile declares the same sections:
@@ -57,8 +57,8 @@ Each profile declares the same sections:
 - `transforms.skill/rule/agent/command`, using the same transform schema.
 - `plugin` and `mcp`, using shared section schemas.
 
-Mappings can select canonical nested fields, construct lists and objects, apply
-conditions/lookups/replacements, and emit constants. See [harness transforms](harness-transforms.md). Codex skill companions, Claude Code frontmatter, and OpenCode
+Mappings can select canonical nested fields, construct lists and objects, select reusable
+conversions, and emit constants. See [harness transforms](harness-transforms.md). Codex skill companions, Claude Code frontmatter, and OpenCode
 metadata all derive from the same `invocation.automatic` value. Inspect this shared
 schema with `ai-dev-tooling describe harness`; inspect populated profiles with
 `ai-dev-tooling harnesses`.

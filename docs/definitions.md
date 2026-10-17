@@ -244,7 +244,7 @@ Type: `src/definitions/agent.ts`. Actual package:
 The flow is: **package layout validation → definition schema validation → typed
 package → dependency closure → harness profile → managed native files**.
 Every file in `src/harnesses/` conforms to the same `HarnessDefinition` and
-`src/contracts/harness.yaml` schema. It owns target paths, field mappings, generic transform expressions,
+`src/contracts/harness.yaml` schema. It owns target paths, field mappings, object/property templates and reusable conversions,
 resource locations, companion files, and explicit advisory-field declarations.
 `describe harness` exposes that shared schema. A profile changes representation;
 it does not define another version of the skill, rule, MCP, plugin, command, or agent.

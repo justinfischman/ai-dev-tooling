@@ -68,8 +68,8 @@ existing ID's provenance requires `--replace`.
 `render.ts` consumes definitions and `harnesses/*.yaml`. Every harness follows the
 same `HarnessDefinition` and `contracts/harness.yaml` schema, which declares native paths,
 encodings, supported fields, on-demand rule paths, and resource locations. Instruction
-fields become native Markdown, TOML, JSON or YAML through the shared interpreter.
-MCP transport fields become native config entries through those same expressions. Resource links are rewritten; executable bits remain intact. Every definition also
+fields become native Markdown, TOML, JSON or YAML through shared ConfigFile template methods.
+MCP transport fields become native config entries through the same object/property templates. Resource links are rewritten; executable bits remain intact. Every definition also
 has a byte-identical generated canonical YAML copy across harnesses. Instruction
 outputs include all structured canonical fields in their active body. Native fields
 and companion metadata map from that same definition; advisory fields produce notes.
@@ -123,7 +123,10 @@ is explicit status checks; no background watcher is installed.
   scaffolding inputs, and package dependency extraction.
 - `lib/source.ts`, `lib/selection.ts`: source snapshots, references, closure.
 - `lib/harness.ts`, `lib/render.ts`: native output assembly and declarative profile loading.
-- `lib/transforms.ts`, `transform-types.ts`: the shared, typed expression interpreter.
+- `models/config-file.ts`, `models/config-file-template.ts`: reference/literal handlers and recursive field derivation.
+- `models/harness-file.ts`, `models/agentic-dev-item-file.ts`: configuration subclasses.
+- `models/harness.ts`, `models/agentic-dev-item.ts`: loaded harness/item objects.
+- `config-types.ts`, `lib/config-converters.ts`: typed templates and reusable conversions.
 - `lib/installation.ts`, `lib/storage.ts`: planning, ownership, updates, recovery.
 - `lib/authoring.ts`, `cli.ts`: validated authoring and CLI commands.
 
