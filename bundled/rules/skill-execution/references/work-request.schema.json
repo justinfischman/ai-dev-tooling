@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "goal", "skills", "input", "scope", "operations", "restrictions", "depends_on", "expected_output", "acceptance_criteria"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "goal": {"type": "string", "minLength": 1},
+    "skills": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "input": {"type": "object"},
+    "scope": {"type": "object", "additionalProperties": false, "required": ["read", "write", "execute"], "properties": {"read": {"type": "array", "items": {"type": "string"}}, "write": {"type": "array", "items": {"type": "string"}}, "execute": {"type": "array", "items": {"type": "string"}}}},
+    "operations": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "restrictions": {"type": "array", "items": {"type": "string"}},
+    "depends_on": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "expected_output": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "acceptance_criteria": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+  }
+}

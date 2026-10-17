@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "devlang": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "--script",
+        "${AI_DEV_TOOLING_HOME}/skills/devlang/scripts/devlang_mcp.py"
+      ],
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    }
+  }
+}

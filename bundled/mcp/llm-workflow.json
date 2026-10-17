@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "llm-workflow": {
+      "command": "llm-workflow-mcp",
+      "args": [
+        "--config",
+        "${LLM_WORKFLOW_CONFIG}"
+      ]
+    }
+  }
+}

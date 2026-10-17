@@ -1,0 +1,18 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:attributeGroup name="properties">
+    <xs:attribute name="cloud" type="xs:string"><xs:annotation><xs:documentation>Cloud platform. Optional free text.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:anyAttribute processContents="lax"/>
+  </xs:attributeGroup>
+  <xs:complexType name="detail" mixed="true"><xs:attributeGroup ref="properties"/></xs:complexType>
+  <xs:complexType name="topic" mixed="true">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="naming-format" type="detail"><xs:annotation><xs:documentation>Exact naming pattern.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="file" type="detail"><xs:annotation><xs:documentation>Specific file work.</xs:documentation></xs:annotation></xs:element>
+    </xs:choice>
+    <xs:attributeGroup ref="properties"/>
+  </xs:complexType>
+  <xs:element name="project"><xs:complexType mixed="true"><xs:choice minOccurs="0" maxOccurs="unbounded">
+    <xs:element name="infra" type="topic"><xs:annotation><xs:documentation>Infrastructure setup.</xs:documentation></xs:annotation></xs:element>
+    <xs:element name="file" type="topic"><xs:annotation><xs:documentation>File or directory work.</xs:documentation></xs:annotation></xs:element>
+  </xs:choice></xs:complexType></xs:element>
+</xs:schema>
