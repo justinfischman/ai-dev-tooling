@@ -141,7 +141,10 @@ skills, commands, rules and companion files.
 Profiles choose Markdown, TOML, JSON, YAML or instruction text output. `defaults`
 supplies native constants. `companions` describes additional YAML files. Aggregate
 instruction blocks follow the declared path. `supportedActivations` can limit rule
-activation modes without custom expressions.
+activation modes without custom expressions. OpenCode accepts path-scoped rules
+as general instructions in its managed `AGENTS.md` block. Their original paths
+remain in the canonical definition and instruction contract as advisory context;
+OpenCode does not enforce path filtering.
 
 `mcp.path`, `alternatePaths`, `format` and `section` control configuration merging.
 `previousSections` permits migration of owned keys from an old section. Ownership,

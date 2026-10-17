@@ -119,6 +119,7 @@ for (const harness of ['codex', 'claude-code', 'opencode']) {
     }
     t.diagnostic(`${supported.length}/${skills.length} supported; native limits: ${unsupported.join(', ') || 'none'}`);
     assert.ok(supported.length > 0);
+    if (harness !== 'codex') assert.deepEqual(unsupported, []);
     await applyPlan(await planInstall(collection, supported.map(item => item.id), { root: f.home, harness }));
     await applyPlan(await planConnect(f.home, f.target));
     for (const root of [f.home, f.target]) {

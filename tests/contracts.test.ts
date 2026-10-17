@@ -65,7 +65,7 @@ test('rule activation and MCP transport are exclusive typed shapes', async t => 
   ]) await assert.rejects(parseDefinition({ ...definition, transport }, 'mcp'), /permitted shape/);
 });
 
-test('on-demand rules remain capsules, and path rules preserve their scope', async t => {
+test('on-demand rules remain capsules and profiles choose path rule handling', async t => {
   const f = await fixture(t);
   await writeEntity(f.source, 'rule', 'optional', { activation: { mode: 'on-demand' } });
   for (const name of ['codex', 'claude-code', 'opencode']) {
@@ -79,6 +79,14 @@ test('on-demand rules remain capsules, and path rules preserve their scope', asy
   const codex = await loadHarness('codex');
   assert.throws(() => render(selected, codex, f.target), /cannot preserve path-scoped/);
   assert.match(render(selected, await loadHarness('claude-code'), f.target).files[0].bytes.toString(), /paths:/);
+  const opencode = render(selected, await loadHarness('opencode'), f.target);
+  const instructions = opencode.files.find(file => file.path === 'AGENTS.md')!;
+  assert.ok(instructions.managedBlock);
+  assert.match(instructions.bytes.toString(), /Follow scoped instructions/);
+  assert.match(instructions.bytes.toString(), /src\/\*\*/);
+  assert.ok(opencode.notes.some(note => note.includes('activation.paths') && note.includes('does not enforce it natively')));
+  assert.deepEqual(selected.items[0].definition, (await loadSource(f.source)).items.get('rule:scoped')!.definition);
+
 });
 
 test('MCP-owned executable resources translate and plugin-owned assets are retained', async t => {

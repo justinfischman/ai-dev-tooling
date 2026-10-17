@@ -67,6 +67,7 @@ transforms:
     supportedActivations:
       - always
       - on-demand
+      - paths
 mcp:
   path: opencode.json
   format: json
@@ -108,7 +109,8 @@ advisoryFields:
   skill:
     - invocation.userInvocable
     - interface
-  rule: []
+  rule:
+    - activation.paths
   mcp:
     - scope
   plugin: []
