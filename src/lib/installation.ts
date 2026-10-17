@@ -46,7 +46,7 @@ function serialize(state: Installation): string {
     items: [...state.items.values()].sort((a, b) => a.entity.id.localeCompare(b.entity.id)).map(entry => ({
       ...entry, entity: { ...entry.entity, resources: entry.entity.resources.map(resource => ({ ...resource, bytes: resource.bytes.toString('base64') })) },
     })),
-  }, { lineWidth: 0 });
+  }, { lineWidth: 0, aliasDuplicateObjects: false });
 }
 
 /** Ownership is validated before it can authorize replacement or deletion. */
