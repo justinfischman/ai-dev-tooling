@@ -22,7 +22,8 @@ transforms:
     fields:
       description: description
       argument-hint: argumentHint
-    resourcePath: .claude/commands/resources/{name}
+      model: model
+    resourcePath: .claude/command-resources/{name}
   agent:
     path: .claude/agents/{name}.md
     encoding: markdown
@@ -31,14 +32,14 @@ transforms:
       description: description
       model: model
       skills: skills
-    resourcePath: .claude/agents/resources/{name}
+    resourcePath: .claude/agent-resources/{name}
   rule:
     onDemandPath: .claude/rule-capsules/{name}/RULE.md
     path: .claude/rules/{name}.md
     encoding: markdown
     fields:
       paths: paths
-    resourcePath: .claude/rules/resources/{name}
+    resourcePath: .claude/rule-resources/{name}
 mcp:
   path: .mcp.json
   format: json
@@ -54,6 +55,7 @@ advisoryFields:
     - scope
   plugin: []
   command:
+    - agent
     - arguments
   agent:
     - capabilityRequirements

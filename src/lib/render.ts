@@ -90,6 +90,7 @@ function renderMcp(definition: MCPDefinition, id: string, harness: Harness, reso
       else if (/\$\{/.test(value)) throw new Error(`${id}: Codex cannot interpolate header ${key}`);
       else literalHeaders[key] = value;
     }
+    if (/\$\{/.test(resolve(String(local ? config.command : config.url)))) throw new Error(`${id}: Codex cannot interpolate ${local ? 'executable' : 'URL'}; supply a literal`);
     if (args.some(arg => /\$\{/.test(arg))) notes.push(`${id}: Codex passes placeholders in arguments literally; supply literal arguments or a server that reads its environment.`);
     return local ? {
       command: resolve(String(config.command)), ...(args.length ? { args } : {}),
@@ -227,7 +228,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
   for (const [target, blocks] of aggregated) addFile(target, Buffer.from(blocks.join('\n')));
   if (Object.keys(servers).length) {
     if (occupied.has(harness.mcp.path)) throw new Error(`Harness config collision: ${harness.mcp.path}`);
-    projection.configs.push({ path: harness.mcp.path, format: harness.mcp.format, section: harness.mcp.section, entries: servers });
+    projection.configs.push({ path: harness.mcp.path, alternatePaths: harness.mcp.alternatePaths, format: harness.mcp.format, section: harness.mcp.section, entries: servers });
   }
   projection.files.sort((a, b) => a.path.localeCompare(b.path));
   return projection;

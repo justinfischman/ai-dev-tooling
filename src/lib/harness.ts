@@ -55,9 +55,10 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
   const plugin = dataMap(definition.plugin, 'plugin');
   const mcp = dataMap(definition.mcp, 'mcp');
   const section = nonempty(mcp.section, 'mcp.section');
+  if (section.split('.').some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Unsafe config section');
   return { schemaVersion: 1, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: definition.advisoryFields as unknown as HarnessDefinition['advisoryFields'], transforms,
     plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
-    mcp: { path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, dialect: mcp.dialect as Harness['mcp']['dialect'] } };
+    mcp: { ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, dialect: mcp.dialect as Harness['mcp']['dialect'] } };
 }
 
 export async function harnessNames(): Promise<string[]> {

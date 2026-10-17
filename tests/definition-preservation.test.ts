@@ -72,7 +72,7 @@ test('every harness preserves identical canonical definitions, including rich ne
       assert.equal(frontmatter(skill)['disable-model-invocation'], true);
       assert.equal(frontmatter(skill)['user-invocable'], true);
     } else {
-      assert.deepEqual(frontmatter(skill).metadata, { 'opencode/autoinvoke': 'false', 'opencode/slash': 'true' });
+      assert.deepEqual(frontmatter(skill).metadata, { 'opencode/autoinvoke': false });
     }
   }
   assert.equal(JSON.stringify(selected.items.map(entity => entity.definition)), before, 'rendering mutated canonical definitions');
@@ -185,3 +185,8 @@ const invalidPermissions: AgentDefinition['permissions'] = { write: true };
 // @ts-expect-error JSON Schema type names are constrained recursively.
 const invalidSchema: JsonSchema = { properties: { result: { type: 'datetime' } } };
 void validPermissions; void invalidPermissions; void invalidSchema;
+
+test('shared harness contract rejects prototype-bearing nested config sections', async () => {
+  const { digest: _digest, ...harness } = await loadHarness('opencode');
+  await assert.rejects(parseHarnessDefinition({ ...harness, mcp: { ...harness.mcp, section: 'mcp.__proto__' } }), /Unsafe config section/);
+});

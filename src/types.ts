@@ -44,11 +44,11 @@ export interface HarnessDefinition {
   advisoryFields: Record<Kind, string[]>;
   transforms: Record<Exclude<Kind, 'plugin' | 'mcp'>, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
-  mcp: { path: string; resourcePath: string; format: 'json' | 'toml'; section: string; dialect: 'standard' | 'codex' | 'opencode' };
+  mcp: { alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; dialect: 'standard' | 'codex' | 'opencode' };
 }
 export interface Harness extends HarnessDefinition { digest: string }
 export interface OutputFile { path: string; bytes: Buffer; executable: boolean }
-export interface ConfigOutput { path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
+export interface ConfigOutput { alternatePaths?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
 export interface Projection { files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

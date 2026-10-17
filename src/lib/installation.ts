@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
-import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
+import { parse as parseJsonc, modify, applyEdits, type ParseError } from 'jsonc-parser';
 import { stringify as yaml } from 'yaml';
 import { isRecord, type Collection, type DataMap, type Harness, type EntityId, type SourceSpec, type EntityPackage } from '../types.js';
 import { dataMap, digest, entityId, relativePath, slug, yamlMap } from './validation.js';
@@ -89,7 +89,7 @@ export async function readInstallation(root: string): Promise<Installation | nul
     if (target.startsWith('.ai-dev-tooling/') || paths.has(target)) throw new Error('Unsafe ownership path');
     paths.add(target);
     if (output.kind === 'config') {
-      if (!['json', 'toml'].includes(String(output.format)) || typeof output.section !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(output.section)) throw new Error('Malformed config ownership');
+      if (!['json', 'toml'].includes(String(output.format)) || typeof output.section !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$/.test(output.section) || output.section.split('.').some(key => ['__proto__', 'prototype', 'constructor'].includes(key))) throw new Error('Malformed config ownership');
       outputs.push({ kind: 'config', path: target, format: output.format as 'json' | 'toml', section: output.section, entries: dataMap(output.entries, 'owned entries') });
     } else {
       if (!['file', 'block'].includes(String(output.kind)) || typeof output.digest !== 'string' || !/^[a-f0-9]{64}$/.test(output.digest) ||
@@ -130,6 +130,20 @@ function parseConfig(bytes: Buffer | undefined, format: 'json' | 'toml'): DataMa
   if (errors.length) throw new Error('Malformed JSON/JSONC configuration');
   return dataMap(value, 'configuration');
 }
+/** Resolve a declared section without flattening or replacing its siblings. */
+function configSection(document: DataMap, section: string, create = false): DataMap {
+  let current = document;
+  for (const key of section.split('.')) {
+    if (['__proto__', 'prototype', 'constructor'].includes(key)) throw new Error('Unsafe config section');
+    if (!Object.hasOwn(current, key)) {
+      if (!create) return {};
+      current[key] = {};
+    }
+    current = dataMap(current[key], `configuration.${section}`);
+  }
+  return current;
+}
+
 const stable = (value: unknown): string => {
   if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
   if (isRecord(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;
@@ -146,7 +160,16 @@ export async function planSnapshot(root: string, next: Installation, previous: I
   const projection = render(selectionFor(next), harness, root);
   const plan: Plan = { root, next: { ...next, outputs: [], profileDigest: harness.digest }, changes: [], conflicts: [], notes: projection.notes };
   const desired = new Map(projection.files.map(file => [file.path, file]));
-  const configs = new Map(projection.configs.map(config => [config.path, config]));
+  const configs = new Map<string, (typeof projection.configs)[number]>();
+  for (const config of projection.configs) {
+    const candidates = [config.path, ...(config.alternatePaths ?? [])];
+    const ownedPath = previous?.outputs.find(output => output.kind === 'config' && candidates.includes(output.path))?.path;
+    const present: string[] = [];
+    for (const candidate of candidates) if (await optionalFile(root, candidate)) present.push(candidate);
+    if (present.length > 1) throw new Error(`Ambiguous configuration files: ${present.join(', ')}; consolidate them before connecting`);
+    const target = ownedPath ?? present[0] ?? config.path;
+    configs.set(target, { ...config, path: target });
+  }
   const old = new Map(previous?.outputs.map(output => [output.path, output]) ?? []);
   const targets = [...new Set([...desired.keys(), ...configs.keys(), ...old.keys()])].sort();
   for (const target of targets) {
@@ -158,28 +181,58 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     if (config || owned?.kind === 'config') {
       const format = config?.format ?? (owned as ConfigOwnership).format;
       const section = config?.section ?? (owned as ConfigOwnership).section;
-      if (owned?.kind === 'config' && (owned.format !== format || owned.section !== section)) throw new Error(`Config profile changed incompatibly: ${target}`);
+      const migration = owned?.kind === 'config' && harness.name === 'opencode' && owned.section === 'mcp' && section === 'mcp.servers';
+      if (owned?.kind === 'config' && (owned.format !== format || (owned.section !== section && !migration))) throw new Error(`Config profile changed incompatibly: ${target}`);
       const document = parseConfig(existing?.bytes, format);
-      const entries = dataMap(document[section] ?? {}, `${target}.${section}`);
+      const entries = configSection(document, section);
       const previousEntries = owned?.kind === 'config' ? owned.entries : {};
+      if (migration && (Object.hasOwn(previousEntries, 'servers') || Object.hasOwn(entries, 'type'))) throw new Error('Cannot migrate a legacy MCP named servers automatically; rename it before updating');
+      const previousSection = owned?.kind === 'config' ? owned.section : section;
+      const ownedEntries = configSection(document, previousSection);
       let conflict = false;
       for (const [key, value] of Object.entries(previousEntries)) {
-        if (stable(entries[key]) !== stable(value)) { plan.conflicts.push(`Modified managed configuration: ${target}:${key}`); conflict = true; }
+        if (stable(ownedEntries[key]) !== stable(value)) { plan.conflicts.push(`Modified managed configuration: ${target}:${key}`); conflict = true; }
       }
       for (const key of Object.keys(config?.entries ?? {})) {
-        if (Object.hasOwn(entries, key) && !Object.hasOwn(previousEntries, key)) { plan.conflicts.push(`Unmanaged configuration: ${target}:${key}`); conflict = true; }
+        if (Object.hasOwn(entries, key) && (migration || !Object.hasOwn(previousEntries, key))) { plan.conflicts.push(`Unmanaged configuration: ${target}:${key}`); conflict = true; }
       }
       if (conflict) continue;
       const updated = { ...entries };
-      for (const key of Object.keys(previousEntries)) delete updated[key];
+      for (const key of Object.keys(previousEntries)) {
+        if (migration) delete ownedEntries[key];
+        else delete updated[key];
+      }
       Object.assign(updated, config?.entries ?? {});
-      if (Object.keys(updated).length) document[section] = updated;
-      else delete document[section];
+      const sectionParts = section.split('.');
+      const leaf = sectionParts.pop()!;
+      const parent = sectionParts.length ? configSection(document, sectionParts.join('.'), true) : document;
+      if (Object.keys(updated).length) parent[leaf] = updated;
+      else delete parent[leaf];
+      // Prune only empty section ancestors, preserving unrelated MCP settings.
+      for (let depth = sectionParts.length; depth > 0; depth--) {
+        const ancestor = depth > 1 ? configSection(document, sectionParts.slice(0, depth - 1).join('.')) : document;
+        const key = sectionParts[depth - 1];
+        if (isRecord(ancestor[key]) && Object.keys(ancestor[key]).length === 0) delete ancestor[key];
+      }
       if (config) plan.next.outputs.push({ kind: 'config', path: target, format, section, entries: config.entries });
       // Preserve exact existing bytes if the semantic configuration is unchanged.
       const original = parseConfig(existing?.bytes, format);
+      let encoded = format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringifyToml(document);
+      if (format === 'json' && existing) {
+        encoded = existing.bytes.toString('utf8');
+        if (migration) for (const key of Object.keys(previousEntries)) encoded = applyEdits(encoded, modify(encoded, [...previousSection.split('.'), key], undefined, {}));
+        for (const key of new Set([...(migration ? [] : Object.keys(previousEntries)), ...Object.keys(config?.entries ?? {})])) {
+          encoded = applyEdits(encoded, modify(encoded, [...section.split('.'), key], updated[key], { formattingOptions: { insertSpaces: true, tabSize: 2 } }));
+        }
+        for (let depth = sectionParts.length; depth > 0; depth--) {
+          const parentPath = sectionParts.slice(0, depth - 1);
+          const parent = parentPath.length ? configSection(document, parentPath.join('.')) : document;
+          const key = sectionParts[depth - 1];
+          if (!Object.hasOwn(parent, key)) encoded = applyEdits(encoded, modify(encoded, [...parentPath, key], undefined, {}));
+        }
+      }
       const bytes = stable(original) === stable(document) ? existing?.bytes ?? null :
-        Object.keys(document).length ? Buffer.from(format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringifyToml(document)) : null;
+        Object.keys(document).length ? Buffer.from(encoded) : null;
       const operation = await change(root, target, bytes);
       if (operation) plan.changes.push(operation);
       continue;
@@ -303,7 +356,7 @@ export async function installationStatus(root: string) {
       if (block(current?.bytes.toString('utf8') ?? '')?.content !== owned.content) drift.push(owned.path);
     } else if (owned.kind === 'config') {
       const document = parseConfig(current?.bytes, owned.format);
-      const entries = dataMap(document[owned.section] ?? {}, owned.path);
+      const entries = configSection(document, owned.section);
       for (const [name, value] of Object.entries(owned.entries)) if (stable(entries[name]) !== stable(value)) drift.push(`${owned.path}:${name}`);
     }
   }

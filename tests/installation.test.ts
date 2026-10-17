@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmod, lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { parse as parseJsonc } from 'jsonc-parser';
 import { parse as parseToml } from 'smol-toml';
 import { completeCollection, fixture, writeEntity } from './helpers.js';
 import { loadSource } from '../src/lib/source.js';
@@ -37,7 +38,7 @@ for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: co
   const configuration = harness === 'codex' ? '.codex/config.toml' : harness === 'claude-code' ? '.mcp.json' : 'opencode.json';
   await mkdir(path.dirname(path.join(f.target, configuration)), { recursive: true });
   await writeFile(path.join(f.target, configuration), harness === 'codex' ? 'model = "personal-model"\n\n[mcp_servers.personal]\ncommand = "mine"\n' :
-    JSON.stringify({ theme: 'personal', [harness === 'claude-code' ? 'mcpServers' : 'mcp']: { personal: { command: 'mine' } } }));
+    JSON.stringify({ theme: 'personal', ...(harness === 'claude-code' ? { mcpServers: { personal: { command: 'mine' } } } : { mcp: { servers: { personal: { command: 'mine' } }, timeout: { catalog: 12345 } } }) }));
   const preview = await planConnect(f.home, f.target);
   assert.deepEqual(preview.conflicts, []);
   await applyPlan(preview);
@@ -247,4 +248,72 @@ test('unmanaged MCP keys and edits within the instruction block block connection
   const instructions = path.join(f.target, 'AGENTS.md');
   await writeFile(instructions, (await readFile(instructions, 'utf8')).replace('Verify observable behavior.', 'Personal changed rule.'));
   assert.ok((await planRemove(f.target, [], true)).conflicts.some(message => message.includes('instruction block')));
+});
+
+test('OpenCode V2 manages nested servers in existing JSONC without losing comments or sibling settings', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home, 'opencode');
+  await mkdir(f.target);
+  const filename = path.join(f.target, 'opencode.jsonc');
+  await writeFile(filename, `{
+  // Keep my environment settings.
+  "model": "personal/model",
+  "mcp": {
+    "timeout": { "catalog": 12345 },
+    "servers": {
+      // This server is mine.
+      "personal": { "type": "local", "command": ["personal"] },
+    },
+  },
+}\n`);
+  await applyPlan(await planConnect(f.home, f.target));
+  await assert.rejects(lstat(path.join(f.target, 'opencode.json')), { code: 'ENOENT' });
+  const connected = await readFile(filename, 'utf8');
+  assert.match(connected, /Keep my environment settings/);
+  assert.match(connected, /This server is mine/);
+  const document = parseJsonc(connected);
+  assert.deepEqual(document.mcp.timeout, { catalog: 12345 });
+  assert.deepEqual(document.mcp.servers.search.command, ['search-mcp']);
+  assert.equal(document.mcp.search, undefined);
+  assert.equal((await planConnect(f.home, f.target)).changes.length, 0);
+  assert.deepEqual((await installationStatus(f.target)).drift, []);
+  await writeFile(filename, connected.replace('search-mcp', 'edited-mcp'));
+  assert.ok((await installationStatus(f.target)).drift.includes('opencode.jsonc:search'));
+  assert.ok((await planRemove(f.target, [], true)).conflicts.length);
+  await writeFile(filename, connected);
+  await applyPlan(await planRemove(f.target, [], true));
+  const removed = await readFile(filename, 'utf8');
+  assert.match(removed, /This server is mine/);
+  assert.deepEqual(parseJsonc(removed).mcp, { timeout: { catalog: 12345 }, servers: { personal: { type: 'local', command: ['personal'] } } });
+});
+
+test('OpenCode rejects malformed nested sections and ambiguous JSON/JSONC destinations', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home, 'opencode');
+  await mkdir(f.target);
+  const filename = path.join(f.target, 'opencode.jsonc');
+  await writeFile(filename, '{"mcp":{"servers":[]}}');
+  await assert.rejects(planConnect(f.home, f.target), /configuration.mcp.servers/);
+  await writeFile(filename, '{"mcp":{"servers":{"search":{"type":"local","command":["mine"]}}}}');
+  assert.ok((await planConnect(f.home, f.target)).conflicts.some(value => value.includes('Unmanaged configuration')));
+  await writeFile(path.join(f.target, 'opencode.json'), '{}');
+  await assert.rejects(planConnect(f.home, f.target), /Ambiguous configuration/);
+});
+
+test('OpenCode updates owned V1 MCP entries to V2 without adopting personal legacy servers', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const preview = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'opencode' });
+  const harness = await loadHarness('opencode');
+  await applyPlan(await planSnapshot(f.home, preview.next, null, { ...harness, mcp: { ...harness.mcp, section: 'mcp' } }));
+  const filename = path.join(f.home, 'opencode.json');
+  const original = JSON.parse(await readFile(filename, 'utf8'));
+  original.mcp.personal = { type: 'local', command: ['mine'] };
+  original.mcp.timeout = { catalog: 12345 };
+  await writeFile(filename, JSON.stringify(original));
+  await applyPlan(await planUpdate(f.home));
+  const updated = JSON.parse(await readFile(filename, 'utf8'));
+  assert.equal(updated.mcp.search, undefined);
+  assert.deepEqual(updated.mcp.servers.search.command, ['search-mcp']);
+  assert.deepEqual(updated.mcp.personal.command, ['mine']);
+  assert.deepEqual(updated.mcp.timeout, { catalog: 12345 });
+  assert.deepEqual((await installationStatus(f.home)).drift, []);
+  assert.equal((await planUpdate(f.home)).changes.length, 0);
 });

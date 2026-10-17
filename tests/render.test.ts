@@ -26,7 +26,7 @@ for (const name of ['codex', 'claude-code', 'opencode']) test(`${name} transform
     assert.deepEqual((config.entries.search as { env_vars: string[] }).env_vars, ['TOKEN']);
     assert.ok(projection.files.some(file => file.path === '.agents/skills/review/SKILL.md'));
   } else if (name === 'opencode') {
-    assert.equal(config.section, 'mcp');
+    assert.equal(config.section, 'mcp.servers');
     assert.deepEqual((config.entries.search as { command: string[] }).command, ['search-mcp']);
     assert.equal((config.entries.search as { environment: { TOKEN: string } }).environment.TOKEN, '{env:TOKEN}');
   } else {
@@ -75,6 +75,28 @@ test('folder agent resources and reference-style links use the correct native lo
   await writeFile(path.join(directory, 'references/notes.md'), 'Research instructions.');
   const projection = render(select(await loadSource(f.source), ['agent:research']), await loadHarness('codex'), f.target);
   const agent = projection.files.find(file => file.path.endsWith('research.toml'))!;
-  assert.match(String(toml(agent.bytes.toString('utf8')).developer_instructions), /\[ref\]: <resources\/research\/references\/notes.md>/);
-  assert.ok(projection.files.some(file => file.path === '.codex/agents/resources/research/references/notes.md'));
+  assert.match(String(toml(agent.bytes.toString('utf8')).developer_instructions), /\[ref\]: <\.\.\/agent-resources\/research\/references\/notes.md>/);
+  assert.ok(projection.files.some(file => file.path === '.codex/agent-resources/research/references/notes.md'));
+});
+
+for (const name of ['codex', 'claude-code', 'opencode']) test(`${name} keeps supporting Markdown outside definition discovery directories`, async t => {
+  const f = await fixture(t);
+  for (const kind of ['agent', 'command', 'rule'] as const) {
+    const directory = await writeEntity(f.source, kind, 'example');
+    await mkdir(path.join(directory, 'references'));
+    await writeFile(path.join(directory, 'references/details.md'), 'Supporting reference.');
+  }
+  const output = render(select(await loadSource(f.source), ['agent:example', 'command:example', 'rule:example']), await loadHarness(name), f.target);
+  const prefix = name === 'claude-code' ? '.claude' : `.${name}`;
+  for (const file of output.files.filter(file => file.path.endsWith('references/details.md'))) {
+    assert.ok(!(name === 'codex' ? ['agents'] : name === 'claude-code' ? ['agents', 'commands', 'rules'] : ['agents', 'commands']).some(kind => file.path.startsWith(`${prefix}/${kind}/`)), file.path);
+  }
+});
+
+test('Codex refuses unsupported executable interpolation instead of producing an unusable MCP entry', async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'mcp', 'interpolated', { transport: { type: 'stdio', command: '${MCP_EXECUTABLE}' } });
+  const selected = select(await loadSource(f.source), ['mcp:interpolated']);
+  const harness = await loadHarness('codex');
+  assert.throws(() => render(selected, harness, f.target), /cannot interpolate executable/);
 });

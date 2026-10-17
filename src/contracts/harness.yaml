@@ -69,9 +69,15 @@ definition:
           enum:
             - json
             - toml
+        alternatePaths:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
         section:
           type: string
-          pattern: ^[a-zA-Z_][a-zA-Z0-9_]*$
+          pattern: ^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$
         dialect:
           enum:
             - standard

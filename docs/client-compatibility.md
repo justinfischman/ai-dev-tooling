@@ -12,7 +12,7 @@ contracts are in `src/contracts/`; see [definition formats](definitions.md).
 | Agent | `.codex/agents/<name>.toml` | `.claude/agents/<name>.md` | `.opencode/agents/<name>.md` |
 | Always-on rule | Managed `AGENTS.md` block | `.claude/rules/<name>.md` | Managed `AGENTS.md` block |
 | On-demand rule | `.codex/rule-capsules/<name>/RULE.md` | `.claude/rule-capsules/<name>/RULE.md` | `.opencode/rule-capsules/<name>/RULE.md` |
-| MCP | `.codex/config.toml` | `.mcp.json` | `opencode.json` |
+| MCP | `.codex/config.toml` | `.mcp.json` | `opencode.json(c)` → `mcp.servers` |
 | Plugin | Generated portable bundle manifest plus transformed components | Same | Same |
 
 Output targets project scope. `install` renders an isolated artifact directory;
@@ -49,8 +49,8 @@ Native format references used by the implementation:
 [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
 [Claude Code subagents](https://code.claude.com/docs/en/sub-agents),
 [Claude Code MCP](https://code.claude.com/docs/en/mcp),
-[OpenCode MCP](https://opencode.ai/docs/mcp-servers/), and
-[OpenCode commands](https://opencode.ai/docs/commands/).
+[OpenCode MCP](https://dev.opencode.ai/v2/docs/mcp-servers/), and
+[OpenCode commands](https://dev.opencode.ai/v2/docs/commands/).
 
 
 All outputs retain an identical derivative canonical YAML definition under the
@@ -59,3 +59,6 @@ resource requirements, and permission scopes remain in active native instruction
 Profiles explicitly list fields without native enforcement in `advisoryFields`;
 the renderer emits a note whenever those fields are present. See the
 [field-coverage audit](definition-field-coverage.md) for complete observed coverage.
+
+See the [harness audit](harness-audit.md) for verified mappings, fixes, and limits,
+and the [hook definition proposal](hooks-design.md) for the planned extension.

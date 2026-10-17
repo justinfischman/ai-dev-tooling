@@ -37,7 +37,7 @@ transforms:
       description: description
       developer_instructions: body
       model: model
-    resourcePath: .codex/agents/resources/{name}
+    resourcePath: .codex/agent-resources/{name}
   rule:
     onDemandPath: .codex/rule-capsules/{name}/RULE.md
     path: AGENTS.md
@@ -60,6 +60,8 @@ advisoryFields:
     - scope
   plugin: []
   command:
+    - agent
+    - model
     - arguments
   agent:
     - capabilityRequirements

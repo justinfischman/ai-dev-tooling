@@ -12,10 +12,6 @@ transforms:
       description: description
       metadata.opencode/autoinvoke:
         source: invocation.automatic
-        transform: string
-      metadata.opencode/slash:
-        source: invocation.userInvocable
-        transform: string
     resourcePath: .opencode/skills/{name}
   command:
     path: .opencode/commands/{name}.md
@@ -24,7 +20,7 @@ transforms:
       description: description
       agent: agent
       model: model
-    resourcePath: .opencode/commands/resources/{name}
+    resourcePath: .opencode/command-resources/{name}
   agent:
     path: .opencode/agents/{name}.md
     encoding: markdown
@@ -33,7 +29,7 @@ transforms:
       model: model
     defaults:
       mode: subagent
-    resourcePath: .opencode/agents/resources/{name}
+    resourcePath: .opencode/agent-resources/{name}
   rule:
     onDemandPath: .opencode/rule-capsules/{name}/RULE.md
     path: AGENTS.md
@@ -44,18 +40,22 @@ transforms:
 mcp:
   path: opencode.json
   format: json
-  section: mcp
+  alternatePaths:
+    - opencode.jsonc
+  section: mcp.servers
   dialect: opencode
   resourcePath: .opencode/mcp-resources/{name}
 canonicalPath: .opencode/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:
+    - invocation.userInvocable
     - interface
   rule: []
   mcp:
     - scope
   plugin: []
   command:
+    - argumentHint
     - arguments
   agent:
     - capabilityRequirements
