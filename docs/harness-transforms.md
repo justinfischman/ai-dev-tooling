@@ -150,3 +150,42 @@ OpenCode does not enforce path filtering.
 `previousSections` permits migration of owned keys from an old section. Ownership,
 conflict detection, update and removal still use temporary-root-tested installer
 logic; template derivation itself performs no filesystem writes or client execution.
+
+## Installation scopes
+
+Every profile declares the same two `scopes`: `project` and `global`. Each has a
+`root` and `pathMappings`. Roots are `.` (the current directory), `~`, or a
+home-relative path. A CLI `--target` overrides the root, retaining the chosen layout.
+Mappings replace the longest matching output path prefix, and `.` means the root.
+Unmatched output paths remain unchanged. Scope mappings apply after resource
+mappings, to generated entrypoints, canonical copies, resource trees, companions,
+rule capsules, and MCP configuration files and alternatives. Source paths and
+canonical definitions are unchanged.
+
+```yaml
+scopes:
+  project:
+    root: .
+    pathMappings: {}
+  global:
+    root: ~/.config/opencode
+    pathMappings:
+      .opencode: .
+```
+
+This writes project skills to `.opencode/skills/` and global skills to `skills/`
+relative to their roots. OpenCode's `opencode.json` and `AGENTS.md` already belong
+at the root, so they need no mapping. Codex global scope uses `~/.codex`, mapping
+`.codex` to `.` and `.agents/skills` to `skills`. Claude Code global scope uses
+`~`, mapping the project `.mcp.json` to user `.claude.json`; its `.claude/` resource
+paths remain home-relative. Scope is persisted for updates and removal, and an
+existing installation cannot change scope in place.
+
+Direct installs use `--scope project|global`, or a `--target` (project by default).
+Artifact installs retain `--home`; connections may select their scope separately.
+All scope lifecycle tests use temporary roots.
+
+Native destination references: [OpenCode skill locations](https://docs.opencode.ai/docs/skills/),
+[OpenCode global rules](https://docs.opencode.ai/docs/rules/),
+[Claude Code MCP scopes](https://code.claude.com/docs/en/mcp#mcp-installation-scopes),
+and [Codex user skill examples](https://developers.openai.com/blog/eval-skills).

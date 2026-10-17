@@ -42,11 +42,29 @@ ai-dev-tooling connect --home ./artifacts --target ./my-project --update
 ai-dev-tooling disconnect --target ./my-project
 ```
 
-Installation renders artifacts without changing personal harness configuration.
+The artifact workflow renders files before an explicit connection.
 Connections preserve unrelated settings and reject collisions or edited managed
 files. Updates track source revisions and content digests; transactions support
 rollback and explicit recovery. No MCP server, package installer, or plugin code
 runs during installation. Authentication and project trust remain harness concerns.
+
+Install directly to a project or globally using the harness's scope layout:
+
+```sh
+ai-dev-tooling install --bundled skill:codebase-knowledge-graph --harness opencode --scope project
+ai-dev-tooling install --bundled skill:codebase-knowledge-graph --harness opencode --scope global
+ai-dev-tooling status --harness opencode --scope global
+ai-dev-tooling update --harness opencode --scope global
+ai-dev-tooling remove skill:codebase-knowledge-graph --harness opencode --scope global
+```
+
+Project scope defaults to the current directory. OpenCode global scope defaults to
+`~/.config/opencode`, writing `skills/`, `agents/`, `commands/`, and `opencode.json`
+directly beneath it. `--target <directory>` overrides the root for either scope;
+for example `--scope global --target ./opencode` uses the global layout in
+`./opencode`. Without `--scope`, a target uses the project layout (`.opencode/`).
+Use the same destination options for status, update, remove, and recover.
+`--home` remains the artifact option and cannot be combined with a direct install.
 
 Use a collection root in place of `--bundled`, or a Git URL with optional `--ref`
 and `--source-root`. Plugins currently represent portable component bundles.

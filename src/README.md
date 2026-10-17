@@ -79,8 +79,8 @@ and companion metadata map from that same definition; advisory fields produce no
 
 Codex commands become invocable skills; same-name native collisions fail. Rules
 activate always, on demand, or by path. On-demand rules remain capsules rather than
-always-loaded instructions. Path rules are supported by Claude Code; unsupported
-harnesses reject them explicitly. Agents' capabilities describe required operations,
+always-loaded instructions. Path rules are enforced by Claude Code, installed as general instructions by
+OpenCode, and rejected by Codex. Agents' capabilities describe required operations,
 not inferred permission grants. Plugins compose separately owned definitions, with a
 generated bundle manifest and optional assets; native plugin runtime hooks and
 marketplace registration are outside this contract. MCPs may own helper scripts;
@@ -89,11 +89,19 @@ Unsupported transport or environment transformations fail or produce explicit no
 
 ## Managed lifecycle
 
-`install` builds an isolated artifact tree. `connect` explicitly applies that
-snapshot to a project. No personal `~/.agents` directory, authentication, project
-trust, running service, or global client configuration is changed by installation.
+`install --scope project|global` applies directly to the harness's declared root.
+`--target` overrides that root, while retaining the chosen scope's layout. Passing
+`--target` alone selects the project layout. Scope is stored in installation state;
+updates, removal, dependencies, link rewriting, and configuration merging use it.
+Use the same `--scope`, `--target`, and `--harness` for lifecycle commands.
+
+Without a scope or target, `install` builds an isolated artifact tree. `--home`
+selects that tree and cannot be combined with a direct installation destination.
 The default artifact home is `~/.local/share/ai-dev-tooling/<harness>` with Codex as
-the default. Pass the same `--home` or `--harness` for lifecycle commands.
+the default. `connect --home <artifacts> --scope global --target <directory>` can
+apply an artifact snapshot using the global layout; omit scope for project layout.
+MCP services, authentication, and project trust are never executed or changed by
+the installer.
 
 All results are JSON. Use `kind:name`, quoted typed wildcards, or `--all`.
 `status --check-updates` reads recorded sources and compares content digests, even
