@@ -1,0 +1,124 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { mkdir, readFile, lstat, writeFile } from 'node:fs/promises';
+import { fixture, completeCollection, writeEntity } from './helpers.js';
+import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
+import { loadSource } from '../src/lib/source.js';
+import { applyPlan, planInstall, planConnect, readInstallation, installationStatus, planRemove, planUpdate } from '../src/lib/installation.js';
+import { Harness } from '../src/models/harness.js';
+
+const run = promisify(execFile);
+const executable = fileURLToPath(new URL('../src/cli.js', import.meta.url));
+
+for (const name of ['codex', 'claude-code', 'opencode']) {
+  test(`${name} resolves YAML roots and installs both scope layouts through their lifecycle`, async t => {
+    const f = await fixture(t); await completeCollection(f.source);
+    const harness = await loadHarness(name);
+    assert.equal(harness.installationRoot('project', undefined, f.home, f.target), f.target);
+    const globalRoot = name === 'opencode' ? path.join(f.home, '.config/opencode') : name === 'codex' ? path.join(f.home, '.codex') : f.home;
+    assert.equal(harness.installationRoot('global', undefined, f.home, f.target), globalRoot);
+    assert.equal(harness.installationRoot('global', './override', f.home, f.target), path.join(f.target, 'override'));
+    for (const scope of ['project', 'global'] as const) {
+      const target = path.join(f.root, scope);
+      const initial = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: target, harness: name, scope, mode: 'direct' });
+      await applyPlan(initial);
+      assert.equal((await readInstallation(target))!.scope, scope);
+      const layout = harness.forScope(scope);
+      const skillPath = layout.transforms.skill.path.replace('{name}', 'inspect');
+      assert.match(await readFile(path.join(target, skillPath), 'utf8'), /references\/details.md/);
+      const resources = layout.transforms.skill.resourcePath!.replace('{name}', 'inspect');
+      assert.equal(await readFile(path.join(target, resources, 'references/details.md'), 'utf8'), 'Inspect the implementation.\n');
+      assert.ok((await readInstallation(target))!.items.has('mcp:search'));
+      await writeEntity(f.source, 'skill', 'inspect', { version: '2.0.0', instructions: 'Updated [reference](references/details.md).' });
+      await applyPlan(await planUpdate(target));
+      assert.match(await readFile(path.join(target, skillPath), 'utf8'), /Updated/);
+      assert.deepEqual((await installationStatus(target)).drift, []);
+      await assert.rejects(planInstall(await loadSource(f.source), ['skill:inspect'], { root: target, harness: name, scope: scope === 'global' ? 'project' : 'global', mode: 'direct' }), /scope changed/);
+      await applyPlan(await planRemove(target, [], true));
+      await assert.rejects(lstat(path.join(target, skillPath)), { code: 'ENOENT' });
+    }
+  });
+}
+
+test('OpenCode global connections merge JSONC and preserve personal configuration', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await applyPlan(await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'opencode' }));
+  await mkdir(f.target);
+  await writeFile(path.join(f.target, 'opencode.jsonc'), '// personal\n{"theme":"mine", "mcp":{"servers":{"personal":{"type":"local","command":["keep"]}}}}\n');
+  await applyPlan(await planConnect(f.home, f.target, false, 'global'));
+  assert.ok((await lstat(path.join(f.target, 'skills/inspect/SKILL.md'))).isFile());
+  await assert.rejects(lstat(path.join(f.target, '.opencode')), { code: 'ENOENT' });
+  assert.equal((await readInstallation(f.target))!.scope, 'global');
+  await applyPlan(await planConnect(f.home, f.target, false, 'global'));
+  const configuration = await readFile(path.join(f.target, 'opencode.jsonc'), 'utf8');
+  assert.match(configuration, /personal/); assert.match(configuration, /search/);
+  assert.match(configuration, /\/\/ personal/);
+  await applyPlan(await planRemove(f.target, [], true));
+  const remaining = await readFile(path.join(f.target, 'opencode.jsonc'), 'utf8');
+  assert.match(remaining, /personal/); assert.match(remaining, /mine/); assert.doesNotMatch(remaining, /search/);
+});
+
+test('scope mappings include resource relocation, companions, and canonical paths without code changes', async () => {
+  const base = await loadHarness('codex');
+  const definition = structuredClone(base.definition);
+  definition.transforms.skill.resourceMappings = { references: '.agents/skills/{name}/knowledge' };
+  definition.scopes.global = { root: '~/custom', pathMappings: { '.agents/skills': 'procedures', '.codex': 'settings', 'AGENTS.md': 'instructions.md' } };
+  const harness = new Harness(await parseHarnessDefinition(definition), 'test');
+  const global = harness.forScope('global');
+  assert.equal(global.transforms.skill.path, 'procedures/{name}/SKILL.md');
+  assert.equal(global.transforms.skill.companions![0].path, 'procedures/{name}/agents/openai.yaml');
+  assert.equal(global.transforms.skill.resourceMappings!.references, 'procedures/{name}/knowledge');
+  assert.equal(global.canonicalPath, 'settings/definitions/{kind}/{name}.yaml');
+  assert.equal(global.mcp.path, 'settings/config.toml');
+  assert.equal(global.transforms.rule.path, 'instructions.md');
+  assert.equal(base.transforms.skill.path, '.agents/skills/{name}/SKILL.md');
+  await assert.rejects(parseHarnessDefinition({ ...definition, scopes: { ...definition.scopes, global: { root: '~/../escape', pathMappings: {} } } }), /Unsafe relative path/);
+  await assert.rejects(parseHarnessDefinition({ ...definition, scopes: { ...definition.scopes, global: { root: '~', pathMappings: { '.codex': '../escape' } } } }), /Unsafe relative path/);
+});
+
+test('CLI supports direct scope installs, target overrides, dry runs and existing artifact connections', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const cli = async (...args: string[]) => JSON.parse((await run(process.execPath, [executable, ...args], { cwd: f.source })).stdout) as Record<string, unknown>;
+  const args = ['--harness', 'opencode', '--scope', 'global', '--target', f.target];
+  const preview = await cli('plan', f.source, 'skill:inspect', ...args);
+  assert.equal(preview.root, f.target); assert.equal(preview.scope, 'global');
+  await assert.rejects(lstat(f.target), { code: 'ENOENT' });
+  await cli('install', f.source, 'skill:inspect', ...args);
+  assert.equal((await cli('status', ...args)).scope, 'global');
+  await cli('update', ...args);
+  await cli('remove', '--all', ...args);
+  await cli('recover', ...args);
+  await cli('install', f.source, 'skill:inspect', '--harness', 'opencode', '--scope', 'project');
+  assert.ok((await lstat(path.join(f.source, '.opencode/skills/inspect/SKILL.md'))).isFile());
+  await cli('install', f.source, 'skill:inspect', '--home', f.home, '--harness', 'opencode');
+  const connectionTarget = path.join(f.root, 'connected');
+  await cli('connect', '--home', f.home, '--harness', 'opencode', '--scope', 'global', '--target', connectionTarget);
+  assert.ok((await lstat(path.join(connectionTarget, 'skills/inspect/SKILL.md'))).isFile());
+  await cli('disconnect', '--harness', 'opencode', '--scope', 'global', '--target', connectionTarget);
+  await assert.rejects(run(process.execPath, [executable, 'install', f.source, 'skill:inspect', '--scope', 'invalid', '--target', f.target]));
+  await assert.rejects(run(process.execPath, [executable, 'install', f.source, 'skill:inspect', '--scope', 'global', '--home', f.home]));
+});
+
+for (const name of ['codex', 'claude-code', 'opencode']) {
+  test(`${name} global MCP helpers resolve to their scoped resource directory`, async t => {
+    const f = await fixture(t);
+    const server = await writeEntity(f.source, 'mcp', 'local', { transport: { type: 'stdio', command: 'node', args: ['${AI_DEV_TOOLING_HOME}/mcp/local/scripts/server.js'] } });
+    await mkdir(path.join(server, 'scripts'));
+    await writeFile(path.join(server, 'scripts/server.js'), 'console.log("helper");');
+    await writeEntity(f.source, 'skill', 'client', { dependencies: ['mcp:local'] });
+    const plan = await planInstall(await loadSource(f.source), ['skill:client'], { root: f.target, harness: name, scope: 'global', mode: 'direct' });
+    await applyPlan(plan);
+    const profile = (await loadHarness(name)).forScope('global');
+    const configuration = await readFile(path.join(f.target, profile.mcp.path), 'utf8');
+    const helper = path.join(f.target, profile.mcp.resourcePath.replace('{name}', 'local'), 'scripts/server.js');
+    assert.ok(configuration.includes(helper));
+    assert.equal(await readFile(helper, 'utf8'), 'console.log("helper");');
+    assert.deepEqual((await installationStatus(f.target)).drift, []);
+    // A repeated install must not rewrite its state or configuration.
+    assert.equal((await planInstall(await loadSource(f.source), ['skill:client'], { root: f.target, harness: name, scope: 'global', mode: 'direct' })).changes.length, 0);
+  });
+}

@@ -12,7 +12,7 @@ import { mapMarkdownLinks } from './references.js';
 import { select } from './selection.js';
 
 export type { SkillDefinition, RuleDefinition, MCPDefinition, PluginDefinition, CommandDefinition, AgentDefinition, Definition, JsonSchema, JsonSchemaObject, CapabilityRequirements, ConditionalCapabilities, AgentPermissions, InvocationPolicy, SkillInterface } from '../definitions/index.js';
-export type { DirectoryPackage, EntityPackage, EntityId, Collection, HarnessDefinition } from '../types.js';
+export type { DirectoryPackage, EntityPackage, EntityId, Collection, HarnessDefinition, InstallationScope, ScopeLayout } from '../types.js';
 export { loadContract, parseDefinition } from './contracts.js';
 
 const run = promisify(execFile);

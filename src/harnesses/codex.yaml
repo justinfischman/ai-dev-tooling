@@ -1,5 +1,14 @@
 schemaVersion: 1
 name: codex
+scopes:
+  project:
+    root: .
+    pathMappings: {}
+  global:
+    root: ~/.codex
+    pathMappings:
+      .codex: .
+      .agents/skills: skills
 plugin:
   mode: bundle
   resourcePath: .codex/bundles/{name}

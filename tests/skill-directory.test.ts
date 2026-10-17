@@ -101,7 +101,7 @@ test('a skill resource cannot replace the generated manifest', async t => {
 });
 
 for (const harness of ['codex', 'claude-code', 'opencode']) {
-  test(`${harness} installs supported bundled skills and reports native limits for the rest`, async t => {
+  test(`${harness} installs supported bundled skills and connects their global layout`, async t => {
     const f = await fixture(t);
     const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
     const skills = [...collection.items.values()].filter(item => item.definition.kind === 'skill');
@@ -121,13 +121,14 @@ for (const harness of ['codex', 'claude-code', 'opencode']) {
     assert.ok(supported.length > 0);
     if (harness !== 'codex') assert.deepEqual(unsupported, []);
     await applyPlan(await planInstall(collection, supported.map(item => item.id), { root: f.home, harness }));
-    await applyPlan(await planConnect(f.home, f.target));
+    await applyPlan(await planConnect(f.home, f.target, false, 'global'));
     for (const root of [f.home, f.target]) {
       assert.deepEqual((await installationStatus(root)).drift, []);
       const snapshot = await readInstallation(root);
-      const expectedFiles: Map<string, Buffer> = new Map(render(select(collection, supported.map(item => item.id)), profile, root).files.map(file => [file.path, file.bytes]));
+      const layout = profile.forScope(root === f.target ? 'global' : 'project');
+      const expectedFiles: Map<string, Buffer> = new Map(render(select(collection, supported.map(item => item.id)), layout, root).files.map(file => [file.path, file.bytes]));
       for (const skill of supported) {
-        const destination = profile.transforms.skill.resourcePath!.replace('{name}', skill.definition.name);
+        const destination = layout.transforms.skill.resourcePath!.replace('{name}', skill.definition.name);
         assert.deepEqual(snapshot!.items.get(skill.id)!.entity.package, skill.package);
         for (const directory of skill.directories) {
           assert.ok((await lstat(path.join(root, destination, directory))).isDirectory());

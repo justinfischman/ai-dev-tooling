@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { parse as parseJsonc, modify, applyEdits, type ParseError } from 'jsonc-parser';
 import { stringify as yaml } from 'yaml';
-import { isRecord, type Collection, type DataMap, type Harness, type EntityId, type SourceSpec } from '../types.js';
+import { isRecord, type Collection, type DataMap, type Harness, type EntityId, type SourceSpec, type InstallationScope } from '../types.js';
 import { dataMap, digest, entityId, relativePath, slug, yamlMap } from './validation.js';
 import { loadHarness } from './harness.js';
 import { expandSelectors, select } from './selection.js';
@@ -20,7 +20,8 @@ interface DirectoryOwnership { kind: 'directory'; path: string }
 type Ownership = FileOwnership | ConfigOwnership | DirectoryOwnership;
 export interface Installation {
   schemaVersion: 3;
-  mode: 'artifact' | 'connected';
+  mode: 'artifact' | 'connected' | 'direct';
+  scope?: InstallationScope;
   harness: string;
   profileDigest: string;
   roots: EntityId[];
@@ -42,7 +43,9 @@ const sameSource = (left: SourceSpec, right: SourceSpec): boolean => left.locati
 
 function serialize(state: Installation): string {
   return yaml({
-    ...state,
+    schemaVersion: state.schemaVersion, mode: state.mode,
+    ...(state.scope ? { scope: state.scope } : {}),
+    harness: state.harness, profileDigest: state.profileDigest, roots: state.roots, outputs: state.outputs,
     items: [...state.items.values()].sort((a, b) => a.entity.id.localeCompare(b.entity.id)).map(entry => ({
       ...entry, entity: { ...entry.entity, resources: entry.entity.resources.map(resource => ({ ...resource, bytes: resource.bytes.toString('base64') })) },
     })),
@@ -54,9 +57,10 @@ export async function readInstallation(root: string): Promise<Installation | nul
   const bytes = await optionalFile(root, statePath);
   if (!bytes) return null;
   const raw = yamlMap(bytes.bytes.toString('utf8'), statePath);
-  if (raw.schemaVersion !== 3 || !['artifact', 'connected'].includes(String(raw.mode)) ||
+  if (raw.schemaVersion !== 3 || !['artifact', 'connected', 'direct'].includes(String(raw.mode)) ||
       !Array.isArray(raw.roots) || !Array.isArray(raw.items) || !Array.isArray(raw.outputs) ||
       typeof raw.profileDigest !== 'string') throw new Error('Unsupported installer state; use a fresh artifact directory for the current definition contracts');
+  if (raw.scope !== undefined && raw.scope !== 'project' && raw.scope !== 'global') throw new Error('Malformed installation scope');
   const harness = slug(raw.harness, 'state harness');
   const items = new Map<EntityId, InstalledEntity>();
   for (const entry of raw.items) {
@@ -105,7 +109,7 @@ export async function readInstallation(root: string): Promise<Installation | nul
         ...(typeof output.content === 'string' ? { content: output.content } : {}) });
     }
   }
-  const result: Installation = { schemaVersion: 3, mode: raw.mode as Installation['mode'], harness, profileDigest: raw.profileDigest, roots, items, outputs };
+  const result: Installation = { ...(raw.scope ? { scope: raw.scope as InstallationScope } : {}), schemaVersion: 3, mode: raw.mode as Installation['mode'], harness, profileDigest: raw.profileDigest, roots, items, outputs };
   selectionFor(result);
   stateSnapshots.set(result, { bytes: bytes.bytes.toString('base64'), mode: bytes.mode });
   return result;
@@ -164,7 +168,8 @@ export async function planSnapshot(root: string, next: Installation, previous: I
   if (previous ? !expectedState || currentState?.bytes.toString('base64') !== expectedState.bytes || currentState.mode !== expectedState.mode : currentState !== null) {
     throw new Error('Installation state changed during planning; generate a fresh plan');
   }
-  const projection = render(selectionFor(next), harness, root);
+  if (previous && (previous.scope ?? 'project') !== (next.scope ?? 'project')) throw new Error('Installation scope changed; use a separate target');
+  const projection = render(selectionFor(next), harness.forScope(next.scope ?? 'project'), root);
   const plan: Plan = { root, next: { ...next, outputs: [], profileDigest: harness.digest }, changes: [], conflicts: [], notes: projection.notes };
   const desired = new Map(projection.files.map(file => [file.path, file]));
   const directories = new Set(projection.directories);
@@ -303,10 +308,13 @@ export async function planSnapshot(root: string, next: Installation, previous: I
 }
 
 export async function planInstall(collection: Collection, selectors: readonly string[], options: {
-  root: string; harness: string; all?: boolean; update?: boolean; replace?: boolean;
+  root: string; harness: string; scope?: InstallationScope; mode?: 'artifact' | 'direct'; all?: boolean; update?: boolean; replace?: boolean;
 }): Promise<Plan> {
   const previous = await readInstallation(options.root);
   if (previous?.mode === 'connected') throw new Error('install targets an artifact directory; use connect or update for a connected directory');
+  const mode = options.mode ?? 'artifact';
+  if (previous && previous.mode !== mode) throw new Error('Target belongs to a different installation mode');
+  const scope = options.scope ?? previous?.scope ?? 'project';
   const harness = await loadHarness(options.harness);
   if (previous && previous.harness !== harness.name) throw new Error(`Directory is managed for ${previous.harness}; use a separate directory`);
   const selected = select(collection, selectors, options.all);
@@ -322,7 +330,7 @@ export async function planInstall(collection: Collection, selectors: readonly st
   const roots = [...new Set([...(previous?.roots ?? []), ...selected.roots])].sort();
   const reachable = select({ ...collection, items: new Map([...items].map(([id, entry]) => [id, entry.entity])) }, roots);
   const kept = new Map(reachable.items.map(entity => [entity.id, items.get(entity.id)!]));
-  const next: Installation = { schemaVersion: 3, mode: 'artifact', harness: harness.name, profileDigest: harness.digest, roots, items: kept, outputs: [] };
+  const next: Installation = { schemaVersion: 3, mode, scope, harness: harness.name, profileDigest: harness.digest, roots, items: kept, outputs: [] };
   return planSnapshot(options.root, next, previous, harness);
 }
 
@@ -338,7 +346,7 @@ export async function planRemove(root: string, selectors: readonly string[], all
   return planSnapshot(root, { ...previous, roots, items }, previous, await loadHarness(previous.harness));
 }
 
-export async function planConnect(home: string, target: string, update = false): Promise<Plan> {
+export async function planConnect(home: string, target: string, update = false, scope?: InstallationScope): Promise<Plan> {
   if (path.resolve(home) === path.resolve(target)) throw new Error('Connection target must differ from artifact directory');
   const snapshot = await readInstallation(home);
   if (!snapshot || snapshot.mode !== 'artifact') throw new Error('connect requires an installed artifact directory');
@@ -346,10 +354,11 @@ export async function planConnect(home: string, target: string, update = false):
   if (status.drift.length) throw new Error('Artifact directory has local modifications; repair them before connecting');
   const previous = await readInstallation(target);
   if (previous && (previous.mode !== 'connected' || previous.harness !== snapshot.harness)) throw new Error('Target belongs to a different installation mode or harness');
-  if (previous && !update && serialize({ ...previous, outputs: [] }) !== serialize({ ...snapshot, mode: 'connected', outputs: [] })) {
+  const connection: Installation = { ...snapshot, mode: 'connected', scope: scope ?? snapshot.scope ?? 'project' };
+  if (previous && !update && serialize({ ...previous, outputs: [] }) !== serialize({ ...connection, outputs: [] })) {
     throw new Error('Connection changed; use connect --update');
   }
-  return planSnapshot(target, { ...snapshot, mode: 'connected' }, previous, await loadHarness(snapshot.harness));
+  return planSnapshot(target, connection, previous, await loadHarness(snapshot.harness));
 }
 
 export async function planUpdate(root: string): Promise<Plan> {
@@ -396,7 +405,7 @@ export async function installationStatus(root: string) {
     }
   }
   const profile = await loadHarness(installation.harness);
-  return { root: path.resolve(root), installed: true, mode: installation.mode, harness: installation.harness,
+  return { root: path.resolve(root), installed: true, mode: installation.mode, scope: installation.scope ?? 'project', harness: installation.harness,
     profileChanged: profile.digest !== installation.profileDigest, selections: installation.roots,
     items: [...installation.items.values()].map(({ entity, source, revision }) => ({ id: entity.id, version: entity.definition.version, digest: entity.digest, source, revision })), drift };
 }
@@ -423,7 +432,7 @@ export async function applyPlan(plan: Plan, options?: Parameters<typeof commit>[
 }
 
 export function summarizePlan(plan: Plan) {
-  return { root: plan.root, harness: plan.next.harness, mode: plan.next.mode, selections: plan.next.roots,
+  return { root: plan.root, harness: plan.next.harness, mode: plan.next.mode, scope: plan.next.scope ?? 'project', selections: plan.next.roots,
     items: [...plan.next.items.keys()].sort(), conflicts: plan.conflicts, notes: plan.notes,
     changes: plan.changes.map(entry => ({ path: entry.path, action: entry.after === null ? 'remove' : entry.before === null ? 'create' : 'update' })) };
 }

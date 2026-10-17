@@ -12,7 +12,19 @@ definition:
     - plugin
     - mcp
     - advisoryFields
+    - scopes
   properties:
+    scopes:
+      type: object
+      additionalProperties: false
+      required:
+        - project
+        - global
+      properties:
+        project:
+          $ref: common.yaml#/$defs/harnessScope
+        global:
+          $ref: common.yaml#/$defs/harnessScope
     schemaVersion:
       const: 1
     name:

@@ -419,3 +419,19 @@ $defs:
                 type: array
                 items:
                   type: string
+
+  harnessScope:
+    type: object
+    additionalProperties: false
+    required:
+      - root
+      - pathMappings
+    properties:
+      root:
+        type: string
+        minLength: 1
+      pathMappings:
+        type: object
+        additionalProperties:
+          type: string
+          minLength: 1

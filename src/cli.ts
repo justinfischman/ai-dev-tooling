@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { withSource } from './lib/source.js';
 import { harnessNames, loadHarness } from './lib/harness.js';
 import { loadContract, loadHarnessSchema } from './lib/contracts.js';
-import { KINDS, type Kind } from './types.js';
+import { KINDS, type Kind, type InstallationScope } from './types.js';
 import { createEntity } from './lib/authoring.js';
 import { entityId } from './lib/validation.js';
 import { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planUpdate, summarizePlan, type Plan } from './lib/installation.js';
@@ -29,26 +29,30 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
   recover
 
 Kinds: agent, skill, rule, command, plugin, mcp. Quote wildcards: 'skill:*'.
-Harnesses: codex, claude-code, opencode (project-scoped native output).
+Harnesses: codex, claude-code, opencode (project and global layouts).
 Sources: local collection root, https://, ssh:// or file:// Git repository.
 --bundled uses the packaged collection instead of a source argument.
 --home <directory> selects the managed artifact directory.
 Default home: ~/.local/share/ai-dev-tooling/<harness> (codex by default).
-Installation only builds artifacts. connect explicitly applies them to a project.
+Installation only builds artifacts when --home is used or no destination is given.
+--scope project|global installs directly; --target overrides its default root.
+Without --scope, --target selects the project layout.
+Use the same --scope and --target for status, update, remove and recover.
+connect applies artifacts to a target; --scope global selects its global layout.
 Options: --json, --dry-run; create also accepts --version and repeated --dependency.
 Authoring contract and lifecycle guide: ${fileURLToPath(new URL('./README.md', import.meta.url))}
 `;
 
 interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[] }
-const valueOptions = ['home', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version'];
+const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version'];
 const flagOptions = ['json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
 const allowed: Record<string, string[]> = {
   harnesses: [], describe: [], create: ['description', 'body-file', 'dependency', 'version'],
   validate: ['bundled', 'source-root', 'ref'], list: ['bundled', 'source-root', 'ref'],
-  plan: ['bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
-  install: ['bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
-  status: ['harness', 'check-updates'], update: ['harness', 'dry-run'], remove: ['harness', 'all', 'dry-run'],
-  connect: ['harness', 'target', 'update', 'dry-run'], disconnect: ['harness', 'target', 'dry-run'], recover: ['harness'],
+  plan: ['scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
+  install: ['scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
+  status: ['scope', 'target', 'harness', 'check-updates'], update: ['scope', 'target', 'harness', 'dry-run'], remove: ['scope', 'target', 'harness', 'all', 'dry-run'],
+  connect: ['scope', 'harness', 'target', 'update', 'dry-run'], disconnect: ['scope', 'harness', 'target', 'dry-run'], recover: ['scope', 'target', 'harness'],
 };
 
 function parse(args: string[]): Arguments {
@@ -101,7 +105,14 @@ export async function main(argv: string[]): Promise<void> {
   const args = parse(argv);
   if (args.command === 'help' || args.flags.has('help')) { console.log(HELP); return; }
   const harness = args.values.get('harness') ?? 'codex';
-  const home = path.resolve(args.values.get('home') ?? path.join(homedir(), '.local/share/ai-dev-tooling', harness));
+  const artifactHome = path.resolve(args.values.get('home') ?? path.join(homedir(), '.local/share/ai-dev-tooling', harness));
+  const scopeValue = args.values.get('scope');
+  if (scopeValue !== undefined && scopeValue !== 'project' && scopeValue !== 'global') throw new Error('--scope must be project or global');
+  const scope: InstallationScope = scopeValue ?? 'project';
+  const direct = scopeValue !== undefined || args.values.has('target');
+  if (args.values.has('home') && direct && !['connect', 'disconnect'].includes(args.command)) throw new Error('--home cannot be combined with a direct installation target or scope');
+  const scopedTarget = direct ? (await loadHarness(harness)).installationRoot(scope, args.values.get('target')) : undefined;
+  const home = ['connect', 'disconnect'].includes(args.command) ? artifactHome : scopedTarget ?? artifactHome;
   const dryRun = args.flags.has('dry-run');
   let result: unknown;
   switch (args.command) {
@@ -109,7 +120,7 @@ export async function main(argv: string[]): Promise<void> {
       noArguments(args);
       result = { harnesses: await Promise.all((await harnessNames()).map(async name => {
         const profile = await loadHarness(name);
-        return { ...profile, scope: 'project' };
+        return profile;
       })) };
       break;
     }
@@ -141,7 +152,7 @@ export async function main(argv: string[]): Promise<void> {
     case 'plan': case 'install': {
       const spec = sourceArgument(args);
       result = await withSource(spec, async collection => finish(await planInstall(collection, args.positionals, {
-        root: home, harness, all: args.flags.has('all'), update: args.flags.has('update'), replace: args.flags.has('replace'),
+        root: home, harness, ...(direct ? { scope, mode: 'direct' as const } : {}), all: args.flags.has('all'), update: args.flags.has('update'), replace: args.flags.has('replace'),
       }), dryRun || args.command === 'plan'));
       break;
     }
@@ -150,13 +161,13 @@ export async function main(argv: string[]): Promise<void> {
     case 'remove': result = await finish(await planRemove(home, args.positionals, args.flags.has('all')), dryRun); break;
     case 'connect': case 'disconnect': {
       noArguments(args);
-      const target = args.values.get('target');
+      const target = scopedTarget;
       if (!target) throw new Error(`${args.command} requires --target`);
       if (args.command === 'disconnect') {
         const status = await installationStatus(path.resolve(target));
         if (!status.installed || status.mode !== 'connected') throw new Error('Target is not a managed connection');
       }
-      result = await finish(args.command === 'connect' ? await planConnect(home, path.resolve(target), args.flags.has('update')) :
+      result = await finish(args.command === 'connect' ? await planConnect(home, path.resolve(target), args.flags.has('update'), scopeValue) :
         await planRemove(path.resolve(target), [], true), dryRun);
       break;
     }

@@ -44,7 +44,10 @@ export interface FileTransform {
   companions?: CompanionTransform[];
 }
 export interface CompanionTransform { path: string; encoding: 'yaml'; fields: Record<string, FieldBinding> }
+export type InstallationScope = 'project' | 'global';
+export interface ScopeLayout { root: string; pathMappings: Record<string, string> }
 export interface HarnessDefinition {
+  scopes: Record<InstallationScope, ScopeLayout>;
   schemaVersion: 1;
   name: string;
   canonicalPath: string;

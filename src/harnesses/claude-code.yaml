@@ -1,5 +1,13 @@
 schemaVersion: 1
 name: claude-code
+scopes:
+  project:
+    root: .
+    pathMappings: {}
+  global:
+    root: "~"
+    pathMappings:
+      .mcp.json: .claude.json
 plugin:
   mode: bundle
   resourcePath: .claude/bundles/{name}

@@ -1,7 +1,7 @@
 import { Harness } from '../models/harness.js';
 import { fileURLToPath } from 'node:url';
 import { readdir, readFile } from 'node:fs/promises';
-import { type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind } from '../types.js';
+import { type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind, type ScopeLayout } from '../types.js';
 import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './validation.js';
 
 import { loadHarnessSchema, validateContractData } from './contracts.js';
@@ -53,6 +53,16 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
   const definition = dataMap(value, 'harness');
   await validateContractData(definition, await loadHarnessSchema(), 'harness');
   if (expectedName !== undefined && definition.name !== expectedName) throw new Error('Harness name must match profile filename');
+  const scopes = {} as HarnessDefinition['scopes'];
+  for (const scope of ['project', 'global'] as const) {
+    const layout = dataMap(dataMap(definition.scopes, 'scopes')[scope], `scopes.${scope}`);
+    const root = nonempty(layout.root, 'scope root');
+    if (root !== '.' && root !== '~' && !root.startsWith('~/')) throw new Error('Scope root must be . or home-relative');
+    if (root.startsWith('~/')) relativePath(root.slice(2));
+    const mappings = dataMap(layout.pathMappings, 'pathMappings');
+    const pathMappings = Object.fromEntries(Object.entries(mappings).map(([source, target]) => [relativePath(source), target === '.' ? '.' : relativePath(target)]));
+    scopes[scope] = { root, pathMappings } satisfies ScopeLayout;
+  }
   const raw = dataMap(definition.transforms, 'transforms');
   const transforms = {} as HarnessDefinition['transforms'];
   for (const kind of contentKinds) transforms[kind] = transform(raw[kind], `${definition.name}.${kind}`);
@@ -60,7 +70,7 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
   const mcp = dataMap(definition.mcp, 'mcp');
   const section = nonempty(mcp.section, 'mcp.section');
   if (section.split('.').some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Unsafe config section');
-  return { schemaVersion: 1, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: definition.advisoryFields as unknown as HarnessDefinition['advisoryFields'], transforms,
+  return { schemaVersion: 1, scopes, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: definition.advisoryFields as unknown as HarnessDefinition['advisoryFields'], transforms,
     plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
     mcp: { ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
 }
