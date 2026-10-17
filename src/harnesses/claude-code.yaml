@@ -8,118 +8,73 @@ transforms:
     path: .claude/skills/{name}/SKILL.md
     encoding: markdown
     fields:
-      name: name
-      description: description
-      argument-hint: argumentHint
+      name: $skill.name
+      description: $skill.description
+      argument-hint: $skill.argumentHint
       disable-model-invocation:
-        source: invocation.automatic
-        transform: not
-      user-invocable: invocation.userInvocable
+        from: $skill.invocation.automatic
+        use: not
+      user-invocable: $skill.invocation.userInvocable
     resourcePath: .claude/skills/{name}
   command:
     path: .claude/commands/{name}.md
     encoding: markdown
     fields:
-      description: description
-      argument-hint: argumentHint
-      model: model
+      description: $command.description
+      argument-hint: $command.argumentHint
+      model: $command.model
     resourcePath: .claude/command-resources/{name}
   agent:
     path: .claude/agents/{name}.md
     encoding: markdown
     fields:
-      name: name
-      description: description
-      model: model
-      skills: skills
+      name: $agent.name
+      description: $agent.description
+      model: $agent.model
+      skills: $skills
     resourcePath: .claude/agent-resources/{name}
   rule:
     onDemandPath: .claude/rule-capsules/{name}/RULE.md
     path: .claude/rules/{name}.md
     encoding: markdown
     fields:
-      paths: paths
+      paths: $paths
     resourcePath: .claude/rule-resources/{name}
 mcp:
   path: .mcp.json
   format: json
   section: mcpServers
   resourcePath: .claude/mcp-resources/{name}
-  fields:
-    type:
-      op: if
-      test:
-        op: not
-        value: &a1
-          op: eq
-          left:
-            op: get
-            path: $definition.transport.type
-          right:
-            op: literal
-            value: stdio
-      then:
-        op: get
-        path: $definition.transport.type
-    command:
-      op: if
-      test: *a1
-      then:
-        op: resolve
-        value:
-          op: get
-          path: $definition.transport.command
-    args:
-      op: if
-      test: *a1
-      then:
-        op: map
-        from:
-          op: get
-          path: $definition.transport.args
-        value:
-          op: resolve
-          value:
-            op: get
-            path: $item
-    env:
-      op: if
-      test: *a1
-      then:
-        op: map
-        from:
-          op: get
-          path: $definition.transport.env
-        value:
-          op: resolve
-          value:
-            op: get
-            path: $item
-    url:
-      op: if
-      test:
-        op: not
-        value: *a1
-      then:
-        op: resolve
-        value:
-          op: get
-          path: $definition.transport.url
-    headers:
-      op: if
-      test:
-        op: not
-        value: *a1
-      then:
-        op: map
-        from:
-          op: get
-          path: $definition.transport.headers
-        value:
-          op: resolve
-          value:
-            op: get
-            path: $item
+  transports:
+    stdio:
+      fields:
+        command:
+          from: $mcp.transport.command
+          use: environment-values
+        args:
+          from: $mcp.transport.args
+          use: environment-values
+        env:
+          from: $mcp.transport.env
+          use: environment-values
+    http:
+      fields:
+        type: $mcp.transport.type
+        url:
+          from: $mcp.transport.url
+          use: environment-values
+        headers:
+          from: $mcp.transport.headers
+          use: environment-values
+    sse:
+      fields:
+        type: $mcp.transport.type
+        url:
+          from: $mcp.transport.url
+          use: environment-values
+        headers:
+          from: $mcp.transport.headers
+          use: environment-values
 canonicalPath: .claude/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:

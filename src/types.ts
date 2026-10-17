@@ -1,4 +1,6 @@
-import type { TransformExpression } from './transform-types.js';
+import type { AgenticDevItem } from './models/agentic-dev-item.js';
+import type { ConfigValueTemplate } from './config-types.js';
+export type { Harness } from './models/harness.js';
 import type { Definition } from './definitions/index.js';
 export const KINDS = ['agent', 'skill', 'rule', 'command', 'plugin', 'mcp'] as const;
 export type Kind = typeof KINDS[number];
@@ -21,12 +23,12 @@ export interface SourceSpec { location: string; root?: string; ref?: string }
 export interface Collection {
   source: SourceSpec;
   revision?: string;
-  items: Map<EntityId, EntityPackage>;
+  items: Map<EntityId, AgenticDevItem>;
 }
-export interface Selection { roots: EntityId[]; items: EntityPackage[] }
+export interface Selection { roots: EntityId[]; items: AgenticDevItem[] }
 
 export type Encoding = 'markdown' | 'toml' | 'text' | 'json' | 'yaml';
-export type FieldBinding = TransformExpression | string | { source: string; transform?: 'not' | 'string' };
+export type FieldBinding = ConfigValueTemplate;
 export interface FileTransform {
   path: string;
   encoding: Encoding;
@@ -34,7 +36,7 @@ export interface FileTransform {
   defaults: DataMap;
   resourcePath?: string;
   aggregate?: boolean;
-  checks?: TransformExpression[];
+  supportedActivations?: ('always' | 'on-demand' | 'paths')[];
   onDemandPath?: string;
   companions?: CompanionTransform[];
 }
@@ -46,9 +48,8 @@ export interface HarnessDefinition {
   advisoryFields: Record<Kind, string[]>;
   transforms: Record<Exclude<Kind, 'plugin' | 'mcp'>, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
-  mcp: { alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; fields: Record<string, FieldBinding>; previousSections?: string[] };
+  mcp: { alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }
-export interface Harness extends HarnessDefinition { digest: string }
 export interface OutputFile { managedBlock?: boolean; path: string; bytes: Buffer; executable: boolean }
 export interface ConfigOutput { alternatePaths?: string[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
 export interface Projection { files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }

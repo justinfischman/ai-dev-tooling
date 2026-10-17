@@ -289,23 +289,7 @@ $defs:
   harnessFields:
     type: object
     additionalProperties:
-      oneOf:
-        - type: string
-          pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|capabilityRequirements|inputs|outputs|resourceRequirements|permissions|activation|scope|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
-        - type: object
-          additionalProperties: false
-          required:
-            - source
-          properties:
-            source:
-              type: string
-              pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|capabilityRequirements|inputs|outputs|resourceRequirements|permissions|activation|scope|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
-            transform:
-              enum:
-                - not
-                - string
-        - &a1
-          $ref: common.yaml#/$defs/transformExpression
+      $ref: common.yaml#/$defs/configValue
   harnessTransform:
     type: object
     additionalProperties: false
@@ -354,240 +338,79 @@ $defs:
               const: yaml
             fields:
               $ref: common.yaml#/$defs/harnessFields
-      checks:
+      supportedActivations:
         type: array
-        items: *a1
-  transformExpression:
+        uniqueItems: true
+        items:
+          enum:
+            - always
+            - on-demand
+            - paths
+  configValue:
     oneOf:
+      - type: string
+      - type: number
+      - type: boolean
+      - type: "null"
+      - type: array
+        items:
+          $ref: common.yaml#/$defs/configValue
       - type: object
         additionalProperties: false
         required:
-          - op
-          - path
+          - properties
         properties:
-          op:
-            const: get
-          path:
+          properties:
+            type: object
+            additionalProperties:
+              $ref: common.yaml#/$defs/configValue
+      - type: object
+        additionalProperties: false
+        required:
+          - literal
+        properties:
+          literal: {}
+      - type: object
+        additionalProperties: false
+        required:
+          - from
+        properties:
+          from:
             type: string
-            pattern: ^\$[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$
+            pattern: ^\$[A-Za-z_][A-Za-z0-9_]*(\[\])?(\.[A-Za-z_][A-Za-z0-9_]*(\[\])?)*$
+          items:
+            type: object
+            additionalProperties:
+              $ref: common.yaml#/$defs/configValue
+          use:
+            enum:
+              - not
+              - string
+              - environment-values
+              - command-array
+              - literal-string
+              - literal-arguments
+              - literal-environment
+              - forwarded-environment
+              - literal-headers
+              - forwarded-headers
+              - permission-actions
           required:
             type: boolean
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-        properties:
-          op:
-            const: literal
-          value: {}
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - fields
-        properties:
-          op:
-            const: object
-          fields:
+          default: {}
+          options:
             type: object
-            additionalProperties: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - items
-        properties:
-          op:
-            const: array
-          items:
-            type: array
-            items: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - items
-        properties:
-          op:
-            const: concat
-          items:
-            type: array
-            items: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - from
-          - value
-        properties:
-          op:
-            const: map
-          from: *a1
-          value: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - from
-          - where
-        properties:
-          op:
-            const: filter
-          from: *a1
-          where: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-          - cases
-        properties:
-          op:
-            const: lookup
-          value: *a1
-          cases:
-            type: object
-          fallback: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-          - pattern
-          - replacement
-        properties:
-          op:
-            const: replace
-          value: *a1
-          pattern:
-            type: string
-            format: regex
-          replacement:
-            type: string
-          flags:
-            type: string
-            pattern: ^g?i?m?s?u?y?$
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-          - pattern
-        properties:
-          op:
-            const: matches
-          value: *a1
-          pattern:
-            type: string
-            format: regex
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - test
-          - then
-        properties:
-          op:
-            const: if
-          test: *a1
-          then: *a1
-          else: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - left
-          - right
-        properties:
-          op:
-            const: eq
-          left: *a1
-          right: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-        properties:
-          op:
-            const: not
-          value: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-        properties:
-          op:
-            const: string
-          value: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-        properties:
-          op:
-            const: keys
-          value: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-        properties:
-          op:
-            const: values
-          value: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-        properties:
-          op:
-            const: omitEmpty
-          value: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-        properties:
-          op:
-            const: resolve
-          value: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - value
-          - fallback
-        properties:
-          op:
-            const: default
-          value: *a1
-          fallback: *a1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - message
-        properties:
-          op:
-            const: fail
-          message: &a2
-            type: string
-            minLength: 1
-      - type: object
-        additionalProperties: false
-        required:
-          - op
-          - message
-          - value
-        properties:
-          op:
-            const: note
-          message: *a2
-          value: *a1
+            additionalProperties: false
+            properties:
+              placeholder:
+                type: string
+              separator:
+                type: string
+              aliases:
+                type: object
+                additionalProperties:
+                  type: string
+              unsupported:
+                type: array
+                items:
+                  type: string

@@ -1,8 +1,9 @@
+import type { AgenticDevItem } from '../models/agentic-dev-item.js';
 import path from 'node:path';
 import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { parse as parseJsonc, modify, applyEdits, type ParseError } from 'jsonc-parser';
 import { stringify as yaml } from 'yaml';
-import { isRecord, type Collection, type DataMap, type Harness, type EntityId, type SourceSpec, type EntityPackage } from '../types.js';
+import { isRecord, type Collection, type DataMap, type Harness, type EntityId, type SourceSpec } from '../types.js';
 import { dataMap, digest, entityId, relativePath, slug, yamlMap } from './validation.js';
 import { loadHarness } from './harness.js';
 import { expandSelectors, select } from './selection.js';
@@ -12,7 +13,7 @@ import { normalizeSource, withSource } from './source.js';
 import { KINDS, type Kind } from '../types.js';
 import { packageDefinition, parseDefinition } from './contracts.js';
 
-export interface InstalledEntity { entity: EntityPackage; source: SourceSpec; revision?: string }
+export interface InstalledEntity { entity: AgenticDevItem; source: SourceSpec; revision?: string }
 interface FileOwnership { kind: 'file' | 'block'; path: string; digest: string; content?: string }
 interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap }
 type Ownership = FileOwnership | ConfigOwnership;

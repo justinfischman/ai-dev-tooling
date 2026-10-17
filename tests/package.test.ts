@@ -4,7 +4,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fixture, completeCollection } from './helpers.js';
 
 const run = promisify(execFile);
@@ -22,9 +22,11 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   assert.ok(files.has('dist/src/contracts/common.yaml'));
   assert.ok(files.has('dist/src/contracts/harness.yaml'));
   for (const harness of ['codex', 'claude-code', 'opencode']) assert.ok(files.has(`dist/src/harnesses/${harness}.yaml`));
-  for (const obsolete of ['client-adapters', 'client-connections', 'claude-code', 'links', 'plan', 'transaction', 'state', 'selectors', 'formats', 'dependencies']) {
+  for (const obsolete of ['client-adapters', 'client-connections', 'claude-code', 'links', 'plan', 'transaction', 'state', 'selectors', 'formats', 'dependencies', 'transforms']) {
     assert.ok(!files.has(`dist/src/lib/${obsolete}.js`), `${obsolete} must not ship`);
   }
+  assert.ok(!files.has('dist/src/transform-types.js'));
+  for (const model of ['config-file', 'config-file-template', 'harness-file', 'agentic-dev-item-file', 'harness', 'agentic-dev-item']) assert.ok(files.has(`dist/src/models/${model}.js`));
   assert.ok(!packed.files.some(file => /^(src|tests|scripts|dist\/tests|dist\/scripts)\//.test(file.path)));
   assert.ok(files.has('bundled/skills/review-python-file/scripts/run-static-checks.js'));
   const prefix = path.join(f.root, 'prefix');
@@ -41,6 +43,13 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   }
   await run('npm', ['install', '--offline', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', '--cache', cache,
     '--prefix', prefix, path.join(f.root, packed.filename), ...dependencies], { cwd });
+  const entrypoint = pathToFileURL(path.join(prefix, 'node_modules/@justinfischman/ai-dev-tooling/dist/src/lib/source.js')).href;
+  const api = await run(process.execPath, ['--input-type=module', '-e', `
+    const { ConfigFile, ConfigFileTemplate, HarnessFile, AgenticDevItemFile, Harness, AgenticDevItem } = await import(process.argv[1]);
+    const file = new ConfigFile({ name: 'packed' }, 'agent');
+    console.log(JSON.stringify({ value: file.deriveValue('$agent.name'), classes: [ConfigFileTemplate, HarnessFile, AgenticDevItemFile, Harness, AgenticDevItem].every(value => typeof value === 'function') }));
+  `, entrypoint], { cwd });
+  assert.deepEqual(JSON.parse(api.stdout), { value: 'packed', classes: true });
   const executable = path.join(prefix, 'node_modules/.bin/ai-dev-tooling');
   const validation = await run(executable, ['validate', '--bundled'], { cwd });
   assert.equal(JSON.parse(validation.stdout).valid, true);

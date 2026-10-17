@@ -105,11 +105,11 @@ test('harnesses validate against one schema, with strict nested codecs and mappi
     const profile = await parseHarnessDefinition(raw, name); profiles.push(profile);
     assert.deepEqual(Object.keys(profile).sort(), Object.keys(profiles[0]).sort());
     await assert.rejects(parseHarnessDefinition({ ...raw, harnessOnlyMagic: true }), /unknown field/);
-    const mcp = { ...raw.mcp as DataMap }; delete mcp.fields;
+    const mcp = { ...raw.mcp as DataMap }; delete mcp.transports;
     await assert.rejects(parseHarnessDefinition({ ...raw, mcp }), /required/);
     await assert.rejects(parseHarnessDefinition({ ...raw, canonicalPath: '.native/definitions.yaml' }), /requires/);
     const transforms = structuredClone(raw.transforms) as DataMap;
-    (transforms.skill as DataMap).fields = { name: { source: 'name', transform: 'execute' } };
+    (transforms.skill as DataMap).fields = { name: { from: '$skill.name', use: 'execute' } };
     await assert.rejects(parseHarnessDefinition({ ...raw, transforms }), /permitted shape/);
     (transforms.skill as DataMap).fields = { 'nested.__proto__.key': 'name' };
     await assert.rejects(parseHarnessDefinition({ ...raw, transforms }), /Unsafe native field/);
@@ -187,6 +187,6 @@ const invalidSchema: JsonSchema = { properties: { result: { type: 'datetime' } }
 void validPermissions; void invalidPermissions; void invalidSchema;
 
 test('shared harness contract rejects prototype-bearing nested config sections', async () => {
-  const { digest: _digest, ...harness } = await loadHarness('opencode');
+  const harness = (await loadHarness('opencode')).definition;
   await assert.rejects(parseHarnessDefinition({ ...harness, mcp: { ...harness.mcp, section: 'mcp.__proto__' } }), /Unsafe config section/);
 });

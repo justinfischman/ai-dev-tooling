@@ -4,7 +4,7 @@ import { stringify as toml } from 'smol-toml';
 import { type DataMap, type Harness, type Projection, type Selection, type EntityPackage } from '../types.js';
 import { dataMap, relativePath } from './validation.js';
 import { mapMarkdownLinks } from './references.js';
-import { bindingValue, evaluate, fields, type TransformContext } from './transforms.js';
+import { HarnessFile } from '../models/harness-file.js';
 import { instructionsFor } from '../definitions/index.js';
 
 const expand = (template: string, name: string): string => relativePath(template.replaceAll('{name}', name));
@@ -68,14 +68,17 @@ export function render(selection: Selection, harness: Harness, destination: stri
     const canonical = relativePath(harness.canonicalPath.replaceAll('{kind}', entity.definition.kind).replaceAll('{name}', entity.definition.name));
     // These derivative copies are byte-identical across harnesses; the source remains canonical.
     addFile(canonical, Buffer.from(yaml(entity.definition, { lineWidth: 0, blockQuote: 'literal' })));
-    const context = (body: string): TransformContext => ({
-      roots: { definition: dataMap(entity.definition, entity.id), [entity.definition.kind]: dataMap(entity.definition, entity.id), body,
-        skills: entity.dependencies.filter(id => id.startsWith('skill:')).map(id => id.slice(6)),
-        paths: entity.definition.kind === 'rule' && entity.definition.activation.mode === 'paths' ? entity.definition.activation.paths : undefined },
-      resolve: resolveHome, notes: projection.notes,
-    });
+    const itemFile = entity;
+    const context = (body: string): HarnessFile => {
+      const file = harness.forItem(itemFile).bind('body', body)
+        .bind('skills', entity.dependencies.filter(id => id.startsWith('skill:')).map(id => id.slice(6)));
+      if (entity.definition.kind === 'rule' && entity.definition.activation.mode === 'paths') file.bind('paths', entity.definition.activation.paths);
+      else file.bind('paths', undefined);
+      return file;
+    };
+    const options = { resolve: resolveHome, notes: projection.notes };
     for (const reference of harness.advisoryFields[entity.definition.kind]) {
-      if (bindingValue(reference, context('')) !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${['mcp', 'plugin'].includes(entity.definition.kind) ? '' : ' and instructions'}; this profile does not enforce it natively.`);
+      if (itemFile.deriveValue(`$${entity.definition.kind}.${reference}`) !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${['mcp', 'plugin'].includes(entity.definition.kind) ? '' : ' and instructions'}; this profile does not enforce it natively.`);
     }
     const resourceRoot = resourceTarget(entity, harness);
     const rewrite = (body: string, sourceFile: string, targetFile: string): string => mapMarkdownLinks(body, reference => {
@@ -98,7 +101,9 @@ export function render(selection: Selection, harness: Harness, destination: stri
       continue;
     }
     if (entity.definition.kind === 'mcp') {
-      servers[entity.definition.name] = fields(harness.mcp.fields, context(''));
+      const configuration = harness.mcp.transports[entity.definition.transport.type];
+      if (!configuration) throw new Error(`Profile cannot represent ${entity.definition.transport.type.toUpperCase()} transport`);
+      servers[entity.definition.name] = context('').deriveFields(configuration.fields, {}, options);
       continue;
     }
     const transform = harness.transforms[entity.definition.kind];
@@ -115,21 +120,20 @@ export function render(selection: Selection, harness: Harness, destination: stri
     if (related.length) body += `\n\nRequired instructions:\n${related.join('\n')}`;
     if (entity.definition.kind === 'agent' && entity.definition.capabilities?.length) {
       body += `\n\nRequired capabilities: ${entity.definition.capabilities.join(', ')}.`;
-
     }
-    for (const check of transform.checks ?? []) evaluate(check, context(body));
+    if (entity.definition.kind === 'rule' && transform.supportedActivations && !transform.supportedActivations.includes(entity.definition.activation.mode)) throw new Error('Profile cannot preserve path-scoped rules');
     if (transform.aggregate && !(entity.definition.kind === 'rule' && entity.definition.activation.mode === 'on-demand')) {
       const blocks = aggregated.get(target) ?? [];
       blocks.push(`## ${entity.definition.name}\n\n${body}\n`);
       aggregated.set(target, blocks);
     } else {
-      const front = fields(transform.fields, context(body), transform.defaults);
+      const front = context(body).deriveFields(transform.fields, transform.defaults, options);
       const content = transform.encoding === 'toml' ? toml(front) : transform.encoding === 'json' ? `${JSON.stringify(front, null, 2)}\n` : transform.encoding === 'yaml' ? yaml(front, { lineWidth: 0 }) : transform.encoding === 'markdown' ?
         `${Object.keys(front).length ? `---\n${yaml(front, { lineWidth: 0 })}---\n` : ''}${body}\n` : `${body}\n`;
       addFile(target, Buffer.from(content));
     }
     for (const companion of transform.companions ?? []) {
-      const content = fields(companion.fields, context(body));
+      const content = context(body).deriveFields(companion.fields, {}, options);
       if (Object.keys(content).length) addFile(expand(companion.path, entity.definition.name), Buffer.from(yaml(content, { lineWidth: 0 })));
     }
   }

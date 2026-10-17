@@ -1,6 +1,7 @@
+import { AgenticDevItem } from '../models/agentic-dev-item.js';
 import { readFile } from 'node:fs/promises';
 import type { Definition } from '../definitions/index.js';
-import { KINDS, isRecord, type DataMap, type EntityId, type EntityPackage, type Kind, type Resource } from '../types.js';
+import { KINDS, isRecord, type DataMap, type EntityId, type Kind, type Resource } from '../types.js';
 import { dataMap, digest, entityId, relativePath, yamlMap } from './validation.js';
 
 export interface LayoutEntry { path: string; type: 'file' | 'directory'; required: boolean; recursive?: boolean }
@@ -73,6 +74,7 @@ export async function validateContractData(value: unknown, raw: unknown, context
       if (typeof schema.minimum === 'number' && value < schema.minimum || typeof schema.exclusiveMinimum === 'number' && value <= schema.exclusiveMinimum) throw new Error(`${context}: below minimum`);
       break;
     }
+    case 'null': if (value !== null) throw new Error(`${context}: expected null`); break;
     case 'boolean': if (typeof value !== 'boolean') throw new Error(`${context}: expected boolean`); break;
     case 'array': {
       if (!Array.isArray(value)) throw new Error(`${context}: expected array`);
@@ -145,10 +147,10 @@ export function definitionDependencies(definition: Definition): EntityId[] {
   return [...new Set(result)].sort();
 }
 
-export function packageDefinition(definition: Definition, resources: Resource[], entryPath: string, resourceBase: string): EntityPackage {
+export function packageDefinition(definition: Definition, resources: Resource[], entryPath: string, resourceBase: string): AgenticDevItem {
   const dependencies = definitionDependencies(definition);
-  return { id: entityId(`${definition.kind}:${definition.name}`), definition, dependencies, resources, entryPath, resourceBase,
-    digest: digest(JSON.stringify({ definition, entryPath, resourceBase, resources: resources.map(resource => [resource.path, digest(resource.bytes), resource.executable]) })) };
+  return new AgenticDevItem({ id: entityId(`${definition.kind}:${definition.name}`), definition, dependencies, resources, entryPath, resourceBase,
+    digest: digest(JSON.stringify({ definition, entryPath, resourceBase, resources: resources.map(resource => [resource.path, digest(resource.bytes), resource.executable]) })) });
 }
 
 export function validateLayout(contract: DefinitionContract, entries: { path: string; type: 'file' | 'directory' }[]): void {

@@ -7,6 +7,8 @@ import { parse as parseToml } from 'smol-toml';
 import { completeCollection, fixture, writeEntity } from './helpers.js';
 import { loadSource } from '../src/lib/source.js';
 import { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planSnapshot, planUpdate, readInstallation } from '../src/lib/installation.js';
+import { AgenticDevItem } from '../src/models/agentic-dev-item.js';
+import { Harness } from '../src/models/harness.js';
 import { loadHarness } from '../src/lib/harness.js';
 import { atomic, commit, recoverInstallation, withLock } from '../src/lib/storage.js';
 
@@ -302,7 +304,7 @@ test('OpenCode updates owned V1 MCP entries to V2 without adopting personal lega
   const f = await fixture(t); await completeCollection(f.source);
   const preview = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'opencode' });
   const harness = await loadHarness('opencode');
-  await applyPlan(await planSnapshot(f.home, preview.next, null, { ...harness, mcp: { ...harness.mcp, section: 'mcp' } }));
+  await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.mcp, section: 'mcp' } }, harness.digest)));
   const filename = path.join(f.home, 'opencode.json');
   const original = JSON.parse(await readFile(filename, 'utf8'));
   original.mcp.personal = { type: 'local', command: ['mine'] };
@@ -321,7 +323,7 @@ test('OpenCode updates owned V1 MCP entries to V2 without adopting personal lega
 test('aggregate ownership follows a profile-defined instruction path', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const harness = await loadHarness('opencode');
-  const custom = { ...harness, transforms: { ...harness.transforms, rule: { ...harness.transforms.rule, path: '.custom/INSTRUCTIONS.txt' } } };
+  const custom = new Harness({ ...harness.definition, transforms: { ...harness.transforms, rule: { ...harness.transforms.rule, path: '.custom/INSTRUCTIONS.txt' } } }, harness.digest);
   await mkdir(path.join(f.home, '.custom'), { recursive: true });
   const filename = path.join(f.home, '.custom/INSTRUCTIONS.txt');
   await writeFile(filename, 'Personal instructions.\n');
@@ -341,7 +343,7 @@ test('section migration refuses a personal legacy entry occupying the new contai
   const f = await fixture(t); await completeCollection(f.source);
   const preview = await planInstall(await loadSource(f.source), ['mcp:search'], { root: f.home, harness: 'opencode' });
   const harness = await loadHarness('opencode');
-  await applyPlan(await planSnapshot(f.home, preview.next, null, { ...harness, mcp: { ...harness.mcp, section: 'mcp' } }));
+  await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.mcp, section: 'mcp' } }, harness.digest)));
   const filename = path.join(f.home, 'opencode.json');
   const document = JSON.parse(await readFile(filename, 'utf8'));
   document.mcp.servers = { type: 'local', command: ['personal-server'] };
@@ -355,7 +357,9 @@ for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: an
   await writeEntity(f.source, 'agent', 'minimal');
   await install(f.source, f.home, harness, ['agent:minimal']);
   assert.deepEqual((await installationStatus(f.home)).drift, []);
-  assert.equal((await readInstallation(f.home))!.items.get('agent:minimal')!.entity.definition.kind, 'agent');
+  const restored = (await readInstallation(f.home))!.items.get('agent:minimal')!.entity;
+  assert.ok(restored instanceof AgenticDevItem);
+  assert.equal(restored.deriveValue('$agent.name'), 'minimal');
   assert.equal((await planUpdate(f.home)).changes.length, 0);
   await applyPlan(await planRemove(f.home, [], true));
   const removed = (await readInstallation(f.home))!;

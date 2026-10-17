@@ -1,5 +1,7 @@
+import { Harness } from '../models/harness.js';
+import { fileURLToPath } from 'node:url';
 import { readdir, readFile } from 'node:fs/promises';
-import { type DataMap, type FileTransform, type Harness, type HarnessDefinition, type FieldBinding, type Kind } from '../types.js';
+import { type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind } from '../types.js';
 import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './validation.js';
 
 import { loadHarnessSchema, validateContractData } from './contracts.js';
@@ -20,7 +22,7 @@ function fieldBindings(value: unknown): Record<string, FieldBinding> {
 function transform(value: unknown, context: string): FileTransform {
   const object = dataMap(value, context);
   for (const key of Object.keys(object)) {
-    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'aggregate', 'onDemandPath', 'companions', 'checks'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
+    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'aggregate', 'onDemandPath', 'companions', 'supportedActivations'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
   }
   const target = templatePath(object.path);
   if (!['markdown', 'toml', 'text', 'json', 'yaml'].includes(String(object.encoding))) throw new Error(`${context}: invalid encoding`);
@@ -28,7 +30,7 @@ function transform(value: unknown, context: string): FileTransform {
   if (object.aggregate !== undefined && typeof object.aggregate !== 'boolean') throw new Error(`${context}: aggregate must be boolean`);
   return {
     path: target, encoding: object.encoding as FileTransform['encoding'],
-    ...(object.checks ? { checks: object.checks as unknown as FileTransform['checks'] } : {}),
+    ...(object.supportedActivations ? { supportedActivations: object.supportedActivations as FileTransform['supportedActivations'] } : {}),
     fields, defaults: dataMap(object.defaults ?? {}, context),
     ...(object.resourcePath === undefined ? {} : { resourcePath: templatePath(object.resourcePath) }),
     ...(object.onDemandPath === undefined ? {} : { onDemandPath: templatePath(object.onDemandPath) }),
@@ -59,7 +61,7 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
   if (section.split('.').some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Unsafe config section');
   return { schemaVersion: 1, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: definition.advisoryFields as unknown as HarnessDefinition['advisoryFields'], transforms,
     plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
-    mcp: { ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, fields: fieldBindings(mcp.fields), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
+    mcp: { ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
 }
 
 export async function harnessNames(): Promise<string[]> {
@@ -72,5 +74,5 @@ export async function loadHarness(name: string): Promise<Harness> {
   if (!(await harnessNames()).includes(name)) throw new Error(`Unknown harness: ${name}`);
   const text = await readFile(new URL(`${name}.yaml`, profiles), 'utf8');
   const definition = await parseHarnessDefinition(yamlMap(text, `harness:${name}`), name);
-  return { ...definition, digest: digest(text) };
+  return new Harness(definition, digest(text), fileURLToPath(new URL(`${name}.yaml`, profiles)));
 }

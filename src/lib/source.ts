@@ -1,9 +1,10 @@
+import { AgenticDevItem } from '../models/agentic-dev-item.js';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { lstat, readdir, readFile, realpath, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { KINDS, isErrno, type Collection, type EntityId, type EntityPackage, type Resource, type SourceSpec } from '../types.js';
+import { KINDS, isErrno, type Collection, type EntityId, type Resource, type SourceSpec } from '../types.js';
 import { entityId, relativePath, slug, yamlMap } from './validation.js';
 import { instructionsFor } from '../definitions/index.js';
 import { loadContract, packageDefinition, parseDefinition, validateLayout } from './contracts.js';
@@ -49,7 +50,7 @@ export async function loadSource(directory: string, source?: SourceSpec, revisio
   for (const reserved of ['harnesses', 'harness', 'contracts']) {
     if ((await directoryEntries(path.join(root, reserved))).length) throw new Error(`Collections cannot supply ${reserved} configurations`);
   }
-  const items = new Map<EntityId, EntityPackage>();
+  const items = new Map<EntityId, AgenticDevItem>();
   for (const kind of KINDS) {
     const contract = await loadContract(kind);
     const folder = path.join(root, contract.directory);
@@ -145,3 +146,11 @@ export async function withSource<T>(input: SourceSpec, action: (collection: Coll
     return await action(await loadSource(directory, spec, commit));
   } finally { await rm(temporary, { recursive: true, force: true }); }
 }
+
+export { ConfigFile } from '../models/config-file.js';
+export { ConfigFileTemplate, ObjectReferenceTemplate, LiteralValueTemplate } from '../models/config-file-template.js';
+export { HarnessFile } from '../models/harness-file.js';
+export { AgenticDevItemFile } from '../models/agentic-dev-item-file.js';
+export { Harness } from '../models/harness.js';
+export { AgenticDevItem } from '../models/agentic-dev-item.js';
+export type { ConfigFileValue, ConfigValueTemplate, ConfigFields } from '../config-types.js';
