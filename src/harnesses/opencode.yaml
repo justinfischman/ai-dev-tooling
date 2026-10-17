@@ -27,9 +27,96 @@ transforms:
     fields:
       description: description
       model: model
+      permissions:
+        op: map
+        from:
+          op: filter
+          from:
+            op: get
+            path: $definition.capabilities
+            required: true
+          where:
+            op: not
+            value:
+              op: matches
+              value:
+                op: get
+                path: $item
+              pattern: ^(send_agent_message|wait_agent_result)$
+        value:
+          op: object
+          fields:
+            action:
+              op: if
+              test:
+                op: matches
+                value:
+                  op: get
+                  path: $item
+                pattern: \.
+              then:
+                op: replace
+                value:
+                  op: get
+                  path: $item
+                pattern: "[^a-zA-Z0-9_*?-]"
+                replacement: _
+                flags: g
+              else:
+                op: lookup
+                value:
+                  op: get
+                  path: $item
+                cases:
+                  discover_tools: execute
+                  read_resource: opencode_read_mcp_resource
+                  delegate_agent: subagent
+                  read: read
+                  write: edit
+                  edit: edit
+                  bash: shell
+                  shell: shell
+                  glob: glob
+                  grep: grep
+                  webfetch: webfetch
+                  websearch: websearch
+                  question: question
+                  skill: skill
+                  subagent: subagent
+                fallback:
+                  op: fail
+                  message: Unmapped client capability; add its native action to this profile
+            resource:
+              op: literal
+              value: "*"
+            effect:
+              op: literal
+              value: allow
     defaults:
       mode: subagent
     resourcePath: .opencode/agent-resources/{name}
+    checks:
+      - op: map
+        from:
+          op: get
+          path: $definition.capabilities
+        value:
+          op: if
+          test:
+            op: matches
+            value:
+              op: get
+              path: $item
+            pattern: ^(send_agent_message|wait_agent_result)$
+          then:
+            op: note
+            message: Agent messaging/wait capability has no verified native permission binding; remains an operation requirement.
+            value:
+              op: literal
+              value: true
+          else:
+            op: literal
+            value: true
   rule:
     onDemandPath: .opencode/rule-capsules/{name}/RULE.md
     path: AGENTS.md
@@ -37,14 +124,195 @@ transforms:
     aggregate: true
     resourcePath: .opencode/rules/{name}
     fields: {}
+    checks:
+      - op: if
+        test:
+          op: eq
+          left:
+            op: get
+            path: $definition.activation.mode
+          right:
+            op: literal
+            value: paths
+        then:
+          op: fail
+          message: Profile cannot preserve path-scoped rules
+        else:
+          op: literal
+          value: true
 mcp:
   path: opencode.json
   format: json
   alternatePaths:
     - opencode.jsonc
   section: mcp.servers
-  dialect: opencode
   resourcePath: .opencode/mcp-resources/{name}
+  previousSections:
+    - mcp
+  fields:
+    type:
+      op: if
+      test:
+        op: eq
+        left:
+          op: get
+          path: $definition.transport.type
+        right:
+          op: literal
+          value: sse
+      then:
+        op: fail
+        message: Profile cannot represent SSE transport
+      else:
+        op: if
+        test: &a1
+          op: eq
+          left:
+            op: get
+            path: $definition.transport.type
+          right:
+            op: literal
+            value: stdio
+        then:
+          op: literal
+          value: local
+        else:
+          op: literal
+          value: remote
+    command:
+      op: if
+      test: *a1
+      then:
+        op: concat
+        items:
+          - op: array
+            items:
+              - op: if
+                test:
+                  op: matches
+                  value: &a2
+                    op: resolve
+                    value:
+                      op: get
+                      path: $definition.transport.command
+                  pattern: \$\{[^}]*[:-]
+                then:
+                  op: fail
+                  message: Cannot represent environment placeholder defaults
+                else:
+                  op: replace
+                  value: *a2
+                  pattern: \$\{([A-Za-z_][A-Za-z0-9_]*)\}
+                  replacement: "{env:$1}"
+                  flags: g
+          - op: default
+            value:
+              op: map
+              from:
+                op: get
+                path: $definition.transport.args
+              value:
+                op: if
+                test:
+                  op: matches
+                  value: &a3
+                    op: resolve
+                    value:
+                      op: get
+                      path: $item
+                  pattern: \$\{[^}]*[:-]
+                then:
+                  op: fail
+                  message: Cannot represent environment placeholder defaults
+                else:
+                  op: replace
+                  value: *a3
+                  pattern: \$\{([A-Za-z_][A-Za-z0-9_]*)\}
+                  replacement: "{env:$1}"
+                  flags: g
+            fallback:
+              op: literal
+              value: []
+    environment:
+      op: if
+      test: *a1
+      then:
+        op: map
+        from:
+          op: get
+          path: $definition.transport.env
+        value:
+          op: if
+          test:
+            op: matches
+            value: &a4
+              op: resolve
+              value:
+                op: get
+                path: $item
+            pattern: \$\{[^}]*[:-]
+          then:
+            op: fail
+            message: Cannot represent environment placeholder defaults
+          else:
+            op: replace
+            value: *a4
+            pattern: \$\{([A-Za-z_][A-Za-z0-9_]*)\}
+            replacement: "{env:$1}"
+            flags: g
+    url:
+      op: if
+      test:
+        op: not
+        value: *a1
+      then:
+        op: if
+        test:
+          op: matches
+          value: &a5
+            op: resolve
+            value:
+              op: get
+              path: $definition.transport.url
+          pattern: \$\{[^}]*[:-]
+        then:
+          op: fail
+          message: Cannot represent environment placeholder defaults
+        else:
+          op: replace
+          value: *a5
+          pattern: \$\{([A-Za-z_][A-Za-z0-9_]*)\}
+          replacement: "{env:$1}"
+          flags: g
+    headers:
+      op: if
+      test:
+        op: not
+        value: *a1
+      then:
+        op: map
+        from:
+          op: get
+          path: $definition.transport.headers
+        value:
+          op: if
+          test:
+            op: matches
+            value: &a6
+              op: resolve
+              value:
+                op: get
+                path: $item
+            pattern: \$\{[^}]*[:-]
+          then:
+            op: fail
+            message: Cannot represent environment placeholder defaults
+          else:
+            op: replace
+            value: *a6
+            pattern: \$\{([A-Za-z_][A-Za-z0-9_]*)\}
+            replacement: "{env:$1}"
+            flags: g
 canonicalPath: .opencode/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:

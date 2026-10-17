@@ -7,6 +7,6 @@ const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.
 if (pkg.private || pkg.bin?.['ai-dev-tooling'] !== 'dist/src/cli.js' || Object.keys(pkg.bin).length !== 1) throw new Error('Expected one publishable CLI');
 const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
 const profiles = await harnessNames();
-if (profiles.join() !== 'claude-code,codex,opencode') throw new Error('Missing required harness profile');
+if (!['claude-code', 'codex', 'opencode'].every(profile => profiles.includes(profile))) throw new Error('Missing required harness profile');
 for (const profile of profiles) await loadHarness(profile);
 console.log(`Validated ${collection.items.size} bundled definitions and ${profiles.length} harness profiles`);

@@ -304,6 +304,8 @@ $defs:
               enum:
                 - not
                 - string
+        - &a1
+          $ref: common.yaml#/$defs/transformExpression
   harnessTransform:
     type: object
     additionalProperties: false
@@ -321,6 +323,8 @@ $defs:
           - markdown
           - toml
           - text
+          - json
+          - yaml
       fields:
         $ref: common.yaml#/$defs/harnessFields
       resourcePath:
@@ -350,3 +354,240 @@ $defs:
               const: yaml
             fields:
               $ref: common.yaml#/$defs/harnessFields
+      checks:
+        type: array
+        items: *a1
+  transformExpression:
+    oneOf:
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - path
+        properties:
+          op:
+            const: get
+          path:
+            type: string
+            pattern: ^\$[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$
+          required:
+            type: boolean
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+        properties:
+          op:
+            const: literal
+          value: {}
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - fields
+        properties:
+          op:
+            const: object
+          fields:
+            type: object
+            additionalProperties: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - items
+        properties:
+          op:
+            const: array
+          items:
+            type: array
+            items: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - items
+        properties:
+          op:
+            const: concat
+          items:
+            type: array
+            items: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - from
+          - value
+        properties:
+          op:
+            const: map
+          from: *a1
+          value: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - from
+          - where
+        properties:
+          op:
+            const: filter
+          from: *a1
+          where: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+          - cases
+        properties:
+          op:
+            const: lookup
+          value: *a1
+          cases:
+            type: object
+          fallback: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+          - pattern
+          - replacement
+        properties:
+          op:
+            const: replace
+          value: *a1
+          pattern:
+            type: string
+            format: regex
+          replacement:
+            type: string
+          flags:
+            type: string
+            pattern: ^g?i?m?s?u?y?$
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+          - pattern
+        properties:
+          op:
+            const: matches
+          value: *a1
+          pattern:
+            type: string
+            format: regex
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - test
+          - then
+        properties:
+          op:
+            const: if
+          test: *a1
+          then: *a1
+          else: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - left
+          - right
+        properties:
+          op:
+            const: eq
+          left: *a1
+          right: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+        properties:
+          op:
+            const: not
+          value: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+        properties:
+          op:
+            const: string
+          value: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+        properties:
+          op:
+            const: keys
+          value: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+        properties:
+          op:
+            const: values
+          value: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+        properties:
+          op:
+            const: omitEmpty
+          value: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+        properties:
+          op:
+            const: resolve
+          value: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - value
+          - fallback
+        properties:
+          op:
+            const: default
+          value: *a1
+          fallback: *a1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - message
+        properties:
+          op:
+            const: fail
+          message: &a2
+            type: string
+            minLength: 1
+      - type: object
+        additionalProperties: false
+        required:
+          - op
+          - message
+          - value
+        properties:
+          op:
+            const: note
+          message: *a2
+          value: *a1

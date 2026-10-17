@@ -44,8 +44,82 @@ mcp:
   path: .mcp.json
   format: json
   section: mcpServers
-  dialect: standard
   resourcePath: .claude/mcp-resources/{name}
+  fields:
+    type:
+      op: if
+      test:
+        op: not
+        value: &a1
+          op: eq
+          left:
+            op: get
+            path: $definition.transport.type
+          right:
+            op: literal
+            value: stdio
+      then:
+        op: get
+        path: $definition.transport.type
+    command:
+      op: if
+      test: *a1
+      then:
+        op: resolve
+        value:
+          op: get
+          path: $definition.transport.command
+    args:
+      op: if
+      test: *a1
+      then:
+        op: map
+        from:
+          op: get
+          path: $definition.transport.args
+        value:
+          op: resolve
+          value:
+            op: get
+            path: $item
+    env:
+      op: if
+      test: *a1
+      then:
+        op: map
+        from:
+          op: get
+          path: $definition.transport.env
+        value:
+          op: resolve
+          value:
+            op: get
+            path: $item
+    url:
+      op: if
+      test:
+        op: not
+        value: *a1
+      then:
+        op: resolve
+        value:
+          op: get
+          path: $definition.transport.url
+    headers:
+      op: if
+      test:
+        op: not
+        value: *a1
+      then:
+        op: map
+        from:
+          op: get
+          path: $definition.transport.headers
+        value:
+          op: resolve
+          value:
+            op: get
+            path: $item
 canonicalPath: .claude/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:

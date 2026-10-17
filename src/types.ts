@@ -1,3 +1,4 @@
+import type { TransformExpression } from './transform-types.js';
 import type { Definition } from './definitions/index.js';
 export const KINDS = ['agent', 'skill', 'rule', 'command', 'plugin', 'mcp'] as const;
 export type Kind = typeof KINDS[number];
@@ -24,8 +25,8 @@ export interface Collection {
 }
 export interface Selection { roots: EntityId[]; items: EntityPackage[] }
 
-export type Encoding = 'markdown' | 'toml' | 'text';
-export type FieldBinding = string | { source: string; transform?: 'not' | 'string' };
+export type Encoding = 'markdown' | 'toml' | 'text' | 'json' | 'yaml';
+export type FieldBinding = TransformExpression | string | { source: string; transform?: 'not' | 'string' };
 export interface FileTransform {
   path: string;
   encoding: Encoding;
@@ -33,6 +34,7 @@ export interface FileTransform {
   defaults: DataMap;
   resourcePath?: string;
   aggregate?: boolean;
+  checks?: TransformExpression[];
   onDemandPath?: string;
   companions?: CompanionTransform[];
 }
@@ -44,11 +46,11 @@ export interface HarnessDefinition {
   advisoryFields: Record<Kind, string[]>;
   transforms: Record<Exclude<Kind, 'plugin' | 'mcp'>, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
-  mcp: { alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; dialect: 'standard' | 'codex' | 'opencode' };
+  mcp: { alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; fields: Record<string, FieldBinding>; previousSections?: string[] };
 }
 export interface Harness extends HarnessDefinition { digest: string }
-export interface OutputFile { path: string; bytes: Buffer; executable: boolean }
-export interface ConfigOutput { alternatePaths?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
+export interface OutputFile { managedBlock?: boolean; path: string; bytes: Buffer; executable: boolean }
+export interface ConfigOutput { alternatePaths?: string[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
 export interface Projection { files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

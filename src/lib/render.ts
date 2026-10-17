@@ -1,109 +1,13 @@
 import path from 'node:path';
 import { stringify as yaml } from 'yaml';
 import { stringify as toml } from 'smol-toml';
-import { isRecord, type Data, type DataMap, type FieldBinding, type Harness, type Projection, type Selection, type EntityPackage } from '../types.js';
-import { dataMap, mcpConfig, relativePath } from './validation.js';
+import { type DataMap, type Harness, type Projection, type Selection, type EntityPackage } from '../types.js';
+import { dataMap, relativePath } from './validation.js';
 import { mapMarkdownLinks } from './references.js';
-import { instructionsFor, type MCPDefinition } from '../definitions/index.js';
+import { bindingValue, evaluate, fields, type TransformContext } from './transforms.js';
+import { instructionsFor } from '../definitions/index.js';
 
 const expand = (template: string, name: string): string => relativePath(template.replaceAll('{name}', name));
-
-function field(entity: EntityPackage, binding: FieldBinding, body: string): Data | undefined {
-  const definition = entity.definition;
-  const reference = typeof binding === 'string' ? binding : binding.source;
-  let value: Data | undefined;
-  switch (reference) {
-    case 'body': value = body; break;
-    case 'skills': value = entity.dependencies.filter(id => id.startsWith('skill:')).map(id => id.slice(6)); break;
-    case 'paths': value = definition.kind === 'rule' && definition.activation.mode === 'paths' ? definition.activation.paths : undefined; break;
-    default: {
-      let current: Data | undefined = dataMap(definition, entity.id);
-      for (const key of reference.split('.')) current = isRecord(current) && Object.hasOwn(current, key) ? current[key] as Data : undefined;
-      value = current;
-    }
-  }
-  if (value === undefined || typeof binding === 'string' || !binding.transform) return value;
-  if (binding.transform === 'not') {
-    if (typeof value !== 'boolean') throw new Error(`Expected boolean for ${reference}`);
-    return !value;
-  }
-  if (value !== null && typeof value === 'object') throw new Error(`Cannot stringify structured field ${reference}`);
-  return String(value);
-}
-
-function nativeFields(entity: EntityPackage, mappings: Record<string, FieldBinding>, body: string, defaults: DataMap = {}): DataMap {
-  const result = structuredClone(defaults);
-  for (const [target, binding] of Object.entries(mappings)) {
-    const value = field(entity, binding, body);
-    if (value === undefined) continue;
-    const keys = target.split('.');
-    if (keys.some(key => !key || ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error(`Unsafe native field: ${target}`);
-    let object = result;
-    for (const key of keys.slice(0, -1)) {
-      if (object[key] === undefined) object[key] = {};
-      object = dataMap(object[key], target);
-    }
-    object[keys.at(-1)!] = value;
-  }
-  return result;
-}
-
-function env(value: string): string {
-  if (/\$\{[^}]*[:-]/.test(value)) throw new Error('OpenCode cannot represent environment placeholder defaults');
-  return value.replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g, '{env:$1}');
-}
-
-function renderMcp(definition: MCPDefinition, id: string, harness: Harness, resolve: (value: string) => string, notes: string[]): DataMap {
-  const config = mcpConfig(definition.transport, id);
-  const local = typeof config.command === 'string';
-  const dialect = harness.mcp.dialect;
-  if (config.type === 'sse' && dialect !== 'standard') throw new Error(`${id}: ${harness.name} cannot represent SSE transport`);
-  const strings = (value: Data | undefined): Record<string, string> => Object.fromEntries(
-    Object.entries(dataMap(value ?? {}, id)).map(([key, entry]) => [key, resolve(String(entry))]),
-  );
-  const args = (config.args as string[] | undefined)?.map(resolve) ?? [];
-  const environment = strings(config.env);
-  const headers = strings(config.headers);
-  if (dialect === 'opencode') {
-    return local ? {
-      type: 'local', command: [resolve(String(config.command)), ...args].map(env),
-      ...(config.env ? { environment: Object.fromEntries(Object.entries(environment).map(([key, value]) => [key, env(value)])) } : {}),
-    } : {
-      type: 'remote', url: env(resolve(String(config.url))),
-      ...(config.headers ? { headers: Object.fromEntries(Object.entries(headers).map(([key, value]) => [key, env(value)])) } : {}),
-    };
-  }
-  if (dialect === 'codex') {
-    // Codex supports environment forwarding by name, not shell interpolation.
-    const literals: DataMap = {};
-    const forwarded: string[] = [];
-    for (const [key, value] of Object.entries(environment)) {
-      if (value === `\${${key}}`) forwarded.push(key);
-      else if (/\$\{/.test(value)) throw new Error(`${id}: Codex cannot alias/interpolate env ${key}; use \${${key}} or a literal`);
-      else literals[key] = value;
-    }
-    const literalHeaders: DataMap = {};
-    const envHeaders: DataMap = {};
-    for (const [key, value] of Object.entries(headers)) {
-      const match = /^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$/.exec(value);
-      if (match) envHeaders[key] = match[1];
-      else if (/\$\{/.test(value)) throw new Error(`${id}: Codex cannot interpolate header ${key}`);
-      else literalHeaders[key] = value;
-    }
-    if (/\$\{/.test(resolve(String(local ? config.command : config.url)))) throw new Error(`${id}: Codex cannot interpolate ${local ? 'executable' : 'URL'}; supply a literal`);
-    if (args.some(arg => /\$\{/.test(arg))) notes.push(`${id}: Codex passes placeholders in arguments literally; supply literal arguments or a server that reads its environment.`);
-    return local ? {
-      command: resolve(String(config.command)), ...(args.length ? { args } : {}),
-      ...(Object.keys(literals).length ? { env: literals } : {}), ...(forwarded.length ? { env_vars: forwarded } : {}),
-    } : {
-      url: resolve(String(config.url)),
-      ...(Object.keys(literalHeaders).length ? { http_headers: literalHeaders } : {}),
-      ...(Object.keys(envHeaders).length ? { env_http_headers: envHeaders } : {}),
-    };
-  }
-  return local ? { command: resolve(String(config.command)), ...(config.args ? { args } : {}), ...(config.env ? { env: environment } : {}) } :
-    { type: config.type === 'sse' ? 'sse' : 'http', url: resolve(String(config.url)), ...(config.headers ? { headers } : {}) };
-}
 
 function entryTarget(entity: EntityPackage, harness: Harness): string {
   if (entity.definition.kind === 'mcp') return harness.mcp.path;
@@ -153,19 +57,25 @@ export function render(selection: Selection, harness: Harness, destination: stri
   const occupied = new Set<string>();
   const aggregated = new Map<string, string[]>();
   const servers: DataMap = {};
-  const addFile = (target: string, bytes: Buffer, executable = false): void => {
+  const addFile = (target: string, bytes: Buffer, executable = false, managedBlock = false): void => {
     relativePath(target);
     if (target.startsWith('.ai-dev-tooling/')) throw new Error('Harness output overlaps installer metadata');
     if (occupied.has(target)) throw new Error(`Harness output collision: ${target}`);
     occupied.add(target);
-    projection.files.push({ path: target, bytes, executable });
+    projection.files.push({ path: target, bytes, executable, ...(managedBlock ? { managedBlock: true } : {}) });
   };
   for (const entity of [...selection.items].sort((a, b) => a.id.localeCompare(b.id))) {
     const canonical = relativePath(harness.canonicalPath.replaceAll('{kind}', entity.definition.kind).replaceAll('{name}', entity.definition.name));
     // These derivative copies are byte-identical across harnesses; the source remains canonical.
     addFile(canonical, Buffer.from(yaml(entity.definition, { lineWidth: 0, blockQuote: 'literal' })));
+    const context = (body: string): TransformContext => ({
+      roots: { definition: dataMap(entity.definition, entity.id), [entity.definition.kind]: dataMap(entity.definition, entity.id), body,
+        skills: entity.dependencies.filter(id => id.startsWith('skill:')).map(id => id.slice(6)),
+        paths: entity.definition.kind === 'rule' && entity.definition.activation.mode === 'paths' ? entity.definition.activation.paths : undefined },
+      resolve: resolveHome, notes: projection.notes,
+    });
     for (const reference of harness.advisoryFields[entity.definition.kind]) {
-      if (field(entity, reference, '') !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${['mcp', 'plugin'].includes(entity.definition.kind) ? '' : ' and instructions'}; this profile does not enforce it natively.`);
+      if (bindingValue(reference, context('')) !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${['mcp', 'plugin'].includes(entity.definition.kind) ? '' : ' and instructions'}; this profile does not enforce it natively.`);
     }
     const resourceRoot = resourceTarget(entity, harness);
     const rewrite = (body: string, sourceFile: string, targetFile: string): string => mapMarkdownLinks(body, reference => {
@@ -188,7 +98,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
       continue;
     }
     if (entity.definition.kind === 'mcp') {
-      servers[entity.definition.name] = renderMcp(entity.definition, entity.id, harness, resolveHome, projection.notes);
+      servers[entity.definition.name] = fields(harness.mcp.fields, context(''));
       continue;
     }
     const transform = harness.transforms[entity.definition.kind];
@@ -205,30 +115,28 @@ export function render(selection: Selection, harness: Harness, destination: stri
     if (related.length) body += `\n\nRequired instructions:\n${related.join('\n')}`;
     if (entity.definition.kind === 'agent' && entity.definition.capabilities.length) {
       body += `\n\nRequired capabilities: ${entity.definition.capabilities.join(', ')}.`;
-      projection.notes.push(`${entity.id}: capability names remain in instructions; no native permission policy is inferred.`);
+
     }
-    if (entity.definition.kind === 'rule' && entity.definition.activation.mode === 'paths' && harness.name !== 'claude-code') {
-      throw new Error(`${entity.id}: ${harness.name} cannot preserve path-scoped rules`);
-    }
+    for (const check of transform.checks ?? []) evaluate(check, context(body));
     if (transform.aggregate && !(entity.definition.kind === 'rule' && entity.definition.activation.mode === 'on-demand')) {
       const blocks = aggregated.get(target) ?? [];
       blocks.push(`## ${entity.definition.name}\n\n${body}\n`);
       aggregated.set(target, blocks);
     } else {
-      const front = nativeFields(entity, transform.fields, body, transform.defaults);
-      const content = transform.encoding === 'toml' ? toml(front) : transform.encoding === 'markdown' ?
+      const front = fields(transform.fields, context(body), transform.defaults);
+      const content = transform.encoding === 'toml' ? toml(front) : transform.encoding === 'json' ? `${JSON.stringify(front, null, 2)}\n` : transform.encoding === 'yaml' ? yaml(front, { lineWidth: 0 }) : transform.encoding === 'markdown' ?
         `${Object.keys(front).length ? `---\n${yaml(front, { lineWidth: 0 })}---\n` : ''}${body}\n` : `${body}\n`;
       addFile(target, Buffer.from(content));
     }
     for (const companion of transform.companions ?? []) {
-      const content = nativeFields(entity, companion.fields, body);
+      const content = fields(companion.fields, context(body));
       if (Object.keys(content).length) addFile(expand(companion.path, entity.definition.name), Buffer.from(yaml(content, { lineWidth: 0 })));
     }
   }
-  for (const [target, blocks] of aggregated) addFile(target, Buffer.from(blocks.join('\n')));
+  for (const [target, blocks] of aggregated) addFile(target, Buffer.from(blocks.join('\n')), false, true);
   if (Object.keys(servers).length) {
     if (occupied.has(harness.mcp.path)) throw new Error(`Harness config collision: ${harness.mcp.path}`);
-    projection.configs.push({ path: harness.mcp.path, alternatePaths: harness.mcp.alternatePaths, format: harness.mcp.format, section: harness.mcp.section, entries: servers });
+    projection.configs.push({ path: harness.mcp.path, alternatePaths: harness.mcp.alternatePaths, previousSections: harness.mcp.previousSections, format: harness.mcp.format, section: harness.mcp.section, entries: servers });
   }
   projection.files.sort((a, b) => a.path.localeCompare(b.path));
   return projection;

@@ -317,3 +317,35 @@ test('OpenCode updates owned V1 MCP entries to V2 without adopting personal lega
   assert.deepEqual((await installationStatus(f.home)).drift, []);
   assert.equal((await planUpdate(f.home)).changes.length, 0);
 });
+
+test('aggregate ownership follows a profile-defined instruction path', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const harness = await loadHarness('opencode');
+  const custom = { ...harness, transforms: { ...harness.transforms, rule: { ...harness.transforms.rule, path: '.custom/INSTRUCTIONS.txt' } } };
+  await mkdir(path.join(f.home, '.custom'), { recursive: true });
+  const filename = path.join(f.home, '.custom/INSTRUCTIONS.txt');
+  await writeFile(filename, 'Personal instructions.\n');
+  const preview = await planInstall(await loadSource(f.source), ['rule:quality'], { root: f.home, harness: 'opencode' });
+  await applyPlan(await planSnapshot(f.home, preview.next, null, custom));
+  const connected = await readFile(filename, 'utf8');
+  assert.match(connected, /Personal instructions/);
+  assert.match(connected, /Verify observable behavior/);
+  const installation = (await readInstallation(f.home))!;
+  const empty = { ...installation, roots: [], items: new Map() };
+  await applyPlan(await planSnapshot(f.home, empty, installation, custom));
+  assert.match(await readFile(filename, 'utf8'), /Personal instructions/);
+  assert.doesNotMatch(await readFile(filename, 'utf8'), /Verify observable behavior/);
+});
+
+test('section migration refuses a personal legacy entry occupying the new container name', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const preview = await planInstall(await loadSource(f.source), ['mcp:search'], { root: f.home, harness: 'opencode' });
+  const harness = await loadHarness('opencode');
+  await applyPlan(await planSnapshot(f.home, preview.next, null, { ...harness, mcp: { ...harness.mcp, section: 'mcp' } }));
+  const filename = path.join(f.home, 'opencode.json');
+  const document = JSON.parse(await readFile(filename, 'utf8'));
+  document.mcp.servers = { type: 'local', command: ['personal-server'] };
+  await writeFile(filename, JSON.stringify(document));
+  await assert.rejects(planUpdate(f.home), /contains non-entry values/);
+  assert.deepEqual(JSON.parse(await readFile(filename, 'utf8')), document);
+});

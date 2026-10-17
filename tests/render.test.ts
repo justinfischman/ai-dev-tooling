@@ -98,5 +98,5 @@ test('Codex refuses unsupported executable interpolation instead of producing an
   await writeEntity(f.source, 'mcp', 'interpolated', { transport: { type: 'stdio', command: '${MCP_EXECUTABLE}' } });
   const selected = select(await loadSource(f.source), ['mcp:interpolated']);
   const harness = await loadHarness('codex');
-  assert.throws(() => render(selected, harness, f.target), /cannot interpolate executable/);
+  assert.throws(() => render(selected, harness, f.target), /[Cc]annot interpolate executable/);
 });

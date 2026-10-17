@@ -105,7 +105,7 @@ test('harnesses validate against one schema, with strict nested codecs and mappi
     const profile = await parseHarnessDefinition(raw, name); profiles.push(profile);
     assert.deepEqual(Object.keys(profile).sort(), Object.keys(profiles[0]).sort());
     await assert.rejects(parseHarnessDefinition({ ...raw, harnessOnlyMagic: true }), /unknown field/);
-    const mcp = { ...raw.mcp as DataMap }; delete mcp.dialect;
+    const mcp = { ...raw.mcp as DataMap }; delete mcp.fields;
     await assert.rejects(parseHarnessDefinition({ ...raw, mcp }), /required/);
     await assert.rejects(parseHarnessDefinition({ ...raw, canonicalPath: '.native/definitions.yaml' }), /requires/);
     const transforms = structuredClone(raw.transforms) as DataMap;
@@ -148,7 +148,7 @@ test('all bundled definitions have schema coverage and explicit outcomes for eve
     for (const harness of harnesses) {
       try { render(selected, harness, '/tmp/definition-coverage'); }
       catch (error) {
-        assert.match(error instanceof Error ? error.message : String(error), /cannot preserve path-scoped rules|cannot alias\/interpolate env/, `${harness.name}:${entity.id} failed unexpectedly`);
+        assert.match(error instanceof Error ? error.message : String(error), /cannot preserve path-scoped rules|[Cc]annot alias\/interpolate env/, `${harness.name}:${entity.id} failed unexpectedly`);
       }
     }
   }

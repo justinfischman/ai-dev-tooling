@@ -62,36 +62,3 @@ export function nonempty(value: unknown, context: string): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`${context}: expected nonempty string`);
   return value;
 }
-
-export function stringList(value: unknown, context: string): string[] {
-  if (!Array.isArray(value) || value.some(entry => typeof entry !== 'string' || !entry.trim())) {
-    throw new Error(`${context}: expected string array`);
-  }
-  return value as string[];
-}
-
-export function mcpConfig(value: unknown, context: string): DataMap {
-  const config = dataMap(value, context);
-  const local = config.command !== undefined;
-  if (local === (config.url !== undefined)) throw new Error(`${context}: specify exactly one command or url`);
-  const allowed = local ? ['command', 'args', 'env', 'type'] : ['url', 'headers', 'type'];
-  for (const key of Object.keys(config)) if (!allowed.includes(key)) throw new Error(`${context}: unsupported field ${key}`);
-  if (local) {
-    nonempty(config.command, `${context}.command`);
-    if (config.args !== undefined && (!Array.isArray(config.args) || config.args.some(arg => typeof arg !== 'string'))) {
-      throw new Error(`${context}.args: expected string array`);
-    }
-  } else {
-    const url = new URL(nonempty(config.url, `${context}.url`));
-    if (!['http:', 'https:'].includes(url.protocol)) throw new Error(`${context}: expected HTTP(S) URL`);
-  }
-  for (const key of ['env', 'headers']) if (config[key] !== undefined) {
-    if (!isRecord(config[key]) || Object.values(config[key]).some(entry => typeof entry !== 'string')) {
-      throw new Error(`${context}.${key}: expected string map`);
-    }
-  }
-  if (config.type !== undefined && !((local ? ['stdio'] : ['http', 'sse', 'streamable-http']).includes(String(config.type)))) {
-    throw new Error(`${context}: transport conflicts with command/url`);
-  }
-  return config;
-}

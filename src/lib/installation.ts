@@ -168,6 +168,7 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     for (const candidate of candidates) if (await optionalFile(root, candidate)) present.push(candidate);
     if (present.length > 1) throw new Error(`Ambiguous configuration files: ${present.join(', ')}; consolidate them before connecting`);
     const target = ownedPath ?? present[0] ?? config.path;
+    if (desired.has(target)) throw new Error(`Harness config collision: ${target}`);
     configs.set(target, { ...config, path: target });
   }
   const old = new Map(previous?.outputs.map(output => [output.path, output]) ?? []);
@@ -181,13 +182,14 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     if (config || owned?.kind === 'config') {
       const format = config?.format ?? (owned as ConfigOwnership).format;
       const section = config?.section ?? (owned as ConfigOwnership).section;
-      const migration = owned?.kind === 'config' && harness.name === 'opencode' && owned.section === 'mcp' && section === 'mcp.servers';
+      const migration = owned?.kind === 'config' && owned.section !== section && (config?.previousSections ?? []).includes(owned.section);
       if (owned?.kind === 'config' && (owned.format !== format || (owned.section !== section && !migration))) throw new Error(`Config profile changed incompatibly: ${target}`);
       const document = parseConfig(existing?.bytes, format);
       const entries = configSection(document, section);
+      if (migration && Object.values(entries).some(value => !isRecord(value))) throw new Error('Destination configuration section contains non-entry values; cannot migrate automatically');
       const previousEntries = owned?.kind === 'config' ? owned.entries : {};
-      if (migration && (Object.hasOwn(previousEntries, 'servers') || Object.hasOwn(entries, 'type'))) throw new Error('Cannot migrate a legacy MCP named servers automatically; rename it before updating');
       const previousSection = owned?.kind === 'config' ? owned.section : section;
+      if (migration && section.startsWith(`${previousSection}.`) && Object.hasOwn(previousEntries, section.slice(previousSection.length + 1).split('.')[0])) throw new Error('Legacy configuration entry overlaps the new nested section; rename it before updating');
       const ownedEntries = configSection(document, previousSection);
       let conflict = false;
       for (const [key, value] of Object.entries(previousEntries)) {
@@ -237,7 +239,7 @@ export async function planSnapshot(root: string, next: Installation, previous: I
       if (operation) plan.changes.push(operation);
       continue;
     }
-    if (target === 'AGENTS.md' || owned?.kind === 'block') {
+    if (file?.managedBlock || owned?.kind === 'block') {
       const text = existing?.bytes.toString('utf8') ?? '';
       const current = block(text);
       if (owned?.kind === 'block' ? current?.content !== owned.content : current !== null) {

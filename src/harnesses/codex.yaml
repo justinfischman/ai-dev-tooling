@@ -45,12 +45,270 @@ transforms:
     aggregate: true
     resourcePath: .codex/rules/{name}
     fields: {}
+    checks:
+      - op: if
+        test:
+          op: eq
+          left:
+            op: get
+            path: $definition.activation.mode
+          right:
+            op: literal
+            value: paths
+        then:
+          op: fail
+          message: Profile cannot preserve path-scoped rules
+        else:
+          op: literal
+          value: true
 mcp:
   path: .codex/config.toml
   format: toml
   section: mcp_servers
-  dialect: codex
   resourcePath: .codex/mcp-resources/{name}
+  fields:
+    command:
+      op: if
+      test: &a2
+        op: eq
+        left:
+          op: get
+          path: $definition.transport.type
+        right:
+          op: literal
+          value: stdio
+      then:
+        op: if
+        test:
+          op: matches
+          value: &a1
+            op: resolve
+            value:
+              op: get
+              path: $definition.transport.command
+          pattern: \$\{
+        then:
+          op: fail
+          message: Cannot interpolate executable or URL; supply a literal
+        else: *a1
+    args:
+      op: if
+      test: *a2
+      then:
+        op: omitEmpty
+        value:
+          op: map
+          from:
+            op: get
+            path: $definition.transport.args
+          value:
+            op: if
+            test:
+              op: matches
+              value:
+                op: get
+                path: $item
+              pattern: \$\{
+            then:
+              op: note
+              message: Placeholders in arguments are passed literally; supply literal arguments or a server that reads its environment.
+              value:
+                op: resolve
+                value:
+                  op: get
+                  path: $item
+            else:
+              op: resolve
+              value:
+                op: get
+                path: $item
+    env:
+      op: if
+      test: *a2
+      then:
+        op: omitEmpty
+        value:
+          op: filter
+          from: &a3
+            op: map
+            from:
+              op: map
+              from:
+                op: get
+                path: $definition.transport.env
+              value:
+                op: resolve
+                value:
+                  op: get
+                  path: $item
+            value:
+              op: if
+              test:
+                op: matches
+                value:
+                  op: get
+                  path: $item
+                pattern: \$\{
+              then:
+                op: if
+                test:
+                  op: eq
+                  left:
+                    op: replace
+                    value:
+                      op: get
+                      path: $item
+                    pattern: ^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$
+                    replacement: $1
+                    flags: g
+                  right:
+                    op: get
+                    path: $key
+                then:
+                  op: get
+                  path: $item
+                else:
+                  op: fail
+                  message: Cannot alias/interpolate env; use a same-name variable or literal
+              else:
+                op: get
+                path: $item
+          where:
+            op: not
+            value:
+              op: matches
+              value:
+                op: get
+                path: $item
+              pattern: \$\{
+    env_vars:
+      op: if
+      test: *a2
+      then:
+        op: omitEmpty
+        value:
+          op: keys
+          value:
+            op: filter
+            from: *a3
+            where:
+              op: matches
+              value:
+                op: get
+                path: $item
+              pattern: \$\{
+    url:
+      op: if
+      test:
+        op: not
+        value: *a2
+      then:
+        op: if
+        test:
+          op: eq
+          left:
+            op: get
+            path: $definition.transport.type
+          right:
+            op: literal
+            value: sse
+        then:
+          op: fail
+          message: Profile cannot represent SSE transport
+        else:
+          op: if
+          test:
+            op: matches
+            value: &a4
+              op: resolve
+              value:
+                op: get
+                path: $definition.transport.url
+            pattern: \$\{
+          then:
+            op: fail
+            message: Cannot interpolate executable or URL; supply a literal
+          else: *a4
+    http_headers:
+      op: if
+      test:
+        op: not
+        value: *a2
+      then:
+        op: omitEmpty
+        value:
+          op: filter
+          from: &a5
+            op: map
+            from:
+              op: map
+              from:
+                op: get
+                path: $definition.transport.headers
+              value:
+                op: resolve
+                value:
+                  op: get
+                  path: $item
+            value:
+              op: if
+              test:
+                op: matches
+                value:
+                  op: get
+                  path: $item
+                pattern: \$\{
+              then:
+                op: if
+                test:
+                  op: matches
+                  value:
+                    op: get
+                    path: $item
+                  pattern: ^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$
+                then:
+                  op: get
+                  path: $item
+                else:
+                  op: fail
+                  message: Cannot interpolate header; use a literal or exact variable
+              else:
+                op: get
+                path: $item
+          where:
+            op: not
+            value:
+              op: matches
+              value:
+                op: get
+                path: $item
+              pattern: \$\{
+    env_http_headers:
+      op: if
+      test:
+        op: not
+        value: *a2
+      then:
+        op: omitEmpty
+        value:
+          op: map
+          from:
+            op: filter
+            from: *a5
+            where:
+              op: matches
+              value:
+                op: get
+                path: $item
+              pattern: ^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$
+          value:
+            op: replace
+            value:
+              op: get
+              path: $item
+            pattern: ^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$
+            replacement: $1
+            flags: g
 canonicalPath: .codex/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:
