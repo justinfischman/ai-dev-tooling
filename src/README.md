@@ -6,7 +6,10 @@ The canonical source model has six distinct interfaces in `src/definitions/`:
 agent requirements, permissions, invocation policies, UI metadata, discovery scopes,
 and recursive JSON Schema values are first-class types, not annotations.
 `EntityPackage<D>` adds loaded resources, source-relative paths, dependency closure
-inputs, and a digest to one typed definition.
+inputs, and a digest to one typed definition. `AgenticDevItem.package` exposes the
+loaded directory entrypoint and discovered directory/file paths. Skill packages
+copy arbitrary accompanying trees; harness `resourcePath` and optional
+`resourceMappings` control their destinations.
 
 ## Authoritative contracts
 

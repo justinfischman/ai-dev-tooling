@@ -33,12 +33,14 @@ are rejected. A collection must contain every referenced dependency.
 
 Each package requires exactly its named YAML entrypoint. Resource directories are
 optional, may be empty, and may contain nested regular files. `README.md` and
-`LICENSE` are optional files in every package. Arbitrary root entries, a directory
-where a file is expected, symlinks, and special files are rejected.
+`LICENSE` are optional files in every package. Skills are loaded as whole directory packages: every accompanying file and
+subdirectory is discovered, including empty directories and arbitrary names. No
+folder list belongs in `SKILL.yaml`. Other kinds enforce their listed layouts.
+Symlinks, special files, and directories where required files belong are rejected.
 
 | Kind | Required entrypoint | Optional recursive resource folders | Additional required YAML fields |
 | --- | --- | --- | --- |
-| Skill | `skills/<name>/SKILL.yaml` | `references`, `templates`, `scripts`, `assets`, `tests` | `instructions`, `inputSchema`, `keywords` |
+| Skill | `skills/<name>/SKILL.yaml` | Any discovered subdirectories | `instructions`, `inputSchema`, `keywords` |
 | Rule | `rules/<name>/RULE.yaml` | `references`, `templates`, `scripts`, `assets` | `instructions`, `activation` |
 | MCP | `mcp/<name>/MCP.yaml` | `scripts`, `assets` | `transport` |
 | Plugin | `plugins/<name>/PLUGIN.yaml` | `assets` | `components` |
@@ -46,6 +48,33 @@ where a file is expected, symlinks, and special files are rejected.
 | Agent | `agents/<name>/AGENT.yaml` | `references`, `assets` | `instructions` |
 
 ## Skill
+
+The loaded `AgenticDevItem.package` describes the directory with `type`,
+`entrypoint`, `directories`, and `files`. A manifest-only package has empty lists.
+The canonical entrypoint is `SKILL.yaml`; harnesses generate their native
+`SKILL.md`. Resource bytes and executable flags are retained, and empty directories
+are installed too. Removal preserves personal files added to installed directories.
+
+Harness `transforms.skill.path` selects the generated manifest location;
+`resourcePath` selects the default destination for the rest of the tree. Optional
+`resourceMappings` relocates particular files or whole subtrees. Keys are package-relative
+source paths; values are installation-relative destination paths. The longest
+matching source prefix wins; unmatched entries keep their relative paths under
+`resourcePath`. Markdown links follow the same mapping.
+
+```yaml
+transforms:
+  skill:
+    path: .client/skills/{name}/SKILL.md
+    resourcePath: .client/skills/{name}
+    resourceMappings:
+      references: .client/knowledge/{name}
+      assets/icon.png: .client/icons/{name}.png
+    encoding: markdown
+    fields:
+      name: $skill.name
+      description: $skill.description
+```
 
 A skill is a procedure with an input contract and instructions describing its
 steps and expected output. `inputSchema` is a recursive JSON Schema (object or boolean); `keywords` is a
