@@ -141,3 +141,23 @@ for (const harness of ['codex', 'claude-code', 'opencode']) {
     }
   });
 }
+
+for (const harness of ['codex', 'claude-code', 'opencode']) {
+  test(`${harness} installs the bundled knowledge graph skill with its MCP and rule dependencies`, async t => {
+    const f = await fixture(t);
+    const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
+    const expected = ['mcp:codebase-memory-mcp', 'rule:skill-execution', 'skill:codebase-knowledge-graph'];
+    const plan = await planInstall(collection, ['skill:codebase-knowledge-graph'], { root: f.home, harness });
+    assert.deepEqual(plan.next.roots, ['skill:codebase-knowledge-graph']);
+    assert.deepEqual([...plan.next.items.keys()].sort(), expected);
+    await applyPlan(plan);
+    await applyPlan(await planConnect(f.home, f.target));
+    for (const root of [f.home, f.target]) {
+      const state = await readInstallation(root);
+      assert.deepEqual([...state!.items.keys()].sort(), expected);
+      assert.ok(state!.outputs.some(output => output.kind === 'config' && Object.hasOwn(output.entries, 'codebase-memory-mcp')));
+      assert.ok(state!.outputs.some(output => output.path.endsWith('rule-capsules/skill-execution/RULE.md')));
+      assert.deepEqual((await installationStatus(root)).drift, []);
+    }
+  });
+}
