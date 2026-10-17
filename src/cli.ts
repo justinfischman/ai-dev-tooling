@@ -1,0 +1,163 @@
+#!/usr/bin/env node
+import path from 'node:path';
+import { homedir } from 'node:os';
+import { readFile } from 'node:fs/promises';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { withSource } from './lib/source.js';
+import { harnessNames, loadHarness } from './lib/harness.js';
+import { createTool } from './lib/authoring.js';
+import { itemId } from './lib/validation.js';
+import { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planUpdate, summarizePlan, type Plan } from './lib/installation.js';
+import { recoverInstallation } from './lib/storage.js';
+import type { SourceSpec } from './types.js';
+
+const HELP = `ai-dev-tooling — portable coding-agent tooling
+
+  harnesses
+  create <source-root> <kind:name> --description <text> [--body-file <file>]
+  validate|list <source> [--source-root <subdirectory>] [--ref <git-ref>]
+  plan|install <source> <kind:name...> --harness <name> [--all]
+  status [--check-updates]
+  update [--dry-run]
+  remove <kind:name...> [--all] [--dry-run]
+  connect --target <project-directory> [--update] [--dry-run]
+  disconnect --target <project-directory> [--dry-run]
+  recover
+
+Kinds: agent, skill, rule, command, plugin, mcp. Quote wildcards: 'skill:*'.
+Harnesses: codex, claude-code, opencode (project-scoped native output).
+Sources: local collection root, https://, ssh:// or file:// Git repository.
+--bundled uses the packaged collection instead of a source argument.
+--home <directory> selects the managed artifact directory.
+Default home: ~/.local/share/ai-dev-tooling/<harness> (codex by default).
+Installation only builds artifacts. connect explicitly applies them to a project.
+Options: --json, --dry-run; create also accepts --version and repeated --dependency.
+Authoring contract and lifecycle guide: ${fileURLToPath(new URL('./README.md', import.meta.url))}
+`;
+
+interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[] }
+const valueOptions = ['home', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version'];
+const flagOptions = ['json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
+const allowed: Record<string, string[]> = {
+  harnesses: [], create: ['description', 'body-file', 'dependency', 'version'],
+  validate: ['bundled', 'source-root', 'ref'], list: ['bundled', 'source-root', 'ref'],
+  plan: ['bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
+  install: ['bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
+  status: ['harness', 'check-updates'], update: ['harness', 'dry-run'], remove: ['harness', 'all', 'dry-run'],
+  connect: ['harness', 'target', 'update', 'dry-run'], disconnect: ['harness', 'target', 'dry-run'], recover: ['harness'],
+};
+
+function parse(args: string[]): Arguments {
+  const values = new Map<string, string>();
+  const flags = new Set<string>();
+  const positionals: string[] = [];
+  const dependencies: string[] = [];
+  for (let index = 0; index < args.length; index++) {
+    const argument = args[index];
+    if (argument === '--') { positionals.push(...args.slice(index + 1)); break; }
+    if (!argument.startsWith('-')) { positionals.push(argument); continue; }
+    const name = argument.slice(2);
+    if (!argument.startsWith('--') || (!valueOptions.includes(name) && !flagOptions.includes(name))) throw new Error(`Unknown option: ${argument}`);
+    if (valueOptions.includes(name)) {
+      const value = args[++index];
+      if (!value || value.startsWith('--')) throw new Error(`Missing value for ${argument}`);
+      if (name === 'dependency') dependencies.push(value);
+      else { if (values.has(name)) throw new Error(`Duplicate option: ${argument}`); values.set(name, value); }
+    } else { if (flags.has(name)) throw new Error(`Duplicate option: ${argument}`); flags.add(name); }
+  }
+  const command = positionals.shift() ?? 'help';
+  if (command !== 'help' && !allowed[command]) throw new Error(`Unknown command: ${command}`);
+  if (command !== 'help') for (const option of [...values.keys(), ...flags, ...(dependencies.length ? ['dependency'] : [])]) {
+    if (!['home', 'json', 'help'].includes(option) && !allowed[command].includes(option)) throw new Error(`--${option} is not supported by ${command}`);
+  }
+  return { command, positionals, values, flags, dependencies };
+}
+
+function noArguments(args: Arguments): void {
+  if (args.positionals.length) throw new Error(`${args.command} takes no positional arguments`);
+}
+
+function sourceArgument(args: Arguments): SourceSpec {
+  const location = args.flags.has('bundled') ? fileURLToPath(new URL('../../bundled/', import.meta.url)) : args.positionals.shift();
+  if (!location) throw new Error('Source root required (or use --bundled)');
+  return { location, ...(args.values.has('source-root') ? { root: args.values.get('source-root') } : {}), ...(args.values.has('ref') ? { ref: args.values.get('ref') } : {}) };
+}
+
+async function finish(plan: Plan, dryRun: boolean) {
+  if (plan.conflicts.length) process.exitCode = 2;
+  else if (!dryRun) await applyPlan(plan);
+  return { ...summarizePlan(plan), applied: !dryRun && !plan.conflicts.length };
+}
+
+export async function main(argv: string[]): Promise<void> {
+  if (argv.length === 1 && argv[0] === '--version') {
+    const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+    console.log(pkg.version); return;
+  }
+  const args = parse(argv);
+  if (args.command === 'help' || args.flags.has('help')) { console.log(HELP); return; }
+  const harness = args.values.get('harness') ?? 'codex';
+  const home = path.resolve(args.values.get('home') ?? path.join(homedir(), '.local/share/ai-dev-tooling', harness));
+  const dryRun = args.flags.has('dry-run');
+  let result: unknown;
+  switch (args.command) {
+    case 'harnesses': {
+      noArguments(args);
+      result = { harnesses: await Promise.all((await harnessNames()).map(async name => {
+        const profile = await loadHarness(name);
+        return { name, scope: 'project', plugin: profile.plugin, transforms: profile.transforms, mcp: profile.mcp };
+      })) };
+      break;
+    }
+    case 'create': {
+      if (args.positionals.length !== 2) throw new Error('create requires a collection root and kind:name');
+      const description = args.values.get('description');
+      if (!description) throw new Error('create requires --description');
+      result = { created: await createTool(path.resolve(args.positionals[0]), itemId(args.positionals[1]), {
+        description, version: args.values.get('version'), bodyFile: args.values.get('body-file'), dependencies: args.dependencies,
+      }) };
+      break;
+    }
+    case 'list': case 'validate': {
+      const spec = sourceArgument(args);
+      noArguments(args);
+      result = await withSource(spec, async collection => ({
+        valid: true, source: collection.source, revision: collection.revision,
+        items: [...collection.items.values()].map(({ id, version, description, dependencies }) => ({ id, version, description, dependencies })),
+      }));
+      break;
+    }
+    case 'plan': case 'install': {
+      const spec = sourceArgument(args);
+      result = await withSource(spec, async collection => finish(await planInstall(collection, args.positionals, {
+        root: home, harness, all: args.flags.has('all'), update: args.flags.has('update'), replace: args.flags.has('replace'),
+      }), dryRun || args.command === 'plan'));
+      break;
+    }
+    case 'status': noArguments(args); result = await (args.flags.has('check-updates') ? checkUpdates(home) : installationStatus(home)); break;
+    case 'update': noArguments(args); result = await finish(await planUpdate(home), dryRun); break;
+    case 'remove': result = await finish(await planRemove(home, args.positionals, args.flags.has('all')), dryRun); break;
+    case 'connect': case 'disconnect': {
+      noArguments(args);
+      const target = args.values.get('target');
+      if (!target) throw new Error(`${args.command} requires --target`);
+      if (args.command === 'disconnect') {
+        const status = await installationStatus(path.resolve(target));
+        if (!status.installed || status.mode !== 'connected') throw new Error('Target is not a managed connection');
+      }
+      result = await finish(args.command === 'connect' ? await planConnect(home, path.resolve(target), args.flags.has('update')) :
+        await planRemove(path.resolve(target), [], true), dryRun);
+      break;
+    }
+    case 'recover': noArguments(args); result = { recovered: await recoverInstallation(home) }; break;
+  }
+  console.log(JSON.stringify(result, null, 2));
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch((error: unknown) => {
+    console.error(`ai-dev-tooling: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  });
+}

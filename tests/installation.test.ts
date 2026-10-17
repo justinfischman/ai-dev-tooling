@@ -1,0 +1,249 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chmod, lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { parse as parseToml } from 'smol-toml';
+import { completeCollection, fixture, writeTool } from './helpers.js';
+import { loadSource } from '../src/lib/source.js';
+import { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planSnapshot, planUpdate, readInstallation } from '../src/lib/installation.js';
+import { loadHarness } from '../src/lib/harness.js';
+import { atomic, commit, recoverInstallation, withLock } from '../src/lib/storage.js';
+
+async function install(source: string, home: string, harness = 'codex', roots = ['plugin:review-kit']) {
+  const plan = await planInstall(await loadSource(source), roots, { root: home, harness });
+  await applyPlan(plan); return plan;
+}
+
+test('planning is read-only, installation is idempotent, shared dependency pruning is exact', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const collection = await loadSource(f.source);
+  const plan = await planInstall(collection, ['plugin:review-kit', 'skill:inspect'], { root: f.home, harness: 'codex' });
+  await assert.rejects(lstat(f.home), { code: 'ENOENT' });
+  await applyPlan(plan);
+  assert.equal((await installationStatus(f.home)).items.length, 6);
+  assert.equal((await planInstall(collection, ['plugin:review-kit', 'skill:inspect'], { root: f.home, harness: 'codex' })).changes.length, 0);
+  await applyPlan(await planRemove(f.home, ['plugin:review-kit']));
+  const status = await installationStatus(f.home);
+  assert.deepEqual(status.items.map(item => item.id), ['skill:inspect']);
+  assert.deepEqual(status.drift, []);
+  await assert.rejects(readFile(path.join(f.home, '.codex/config.toml')), { code: 'ENOENT' });
+});
+
+for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: connect preserves personal settings; disconnect preserves later additions`, async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await install(f.source, f.home, harness);
+  await mkdir(f.target);
+  await writeFile(path.join(f.target, 'AGENTS.md'), 'Personal project instructions.\n');
+  const configuration = harness === 'codex' ? '.codex/config.toml' : harness === 'claude-code' ? '.mcp.json' : 'opencode.json';
+  await mkdir(path.dirname(path.join(f.target, configuration)), { recursive: true });
+  await writeFile(path.join(f.target, configuration), harness === 'codex' ? 'model = "personal-model"\n\n[mcp_servers.personal]\ncommand = "mine"\n' :
+    JSON.stringify({ theme: 'personal', [harness === 'claude-code' ? 'mcpServers' : 'mcp']: { personal: { command: 'mine' } } }));
+  const preview = await planConnect(f.home, f.target);
+  assert.deepEqual(preview.conflicts, []);
+  await applyPlan(preview);
+  assert.equal((await installationStatus(f.target)).mode, 'connected');
+  assert.equal((await planConnect(f.home, f.target)).changes.length, 0);
+  assert.match(await readFile(path.join(f.target, configuration), 'utf8'), /personal/);
+  if (harness !== 'claude-code') {
+    const instructions = path.join(f.target, 'AGENTS.md');
+    await writeFile(instructions, `${await readFile(instructions, 'utf8')}\nNew personal instruction.\n`);
+  }
+  await applyPlan(await planRemove(f.target, [], true));
+  const config = await readFile(path.join(f.target, configuration), 'utf8');
+  assert.match(config, /personal/); assert.doesNotMatch(config, /search-mcp/);
+  const instructions = await readFile(path.join(f.target, 'AGENTS.md'), 'utf8');
+  assert.match(instructions, /Personal project instructions/); assert.doesNotMatch(instructions, /Verify observable/);
+  if (harness !== 'claude-code') assert.match(instructions, /New personal instruction/);
+});
+
+test('unmanaged files/config keys block the whole transaction, including state', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await mkdir(path.join(f.home, '.codex/agents'), { recursive: true });
+  await writeFile(path.join(f.home, '.codex/agents/reviewer.toml'), 'personal');
+  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' });
+  assert.ok(plan.conflicts.some(conflict => conflict.includes('Unmanaged file')));
+  await assert.rejects(applyPlan(plan), /Conflicts/);
+  assert.equal(await readInstallation(f.home), null);
+  assert.equal(await readFile(path.join(f.home, '.codex/agents/reviewer.toml'), 'utf8'), 'personal');
+});
+
+test('local drift in managed files, modes, configs and instruction blocks blocks removal', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
+  const agent = path.join(f.home, '.codex/agents/reviewer.toml');
+  await chmod(agent, 0o755);
+  assert.ok((await installationStatus(f.home)).drift.includes('.codex/agents/reviewer.toml'));
+  assert.ok((await planRemove(f.home, [], true)).conflicts.length);
+  await chmod(agent, 0o644);
+  const config = path.join(f.home, '.codex/config.toml');
+  await writeFile(config, (await readFile(config, 'utf8')).replace('search-mcp', 'personal-edit'));
+  assert.ok((await planRemove(f.home, [], true)).conflicts.some(message => message.includes('configuration')));
+  await assert.rejects(applyPlan(await planRemove(f.home, [], true)), /Conflicts/);
+});
+
+test('updates detect content changes even with the same version and prune stale dependencies', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
+  await writeTool(f.source, 'command', 'review', { body: 'New behavior.', dependencies: ['skill:inspect'] });
+  const check = await checkUpdates(f.home);
+  assert.deepEqual(check.updates, [{ id: 'command:review', installed: '1.0.0', available: '1.0.0' }]);
+  const plan = await planUpdate(f.home);
+  assert.equal(plan.next.items.size, 3);
+  await applyPlan(plan);
+  assert.match(await readFile(path.join(f.home, '.agents/skills/review/SKILL.md'), 'utf8'), /New behavior/);
+  assert.deepEqual((await checkUpdates(f.home)).updates, []);
+  assert.equal((await planUpdate(f.home)).changes.length, 0);
+});
+
+test('updates preserve explicitly selected dependencies and require source replacement authorization', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await install(f.source, f.home, 'codex', ['plugin:review-kit', 'agent:reviewer']);
+  await writeTool(f.source, 'plugin', 'review-kit', { dependencies: ['skill:inspect'] });
+  await applyPlan(await planUpdate(f.home));
+  assert.ok((await readInstallation(f.home))?.items.has('agent:reviewer'));
+  const other = path.join(f.root, 'other'); await mkdir(other); await completeCollection(other);
+  await assert.rejects(planInstall(await loadSource(other), ['plugin:review-kit'], { root: f.home, harness: 'codex' }), /different source/);
+  await assert.rejects(planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'opencode' }), /separate directory/);
+});
+
+test('multiple independent collection sources install and update together', async t => {
+  const f = await fixture(t); await writeTool(f.source, 'skill', 'first');
+  await install(f.source, f.home, 'codex', ['skill:first']);
+  const second = path.join(f.root, 'second'); await mkdir(second); await writeTool(second, 'skill', 'second');
+  await install(second, f.home, 'codex', ['skill:second']);
+  await writeTool(second, 'skill', 'second', { version: '2.0.0', body: 'New second instructions.' });
+  await applyPlan(await planUpdate(f.home));
+  const status = await installationStatus(f.home);
+  assert.equal(status.items.length, 2);
+  assert.equal(status.items.find(item => item.id === 'skill:second')?.version, '2.0.0');
+});
+
+test('updated artifact connections require --update and resolve paths against their target', async t => {
+  const f = await fixture(t); await writeTool(f.source, 'skill', 'one');
+  await install(f.source, f.home, 'codex', ['skill:one']);
+  await applyPlan(await planConnect(f.home, f.target));
+  await writeTool(f.source, 'skill', 'one', { version: '2.0.0', body: 'New instructions.' });
+  await applyPlan(await planUpdate(f.home));
+  await assert.rejects(planConnect(f.home, f.target), /--update/);
+  await applyPlan(await planConnect(f.home, f.target, true));
+  assert.match(await readFile(path.join(f.target, '.agents/skills/one/SKILL.md'), 'utf8'), /New instructions/);
+  await assert.rejects(planConnect(f.home, f.home), /must differ/);
+});
+
+test('stale plans fail; ordinary failures restore bytes and interrupted operations recover', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' });
+  await assert.rejects(applyPlan(plan, { failAfter: 2 }), /Injected/);
+  assert.equal(await readInstallation(f.home), null);
+  await assert.rejects(applyPlan(plan, { failAfter: 3, simulateCrash: true }), /Injected/);
+  assert.equal(await recoverInstallation(f.home), true);
+  assert.equal(await readInstallation(f.home), null);
+  await applyPlan(plan);
+  const stale = await planRemove(f.home, [], true);
+  await writeFile(path.join(f.home, '.codex/agents/reviewer.toml'), 'User changed after planning.');
+  await assert.rejects(applyPlan(stale), /Destination changed/);
+});
+
+test('rollback never discards edits made after an interrupted transaction', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' });
+  await assert.rejects(applyPlan(plan, { failAfter: 1, simulateCrash: true }), /Injected/);
+  const first = plan.changes[0];
+  await writeFile(path.join(f.home, first.path), 'Personal edit after crash.');
+  await assert.rejects(recoverInstallation(f.home), /Modified destination blocks recovery/);
+  assert.equal(await readFile(path.join(f.home, first.path), 'utf8'), 'Personal edit after crash.');
+});
+
+test('destination symlinks and malformed journals cannot redirect writes or deletes', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await mkdir(f.home); await mkdir(path.join(f.root, 'personal'));
+  await symlink(path.join(f.root, 'personal'), path.join(f.home, '.codex'));
+  await assert.rejects(planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' }), /symlink/);
+  await rm(path.join(f.home, '.codex'));
+  await atomic(f.home, '.ai-dev-tooling/journal.json', Buffer.from(JSON.stringify({ schemaVersion: 1, committed: false, changes: [
+    { path: '../personal', before: null, after: null, beforeMode: null, afterMode: null },
+  ] })));
+  await assert.rejects(recoverInstallation(f.home), /Unsafe relative path/);
+});
+
+test('exclusive locks reject concurrent operations and recover refuses a live lock', async t => {
+  const f = await fixture(t);
+  await withLock(f.home, async () => {
+    await assert.rejects(withLock(f.home, async () => undefined), /holds the installer lock/);
+    await assert.rejects(recoverInstallation(f.home), /still running/);
+  });
+  await writeFile(path.join(f.home, '.ai-dev-tooling/lock'), JSON.stringify({ pid: 2147483647 }));
+  assert.equal(await recoverInstallation(f.home), false);
+});
+
+test('state survives rollback after its own replacement', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
+  const state = await readFile(path.join(f.home, '.ai-dev-tooling/state.yaml'));
+  const plan = await planRemove(f.home, [], true);
+  await assert.rejects(applyPlan(plan, { failAfter: plan.changes.length }), /Injected/);
+  assert.deepEqual(await readFile(path.join(f.home, '.ai-dev-tooling/state.yaml')), state);
+  assert.deepEqual((await installationStatus(f.home)).drift, []);
+});
+
+test('configuration no-op preserves comments and byte formatting', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
+  const file = path.join(f.home, '.codex/config.toml');
+  const bytes = `# Personal comment\n${await readFile(file, 'utf8')}`;
+  await writeFile(file, bytes);
+  const plan = await planUpdate(f.home);
+  assert.equal(plan.changes.length, 0);
+  await applyPlan(plan);
+  assert.equal(await readFile(file, 'utf8'), bytes);
+  assert.ok(parseToml(bytes).mcp_servers);
+});
+
+test('transaction input validation rejects duplicate paths before writing', async t => {
+  const f = await fixture(t);
+  const operation = { path: 'safe', before: null, after: Buffer.from('new').toString('base64'), beforeMode: null, afterMode: 0o644 };
+  await assert.rejects(commit(f.home, [operation, operation]), /Duplicate/);
+  await assert.rejects(lstat(f.home), { code: 'ENOENT' });
+});
+
+test('resource executable-bit updates work without changing resource bytes', async t => {
+  const f = await fixture(t);
+  const skill = await writeTool(f.source, 'skill', 'runner');
+  const script = path.join(skill, 'run.sh'); await writeFile(script, '#!/bin/sh\nexit 0\n', { mode: 0o644 });
+  await install(f.source, f.home, 'codex', ['skill:runner']);
+  await chmod(script, 0o755);
+  const plan = await planUpdate(f.home);
+  assert.ok(plan.changes.some(change => change.path.endsWith('run.sh')));
+  await applyPlan(plan);
+  assert.equal((await lstat(path.join(f.home, '.agents/skills/runner/run.sh'))).mode & 0o111, 0o111);
+  assert.deepEqual((await installationStatus(f.home)).drift, []);
+});
+
+test('removal wildcards match explicit selections and retain other selections dependencies', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await install(f.source, f.home, 'codex', ['plugin:review-kit', 'skill:inspect']);
+  await applyPlan(await planRemove(f.home, ['skill:*']));
+  const state = await readInstallation(f.home);
+  assert.deepEqual(state?.roots, ['plugin:review-kit']);
+  assert.ok(state?.items.has('skill:inspect'));
+});
+
+test('a stale state snapshot cannot be used to overwrite a newer installation during planning', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
+  const stale = (await readInstallation(f.home))!;
+  await writeTool(f.source, 'skill', 'additional');
+  await install(f.source, f.home, 'codex', ['skill:additional']);
+  await assert.rejects(planSnapshot(f.home, stale, stale, await loadHarness('codex')), /state changed during planning/);
+  assert.ok((await readInstallation(f.home))?.items.has('skill:additional'));
+});
+
+test('unmanaged MCP keys and edits within the instruction block block connection', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
+  await mkdir(path.join(f.target, '.codex'), { recursive: true });
+  const configuration = path.join(f.target, '.codex/config.toml');
+  await writeFile(configuration, '[mcp_servers.search]\ncommand = "personal-search"\n');
+  const plan = await planConnect(f.home, f.target);
+  assert.ok(plan.conflicts.some(message => message.includes('Unmanaged configuration')));
+  await assert.rejects(applyPlan(plan), /Conflicts/);
+  await rm(configuration);
+  await applyPlan(await planConnect(f.home, f.target));
+  const instructions = path.join(f.target, 'AGENTS.md');
+  await writeFile(instructions, (await readFile(instructions, 'utf8')).replace('Verify observable behavior.', 'Personal changed rule.'));
+  assert.ok((await planRemove(f.target, [], true)).conflicts.some(message => message.includes('instruction block')));
+});

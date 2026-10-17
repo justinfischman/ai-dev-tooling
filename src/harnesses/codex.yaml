@@ -1,0 +1,29 @@
+schemaVersion: 1
+name: codex
+plugin: bundle
+transforms:
+  skill:
+    path: .agents/skills/{name}/SKILL.md
+    encoding: markdown
+    fields: { name: name, description: description }
+    resourcePath: .agents/skills/{name}
+  command:
+    path: .agents/skills/{name}/SKILL.md
+    encoding: markdown
+    fields: { name: name, description: description }
+    resourcePath: .agents/skills/{name}
+  agent:
+    path: .codex/agents/{name}.toml
+    encoding: toml
+    fields: { name: name, description: description, developer_instructions: body, model: metadata.model }
+    resourcePath: .codex/agents/resources/{name}
+  rule:
+    path: AGENTS.md
+    encoding: text
+    aggregate: true
+    resourcePath: .codex/rules/{name}
+mcp:
+  path: .codex/config.toml
+  format: toml
+  section: mcp_servers
+  dialect: codex

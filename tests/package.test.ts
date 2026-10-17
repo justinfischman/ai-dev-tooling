@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { mkdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fixture, completeCollection } from './helpers.js';
+
+const run = promisify(execFile);
+const checkout = fileURLToPath(new URL('../../', import.meta.url));
+
+test('tarball contains new profiles and helpers, excludes stale modules, and runs outside checkout', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const cache = path.join(f.root, 'npm-cache');
+  const packArgs = ['pack', '--json', '--ignore-scripts', '--pack-destination', f.root, '--cache', cache];
+  const { stdout } = await run('npm', packArgs, { cwd: checkout });
+  const packed = (JSON.parse(stdout) as { filename: string; files: { path: string }[] }[])[0];
+  const files = new Set(packed.files.map(file => file.path));
+  assert.ok(files.has('dist/src/README.md'));
+  for (const harness of ['codex', 'claude-code', 'opencode']) assert.ok(files.has(`dist/src/harnesses/${harness}.yaml`));
+  for (const obsolete of ['client-adapters', 'client-connections', 'claude-code', 'links', 'plan', 'transaction', 'state', 'selectors', 'formats', 'dependencies']) {
+    assert.ok(!files.has(`dist/src/lib/${obsolete}.js`), `${obsolete} must not ship`);
+  }
+  assert.ok(!packed.files.some(file => /^(src|tests|scripts|dist\/tests|dist\/scripts)\//.test(file.path)));
+  assert.ok(files.has('bundled/skills/review-python-file/scripts/run-static-checks.js'));
+  const prefix = path.join(f.root, 'prefix');
+  const cwd = path.join(f.root, 'elsewhere'); await mkdir(cwd);
+  // Use the already installed, pinned dependency bytes: no network or personal npm cache.
+  const pkg = JSON.parse(await readFile(path.join(checkout, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+  const dependencies: string[] = [];
+  for (const name of Object.keys(pkg.dependencies)) {
+    // A dependency's publisher may prefer pnpm for development; packing installed
+    // runtime bytes does not require that publisher's development toolchain.
+    const result = await run('npm', [...packArgs, '--force'], { cwd: path.join(checkout, 'node_modules', name) });
+    const dependency = (JSON.parse(result.stdout) as { filename: string }[])[0];
+    dependencies.push(path.join(f.root, dependency.filename));
+  }
+  await run('npm', ['install', '--offline', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', '--cache', cache,
+    '--prefix', prefix, path.join(f.root, packed.filename), ...dependencies], { cwd });
+  const executable = path.join(prefix, 'node_modules/.bin/ai-dev-tooling');
+  const validation = await run(executable, ['validate', '--bundled'], { cwd });
+  assert.equal(JSON.parse(validation.stdout).valid, true);
+  await run(executable, ['install', f.source, 'plugin:review-kit', '--harness', 'codex', '--home', f.home], { cwd });
+  await run(executable, ['connect', '--home', f.home, '--target', f.target], { cwd });
+  assert.match(await readFile(path.join(f.target, '.codex/agents/reviewer.toml'), 'utf8'), /Required instructions/);
+  assert.match(await readFile(path.join(f.target, '.agents/skills/inspect/references/details.md'), 'utf8'), /Inspect the implementation/);
+});

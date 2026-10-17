@@ -1,43 +1,7 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# Virtual environments
-.venv/
-venv/
-ENV/
-
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
-._*
-
-# Temporary files
-*.swp
-*.swo
-*~
-.tmp/
-
-# Node tooling
 node_modules/
+dist/
 *.tgz
+.DS_Store
+bundled/skills/git-commit-detailed/scripts/check-staged-files.js
+bundled/skills/review-python-file/scripts/run-static-checks.js
+bundled/skills/review-react-component/scripts/run-static-checks.js

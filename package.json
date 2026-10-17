@@ -1,26 +1,36 @@
 {
   "name": "@justinfischman/ai-dev-tooling",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.2.0",
   "type": "module",
   "bin": {
-    "ai-dev-tooling": "bin/ai-dev-tooling.mjs"
+    "ai-dev-tooling": "dist/src/cli.js"
   },
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "build": "node scripts/build-skills.mjs",
-    "check": "node scripts/build-skills.mjs --check",
-    "test": "node --test tests/*.test.mjs",
-    "validate": "node scripts/build-skills.mjs --check"
+    "build": "tsc && node dist/scripts/build-assets.js",
+    "check": "tsc --noEmit && node dist/scripts/check-package.js",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "validate": "npm run check",
+    "prepack": "npm run build && npm run check"
   },
   "files": [
-    "bin",
-    "scripts",
-    "skills",
-    "mcp-servers",
-    "README.md",
-    "INDEX.md"
-  ]
+    "dist/src",
+    "bundled",
+    "docs",
+    "README.md"
+  ],
+  "dependencies": {
+    "fflate": "0.8.3",
+    "jsonc-parser": "3.3.1",
+    "smol-toml": "1.9.1",
+    "yaml": "2.9.1"
+  },
+  "description": "Install portable agents, skills, rules and MCP configurations with transitive dependencies",
+  "devDependencies": {
+    "@types/node": "20.19.9",
+    "typescript": "5.9.3"
+  },
+  "exports": "./dist/src/lib/source.js"
 }

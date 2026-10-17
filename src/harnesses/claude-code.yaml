@@ -1,0 +1,29 @@
+schemaVersion: 1
+name: claude-code
+plugin: bundle
+transforms:
+  skill:
+    path: .claude/skills/{name}/SKILL.md
+    encoding: markdown
+    fields: { name: name, description: description, argument-hint: metadata.argument-hint }
+    resourcePath: .claude/skills/{name}
+  command:
+    path: .claude/commands/{name}.md
+    encoding: markdown
+    fields: { description: description, argument-hint: metadata.argument-hint }
+    resourcePath: .claude/commands/resources/{name}
+  agent:
+    path: .claude/agents/{name}.md
+    encoding: markdown
+    fields: { name: name, description: description, model: metadata.model, skills: metadata.skills }
+    resourcePath: .claude/agents/resources/{name}
+  rule:
+    path: .claude/rules/{name}.md
+    encoding: markdown
+    fields: { paths: metadata.paths }
+    resourcePath: .claude/rules/resources/{name}
+mcp:
+  path: .mcp.json
+  format: json
+  section: mcpServers
+  dialect: standard

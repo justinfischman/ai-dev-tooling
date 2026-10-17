@@ -1,0 +1,339 @@
+import path from 'node:path';
+import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
+import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
+import { stringify as yaml } from 'yaml';
+import { isRecord, type Collection, type DataMap, type Harness, type ItemId, type SourceSpec, type Tool } from '../types.js';
+import { dataMap, digest, itemId, relativePath, slug, yamlMap } from './validation.js';
+import { loadHarness } from './harness.js';
+import { expandSelectors, select } from './selection.js';
+import { render } from './render.js';
+import { change, commit, fileDigest, optionalFile, type Change } from './storage.js';
+import { normalizeSource, withSource } from './source.js';
+
+export interface InstalledTool { tool: Tool; source: SourceSpec; revision?: string }
+interface FileOwnership { kind: 'file' | 'block'; path: string; digest: string; content?: string }
+interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap }
+type Ownership = FileOwnership | ConfigOwnership;
+export interface Installation {
+  schemaVersion: 1;
+  mode: 'artifact' | 'connected';
+  harness: string;
+  profileDigest: string;
+  roots: ItemId[];
+  items: Map<ItemId, InstalledTool>;
+  outputs: Ownership[];
+}
+export interface Plan {
+  root: string;
+  next: Installation;
+  changes: Change[];
+  conflicts: string[];
+  notes: string[];
+}
+const statePath = '.ai-dev-tooling/state.yaml';
+const begin = '<!-- ai-dev-tooling:begin -->';
+const end = '<!-- ai-dev-tooling:end -->';
+const stateSnapshots = new WeakMap<Installation, { bytes: string; mode: number }>();
+const sameSource = (left: SourceSpec, right: SourceSpec): boolean => left.location === right.location && (left.root ?? '') === (right.root ?? '') && (left.ref ?? '') === (right.ref ?? '');
+
+function serialize(state: Installation): string {
+  return yaml({
+    ...state,
+    items: [...state.items.values()].sort((a, b) => a.tool.id.localeCompare(b.tool.id)).map(entry => ({
+      ...entry, tool: { ...entry.tool, resources: entry.tool.resources.map(resource => ({ ...resource, bytes: resource.bytes.toString('base64') })) },
+    })),
+  }, { lineWidth: 0 });
+}
+
+/** Ownership is validated before it can authorize replacement or deletion. */
+export async function readInstallation(root: string): Promise<Installation | null> {
+  const bytes = await optionalFile(root, statePath);
+  if (!bytes) return null;
+  const raw = yamlMap(bytes.bytes.toString('utf8'), statePath);
+  if (raw.schemaVersion !== 1 || !['artifact', 'connected'].includes(String(raw.mode)) ||
+      !Array.isArray(raw.roots) || !Array.isArray(raw.items) || !Array.isArray(raw.outputs) ||
+      typeof raw.profileDigest !== 'string') throw new Error('Unsupported installer state');
+  const harness = slug(raw.harness, 'state harness');
+  const items = new Map<ItemId, InstalledTool>();
+  for (const entry of raw.items) {
+    if (!isRecord(entry) || !isRecord(entry.tool) || !isRecord(entry.source)) throw new Error('Malformed installed object');
+    const object = entry.tool;
+    const id = itemId(object.id);
+    if (id !== `${object.kind}:${object.name}` || typeof object.description !== 'string' || typeof object.version !== 'string' ||
+        typeof object.body !== 'string' || typeof object.digest !== 'string' || !/^[a-f0-9]{64}$/.test(object.digest) ||
+        !Array.isArray(object.dependencies) || !Array.isArray(object.resources)) throw new Error('Malformed installed object');
+    const metadata = dataMap(object.metadata, id);
+    const entryPath = relativePath(object.entryPath);
+    const resourceBase = relativePath(object.resourceBase);
+    const resources = object.resources.map(resource => {
+      if (!isRecord(resource) || typeof resource.bytes !== 'string' || typeof resource.executable !== 'boolean' ||
+          Buffer.from(resource.bytes, 'base64').toString('base64') !== resource.bytes) throw new Error('Malformed installed resource');
+      return { path: relativePath(resource.path), bytes: Buffer.from(resource.bytes, 'base64'), executable: resource.executable };
+    });
+    if (typeof entry.source.location !== 'string' || (entry.source.root !== undefined && typeof entry.source.root !== 'string') ||
+        (entry.source.ref !== undefined && typeof entry.source.ref !== 'string')) throw new Error('Malformed source provenance');
+    const source = normalizeSource(entry.source as unknown as SourceSpec);
+    if (entry.revision !== undefined && (typeof entry.revision !== 'string' || !/^[a-f0-9]{40,64}$/.test(entry.revision))) throw new Error('Malformed Git revision');
+    if (items.has(id)) throw new Error('Duplicate installed object');
+    items.set(id, { tool: { ...object, id, metadata, entryPath, resourceBase, resources, dependencies: object.dependencies.map(itemId) } as Tool,
+      source, ...(typeof entry.revision === 'string' ? { revision: entry.revision } : {}) });
+  }
+  const roots = raw.roots.map(itemId);
+  const outputs: Ownership[] = [];
+  const paths = new Set<string>();
+  for (const output of raw.outputs) {
+    if (!isRecord(output)) throw new Error('Malformed ownership');
+    const target = relativePath(output.path);
+    if (target.startsWith('.ai-dev-tooling/') || paths.has(target)) throw new Error('Unsafe ownership path');
+    paths.add(target);
+    if (output.kind === 'config') {
+      if (!['json', 'toml'].includes(String(output.format)) || typeof output.section !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(output.section)) throw new Error('Malformed config ownership');
+      outputs.push({ kind: 'config', path: target, format: output.format as 'json' | 'toml', section: output.section, entries: dataMap(output.entries, 'owned entries') });
+    } else {
+      if (!['file', 'block'].includes(String(output.kind)) || typeof output.digest !== 'string' || !/^[a-f0-9]{64}$/.test(output.digest) ||
+          (output.kind === 'block' && typeof output.content !== 'string')) throw new Error('Malformed file ownership');
+      outputs.push({ kind: output.kind as 'file' | 'block', path: target, digest: output.digest,
+        ...(typeof output.content === 'string' ? { content: output.content } : {}) });
+    }
+  }
+  const result: Installation = { schemaVersion: 1, mode: raw.mode as Installation['mode'], harness, profileDigest: raw.profileDigest, roots, items, outputs };
+  selectionFor(result);
+  stateSnapshots.set(result, { bytes: bytes.bytes.toString('base64'), mode: bytes.mode });
+  return result;
+}
+
+function selectionFor(state: Installation) {
+  if (!state.roots.length) {
+    if (state.items.size) throw new Error('Installer state has unreferenced objects');
+    return { roots: [], items: [] };
+  }
+  const selected = select({ source: { location: 'snapshot' }, items: new Map([...state.items].map(([id, entry]) => [id, entry.tool])) }, state.roots);
+  if (selected.items.length !== state.items.size) throw new Error('Installer state has unreferenced objects');
+  return selected;
+}
+
+function block(text: string): { start: number; finish: number; content: string } | null {
+  const start = text.indexOf(begin);
+  const closing = text.indexOf(end);
+  if (start === -1 && closing === -1) return null;
+  if (start === -1 || closing < start || text.indexOf(begin, start + begin.length) !== -1 || text.indexOf(end, closing + end.length) !== -1) throw new Error('Malformed managed instruction block');
+  return { start, finish: closing + end.length, content: text.slice(start + begin.length, closing) };
+}
+
+function parseConfig(bytes: Buffer | undefined, format: 'json' | 'toml'): DataMap {
+  if (!bytes) return {};
+  if (format === 'toml') return dataMap(parseToml(bytes.toString('utf8')), 'configuration');
+  const errors: ParseError[] = [];
+  const value: unknown = parseJsonc(bytes.toString('utf8'), errors, { allowTrailingComma: true });
+  if (errors.length) throw new Error('Malformed JSON/JSONC configuration');
+  return dataMap(value, 'configuration');
+}
+const stable = (value: unknown): string => {
+  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
+  if (isRecord(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;
+  return JSON.stringify(value) ?? 'undefined';
+};
+
+export async function planSnapshot(root: string, next: Installation, previous: Installation | null, harness: Harness): Promise<Plan> {
+  root = path.resolve(root);
+  const currentState = await optionalFile(root, statePath);
+  const expectedState = previous ? stateSnapshots.get(previous) : undefined;
+  if (previous ? !expectedState || currentState?.bytes.toString('base64') !== expectedState.bytes || currentState.mode !== expectedState.mode : currentState !== null) {
+    throw new Error('Installation state changed during planning; generate a fresh plan');
+  }
+  const projection = render(selectionFor(next), harness, root);
+  const plan: Plan = { root, next: { ...next, outputs: [], profileDigest: harness.digest }, changes: [], conflicts: [], notes: projection.notes };
+  const desired = new Map(projection.files.map(file => [file.path, file]));
+  const configs = new Map(projection.configs.map(config => [config.path, config]));
+  const old = new Map(previous?.outputs.map(output => [output.path, output]) ?? []);
+  const targets = [...new Set([...desired.keys(), ...configs.keys(), ...old.keys()])].sort();
+  for (const target of targets) {
+    const existing = await optionalFile(root, target);
+    const owned = old.get(target);
+    const file = desired.get(target);
+    const config = configs.get(target);
+    if (owned && ((owned.kind === 'config' && file) || (owned.kind !== 'config' && config))) throw new Error(`Output ownership type changed: ${target}`);
+    if (config || owned?.kind === 'config') {
+      const format = config?.format ?? (owned as ConfigOwnership).format;
+      const section = config?.section ?? (owned as ConfigOwnership).section;
+      if (owned?.kind === 'config' && (owned.format !== format || owned.section !== section)) throw new Error(`Config profile changed incompatibly: ${target}`);
+      const document = parseConfig(existing?.bytes, format);
+      const entries = dataMap(document[section] ?? {}, `${target}.${section}`);
+      const previousEntries = owned?.kind === 'config' ? owned.entries : {};
+      let conflict = false;
+      for (const [key, value] of Object.entries(previousEntries)) {
+        if (stable(entries[key]) !== stable(value)) { plan.conflicts.push(`Modified managed configuration: ${target}:${key}`); conflict = true; }
+      }
+      for (const key of Object.keys(config?.entries ?? {})) {
+        if (Object.hasOwn(entries, key) && !Object.hasOwn(previousEntries, key)) { plan.conflicts.push(`Unmanaged configuration: ${target}:${key}`); conflict = true; }
+      }
+      if (conflict) continue;
+      const updated = { ...entries };
+      for (const key of Object.keys(previousEntries)) delete updated[key];
+      Object.assign(updated, config?.entries ?? {});
+      if (Object.keys(updated).length) document[section] = updated;
+      else delete document[section];
+      if (config) plan.next.outputs.push({ kind: 'config', path: target, format, section, entries: config.entries });
+      // Preserve exact existing bytes if the semantic configuration is unchanged.
+      const original = parseConfig(existing?.bytes, format);
+      const bytes = stable(original) === stable(document) ? existing?.bytes ?? null :
+        Object.keys(document).length ? Buffer.from(format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringifyToml(document)) : null;
+      const operation = await change(root, target, bytes);
+      if (operation) plan.changes.push(operation);
+      continue;
+    }
+    if (target === 'AGENTS.md' || owned?.kind === 'block') {
+      const text = existing?.bytes.toString('utf8') ?? '';
+      const current = block(text);
+      if (owned?.kind === 'block' ? current?.content !== owned.content : current !== null) {
+        plan.conflicts.push(`Modified or unmanaged instruction block: ${target}`); continue;
+      }
+      const content = file ? `\n${file.bytes.toString('utf8').trim()}\n` : null;
+      const replacement = content === null ? '' : `${begin}${content}${end}`;
+      const updated = current ? text.slice(0, current.start) + replacement + text.slice(current.finish) :
+        replacement ? `${text}${text && !text.endsWith('\n') ? '\n' : ''}${replacement}` : text;
+      if (content !== null) plan.next.outputs.push({ kind: 'block', path: target, digest: digest(content), content });
+      const operation = await change(root, target, updated ? Buffer.from(updated) : null);
+      if (operation) plan.changes.push(operation);
+      continue;
+    }
+    if (owned?.kind === 'file') {
+      if (!existing || fileDigest(existing.bytes, (existing.mode & 0o111) !== 0) !== owned.digest) {
+        plan.conflicts.push(`Modified managed file: ${target}`); continue;
+      }
+    } else if (existing) { plan.conflicts.push(`Unmanaged file: ${target}`); continue; }
+    if (file) plan.next.outputs.push({ kind: 'file', path: target, digest: fileDigest(file.bytes, file.executable) });
+    const operation = await change(root, target, file?.bytes ?? null, file?.executable ? 0o755 : 0o644, false);
+    if (operation) {
+      plan.changes.push(operation);
+    }
+  }
+  const stateChange = await change(root, statePath, Buffer.from(serialize(plan.next)), 0o600);
+  if ((stateChange?.before ?? currentState?.bytes.toString('base64') ?? null) !== (expectedState?.bytes ?? null)) {
+    throw new Error('Installation state changed during planning; generate a fresh plan');
+  }
+  if (stateChange) plan.changes.push(stateChange);
+  return plan;
+}
+
+export async function planInstall(collection: Collection, selectors: readonly string[], options: {
+  root: string; harness: string; all?: boolean; update?: boolean; replace?: boolean;
+}): Promise<Plan> {
+  const previous = await readInstallation(options.root);
+  if (previous?.mode === 'connected') throw new Error('install targets an artifact directory; use connect or update for a connected directory');
+  const harness = await loadHarness(options.harness);
+  if (previous && previous.harness !== harness.name) throw new Error(`Directory is managed for ${previous.harness}; use a separate directory`);
+  const selected = select(collection, selectors, options.all);
+  const items = new Map(previous?.items ?? []);
+  for (const tool of selected.items) {
+    const installed = items.get(tool.id);
+    if (installed) {
+      if (!sameSource(installed.source, collection.source) && !options.replace) throw new Error(`${tool.id}: different source; use --replace`);
+      if (installed.tool.digest !== tool.digest && !options.update && !options.replace) throw new Error(`${tool.id}: source changed; use update or --update`);
+    }
+    items.set(tool.id, { tool, source: collection.source, ...(collection.revision ? { revision: collection.revision } : {}) });
+  }
+  const roots = [...new Set([...(previous?.roots ?? []), ...selected.roots])].sort();
+  const reachable = select({ ...collection, items: new Map([...items].map(([id, entry]) => [id, entry.tool])) }, roots);
+  const kept = new Map(reachable.items.map(tool => [tool.id, items.get(tool.id)!]));
+  const next: Installation = { schemaVersion: 1, mode: 'artifact', harness: harness.name, profileDigest: harness.digest, roots, items: kept, outputs: [] };
+  return planSnapshot(options.root, next, previous, harness);
+}
+
+export async function planRemove(root: string, selectors: readonly string[], all = false): Promise<Plan> {
+  const previous = await readInstallation(root);
+  if (!previous) throw new Error('No managed installation');
+  const catalog: Collection = { source: { location: 'snapshot' }, items: new Map([...previous.items].map(([id, entry]) => [id, entry.tool])) };
+  const removed = all && !selectors.length ? previous.roots : expandSelectors(selectors, previous.roots, all);
+  for (const id of removed) if (!previous.roots.includes(id)) throw new Error(`${id}: dependency is not an explicit installed selection`);
+  const roots = previous.roots.filter(id => !removed.includes(id));
+  const reachable = roots.length ? select(catalog, roots).items : [];
+  const items = new Map(reachable.map(tool => [tool.id, previous.items.get(tool.id)!]));
+  return planSnapshot(root, { ...previous, roots, items }, previous, await loadHarness(previous.harness));
+}
+
+export async function planConnect(home: string, target: string, update = false): Promise<Plan> {
+  if (path.resolve(home) === path.resolve(target)) throw new Error('Connection target must differ from artifact directory');
+  const snapshot = await readInstallation(home);
+  if (!snapshot || snapshot.mode !== 'artifact') throw new Error('connect requires an installed artifact directory');
+  const status = await installationStatus(home);
+  if (status.drift.length) throw new Error('Artifact directory has local modifications; repair them before connecting');
+  const previous = await readInstallation(target);
+  if (previous && (previous.mode !== 'connected' || previous.harness !== snapshot.harness)) throw new Error('Target belongs to a different installation mode or harness');
+  if (previous && !update && serialize({ ...previous, outputs: [] }) !== serialize({ ...snapshot, mode: 'connected', outputs: [] })) {
+    throw new Error('Connection changed; use connect --update');
+  }
+  return planSnapshot(target, { ...snapshot, mode: 'connected' }, previous, await loadHarness(snapshot.harness));
+}
+
+export async function planUpdate(root: string): Promise<Plan> {
+  const previous = await readInstallation(root);
+  if (!previous) throw new Error('No managed installation');
+  const items = new Map(previous.items);
+  const groups: { source: SourceSpec; roots: ItemId[] }[] = [];
+  for (const id of previous.roots) {
+    const source = previous.items.get(id)!.source;
+    let group = groups.find(group => sameSource(group.source, source));
+    if (!group) { group = { source, roots: [] }; groups.push(group); }
+    group.roots.push(id);
+  }
+  const updated = new Map<ItemId, InstalledTool>();
+  for (const group of groups) await withSource(group.source, async collection => {
+    for (const tool of select(collection, group.roots).items) {
+      const existing = updated.get(tool.id) ?? items.get(tool.id);
+      if (existing && !sameSource(existing.source, collection.source) && existing.tool.digest !== tool.digest) throw new Error(`Conflicting shared object across sources: ${tool.id}`);
+      const entry: InstalledTool = { tool, source: collection.source, ...(collection.revision ? { revision: collection.revision } : {}) };
+      updated.set(tool.id, entry);
+    }
+  });
+  return planSnapshot(root, { ...previous, items: updated }, previous, await loadHarness(previous.harness));
+}
+
+export async function installationStatus(root: string) {
+  const installation = await readInstallation(root);
+  if (!installation) return { root: path.resolve(root), installed: false, items: [], drift: [] as string[] };
+  const drift: string[] = [];
+  for (const owned of installation.outputs) {
+    const current = await optionalFile(root, owned.path);
+    if (owned.kind === 'file') {
+      if (!current || fileDigest(current.bytes, (current.mode & 0o111) !== 0) !== owned.digest) drift.push(owned.path);
+    } else if (owned.kind === 'block') {
+      if (block(current?.bytes.toString('utf8') ?? '')?.content !== owned.content) drift.push(owned.path);
+    } else if (owned.kind === 'config') {
+      const document = parseConfig(current?.bytes, owned.format);
+      const entries = dataMap(document[owned.section] ?? {}, owned.path);
+      for (const [name, value] of Object.entries(owned.entries)) if (stable(entries[name]) !== stable(value)) drift.push(`${owned.path}:${name}`);
+    }
+  }
+  const profile = await loadHarness(installation.harness);
+  return { root: path.resolve(root), installed: true, mode: installation.mode, harness: installation.harness,
+    profileChanged: profile.digest !== installation.profileDigest, selections: installation.roots,
+    items: [...installation.items.values()].map(({ tool, source, revision }) => ({ id: tool.id, version: tool.version, digest: tool.digest, source, revision })), drift };
+}
+
+export async function checkUpdates(root: string) {
+  const installation = await readInstallation(root);
+  if (!installation) throw new Error('No managed installation');
+  const updates: { id: ItemId; installed: string; available?: string; removed?: boolean }[] = [];
+  const groups: SourceSpec[] = [];
+  for (const entry of installation.items.values()) if (!groups.some(source => sameSource(source, entry.source))) groups.push(entry.source);
+  for (const source of groups) await withSource(source, async collection => {
+    for (const [id, installed] of installation.items) if (sameSource(installed.source, source)) {
+      const available = collection.items.get(id);
+      if (!available) updates.push({ id, installed: installed.tool.version, removed: true });
+      else if (available.digest !== installed.tool.digest) updates.push({ id, installed: installed.tool.version, available: available.version });
+    }
+  });
+  return { ...await installationStatus(root), updates };
+}
+
+export async function applyPlan(plan: Plan, options?: Parameters<typeof commit>[2]): Promise<void> {
+  if (plan.conflicts.length) throw new Error(`Conflicts:\n${plan.conflicts.join('\n')}`);
+  await commit(plan.root, plan.changes, options);
+}
+
+export function summarizePlan(plan: Plan) {
+  return { root: plan.root, harness: plan.next.harness, mode: plan.next.mode, selections: plan.next.roots,
+    items: [...plan.next.items.keys()].sort(), conflicts: plan.conflicts, notes: plan.notes,
+    changes: plan.changes.map(entry => ({ path: entry.path, action: entry.after === null ? 'remove' : entry.before === null ? 'create' : 'update' })) };
+}
