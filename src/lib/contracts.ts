@@ -115,7 +115,7 @@ export async function parseDefinition(value: unknown, kind: Kind, expectedName?:
   if (definition.kind === 'agent' && definition.capabilityRequirements) {
     const requirements = definition.capabilityRequirements;
     for (const capability of [...requirements.required, ...requirements.conditional.flatMap(entry => entry.capabilities)]) {
-      if (!definition.capabilities.includes(capability)) throw new Error(`agent.capabilityRequirements: undeclared capability ${capability}`);
+      if (!(definition.capabilities ?? []).includes(capability)) throw new Error(`agent.capabilityRequirements: undeclared capability ${capability}`);
     }
   }
   if (definition.kind === 'skill') for (const icon of [definition.interface?.iconSmall, definition.interface?.iconLarge]) {
@@ -132,7 +132,7 @@ export function definitionDependencies(definition: Definition): EntityId[] {
   const result = [...definition.dependencies ?? []];
   if (definition.kind === 'plugin') result.push(...definition.components);
   if (definition.kind === 'command' && definition.agent) result.push(entityId(`agent:${definition.agent}`));
-  if (definition.kind === 'agent') for (const capability of definition.capabilities) {
+  if (definition.kind === 'agent') for (const capability of definition.capabilities ?? []) {
     if (capability.includes('.')) {
       const [server, ...parts] = capability.split('.');
       if (!parts.join('.') || /\s/.test(capability)) throw new Error(`Invalid qualified capability: ${capability}`);

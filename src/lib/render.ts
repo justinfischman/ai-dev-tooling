@@ -113,7 +113,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
       return `- ${id}: [instructions](<${path.posix.relative(path.posix.dirname(target), dependency)}>)`;
     });
     if (related.length) body += `\n\nRequired instructions:\n${related.join('\n')}`;
-    if (entity.definition.kind === 'agent' && entity.definition.capabilities.length) {
+    if (entity.definition.kind === 'agent' && entity.definition.capabilities?.length) {
       body += `\n\nRequired capabilities: ${entity.definition.capabilities.join(', ')}.`;
 
     }

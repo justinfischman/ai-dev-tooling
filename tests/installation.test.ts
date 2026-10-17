@@ -349,3 +349,18 @@ test('section migration refuses a personal legacy entry occupying the new contai
   await assert.rejects(planUpdate(f.home), /contains non-entry values/);
   assert.deepEqual(JSON.parse(await readFile(filename, 'utf8')), document);
 });
+
+for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: an agent without capabilities installs, updates and removes`, async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'agent', 'minimal');
+  await install(f.source, f.home, harness, ['agent:minimal']);
+  assert.deepEqual((await installationStatus(f.home)).drift, []);
+  assert.equal((await readInstallation(f.home))!.items.get('agent:minimal')!.entity.definition.kind, 'agent');
+  assert.equal((await planUpdate(f.home)).changes.length, 0);
+  await applyPlan(await planRemove(f.home, [], true));
+  const removed = (await readInstallation(f.home))!;
+  assert.equal(removed.items.size, 0);
+  assert.deepEqual(removed.outputs, []);
+  const nativePath = (await loadHarness(harness)).transforms.agent.path.replace('{name}', 'minimal');
+  await assert.rejects(lstat(path.join(f.home, nativePath)), { code: 'ENOENT' });
+});

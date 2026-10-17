@@ -16,7 +16,7 @@ feature.
 
 ## Example: OpenCode agent permissions
 
-The existing agent `capabilities` field is a list of strings. OpenCode's profile
+The optional agent `capabilities` field is a list of strings. OpenCode's profile
 maps those strings into objects; there is no OpenCode permission type in the
 canonical agent. A simplified profile fragment is:
 
@@ -29,7 +29,6 @@ transforms:
         from:
           op: get
           path: $agent.capabilities
-          required: true
         value:
           op: object
           fields:
@@ -43,6 +42,9 @@ transforms:
               op: literal
               value: allow
 ```
+
+When capabilities are absent, this mapping omits the native permissions field.
+An explicitly empty list produces an empty list. Neither case invents a policy.
 
 The actual OpenCode profile also maps client-operation aliases and normalizes
 qualified MCP action names. For example, canonical `write` becomes native `edit`,

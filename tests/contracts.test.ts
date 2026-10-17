@@ -13,7 +13,7 @@ import { select } from '../src/lib/selection.js';
 import { yamlMap } from '../src/lib/validation.js';
 import { fixture, writeEntity } from './helpers.js';
 
-const requiredField: Record<Kind, string> = { skill: 'inputSchema', rule: 'activation', mcp: 'transport', plugin: 'components', command: 'prompt', agent: 'capabilities' };
+const requiredField: Record<Kind, string> = { skill: 'inputSchema', rule: 'activation', mcp: 'transport', plugin: 'components', command: 'prompt', agent: 'instructions' };
 const wrongField: Record<Kind, string> = { skill: 'transport', rule: 'inputSchema', mcp: 'instructions', plugin: 'prompt', command: 'capabilities', agent: 'activation' };
 
 for (const kind of KINDS) {
@@ -104,4 +104,30 @@ test('bundled collection contains actual packages for all six definitions', asyn
     for (const entity of packages) assert.equal(path.posix.basename(entity.entryPath), contract.layout.entrypoint);
   }
   assert.ok(select(collection, ['plugin:evidence-kit']).items.some(entity => entity.id === 'command:record-evidence'));
+});
+
+test('agent capabilities are optional in authoring, validation and every harness', async t => {
+  const f = await fixture(t);
+  const filename = await createEntity(f.source, 'agent:minimal', { description: 'An agent without capability declarations' });
+  const definition = yamlMap(await readFile(filename, 'utf8'), 'agent');
+  assert.equal(Object.hasOwn(definition, 'capabilities'), false);
+  assert.equal(Object.hasOwn(definition, 'capabilityRequirements'), false);
+  const selected = select(await loadSource(f.source), ['agent:minimal']);
+  assert.deepEqual(selected.items[0].dependencies, []);
+  for (const name of ['codex', 'claude-code', 'opencode']) {
+    const profile = await loadHarness(name);
+    const projection = render(selected, profile, f.target);
+    const canonical = projection.files.find(file => file.path === profile.canonicalPath.replace('{kind}', 'agent').replace('{name}', 'minimal'))!;
+    assert.deepEqual(yamlMap(canonical.bytes.toString(), 'canonical'), definition);
+    if (name === 'opencode') {
+      const native = projection.files.find(file => file.path === '.opencode/agents/minimal.md')!.bytes.toString();
+      const frontmatter = yamlMap(/^---\n([\s\S]*?)\n---/.exec(native)![1], 'frontmatter');
+      assert.equal(Object.hasOwn(frontmatter, 'permissions'), false);
+    }
+  }
+  for (const invalid of [null, 'read', [true], {}]) {
+    await assert.rejects(parseDefinition({ ...definition, capabilities: invalid }, 'agent'), /expected/);
+  }
+  await assert.rejects(parseDefinition({ ...definition, capabilityRequirements: { required: ['read'], conditional: [] } }, 'agent'), /undeclared capability read/);
+  await parseDefinition({ ...definition, capabilityRequirements: { required: [], conditional: [] } }, 'agent');
 });

@@ -43,7 +43,7 @@ where a file is expected, symlinks, and special files are rejected.
 | MCP | `mcp/<name>/MCP.yaml` | `scripts`, `assets` | `transport` |
 | Plugin | `plugins/<name>/PLUGIN.yaml` | `assets` | `components` |
 | Command | `commands/<name>/COMMAND.yaml` | `references`, `templates`, `scripts`, `assets` | `prompt` |
-| Agent | `agents/<name>/AGENT.yaml` | `references`, `assets` | `instructions`, `capabilities` |
+| Agent | `agents/<name>/AGENT.yaml` | `references`, `assets` | `instructions` |
 
 ## Skill
 
@@ -194,10 +194,11 @@ Type: `src/definitions/command.ts`. Actual package:
 
 ## Agent
 
-An agent owns actor instructions and a `capabilities` array. Instructions state its
+An agent owns actor instructions and an optional `capabilities` array. Instructions state its
 motivation, scope, behavior, and expected output. Imported skills/rules/agents are
 explicit typed dependencies. A qualified capability such as `filesystem.read_file`
 also imports its MCP server; unqualified capabilities describe client operations.
+Omitting capabilities adds no native capability grants or inferred MCP dependencies.
 Optional `capabilityRequirements` contains `required` selectors and `conditional`
 groups, each with `capabilities`, `when`, and `limits`. Every selector in either
 branch must be declared in `capabilities`. Optional `inputs`, `outputs`, and

@@ -6,7 +6,7 @@ export interface CapabilityRequirements { required: string[]; conditional: Condi
 export interface AgentPermissions { read?: string; write?: string; execute?: string; delegate?: string }
 export interface AgentDefinition extends DefinitionBase<'agent'> {
   instructions: string;
-  capabilities: string[];
+  capabilities?: string[];
   model?: string;
   capabilityRequirements?: CapabilityRequirements;
   inputs?: string[];

@@ -21,7 +21,7 @@ export async function writeEntity(source: string, kind: Kind, name: string, fiel
   const defaults: Record<Kind, DataMap> = {
     skill: { instructions: `Follow ${name} instructions.`, inputSchema: { type: 'object' }, keywords: [] },
     rule: { instructions: `Follow ${name} instructions.`, activation: { mode: 'always' } },
-    agent: { instructions: `Follow ${name} instructions.`, capabilities: [] },
+    agent: { instructions: `Follow ${name} instructions.` },
     command: { prompt: `Follow ${name} instructions.` },
     mcp: { transport: { type: 'stdio', command: 'fixture-mcp' } },
     plugin: { components: ['skill:inspect'] },

@@ -34,7 +34,6 @@ definition:
     - description
     - version
     - instructions
-    - capabilities
   properties:
     schemaVersion:
       const: 1

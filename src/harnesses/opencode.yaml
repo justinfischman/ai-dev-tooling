@@ -34,7 +34,6 @@ transforms:
           from:
             op: get
             path: $definition.capabilities
-            required: true
           where:
             op: not
             value:
