@@ -26,6 +26,18 @@ class LookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result.properties[0].definitions[0].optional)
         self.assertIn("Cloud platform", result.properties[0].definitions[0].meaning)
 
+    async def test_relationship_reference_and_example_definitions(self) -> None:
+        result = await describe_devlang(["ref", "example"], ["with", "id"], SCHEMA)
+        self.assertTrue(all(tag.known for tag in result.tags))
+        self.assertEqual(result.tags[0].definitions[0].content, "empty")
+        self.assertEqual(result.tags[0].definitions[0].role, "detail")
+        self.assertEqual(result.tags[1].definitions[0].content, "text only")
+        self.assertIn("relationship", result.properties[0].definitions[0].meaning)
+        labels = result.properties[1].definitions
+        self.assertEqual({item.optional for item in labels}, {True, False})
+        self.assertEqual({item.content for item in labels}, {"xs:NCName"})
+        self.assertTrue(any("Target label" in item.meaning for item in labels))
+
     async def test_file_preserves_both_roles(self) -> None:
         result = await describe_devlang(["file"], [], SCHEMA)
         self.assertEqual({item.role for item in result.tags[0].definitions}, {"topic", "detail"})

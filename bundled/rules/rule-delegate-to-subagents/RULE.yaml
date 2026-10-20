@@ -1,0 +1,13 @@
+schemaVersion: 1
+kind: rule
+name: rule-delegate-to-subagents
+description: Delegate context-heavy work to subagents so the main thread stays focused on orchestration.
+version: 1.0.0
+activation:
+  mode: always
+keywords:
+  - subagents
+  - delegation
+  - context
+instructions: |
+  The user authorizes subagent use by default. Delegate work that would pull large content into the main context (multi-file reads, broad searches, library docs, reviews, research questions) to a subagent when the client supports it. Give each subagent a bounded goal and only the context it needs. Require a final report of 20 lines or fewer with findings and `path:line` evidence, not file contents. Keep orchestration, decisions, and user communication in the main thread. Do small edits and quick lookups directly.

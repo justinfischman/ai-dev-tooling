@@ -2,7 +2,7 @@ schemaVersion: 1
 kind: skill
 name: devlang
 description: Read and write lightweight Devlang requests; look up only unclear tags and properties from the current XSD.
-version: 1.0.0
+version: 1.1.0
 dependencies:
   - mcp:devlang
   - rule:skill-execution
@@ -39,7 +39,10 @@ instructions: |
   1. Read the request as ordinary language organized by tags. Prose and Markdown carry intent; tags label topics or important details. Sections and properties are optional. Use a project or task root with usually two levels and at most three. Prefer bullets over repeated tags. Do not invent missing facts or hidden defaults.
   2. Use clear labels directly. When meaning or structure is uncertain, request a targeted definition lookup with the uncertain `tags` and `properties` in one batch; the actor selects its permitted lookup operation. Supply `schema` only to override the configured source. Do not load the full XSD, spec, or catalog into context by default.
   3. When permitted connected lookup is unavailable, the owned `scripts/describe_devlang.py` helper offers the same targeted result. Its CLI accepts `--tags`, `--properties`, and optional `--schema`; an equipped actor chooses whether it can run that helper, or returns a lookup work request. Both lookup routes use `DEVLANG_SCHEMA_PATH` or otherwise `~/.devlang/schema/devlang.xsd`.
-  4. Interpret or author the request using the returned definitions. Unknown tags are custom labels but fail editor validation; use `<detail name="custom-label">...</detail>` inside a topic for valid XML. Custom properties are allowed. Report lookup failures without inventing definitions.
+  4. Use properties for short, generic facts about an item or its relationships. `with` names the other participant, such as `<integrations with="Stripe">Accept payments.</integrations>`. Put technical choices such as frameworks, runtimes, and versions in the body rather than introducing dedicated properties.
+  5. Use optional `id` labels only when a reference helps. An empty `<ref id="backend"/>` inside a topic points to an item labeled `id="backend"` in the same document. IDs must be unique simple XML names without spaces. References may point forward or backward; they never copy content, inherit properties, or resolve from hidden state or another file. Clarify missing or ambiguous targets. `with` and `name` are plain text, not references.
+  6. Keep a maximum of three element levels: root → topic → detail. An inline `ref` or text-only `example` is level three and cannot contain child elements. Use ordinary prose to refer to an item within a text-only detail. Use `<example name="Response">...</example>` inside a topic for illustrative input, output, or code; escape literal markup or use CDATA. “Snippet” means an optional VS Code completion template, not a language tag; never emit a `<snippet>` element.
+  7. Interpret or author the request using the returned definitions. Unknown tags are custom labels but fail editor validation; use `<detail name="custom-label">...</detail>` inside a topic for valid XML. Custom properties are allowed. Report lookup failures without inventing definitions.
 
   ## Output
 

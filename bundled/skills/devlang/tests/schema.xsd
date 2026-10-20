@@ -1,11 +1,18 @@
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
   <xs:attributeGroup name="properties">
     <xs:attribute name="cloud" type="xs:string"><xs:annotation><xs:documentation>Cloud platform. Optional free text.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="with" type="xs:string"><xs:annotation><xs:documentation>Other participant in a relationship.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="id" type="xs:NCName"><xs:annotation><xs:documentation>Optional unique label within this document.</xs:documentation></xs:annotation></xs:attribute>
     <xs:anyAttribute processContents="lax"/>
   </xs:attributeGroup>
+  <xs:complexType name="reference">
+    <xs:attribute name="id" type="xs:NCName" use="required"><xs:annotation><xs:documentation>Target label in this document.</xs:documentation></xs:annotation></xs:attribute>
+  </xs:complexType>
   <xs:complexType name="detail" mixed="true"><xs:attributeGroup ref="properties"/></xs:complexType>
   <xs:complexType name="topic" mixed="true">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="ref" type="reference"><xs:annotation><xs:documentation>Empty inline same-document reference.</xs:documentation></xs:annotation></xs:element>
+      <xs:element name="example" type="detail"><xs:annotation><xs:documentation>Illustrative text or code.</xs:documentation></xs:annotation></xs:element>
       <xs:element name="naming-format" type="detail"><xs:annotation><xs:documentation>Exact naming pattern.</xs:documentation></xs:annotation></xs:element>
       <xs:element name="file" type="detail"><xs:annotation><xs:documentation>Specific file work.</xs:documentation></xs:annotation></xs:element>
     </xs:choice>
