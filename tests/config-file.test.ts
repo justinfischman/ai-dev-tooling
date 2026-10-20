@@ -33,6 +33,47 @@ test('ConfigFile derives literals, dotted properties, arrays and nested array pr
   assert.throws(() => file.deriveValue('$skill.name()'), /Invalid object reference/);
 });
 
+test('ConfigFile evaluates boolean expressions over references', () => {
+  const file = new ConfigFile({ a: true, b: false, text: 'x' }, 'skill');
+  const check = (expression: string, expected: boolean): void => assert.equal(file.deriveValue(expression), expected, expression);
+  check('$skill.a && $skill.b', false); check('$skill.a && $skill.a', true); check('$skill.a || $skill.b', true);
+  check('!$skill.b', true); check('!$skill.a || $skill.a && !$skill.b', true); check('($skill.a || $skill.b) && $skill.b', false);
+  check('$skill.a && $skill.missing', false); check('!$skill.missing', true);
+  assert.throws(() => file.deriveValue('$skill.a && $skill.text'), /not a boolean/);
+  assert.throws(() => file.deriveValue('$skill.a &&'), /Invalid boolean expression/);
+  assert.throws(() => file.deriveValue('$skill.a && ($skill.b'), /Invalid boolean expression/);
+  assert.throws(() => file.deriveValue('$skill.a & $skill.b'), /Invalid/);
+  assert.throws(() => file.deriveValue('$agent.a && $skill.a'), /Unknown object/);
+  assert.equal(file.deriveValue('plain && text'), 'plain && text');
+  assert.equal(file.deriveValue('$$skill.a && $skill.b'), '$skill.a && $skill.b');
+});
+
+test('OpenCode lists a skill only when it is both automatic and always in the prompt', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const cases: Record<string, DataMap | undefined> = {
+    both: { automatic: true, alwaysInPrompt: true }, quiet: { automatic: true }, manual: { automatic: false, alwaysInPrompt: true }, bare: undefined,
+  };
+  for (const [name, invocation] of Object.entries(cases)) await writeEntity(f.source, 'skill', name, invocation ? { invocation } : {});
+  const selected = select(await loadSource(f.source), Object.keys(cases).map(name => `skill:${name}`));
+  const output = render(selected, await loadHarness('opencode'), f.target);
+  const listed = (name: string): unknown => yamlMap(/^---\n([\s\S]*?)\n---/.exec(output.files.find(file => file.path === `.opencode/skills/${name}/SKILL.md`)!.bytes.toString())![1], name).metadata;
+  assert.deepEqual(listed('both'), { 'opencode/autoinvoke': true });
+  for (const name of ['quiet', 'manual', 'bare']) assert.deepEqual(listed(name), { 'opencode/autoinvoke': false }, name);
+});
+
+test('disabledByDefault becomes OpenCode `disabled` and is advisory elsewhere', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await writeEntity(f.source, 'mcp', 'heavy', { transport: { type: 'stdio', command: 'heavy-mcp', args: [] }, disabledByDefault: true });
+  const selected = select(await loadSource(f.source), ['mcp:heavy', 'mcp:search']);
+  const servers = (name: string): DataMap => render(selected, harnessFor[name], f.target).configs[0].entries as DataMap;
+  const harnessFor: Record<string, Awaited<ReturnType<typeof loadHarness>>> = {};
+  for (const name of ['opencode', 'claude-code', 'codex']) harnessFor[name] = await loadHarness(name);
+  assert.equal((servers('opencode').heavy as DataMap).disabled, true);
+  assert.equal(Object.hasOwn(servers('opencode').search as DataMap, 'disabled'), false);
+  assert.equal(JSON.stringify(servers('claude-code')).includes('disabled'), false);
+  for (const name of ['claude-code', 'codex']) assert.ok(render(selected, harnessFor[name], f.target).notes.some(note => note.includes('mcp:heavy: disabledByDefault')), name);
+});
+
 test('ConfigFile owns template handlers and subclasses can add a specific template rule', () => {
   class Greeting extends ConfigFileTemplate {
     public matches(template: string): boolean { return template === '{{greeting}}'; }

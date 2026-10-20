@@ -90,6 +90,7 @@ advisoryFields:
   rule: []
   mcp:
     - scope
+    - disabledByDefault
   plugin: []
   command:
     - agent

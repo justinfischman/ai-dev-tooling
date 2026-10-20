@@ -6,4 +6,6 @@ export interface MCPDefinition extends DefinitionBase<'mcp'> {
   transport: StdioTransport | RemoteTransport;
   /** Discovery categories such as global/docs; not a permission or installation scope. */
   scope?: string[];
+  /** The server stays configured but is not started or listed until the user enables it, where the client can express that. */
+  disabledByDefault?: boolean;
 }

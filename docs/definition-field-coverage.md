@@ -19,7 +19,7 @@ explicit canonical fields with matching TypeScript and YAML validation:
 | Agent input/output descriptions | `inputs`, `outputs` | All 17 agents |
 | Agent resource descriptions | `resourceRequirements` | All 17 agents |
 | Agent read/write/execute/delegate scopes | `permissions.read/write/execute/delegate` | All 17 agents |
-| Skill `metadata.opencode/autoinvoke` | `invocation.automatic` | All 74 skills |
+| Skill `metadata.opencode/autoinvoke` | `invocation.automatic && invocation.alwaysInPrompt` (missing flag is false) | All skills |
 | Skill UI display name, description and prompt | `interface.displayName/shortDescription/defaultPrompt` | Devlang |
 | Rule client-scoped on-demand/path flags | `activation.mode` and `activation.paths` | All 35 rules; duplicate flags removed |
 | MCP discovery scope | `scope` | Five MCPs |
@@ -58,8 +58,9 @@ Each profile declares the same sections:
 - `plugin` and `mcp`, using shared section schemas.
 
 Mappings can select canonical nested fields, construct lists and objects, select reusable
-conversions, and emit constants. See [harness transforms](harness-transforms.md). Codex skill companions, Claude Code frontmatter, and OpenCode
-metadata all derive from the same `invocation.automatic` value. Inspect this shared
+conversions, and emit constants. See [harness transforms](harness-transforms.md). Codex skill companions and Claude Code frontmatter derive from
+`invocation.automatic`; the OpenCode profile lists a skill only when it is also `alwaysInPrompt`, so
+installed skills stay out of OpenCode's context by default. Inspect this shared
 schema with `ai-dev-tooling describe harness`; inspect populated profiles with
 `ai-dev-tooling harnesses`.
 

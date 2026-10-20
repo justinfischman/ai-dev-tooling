@@ -30,6 +30,7 @@ existing entrypoint.
 | `$skills[]` | Dependency skill names. |
 | `$paths[]` | Path activation selectors, when present. |
 | `$$agent.name` | Literal text `$agent.name`. |
+| `$skill.invocation.automatic && $skill.invocation.alwaysInPrompt` | Boolean expression over references (`&&`, `\|\|`, `!`, parentheses). Operands must be boolean; a missing operand counts as false. |
 
 Array references may continue into properties: `$agent.groups[].name` selects each
 group's name. Nested arrays preserve their shape. Missing optional properties

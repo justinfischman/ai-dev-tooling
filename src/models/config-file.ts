@@ -2,7 +2,7 @@ import { isRecord, type Data, type DataMap } from '../types.js';
 import type { ConfigDerivationOptions, ConfigFields, ConfigFileValue, ConfigValueTemplate } from '../config-types.js';
 import { dataMap } from '../lib/validation.js';
 import { convertValue } from '../lib/config-converters.js';
-import { ConfigFileTemplate, LiteralValueTemplate, ObjectReferenceTemplate } from './config-file-template.js';
+import { BooleanExpressionTemplate, ConfigFileTemplate, LiteralValueTemplate, ObjectReferenceTemplate } from './config-file-template.js';
 
 function immutable(value: Data): Data {
   if (value !== null && typeof value === 'object') {
@@ -19,7 +19,7 @@ export class ConfigFile {
   readonly #data: DataMap;
   readonly #path: string;
   readonly #references = new Map<string, ConfigFile | Data | undefined>();
-  readonly #templates: ConfigFileTemplate[] = [new ObjectReferenceTemplate(), new LiteralValueTemplate()];
+  readonly #templates: ConfigFileTemplate[] = [new BooleanExpressionTemplate(), new ObjectReferenceTemplate(), new LiteralValueTemplate()];
 
   public constructor(data: DataMap, root = 'this', filePath = '') {
     this.#data = immutable(structuredClone(dataMap(data, 'configuration'))) as DataMap;

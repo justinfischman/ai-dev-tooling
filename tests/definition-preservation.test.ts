@@ -23,7 +23,7 @@ test('every harness preserves identical canonical definitions, including rich ne
   const f = await fixture(t); await completeCollection(f.source);
   const iconFolder = await writeEntity(f.source, 'skill', 'inspect', {
     instructions: 'Inspect the requested change.',
-    invocation: { automatic: false, userInvocable: true },
+    invocation: { automatic: true, userInvocable: true },
     interface: { displayName: 'Inspect', shortDescription: 'Inspect a change', defaultPrompt: 'Use $inspect on my changes.', iconSmall: './assets/icon.svg' },
     inputSchema: { type: 'object', properties: { results: { type: 'array', items: { type: 'object', properties: { status: { enum: ['pass', 'fail'] } }, required: ['status'] } } }, required: ['results'] },
   });
@@ -64,13 +64,14 @@ test('every harness preserves identical canonical definitions, including rich ne
     assert.match(skill, /inputSchema:/); assert.match(skill, /results:/); assert.match(skill, /invocation:/);
     if (name === 'codex') {
       const ui = yamlMap(output.files.find(file => file.path === '.agents/skills/inspect/agents/openai.yaml')!.bytes.toString(), 'ui');
-      assert.deepEqual(ui.policy, { allow_implicit_invocation: false });
+      assert.deepEqual(ui.policy, { allow_implicit_invocation: true });
       assert.equal((ui.interface as DataMap).display_name, 'Inspect');
       assert.equal((ui.interface as DataMap).default_prompt, 'Use $inspect on my changes.');
     } else if (name === 'claude-code') {
-      assert.equal(frontmatter(skill)['disable-model-invocation'], true);
+      assert.equal(frontmatter(skill)['disable-model-invocation'], false);
       assert.equal(frontmatter(skill)['user-invocable'], true);
     } else {
+      // OpenCode lists every visible skill each step, so the profile hides package skills even when automatic is true.
       assert.deepEqual(frontmatter(skill).metadata, { 'opencode/autoinvoke': false });
     }
   }

@@ -79,7 +79,7 @@ transforms:
 A skill is a procedure with an input contract and instructions describing its
 steps and expected output. `inputSchema` is a recursive JSON Schema (object or boolean); `keywords` is a
 string array. Optional `argumentHint` describes the command prompt. Optional
-`invocation` contains boolean `automatic` and `userInvocable` policies; optional
+`invocation` contains boolean `automatic` (the model may invoke the skill), `alwaysInPrompt` (the skill is worth a prompt listing on context-constrained clients) and `userInvocable` policies; optional
 `interface` contains `displayName`, `shortDescription`, `defaultPrompt`, `iconSmall`,
 `iconLarge`, and `brandColor`. Icon paths must resolve to owned resources. Supporting knowledge stays in references,
 output shapes in templates, executable helpers in scripts, and fixtures in tests.
@@ -150,7 +150,7 @@ An MCP definition owns one server transport. `transport` is either a stdio shape
 (`type`, `command`, optional `args` and `env`) or a remote shape (`type: http|sse`,
 HTTP(S) `url`, optional `headers`). Command and URL fields cannot be mixed.
 Environment/header maps contain strings; installer processes never expand secrets.
-Optional `scope` lists discovery categories; it does not grant access.
+Optional `scope` lists discovery categories; it does not grant access. Optional boolean `disabledByDefault` keeps the server configured but off where the client can express that (OpenCode `disabled`); other profiles report it as advisory.
 Optional `scripts/` can contain an owned server helper; `assets/` can contain its
 non-executable resources. Nothing runs during installation.
 

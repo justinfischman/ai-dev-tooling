@@ -3,6 +3,7 @@ kind: mcp
 name: codebase-memory-mcp
 description: Codebase Memory Knowledge Graph MCP server for semantic & structural code analysis
 version: 1.0.0
+disabledByDefault: true
 transport:
   command: codebase-memory-mcp
   args: []

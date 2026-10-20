@@ -22,7 +22,7 @@ export async function createEntity(root: string, id: EntityId, options: {
     version: nonempty(options.version ?? '1.0.0', 'version'), ...(dependencies.length && kind !== 'plugin' ? { dependencies } : {}) };
   let fields: DataMap;
   switch (kind) {
-    case 'skill': fields = { instructions, inputSchema: { type: 'object' }, keywords: [], invocation: { automatic: false } }; break;
+    case 'skill': fields = { instructions, inputSchema: { type: 'object' }, keywords: [], invocation: { automatic: false, alwaysInPrompt: false } }; break;
     case 'rule': fields = { instructions, activation: { mode: 'always' } }; break;
     case 'agent': fields = { instructions, inputs: [], outputs: [], resourceRequirements: [], permissions: {} }; break;
     case 'command': fields = { prompt: instructions, arguments: [] }; break;

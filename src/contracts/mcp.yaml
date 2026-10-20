@@ -47,6 +47,8 @@ definition:
       $ref: common.yaml#/$defs/text
     dependencies:
       $ref: common.yaml#/$defs/dependencies
+    disabledByDefault:
+      type: boolean
     annotations:
       type: object
       description: Optional opaque authoring/discovery metadata; never overrides typed fields.
