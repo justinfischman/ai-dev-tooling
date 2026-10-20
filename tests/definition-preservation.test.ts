@@ -91,7 +91,7 @@ test('harnesses validate against one schema, with strict nested codecs and mappi
     await assert.rejects(parseHarnessDefinition({ ...raw, mcp }), /required/);
     await assert.rejects(parseHarnessDefinition({ ...raw, canonicalPath: '.native/definitions.yaml' }), /requires/);
     const transforms = structuredClone(raw.transforms) as DataMap;
-    (transforms.skill as DataMap).fields = { name: { from: '$skill.name', use: 'execute' } };
+    (transforms.skill as DataMap).fields = { name: { $from: '$skill.name', $convert: 'execute' } };
     await assert.rejects(parseHarnessDefinition({ ...raw, transforms }), /permitted shape/);
     (transforms.skill as DataMap).fields = { 'nested.__proto__.key': 'name' };
     await assert.rejects(parseHarnessDefinition({ ...raw, transforms }), /Unsafe native field/);

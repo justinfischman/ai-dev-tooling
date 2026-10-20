@@ -44,7 +44,7 @@ transforms:
     fields:
       name: $agent.name
       description: $agent.description
-      developer_instructions: $body
+      developer_instructions: $agent.BODY
       model: $agent.model
     resourcePath: .codex/agent-resources/{name}
   rule:
@@ -68,28 +68,28 @@ mcp:
     stdio:
       fields:
         command:
-          from: $mcp.transport.command
-          use: literal-string
+          $from: $mcp.transport.command
+          $convert: literal-string
         args:
-          from: $mcp.transport.args
-          use: literal-arguments
+          $from: $mcp.transport.args
+          $convert: literal-arguments
         env:
-          from: $mcp.transport.env
-          use: literal-environment
+          $from: $mcp.transport.env
+          $convert: literal-environment
         env_vars:
-          from: $mcp.transport.env
-          use: forwarded-environment
+          $from: $mcp.transport.env
+          $convert: forwarded-environment
     http:
       fields:
         url:
-          from: $mcp.transport.url
-          use: literal-string
+          $from: $mcp.transport.url
+          $convert: literal-string
         http_headers:
-          from: $mcp.transport.headers
-          use: literal-headers
+          $from: $mcp.transport.headers
+          $convert: literal-headers
         env_http_headers:
-          from: $mcp.transport.headers
-          use: forwarded-headers
+          $from: $mcp.transport.headers
+          $convert: forwarded-headers
 canonicalPath: .codex/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:

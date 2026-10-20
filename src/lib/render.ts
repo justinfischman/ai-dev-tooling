@@ -87,13 +87,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     // These derivative copies are byte-identical across harnesses; the source remains canonical.
     addFile(canonical, Buffer.from(yaml(entity.definition, { lineWidth: 0, blockQuote: 'literal' })));
     const itemFile = entity;
-    const context = (body: string): HarnessFile => {
-      const file = harness.forItem(itemFile).bind('body', body)
-        .bind('skills', entity.definition.kind === 'agent' ? entity.definition.preloadSkills : undefined);
-      if (entity.definition.kind === 'rule' && entity.definition.activation.mode === 'paths') file.bind('paths', entity.definition.activation.paths);
-      else file.bind('paths', undefined);
-      return file;
-    };
+    const context = (body: string): HarnessFile => harness.forItem(itemFile, { BODY: body });
     const options = { resolve: resolveHome, notes: projection.notes };
     for (const reference of harness.advisoryFields[entity.definition.kind]) {
       if (itemFile.deriveValue(`$${entity.definition.kind}.${reference}`) !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${['mcp', 'plugin'].includes(entity.definition.kind) ? '' : ' and instructions'}; this profile does not enforce it natively.`);

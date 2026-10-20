@@ -36,13 +36,13 @@ transforms:
       description: $agent.description
       model: $agent.model
       permissions:
-        from: $agent.capabilities[]
-        items:
-          action: $item
+        $from: $agent.capabilities[]
+        $use:
+          action: $this
           resource: "*"
           effect: allow
-        use: permission-actions
-        options:
+        $convert: permission-actions
+        $options:
           separator: _
           aliases:
             discover_tools: execute
@@ -94,28 +94,28 @@ mcp:
         type: local
         disabled: $mcp.disabledByDefault
         command:
-          from: $mcp.transport
-          use: command-array
-          options:
+          $from: $mcp.transport
+          $convert: command-array
+          $options:
             placeholder: "{env:{name}}"
         environment:
-          from: $mcp.transport.env
-          use: environment-values
-          options:
+          $from: $mcp.transport.env
+          $convert: environment-values
+          $options:
             placeholder: "{env:{name}}"
     http:
       fields:
         type: remote
         disabled: $mcp.disabledByDefault
         url:
-          from: $mcp.transport.url
-          use: environment-values
-          options:
+          $from: $mcp.transport.url
+          $convert: environment-values
+          $options:
             placeholder: "{env:{name}}"
         headers:
-          from: $mcp.transport.headers
-          use: environment-values
-          options:
+          $from: $mcp.transport.headers
+          $convert: environment-values
+          $options:
             placeholder: "{env:{name}}"
 canonicalPath: .opencode/definitions/{kind}/{name}.yaml
 advisoryFields:

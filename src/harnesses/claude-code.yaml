@@ -20,8 +20,8 @@ transforms:
       description: $skill.description
       argument-hint: $skill.argumentHint
       disable-model-invocation:
-        from: $skill.invocation.automatic
-        use: not
+        $from: $skill.invocation.automatic
+        $convert: not
       user-invocable: $skill.invocation.userInvocable
     resourcePath: .claude/skills/{name}
   command:
@@ -39,7 +39,7 @@ transforms:
       name: $agent.name
       description: $agent.description
       model: $agent.model
-      skills: $skills
+      skills: $agent.preloadSkills
     resourcePath: .claude/agent-resources/{name}
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
@@ -48,7 +48,7 @@ transforms:
     path: .claude/rules/{name}.md
     encoding: markdown
     fields:
-      paths: $paths
+      paths: $rule.activation.paths
     resourcePath: .claude/rule-resources/{name}
 mcp:
   path: .mcp.json
@@ -59,32 +59,32 @@ mcp:
     stdio:
       fields:
         command:
-          from: $mcp.transport.command
-          use: environment-values
+          $from: $mcp.transport.command
+          $convert: environment-values
         args:
-          from: $mcp.transport.args
-          use: environment-values
+          $from: $mcp.transport.args
+          $convert: environment-values
         env:
-          from: $mcp.transport.env
-          use: environment-values
+          $from: $mcp.transport.env
+          $convert: environment-values
     http:
       fields:
         type: $mcp.transport.type
         url:
-          from: $mcp.transport.url
-          use: environment-values
+          $from: $mcp.transport.url
+          $convert: environment-values
         headers:
-          from: $mcp.transport.headers
-          use: environment-values
+          $from: $mcp.transport.headers
+          $convert: environment-values
     sse:
       fields:
         type: $mcp.transport.type
         url:
-          from: $mcp.transport.url
-          use: environment-values
+          $from: $mcp.transport.url
+          $convert: environment-values
         headers:
-          from: $mcp.transport.headers
-          use: environment-values
+          $from: $mcp.transport.headers
+          $convert: environment-values
 canonicalPath: .claude/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:

@@ -1,4 +1,4 @@
-import type { HarnessDefinition } from '../types.js';
+import type { DataMap, HarnessDefinition } from '../types.js';
 import { dataMap } from '../lib/validation.js';
 import { ConfigFile } from './config-file.js';
 import { AgenticDevItemFile } from './agentic-dev-item-file.js';
@@ -10,7 +10,8 @@ export class HarnessFile extends ConfigFile {
     super(dataMap(definition, 'harness'), 'harness', filePath);
     this.definition = this.document as unknown as HarnessDefinition;
   }
-  public forItem(item: AgenticDevItemFile): HarnessFile {
-    return new HarnessFile(this.definition, this.filePath).bind(item.definition.kind, item).bind('definition', item);
+  /** Bind the item as `$<kind>` (definition plus uppercase metadata); `extra` adds more, e.g. `BODY`. */
+  public forItem(item: AgenticDevItemFile, extra: DataMap = {}): HarnessFile {
+    return new HarnessFile(this.definition, this.filePath).bind(item.definition.kind, item.reference(extra));
   }
 }

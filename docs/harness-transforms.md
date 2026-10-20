@@ -1,23 +1,28 @@
 # Harness files and templates
 
-Harness YAML describes where native fields come from. It uses object references
-and small item templates. Repeated conversions are TypeScript functions; profile
-authors do not write programs in YAML.
+Harness YAML describes where native fields come from. A profile is data: it selects
+values from a definition with `$` references and reshapes them with a few directives.
+Repeated conversions that cannot yet be written this way are TypeScript functions;
+profile authors do not write programs in YAML.
 
 ## Object model
 
 `ConfigFile` owns a document, named object references, and a private collection of
 `ConfigFileTemplate` handlers. Its public `deriveValue(template: string)` resolves a
-literal or an object reference recursively. `deriveFields()` applies those same
-rules to a field dictionary and nested item templates.
+literal, an object reference, a boolean expression or interpolated text.
+`deriveFields()` applies the same rules to a field dictionary.
 
 `HarnessFile` and `AgenticDevItemFile` inherit that implementation. `Harness`
 extends `HarnessFile` with the loaded profile's identity and digest.
 `AgenticDevItem` extends `AgenticDevItemFile` with dependencies, owned resources,
-entrypoint and digest. Source loading and installed-state restoration create real
-item instances; harness loading creates real harness instances. The renderer uses
-their shared derivation methods. These classes are exported from the package's
-existing entrypoint.
+entrypoint and digest.
+
+## References
+
+A reference is `$name` followed by `.field` steps. The first name is either an
+object bound by the renderer, which is always `$<kind>` for the item being rendered
+(`$agent`, `$skill`, `$rule`, `$command`, `$mcp`, `$plugin`), or, inside a directive,
+a field of the value being processed.
 
 | Template | Result |
 | --- | --- |
@@ -25,20 +30,46 @@ existing entrypoint.
 | `$agent.name` | The bound agent object's `name` property. |
 | `$skill.interface.displayName` | A nested property. |
 | `$agent.capabilities[]` | Every element in that array, in order. |
-| `$item.name` | The current item object's property inside an item template. |
-| `$body` | Rewritten instructions including the canonical contract. |
-| `$skills[]` | Dependency skill names. |
-| `$paths[]` | Path activation selectors, when present. |
+| `$agent.capabilities[].tools[]` | Chained `[]` gives one flat list. |
+| `{$agent.NAME}/{$server}` | Interpolated text. Each reference must resolve to a scalar or the derivation fails. |
 | `$$agent.name` | Literal text `$agent.name`. |
-| `$skill.invocation.automatic && $skill.invocation.alwaysInPrompt` | Boolean expression over references (`&&`, `\|\|`, `!`, parentheses). Operands must be boolean; a missing operand counts as false. |
+| `!$skill.invocation.automatic \|\| $skill.a && ($skill.b)` | Boolean expression (`&&`, `\|\|`, `!`, parentheses). Operands must be boolean; a missing operand counts as false. |
 
-Array references may continue into properties: `$agent.groups[].name` selects each
-group's name. Nested arrays preserve their shape. Missing optional properties
-produce no value; unknown object names, invalid paths, unsafe property names and
-array markers on non-arrays fail with an error. References do not invoke methods,
-execute scripts or repeatedly reinterpret source strings as templates.
+Names written in capitals are provided by the tool and exist on every kind, so a
+profile can ask any definition for the same things and a new kind needs no new code:
 
-## A readable mapping
+| Key | Meaning |
+| --- | --- |
+| `$<kind>.KIND` | The kind, for example `agent`. |
+| `$<kind>.NAME` | The name taken from the folder. |
+| `$<kind>.ID` | The typed id, for example `agent:reviewer`. |
+| `$<kind>.DEPENDENCIES` | The typed dependency ids. |
+| `$<kind>.BODY` | The rewritten instructions including the canonical contract (when the profile renders one). |
+
+Missing optional fields produce no value. Unknown object names, invalid paths, unsafe
+property names and `[]` on a non-array fail with an error. References never invoke
+methods, run scripts or reinterpret source strings as templates.
+
+## Directives
+
+A map that contains `$from` is a directive. Any other map is a plain native object
+(its keys are written to the output as they are; keys starting with `$` are
+reserved). A directive may contain only the keys below.
+
+| Key | Meaning |
+| --- | --- |
+| `$from` | The value to select. If it ends in `[]`, everything below applies to each element; otherwise once to the whole value. |
+| `$use` | A template for the result. Inside it, the selected value's fields are plain names (`$server`), `$this` is the value itself and `$index` its position. |
+| `$map` | A lookup table instead of `$use`. The key is the value itself or `$key`; a list result is spliced in. |
+| `$key` | Reference giving the lookup key, for example `$type`. |
+| `$else` | Result for a key `$map` does not contain. Without it an unmapped key is an error. |
+| `$unique` | Drop duplicates from a list. |
+| `$default`, `$required` | Value to use, or an error, when the source is absent. |
+| `$convert`, `$options` | A built-in conversion (below). |
+
+A directive adds to the scope; it never narrows it. Inside `$use`, `$agent.NAME`
+still resolves. A name that is both a field of the selected value and a bound object
+is ambiguous and fails; write `$this.name` for the field.
 
 ```yaml
 transforms:
@@ -50,69 +81,71 @@ transforms:
       description: $agent.description
       model: $agent.model
       permissions:
-        from: $agent.capabilities[]
-        items:
-          action: $item
+        $from: $agent.capabilities[]
+        $use:
+          action: $this
           resource: "*"
           effect: allow
-        use: permission-actions
+        $convert: permission-actions
 ```
 
-The item template says what each native entry contains. `action` takes the current
-capability; `resource` and `effect` are ordinary constant values. The optional
-`permission-actions` conversion translates qualified MCP names and uses the
-profile's simple alias dictionary for basic operations. See the actual
-`src/harnesses/opencode.yaml` for those aliases and unsupported bindings.
+The `$use` template says what each native entry contains. `action` takes the current
+capability; `resource` and `effect` are constants. The optional `permission-actions`
+conversion translates qualified MCP names and uses the profile's alias dictionary for
+basic operations. See `src/harnesses/opencode.yaml` for those aliases and unsupported
+bindings.
 
-An omitted capabilities property omits the native field; an empty array produces
-an empty array. This mapping grants the declared actions for all resources. It
-does not add a deny-all baseline or translate prose task limits into resource
-patterns. Conditional requirements remain instructions. OpenCode applies its
-own ordered policies. [OpenCode permissions](https://dev.opencode.ai/v2/docs/permissions/),
+An omitted capabilities property omits the native field; an empty array produces an
+empty array. This mapping grants the declared actions for all resources. It does not
+add a deny-all baseline or translate prose task limits into resource patterns.
+Conditional requirements remain instructions. OpenCode applies its own ordered
+policies. [OpenCode permissions](https://dev.opencode.ai/v2/docs/permissions/),
 [MCP action naming](https://dev.opencode.ai/v2/docs/mcp-servers/).
 
 ## Other field templates
 
 ```yaml
 fields:
-  # Numbers, booleans, null, arrays and ordinary strings are constants.
+  # Numbers, booleans, null, lists and ordinary strings are constants.
   enabled: true
   retries: 3
   tags: [team, local]
 
-  # A nested native object.
+  # A nested native object is just a map.
   interface:
-    properties:
-      title: $skill.interface.displayName
-
-  # A reusable conversion on one source property.
-  disable-model-invocation:
-    from: $skill.invocation.automatic
-    use: not
+    title: $skill.interface.displayName
 
   # Missing values normally disappear; require one or provide a default if needed.
   label:
-    from: $skill.interface.displayName
-    default: Untitled
+    $from: $skill.interface.displayName
+    $default: Untitled
   name:
-    from: $skill.name
-    required: true
+    $from: $skill.name
+    $required: true
+
+  # Build a string from the selected value's fields.
+  tools:
+    $from: $agent.tools[]
+    $unique: true
+    $key: $type
+    $map:
+      mcp: "mcp__{$server}__{$operation}"
+      client: "{$operation}"
 
   # Emit a dollar-prefixed value literally without resolving it.
-  example:
-    literal: $skill.name
+  example: $$skill.name
 ```
 
 Dots in target keys build nested objects too: `interface.title: $skill.name`.
-`items` requires an array. `$item` can be a scalar or an object; nested item templates
-rebind it and `$index`. Source documents remain unchanged. Conflicting target paths
-and excessive nesting are rejected.
+Source documents remain unchanged. Conflicting target paths and excessive nesting are
+rejected.
 
 ## Reusable conversions
 
-A field can select one named `use` conversion. Optional `options` supplies simple
-settings such as aliases, unsupported names, a name separator, or an environment
-placeholder style. Implementations live in `src/lib/config-converters.ts`.
+A directive can name one built-in conversion with `$convert`; `$options` supplies
+simple settings such as aliases, unsupported names, a name separator, or an
+environment placeholder style. Implementations live in `src/lib/config-converters.ts`.
+These exist only for behavior the directives cannot yet express.
 
 | Conversion | Purpose |
 | --- | --- |
@@ -126,10 +159,8 @@ placeholder style. Implementations live in `src/lib/config-converters.ts`.
 | `literal-headers`, `forwarded-headers` | Split literal headers from environment-backed headers. |
 | `permission-actions` | Translate action names with profile aliases and normalization; report unsupported bindings. |
 
-Conversions are shared functions. New repeatable behavior belongs in another
-small function and its typed/schema registration, not a tree of YAML operations.
 All profiles use the same `HarnessDefinition` schema, available through
-`describe harness`; legacy operation trees are rejected.
+`describe harness`.
 
 ## Transport and file formats
 

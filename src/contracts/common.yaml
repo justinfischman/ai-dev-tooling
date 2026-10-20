@@ -356,6 +356,7 @@ $defs:
             - on-demand
             - paths
   configValue:
+    description: A scalar, a text template, a list, a plain native object, or a directive object (a map with `$from`).
     oneOf:
       - type: string
       - type: number
@@ -365,33 +366,37 @@ $defs:
         items:
           $ref: common.yaml#/$defs/configValue
       - type: object
+        description: A plain native object; keys beginning with `$` are reserved for directives.
         additionalProperties: false
-        required:
-          - properties
-        properties:
-          properties:
-            type: object
-            additionalProperties:
-              $ref: common.yaml#/$defs/configValue
+        patternProperties:
+          ^[^$]:
+            $ref: common.yaml#/$defs/configValue
       - type: object
+        description: Directive. `$from` selects, `$use` or `$map` reshapes (per element when `$from` ends in `[]`), `$unique` dedupes.
         additionalProperties: false
         required:
-          - literal
+          - $from
         properties:
-          literal: {}
-      - type: object
-        additionalProperties: false
-        required:
-          - from
-        properties:
-          from:
+          $from:
             type: string
-            pattern: ^\$[A-Za-z_][A-Za-z0-9_]*(\[\])?(\.[A-Za-z_][A-Za-z0-9_]*(\[\])?)*$
-          items:
+            minLength: 1
+          $use:
+            $ref: common.yaml#/$defs/configValue
+          $map:
             type: object
             additionalProperties:
               $ref: common.yaml#/$defs/configValue
-          use:
+          $key:
+            type: string
+            minLength: 1
+          $else:
+            $ref: common.yaml#/$defs/configValue
+          $unique:
+            type: boolean
+          $default: {}
+          $required:
+            type: boolean
+          $convert:
             enum:
               - not
               - string
@@ -404,10 +409,7 @@ $defs:
               - literal-headers
               - forwarded-headers
               - permission-actions
-          required:
-            type: boolean
-          default: {}
-          options:
+          $options:
             type: object
             additionalProperties: false
             properties:

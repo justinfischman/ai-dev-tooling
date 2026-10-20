@@ -1,5 +1,5 @@
 import type { Definition } from '../definitions/index.js';
-import type { DirectoryPackage, EntityPackage } from '../types.js';
+import type { DataMap, DirectoryPackage, EntityPackage } from '../types.js';
 import { AgenticDevItemFile } from './agentic-dev-item-file.js';
 
 /** An installable canonical item with its owned resources and dependency snapshot. */
@@ -15,6 +15,7 @@ export class AgenticDevItem<D extends Definition = Definition> extends AgenticDe
   public readonly entryPath: string;
   public readonly resourceBase: string;
   public readonly digest: string;
+  protected override metadata(): DataMap { return { ID: this.id, DEPENDENCIES: [...this.dependencies] }; }
   public constructor(snapshot: EntityPackage<D>) {
     super(snapshot.definition, snapshot.entryPath);
     this.id = snapshot.id;

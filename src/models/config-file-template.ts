@@ -60,6 +60,24 @@ export class BooleanExpressionTemplate extends ConfigFileTemplate {
   }
 }
 
+/**
+ * Text with embedded references: `mcp__{$server}__{$operation}`. Each `{$reference}` must resolve to a
+ * scalar; a missing or structured value is an error rather than a silently shorter string.
+ */
+export class InterpolatedTextTemplate extends ConfigFileTemplate {
+  private static readonly piece = /\{\$([A-Za-z_][A-Za-z0-9_]*(?:\[\])?(?:\.[A-Za-z_][A-Za-z0-9_]*(?:\[\])?)*)\}/g;
+  public matches(template: string): boolean { return !template.startsWith('$$') && new RegExp(InterpolatedTextTemplate.piece.source).test(template); }
+  public deriveValue(template: string, context: ConfigReferenceContext): string {
+    return template.replace(InterpolatedTextTemplate.piece, (_match, reference: string) => {
+      const [root, ...parts] = reference.split('.');
+      const value = root.endsWith('[]') ? context.resolve(root.slice(0, -2), ['[]', ...parts]) : context.resolve(root, parts);
+      if (value === undefined) throw new Error(`Missing value for {$${reference}} in "${template}"`);
+      if (value !== null && typeof value === 'object') throw new Error(`Cannot interpolate structured value {$${reference}} in "${template}"`);
+      return String(value);
+    });
+  }
+}
+
 export class LiteralValueTemplate extends ConfigFileTemplate {
   public matches(template: string): boolean { return !template.startsWith('$') || template.startsWith('$$'); }
   public deriveValue(template: string): string { return template.startsWith('$$') ? template.slice(1) : template; }
