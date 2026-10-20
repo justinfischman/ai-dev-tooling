@@ -1,5 +1,7 @@
 # TypeScript migration plan
 
+Status: Complete. The strict TypeScript layout it describes is the current one ([ADR-0009](../docs/adr/0009-typescript-only-strict.md)).
+
 1. Preserve the active bundled collection and existing user edits.
 2. Convert the CLI, runtime, package checks, tests, and active capsule helper programs to strict TypeScript.
 3. Compile once into dist; distribute compiled runtime and portable bundled helper JavaScript. Consumers need Node 20+, not TypeScript.

@@ -2,6 +2,13 @@
     <context>
         This project ("the/this solution") is a dynamic and easily configured solution to handle the creation, update, installation, management, etc. of any and all agent-related tooling that is used / run by primary harnesses like Codex, Claude Code, OpenCode, etc.
     </context>
+    <stack>
+        - TypeScript (strict) compiled by tsc to dist/; the published CLI is dist/src/cli.js, binary name ai-dev-tooling
+        - Node.js 20 or newer; Git is needed only for Git URL sources
+        - Runtime libraries: fflate, jsonc-parser, smol-toml, yaml
+        - Canonical definitions, document schemas (src/contracts) and harness profiles (src/harnesses) are YAML
+        - No untyped JavaScript implementations; helper scripts inside bundled packages are TypeScript compiled to portable JavaScript during the build
+    </stack>
     <requirements>
         - Each tool-type is able to be stored / created by this solution and updated as specified by users
         - Users are able to use the CLI to install any object of a given tool-type to their chosen harness
@@ -25,11 +32,62 @@
             - Codex
         </dependencies>
     </requirements>
+    <requirements id="harness-agnostic">
+        - Core code is generic: no harness-named branches or harness-specific logic in src/
+        - Harness knowledge (paths, frontmatter keys, transcript field paths) lives only in the harness profile YAML
+        - New behavior is either a canonical typed field that each profile may map or ignore, or a profile field read generically
+        - Documentation follows the same rule: examples outside profile documentation do not hard-wire one harness
+    </requirements>
+    <requirements id="canonical-definitions">
+        - Six canonical kinds (agent, skill, rule, mcp, plugin, command), each in its own package directory with one kind-specific YAML entrypoint
+        - Each kind has a TypeScript interface and a YAML contract that holds both the document schema and the package layout
+        - Native Markdown, JSON and TOML are generated outputs, never parallel canonical definitions
+        - Dependencies are typed; installing a selection installs its full transitive closure
+        - Agents declare capability groups of prefixed tools (mcp:server.operation or client:operation)
+    </requirements>
+    <requirements id="installation-scopes">
+        - Install either into an isolated artifact directory, then explicitly connect it to a project, or directly to a harness's project or global scope
+        - Connections preserve unrelated settings and reject collisions and edited managed files
+        - Update tracking: recorded sources and content digests are compared on request (status --check-updates); no background watcher
+        - Writes are transactional with a rollback journal and explicit recovery
+        - Installation never runs MCP services, package installers or plugin code, and never changes authentication or project trust
+    </requirements>
+    <requirements id="token-usage">
+        - Always-on instruction text is kept small: rules do not repeat their contract, agents load skills on demand unless they opt in with preloadSkills
+        - A usage command reports context growth from the session transcripts of any harness whose profile describes them
+    </requirements>
+    <requirements id="hooks" type="future">
+        - Hooks as a seventh canonical kind are only a proposal (docs/hooks-design.md); nothing is implemented
+        - Any implementation needs an accepted ADR first
+    </requirements>
+    <requirements id="documentation">
+        - Every change updates the affected documents in the same change: architecture, ADRs, changelog, READMEs and definition docs
+        - Accepted ADRs are never rewritten; a new ADR supersedes them
+        - Hard-coded collection counts are avoided in prose; use the command in bundled/README.md
+    </requirements>
     <design>
         - This should be a simple package with a CLI that can dynamically read a tool-type file/folder and a given harness' configuration file.
         - These files should really all be yaml
 
         <dependencies>This is only done in TypeScript</dependencies>
     </design>
-
+    <development>
+        - Run npm run build, npm run check and npm test for every change; strict compiler settings stay on
+        - Tests use temporary installation roots, never the personal ~/.agents or a harness's real directories
+        - Tests do not assert on the live bundled collection; they use fixtures and the golden collection
+        - Rendered output of every profile is locked by golden files; regenerate only deliberately with UPDATE_GOLDEN=1 npm test and review the diff
+        - Fix code instead of weakening a contract; do not add type suppressions
+        - Do not publish, run MCP services or change client configuration as part of installation or testing
+        - Never commit symlinks, secrets or ephemeral scratch notes
+        - Keep one canonical definition per item; no duplicate archives or obsolete installers
+        - Conventional commit messages; mark breaking changes with ! and a BREAKING CHANGE footer
+    </development>
+    <data>
+        - Canonical definitions: bundled/ in this repository, or any collection root with the same package folders
+        - Document schemas and layouts: src/contracts/*.yaml (one per kind, plus harness.yaml and common.yaml)
+        - Harness profiles: src/harnesses/*.yaml, validated against src/contracts/harness.yaml
+        - Installation state: .ai-dev-tooling/state.yaml inside each managed directory (schema version 3): validated definitions, resource snapshots, sources, revisions, profile digest and output ownership
+        - Golden render output: tests/golden/*.json
+        - Collections cannot supply harness profiles or contracts
+    </data>
 </project>

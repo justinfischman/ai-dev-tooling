@@ -1,0 +1,27 @@
+# src/contracts
+
+Machine-readable YAML contracts. They drive loading, scaffolding (`create`), introspection (`describe`) and
+installed-snapshot validation ([ADR-0003](../../docs/adr/0003-six-canonical-definitions.md)).
+
+| File | Describes |
+|---|---|
+| `skill.yaml`, `rule.yaml`, `mcp.yaml`, `plugin.yaml`, `command.yaml`, `agent.yaml` | One definition kind each. |
+| `harness.yaml` | The single schema every file in [../harnesses/](../harnesses/README.md) must satisfy. |
+| `common.yaml` | Shared `$defs` referenced by the others (for example `harnessScope`, `embedContract`). |
+
+## Shape of a kind contract
+
+Top level keys read by `loadContract` (`src/lib/contracts.ts`): `schemaVersion: 1`, `kind`, `directory` (the package folder,
+for example `skills`), `layout` (`type: directory`, `entrypoint`, `additionalEntries`, and `entries` with `path`, `type`,
+`required`, optional `recursive`), `definition` (JSON Schema for the YAML entrypoint) and optional `nativeFields` (fields that profiles may map natively; used to
+derive advisory notes). `layout` and `definition` are independent. The loader requires the entrypoint to be a required file entry in `layout`.
+
+The evaluator supports the schema vocabulary these contracts use; it does not run externally supplied validation programs.
+Collections cannot override contracts.
+
+## Changing a contract
+
+- Update the matching interface in `../definitions/` in the same change; the two are maintained by hand.
+- Run `npm run check` (loads the bundled collection) and `npm test`.
+- Update [../../docs/definitions.md](../../docs/definitions.md) and the changelog. A change to what existing packages must contain is breaking: mark it so in [../../CHANGELOG.md](../../CHANGELOG.md), as `fdbcf50` did.
+- `npm run build` copies the YAML files to `dist/src/contracts/`.

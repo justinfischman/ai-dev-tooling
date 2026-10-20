@@ -1,5 +1,7 @@
 # Universal agent tooling installer: implementation plan
 
+Status: Historical. Superseded by the TypeScript rebuild; see [the architecture](../docs/ARCHITECTURE.md) and [CHANGELOG](../CHANGELOG.md).
+
 Historical plan: JavaScript source paths and archive references below describe earlier work. The current layout and cleanup are recorded in [the TypeScript migration plan](typescript-migration-plan.md).
 
 ## Objective and implementation boundary

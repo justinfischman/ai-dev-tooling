@@ -1,5 +1,7 @@
 # Bundled role and skill audit
 
+Status: Complete. Its decisions are recorded in [ADR-0008](../docs/adr/0008-skills-neutral-actors-own-delegation.md).
+
 The active catalog uses 17 focused actors with procedural skill dependencies and self-contained Markdown definitions. `docs/format.md` records the current mapping. The earlier task-shaped actor migration is complete; outdated Devlang workflow skills were subsequently removed, with request interpretation retained in the `devlang` capsule and MCP lookup.
 
 ## Accepted audit plan

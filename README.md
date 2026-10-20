@@ -14,7 +14,7 @@ npm run build
 npm run check
 npm test
 npm pack
-npm install --global ./justinfischman-ai-dev-tooling-0.2.0.tgz
+npm install --global ./justinfischman-ai-dev-tooling-*.tgz
 ai-dev-tooling --help
 ```
 
@@ -71,8 +71,27 @@ and `--source-root`. Plugins currently represent portable component bundles.
 Unsupported native transformations produce explicit errors. Generic legacy source
 formats and previous installer state require migration or a fresh artifact root.
 
-See the [runtime and lifecycle guide](src/README.md),
-[canonical formats](docs/definitions.md), and [project requirements](project.devlang).
+Report session context growth for a harness whose profile describes its transcripts:
+
+```sh
+ai-dev-tooling usage --harness claude-code --top 5
+```
+
+An interrupted transaction is recovered with `ai-dev-tooling recover --home <directory>` (or the same
+`--scope` / `--target` used to install) before planning again. All results are JSON.
+
+## Bundled collection
+
+`bundled/` is the shipped collection. Its counts change often, so they are not listed here; see
+[bundled/README.md](bundled/README.md) for the command that prints them.
+
+## Documentation
+
+The index with the status of every document and the documentation rule (every change updates the
+affected docs in the same change) is [docs/README.md](docs/README.md). Start with
+[architecture](docs/ARCHITECTURE.md), [decision records](docs/adr/README.md) and the [changelog](CHANGELOG.md).
+See also the [runtime and lifecycle guide](src/README.md), [canonical formats](docs/definitions.md),
+[CLI reference](docs/cli.md) and [project requirements](project.devlang).
 
 The [bundled field-coverage audit](docs/definition-field-coverage.md) records the
 agent requirement/permission structures, invocation/UI metadata, nested schemas,

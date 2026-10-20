@@ -1,0 +1,39 @@
+# tests
+
+Node's built-in test runner over the compiled output. `npm test` runs `npm run build` and then
+`node --test dist/tests/*.test.js`. Strategy: [ADR-0011](../docs/adr/0011-golden-output-and-isolated-tests.md).
+
+## Rules
+
+- Use temporary roots only. `fixture(t)` in `helpers.ts` creates a directory under the OS temp folder with `collection`, `artifacts` and `project` subfolders and removes it after the test. Never use `~/.agents` or a harness's real directories.
+- Do not load the live `bundled/` collection or assert its counts; build a fixture with `writeEntity` / `completeCollection`. Validation of `bundled/` is done by `npm run check`.
+- Do not start MCP services or publish.
+
+## Suites
+
+| File | Covers |
+|---|---|
+| `contracts.test.ts` | Kind contracts: named entrypoints, kind-specific fields, resource layout policy, rule activation and MCP transport shapes, optional agent capabilities. |
+| `definition-preservation.test.ts` | Canonical definitions are preserved identically by every harness; one harness schema; capability, input-schema and icon validation. |
+| `source.test.ts` | Transitive closure and cycles, missing dependencies, rejected collection overrides and legacy entrypoints, `create` scaffolding, Git sources, resource link validation. |
+| `skill-directory.test.ts` | Directory skill packages and resource destinations. |
+| `config-file.test.ts` | `ConfigFile` references, directives and boolean expressions. |
+| `render.test.ts` | Native path collisions, MCP transports, link and resource translation, on-demand skills and `preloadSkills`. |
+| `golden.test.ts` | Byte-for-byte output of every profile for one fixture collection. |
+| `installation.test.ts` | Plan, install, update, drift, conflicts, remove, locks, rollback and recovery, configuration merging. |
+| `scopes.test.ts` | Project and global scope layouts. |
+| `usage.test.ts` | The `usage` transcript report. |
+| `cli.test.ts` | Command dispatch and argument errors. |
+| `package.test.ts` | The packed tarball contents and an offline install run outside the checkout. |
+
+## Golden files
+
+`tests/golden/<profile>.json` hold the expected rendered bytes. When an output change is intended,
+regenerate and review the diff in version control:
+
+```sh
+UPDATE_GOLDEN=1 npm test
+git diff tests/golden
+```
+
+An unintended diff is a bug in the change. Adding a harness profile means adding it to the profile list in `golden.test.ts`.

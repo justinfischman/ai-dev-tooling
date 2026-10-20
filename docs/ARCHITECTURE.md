@@ -1,0 +1,129 @@
+# Architecture
+
+Status: current. Verified against `src/` on 2026-10-20. Decisions behind this design are in
+[adr/](adr/README.md); requirements are in [`project.devlang`](../project.devlang). Field-level formats are in
+[definitions.md](definitions.md), command behavior in [cli.md](cli.md), lifecycle details in
+[`src/README.md`](../src/README.md).
+
+## 1. Purpose
+
+`ai-dev-tooling` keeps one canonical collection of agent tooling (agents, skills, rules, MCP servers,
+plugins, commands) and installs it into the native project or global configuration of a coding-agent
+harness. It is a CLI and library (`package.json` `bin` = `dist/src/cli.js`; `exports` = `dist/src/lib/source.js`).
+
+## 2. Context
+
+```text
+ collection root (bundled/ or local dir or Git URL)      src/harnesses/<name>.yaml   src/contracts/*.yaml
+            |                                                        |                         |
+            v                                                        v                         v
+        loadSource  -->  Collection (typed, validated)  -->  render(selection, Harness)  <-- contracts validate
+                                   |                                 |
+                                   v                                 v
+                             select (closure)                  Projection (files, configs, notes)
+                                                                     |
+                                              planInstall / planConnect / planUpdate / planRemove  --> Plan
+                                                                     |
+                                                       applyPlan: lock, preconditions, journal, atomic writes
+                                                                     |
+                                       artifact dir | connected project | direct project/global root
+                                                           (each with .ai-dev-tooling/state.yaml)
+```
+
+External inputs: a collection (never supplies profiles or contracts), the package-owned harness profiles and
+contracts, and CLI arguments. Outputs: files and merged configuration entries under a chosen root. The tool never starts MCP
+services, installs packages, runs plugin code or edits authentication or trust.
+
+## 3. Module map
+
+Dependency direction is `cli` -> `lib` -> (`models`, `definitions`, `contracts`, `harnesses` data).
+
+| Path | Responsibility |
+|---|---|
+| `src/cli.ts` | Argument parsing, command dispatch, JSON output. See [cli.md](cli.md). |
+| `src/types.ts`, `src/config-types.ts` | Shared types: `Kind`, `EntityId`, `Collection`, `Selection`, `FileTransform`, `HarnessDefinition`, `Projection`; template types. |
+| `src/definitions/` | One TypeScript interface per kind plus `Definition` union, base and JSON Schema types. |
+| `src/contracts/` | YAML contracts: one per kind (layout + document schema), `harness.yaml`, `common.yaml`. See [src/contracts/README.md](../src/contracts/README.md). |
+| `src/harnesses/` | YAML profiles for the supported harnesses. See [src/harnesses/README.md](../src/harnesses/README.md). |
+| `src/models/` | `ConfigFile` (document, references, template handlers, `deriveValue`), `HarnessFile`, `AgenticDevItemFile` subclasses, and the loaded `Harness` and `AgenticDevItem` objects. |
+| `src/lib/` | Loading, selection, rendering, installation, storage, usage. See [src/lib/README.md](../src/lib/README.md). |
+| `bundled/` | The shipped canonical collection. See [bundled/README.md](../bundled/README.md). |
+| `scripts/` | Build and package-check programs. See [scripts/README.md](../scripts/README.md). |
+| `tests/` | Node test runner suites and golden output. See [tests/README.md](../tests/README.md). |
+
+## 4. Runtime flows
+
+### Load
+
+`loadSource(directory)` (`src/lib/source.ts`) requires a real directory, rejects collections that contain
+non-empty `harnesses`, `harness` or `contracts` folders, then for each kind walks the contract's package directory,
+validates the layout (`validateLayout`), parses the YAML entrypoint against its contract (`parseDefinition`) and
+builds an `AgenticDevItem` with its owned resources and digest. It then checks that every dependency exists, that
+each agent's `preloadSkills` entries are declared skill dependencies, and that Markdown links and icon references
+resolve to resources the item may use. `withSource` handles local roots and Git URLs; a Git source is cloned to a
+disposable checkout with hooks disabled (`core.hooksPath=/dev/null`) and submodules not fetched.
+
+### Select
+
+`select` (`src/lib/selection.ts`) expands `kind:name` selectors, quoted wildcards or `--all`, then visits
+`item.dependencies` depth-first, pushing each item after its dependencies; visited items are skipped so cycles end.
+`definitionDependencies` (`src/lib/contracts.ts`) supplies the dependency list: explicit `dependencies`, plugin
+`components`, a command's `agent`, the MCP server of each `mcp:` agent tool, and `{path:<kind>/<name>/...}` references in an MCP transport.
+
+### Render
+
+`render(selection, harness, destination)` (`src/lib/render.ts`) is a pure function from a validated selection and
+a `Harness` to a `Projection` of directories, files, configuration entries and notes. For each item it writes a
+byte-identical canonical YAML copy at the profile's `canonicalPath`; derives native files from the profile's
+`transforms` through `ConfigFile.deriveValue`; rewrites relative Markdown links to the installed location of
+the target resources; resolves `{path:...}` actions to destination paths; and merges MCP entries into the profile's
+configuration file. Output collisions and writes into `.ai-dev-tooling/` fail.
+
+### Plan and apply
+
+`planInstall`, `planRemove`, `planConnect` and `planUpdate` (`src/lib/installation.ts`) build a `Plan`: the next
+`Installation` state, a list of `Change` records (before/after bytes and modes), conflicts and notes. `planSnapshot`
+compares the intended outputs with recorded ownership; edited managed files, blocks or configuration entries become
+conflicts. The CLI (`finish` in `src/cli.ts`) sets exit code 2 on conflicts, otherwise `applyPlan` calls `commit`
+(`src/lib/storage.ts`), which takes an exclusive lock, checks byte and mode preconditions, writes atomically through a rollback journal and rolls back on failure.
+`recoverInstallation` finishes or reverts an interrupted transaction.
+
+### Modes and scope
+
+`Installation.mode` is `artifact`, `connected` or `direct`; `scope` is `project` or `global`. The scope selects
+the profile's root and `pathMappings` (`Harness.installationRoot`). State lives in `.ai-dev-tooling/state.yaml`
+with `schemaVersion: 3`; other versions are rejected. `connect` copies an artifact snapshot into a target
+(it refuses when the artifact directory has local modifications); `status --check-updates` re-reads recorded
+sources and compares digests; `usage` reads session transcripts as described by the profile's `usage` block.
+
+## 5. Invariants
+
+1. **Harness-agnostic core.** Harness facts live only in profile YAML ([ADR-0002](adr/0002-harness-agnostic-core.md)).
+   Known deviations in code today: the `codex` default for `--harness` (`src/cli.ts:109`), harness names in the help text
+   (`src/cli.ts:34`, `:38`) and the `opencode/`, `claude-code/` metadata key check (`src/lib/contracts.ts:119`).
+2. **One canonical definition per item**, in one of six kinds, with a YAML entrypoint, TypeScript interface and contract
+   ([ADR-0003](adr/0003-six-canonical-definitions.md)).
+3. **Native output is generated** and each harness also receives the byte-identical canonical copy
+   ([ADR-0006](adr/0006-native-output-is-generated.md)).
+4. **Closure install.** Selecting an item installs everything it depends on; removal prunes orphans
+   ([ADR-0004](adr/0004-dependency-closure-and-capability-groups.md)).
+5. **Collections cannot override** contracts or profiles (`loadSource`, `loadHarness`).
+6. **No execution during install.** Source code, MCP servers, hooks and package installers are not run.
+7. **Ownership before overwrite.** Only managed files, blocks and entries are replaced or deleted; unmanaged files are never adopted.
+8. **Strict TypeScript only** ([ADR-0009](adr/0009-typescript-only-strict.md)).
+
+## 6. Build and verification
+
+`npm run build` runs `tsc` and `scripts/build-assets.ts`, which removes orphan emitted files, copies contracts and
+profiles into `dist/src/`, copies each compiled bundled helper next to its source, marks the CLI executable and copies
+`src/README.md`. `npm run check` runs `tsc --noEmit` and `scripts/check-package.ts` (one publishable CLI, bundled
+collection loads, required profiles load). `npm test` builds, then runs `node --test dist/tests/*.test.js`
+([ADR-0011](adr/0011-golden-output-and-isolated-tests.md)). There is no CI workflow in the repository.
+
+## 7. Out of scope
+
+- Running or configuring MCP services, authentication, project trust.
+- Native plugin runtime hooks and marketplace registration (plugins are portable bundles).
+- Hooks as a canonical kind: proposed only ([ADR-0012](adr/0012-hooks-as-seventh-kind.md), [hooks-design.md](hooks-design.md)).
+- Automatic or background update checks.
+- Migration of installation state older than schema 3.

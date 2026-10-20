@@ -1,0 +1,25 @@
+# src/harnesses
+
+One YAML profile per supported harness: `claude-code.yaml`, `codex.yaml`, `opencode.yaml`. A profile is
+the only place that may contain harness-specific knowledge ([ADR-0002](../../docs/adr/0002-harness-agnostic-core.md)).
+All profiles are validated against one schema, [../contracts/harness.yaml](../contracts/harness.yaml) (`ai-dev-tooling describe harness`).
+
+## What a profile declares
+
+- `name`, `schemaVersion`, `canonicalPath` (where the byte-identical canonical YAML copy goes).
+- `scopes.project` and `scopes.global`: `root` and `pathMappings` used by `--scope` and `--target`.
+- `transforms.<agent|skill|rule|command>`: output `path`, optional `encoding` (inferred from the path extension when omitted), `fields` (the native field mapping), `defaults`, `resourcePath`, `resourceMappings`, `aggregate`, `embedContract`, `onDemandPath`, `companions`, `supportedActivations`.
+- `plugin` (bundle mode and resource path) and `mcp` (output file, format, section, transports, `actions`, `alternatePaths`).
+- Optional `usage`: transcript globs and JSON field paths for the `usage` command. Present in `claude-code.yaml` and `codex.yaml` only.
+
+Values use the directive syntax: [../../docs/harness-transforms.md](../../docs/harness-transforms.md)
+and [ADR-0005](../../docs/adr/0005-declarative-profile-language.md). Fields a contract marks as natively mappable that a profile never references are reported as advisory notes automatically.
+
+## Adding or changing a profile
+
+1. Write or edit `<name>.yaml`; the name must be a valid slug and the file the only change needed (no TypeScript).
+2. `npm run check` loads every profile; `npm test` compares rendered bytes with `tests/golden/<name>.json`.
+3. For an intended output change, regenerate with `UPDATE_GOLDEN=1 npm test` and review the golden diff ([../../tests/README.md](../../tests/README.md)). A new profile also needs a golden entry: see the loop over profile names in `tests/golden.test.ts`.
+4. Record the client format you targeted in [../../docs/client-compatibility.md](../../docs/client-compatibility.md) or [../../docs/harness-audit.md](../../docs/harness-audit.md).
+
+`npm run build` copies these files to `dist/src/harnesses/`. Collections cannot supply profiles; they are always loaded from the package.

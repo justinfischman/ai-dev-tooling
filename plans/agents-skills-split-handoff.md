@@ -1,5 +1,7 @@
 # Agents and skills split: remaining work
 
+Status: Historical. A handoff written before the TypeScript rebuild; the current layout is in [the TypeScript migration plan](typescript-migration-plan.md) and [the architecture](../docs/ARCHITECTURE.md).
+
 Historical plan: JavaScript source paths and archive references below describe earlier work. The current layout and cleanup are recorded in [the TypeScript migration plan](typescript-migration-plan.md).
 
 ## Start here: context for the next agent

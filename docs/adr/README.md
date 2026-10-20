@@ -1,0 +1,22 @@
+# Architecture decision records
+
+Records of significant architecture decisions. Format, lifecycle and the threshold for writing an ADR are
+defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-template.md](0000-template.md) for a new one.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-harness-agnostic-core.md) | Harness-agnostic core; harness knowledge only in profile YAML | Accepted |
+| [0003](0003-six-canonical-definitions.md) | Six canonical definitions, each with a YAML entrypoint, TypeScript interface and contract | Accepted |
+| [0004](0004-dependency-closure-and-capability-groups.md) | Transitive dependency closure and prefixed capability tool groups | Accepted |
+| [0005](0005-declarative-profile-language.md) | Declarative harness profile language (directives, `$when` / `$assert`, `{name:arg}` actions) | Accepted |
+| [0006](0006-native-output-is-generated.md) | Native output is generated, never canonical; `embedContract` per kind | Accepted |
+| [0007](0007-installation-scopes-and-artifact-connect.md) | Project and global installation scopes; artifact-then-connect workflow | Accepted |
+| [0008](0008-skills-neutral-actors-own-delegation.md) | Skills are neutral procedures; actors own delegation and tool binding | Accepted |
+| [0009](0009-typescript-only-strict.md) | Strict TypeScript only; no untyped JavaScript implementations | Accepted |
+| [0010](0010-token-reduction.md) | Token reduction: on-demand skills, contract-free always-on rules, usage report | Accepted |
+| [0011](0011-golden-output-and-isolated-tests.md) | Golden output per profile; tests use temporary roots and fixtures | Accepted |
+| [0012](0012-hooks-as-seventh-kind.md) | Hooks as a seventh canonical kind (design in [hooks-design.md](../hooks-design.md)) | Proposed |
+
+Statuses: Proposed, Accepted, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR
+supersedes it. ADRs 0002 to 0011 were recorded retroactively on 2026-10-20 from `AGENTS.md`, the source and git history.

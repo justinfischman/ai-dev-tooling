@@ -1,0 +1,28 @@
+# src/lib
+
+Runtime modules between the CLI and the data in `definitions/`, `contracts/`, `models/` and `harnesses/`.
+The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md); lifecycle behavior in [../README.md](../README.md).
+
+| Module | Responsibility |
+|---|---|
+| `source.ts` | `loadSource` (validate and load a collection), `withSource` (local root or disposable Git checkout), link and resource reference validation. Package entry point (`exports` in `package.json`); also re-exports the model classes. |
+| `contracts.ts` | Load kind contracts, validate data against them (`validateContractData`), `parseDefinition`, `validateLayout`, `definitionDependencies`, `packageDefinition`, `loadHarnessSchema`. |
+| `selection.ts` | Expand selectors (`kind:name`, quoted wildcards, `--all`) and compute the transitive dependency closure. |
+| `capabilities.ts` | Parse agent tool selectors (`mcp:<server>.<operation>`, `client:<operation>`) and validate capability groups. |
+| `harness.ts` | List and load harness profiles (package-owned only), validate them (`parseHarnessDefinition`), derive advisory fields from contracts. |
+| `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. |
+| `actions.ts` | `{name:arg}` runtime actions in canonical strings: normalize legacy spellings, render per profile. |
+| `references.ts` | Rewrite Markdown link destinations, leaving fenced code alone. |
+| `installation.ts` | Installation state (schema 3), ownership, plans for install, remove, connect and update, status and update checks, applying a plan. |
+| `storage.ts` | Safe paths, exclusive lock, atomic replacement, rollback journal, recovery. |
+| `authoring.ts` | `createEntity`: scaffold a validated package for `create`. |
+| `usage.ts` | Read-only session transcript reader driven by a profile's `usage` block. |
+| `validation.ts` | Small shared validators: `slug`, `entityId`, `relativePath`, `dataMap`, `yamlMap`, `nonempty`, `digest`. |
+
+## Rules for this directory
+
+- No harness-specific logic ([ADR-0002](../../docs/adr/0002-harness-agnostic-core.md)); read profile data instead.
+- `render` has no I/O; all file access goes through `storage.ts` and `source.ts`.
+- Values from collections are untrusted: validate paths with `relativePath` / `safePath`, and never evaluate source strings as templates.
+- Strict TypeScript, no untyped escapes ([ADR-0009](../../docs/adr/0009-typescript-only-strict.md)).
+- A behavior change here updates [../README.md](../README.md), [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and the changelog in the same change.

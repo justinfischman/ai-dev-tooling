@@ -1,5 +1,7 @@
 # Client integration and selective installation plan
 
+Status: Historical. Superseded by the TypeScript rebuild; see [the architecture](../docs/ARCHITECTURE.md) and [CHANGELOG](../CHANGELOG.md).
+
 Historical plan: JavaScript source paths and archive references below describe earlier work. The current layout and cleanup are recorded in [the TypeScript migration plan](typescript-migration-plan.md).
 
 Research date: 2026-10-11. Risk: yellow, because explicit client connection changes external configuration. Universal installation remains independent of connection and never starts an MCP service.

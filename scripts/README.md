@@ -1,0 +1,15 @@
+# scripts
+
+Build-time programs, written in TypeScript like the rest of the repository ([ADR-0009](../docs/adr/0009-typescript-only-strict.md)).
+They are compiled by `tsc` to `dist/scripts/` and run by the npm scripts in `package.json`; there is no separate runner.
+
+| Script | Run by | Does |
+|---|---|---|
+| `build-assets.ts` | `npm run build` (after `tsc`) | Removes emitted `.js`, `.d.ts` and map files in `dist/src`, `dist/tests` and `dist/scripts` whose `.ts` source no longer exists; copies `src/harnesses/*.yaml` and `src/contracts/*.yaml` into `dist/src/`; copies each compiled TypeScript helper under `bundled/` next to its source as executable JavaScript; marks `dist/src/cli.js` executable; copies `src/README.md` to `dist/src/`. |
+| `check-package.ts` | `npm run check` (after `tsc --noEmit`) | Verifies `package.json` is publishable with exactly one `bin` entry `ai-dev-tooling` -> `dist/src/cli.js`, loads the whole bundled collection, requires the `claude-code`, `codex` and `opencode` profiles, and loads every profile. Prints the number of definitions and profiles. |
+
+`check-package.ts` does not check documentation. A documentation check is proposed in
+[../plans/docs-overhaul-survey.md](../plans/docs-overhaul-survey.md) (section 5) and is not implemented.
+
+Changing either script changes how the package is built or validated: update this table and the build section of
+[../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) in the same change.
