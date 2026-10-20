@@ -15,14 +15,12 @@ plugin:
 transforms:
   skill:
     path: .agents/skills/{name}/SKILL.md
-    encoding: markdown
     fields:
       name: $skill.name
       description: $skill.description
     resourcePath: .agents/skills/{name}
     companions:
       - path: .agents/skills/{name}/agents/openai.yaml
-        encoding: yaml
         fields:
           interface.display_name: $skill.interface.displayName
           interface.short_description: $skill.interface.shortDescription
@@ -33,14 +31,12 @@ transforms:
           policy.allow_implicit_invocation: $skill.invocation.automatic
   command:
     path: .agents/skills/{name}/SKILL.md
-    encoding: markdown
     fields:
       name: $command.name
       description: $command.description
     resourcePath: .agents/skills/{name}
   agent:
     path: .codex/agents/{name}.toml
-    encoding: toml
     fields:
       name: $agent.name
       description: $agent.description
@@ -52,7 +48,6 @@ transforms:
     embedContract: false
     onDemandPath: .codex/rule-capsules/{name}/RULE.md
     path: AGENTS.md
-    encoding: text
     aggregate: true
     resourcePath: .codex/rules/{name}
     fields: {}

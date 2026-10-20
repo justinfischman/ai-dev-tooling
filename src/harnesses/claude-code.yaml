@@ -14,7 +14,6 @@ plugin:
 transforms:
   skill:
     path: .claude/skills/{name}/SKILL.md
-    encoding: markdown
     fields:
       name: $skill.name
       description: $skill.description
@@ -26,7 +25,6 @@ transforms:
     resourcePath: .claude/skills/{name}
   command:
     path: .claude/commands/{name}.md
-    encoding: markdown
     fields:
       description: $command.description
       argument-hint: $command.argumentHint
@@ -34,7 +32,6 @@ transforms:
     resourcePath: .claude/command-resources/{name}
   agent:
     path: .claude/agents/{name}.md
-    encoding: markdown
     fields:
       name: $agent.name
       description: $agent.description
@@ -75,7 +72,6 @@ transforms:
     embedContract: false
     onDemandPath: .claude/rule-capsules/{name}/RULE.md
     path: .claude/rules/{name}.md
-    encoding: markdown
     fields:
       paths: $rule.activation.paths
     resourcePath: .claude/rule-resources/{name}

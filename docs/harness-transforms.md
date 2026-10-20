@@ -174,7 +174,8 @@ Leaving a transport out means it is unsupported. This avoids conditional program
 inside field mappings. Field templates are identical to those used for agents,
 skills, commands, rules and companion files.
 
-Profiles choose Markdown, TOML, JSON, YAML or instruction text output. `defaults`
+Profiles choose Markdown, TOML, JSON, YAML or instruction text output; `encoding` is optional and
+follows the file extension (`.md`, `.toml`, `.json`, `.yaml`; aggregated files are text). `defaults`
 supplies native constants. `companions` describes additional YAML files. Aggregate
 instruction blocks follow the declared path. `supportedActivations` can limit rule
 activation modes without custom expressions. `embedContract` (default true) controls whether the

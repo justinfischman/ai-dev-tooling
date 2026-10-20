@@ -14,7 +14,6 @@ plugin:
 transforms:
   skill:
     path: .opencode/skills/{name}/SKILL.md
-    encoding: markdown
     fields:
       name: $skill.name
       description: $skill.description
@@ -23,7 +22,6 @@ transforms:
     resourcePath: .opencode/skills/{name}
   command:
     path: .opencode/commands/{name}.md
-    encoding: markdown
     fields:
       description: $command.description
       agent: $command.agent
@@ -31,7 +29,6 @@ transforms:
     resourcePath: .opencode/command-resources/{name}
   agent:
     path: .opencode/agents/{name}.md
-    encoding: markdown
     fields:
       description: $agent.description
       model: $agent.model
@@ -69,7 +66,6 @@ transforms:
     embedContract: false
     onDemandPath: .opencode/rule-capsules/{name}/RULE.md
     path: AGENTS.md
-    encoding: text
     aggregate: true
     resourcePath: .opencode/rules/{name}
     fields: {}

@@ -19,18 +19,26 @@ function fieldBindings(value: unknown): Record<string, FieldBinding> {
   return fields as Record<string, FieldBinding>;
 }
 
+/** Omitted encodings follow the file extension; aggregated instruction files are plain text. */
+function inferredEncoding(target: string, aggregate: boolean): string {
+  const extension = /\.([a-z]+)$/.exec(target)?.[1];
+  if (aggregate) return 'text';
+  return extension === 'md' ? 'markdown' : extension === 'yml' ? 'yaml' : extension && ['toml', 'json', 'yaml'].includes(extension) ? extension : 'text';
+}
+
 function transform(value: unknown, context: string): FileTransform {
   const object = dataMap(value, context);
   for (const key of Object.keys(object)) {
     if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'resourceMappings', 'aggregate', 'embedContract', 'onDemandPath', 'companions', 'supportedActivations'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
   }
   const target = templatePath(object.path);
-  if (!['markdown', 'toml', 'text', 'json', 'yaml'].includes(String(object.encoding))) throw new Error(`${context}: invalid encoding`);
+  const encoding = object.encoding ?? inferredEncoding(target, object.aggregate === true);
+  if (!['markdown', 'toml', 'text', 'json', 'yaml'].includes(String(encoding))) throw new Error(`${context}: invalid encoding`);
   const fields = fieldBindings(object.fields ?? {});
   if (object.aggregate !== undefined && typeof object.aggregate !== 'boolean') throw new Error(`${context}: aggregate must be boolean`);
   if (object.embedContract !== undefined && typeof object.embedContract !== 'boolean') throw new Error(`${context}: embedContract must be boolean`);
   return {
-    path: target, encoding: object.encoding as FileTransform['encoding'],
+    path: target, encoding: encoding as FileTransform['encoding'],
     ...(object.supportedActivations ? { supportedActivations: object.supportedActivations as FileTransform['supportedActivations'] } : {}),
     fields, defaults: dataMap(object.defaults ?? {}, context),
     ...(object.resourceMappings === undefined ? {} : { resourceMappings: Object.fromEntries(Object.entries(dataMap(object.resourceMappings, 'resourceMappings')).map(([source, target]) => [relativePath(source), templatePath(target)])) }),
