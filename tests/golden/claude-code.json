@@ -1,0 +1,196 @@
+{
+  "directories": [
+    ".claude/skills/plain/scripts"
+  ],
+  "files": [
+    {
+      "path": ".claude/agents/bare.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\nname: bare\ndescription: bare description\n---\nFollow bare instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: agent\nname: bare\ndescription: bare description\nversion: 1.0.0\n```\n\n"
+    },
+    {
+      "path": ".claude/agents/full.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\nname: full\ndescription: full description\nmodel: fast-model\nskills:\n  - plain\n---\nFollow full instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: agent\nname: full\ndescription: full description\nversion: 1.0.0\ndependencies:\n  - skill:plain\n  - skill:listed\n  - rule:always\n  - mcp:search\npreloadSkills:\n  - plain\nmodel: fast-model\ncapabilities:\n  - read_resource\n  - search.query\n  - glob\n  - discover_tools\ncapabilityRequirements:\n  required:\n    - read_resource\n  conditional:\n    - capabilities:\n        - search.query\n        - glob\n      when: Searching.\n      limits: Read only.\ninputs:\n  - a request\noutputs:\n  - a report\npermissions:\n  read: src\n  write: none\n```\n\n\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\n- rule:always: [instructions](<../rules/always.md>)\n- skill:listed: [instructions](<../skills/listed/SKILL.md>)\n- skill:plain: [instructions](<../skills/plain/SKILL.md>)\n\nRequired capabilities: read_resource, search.query, glob, discover_tools.\n"
+    },
+    {
+      "path": ".claude/bundles/kit/PLUGIN.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: plugin\nname: kit\ndescription: kit description\nversion: 1.0.0\ncomponents:\n  - command:run\n  - skill:manual\n  - rule:scoped\n  - rule:ondemand\n  - mcp:remote\n  - mcp:stream\n"
+    },
+    {
+      "path": ".claude/commands/run.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\ndescription: run description\nargument-hint: <what>\nmodel: fast-model\n---\nRun $ARGUMENTS.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: command\nname: run\ndescription: run description\nversion: 1.0.0\nargumentHint: <what>\nagent: full\nmodel: fast-model\ndependencies:\n  - agent:full\n```\n\n\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\n- agent:full: [instructions](<../agents/full.md>)\n"
+    },
+    {
+      "path": ".claude/definitions/agent/bare.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: agent\nname: bare\ndescription: bare description\nversion: 1.0.0\ninstructions: Follow bare instructions.\n"
+    },
+    {
+      "path": ".claude/definitions/agent/full.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: agent\nname: full\ndescription: full description\nversion: 1.0.0\ninstructions: Follow full instructions.\ndependencies:\n  - skill:plain\n  - skill:listed\n  - rule:always\n  - mcp:search\npreloadSkills:\n  - plain\nmodel: fast-model\ncapabilities:\n  - read_resource\n  - search.query\n  - glob\n  - discover_tools\ncapabilityRequirements:\n  required:\n    - read_resource\n  conditional:\n    - capabilities:\n        - search.query\n        - glob\n      when: Searching.\n      limits: Read only.\ninputs:\n  - a request\noutputs:\n  - a report\npermissions:\n  read: src\n  write: none\n"
+    },
+    {
+      "path": ".claude/definitions/command/run.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: command\nname: run\ndescription: run description\nversion: 1.0.0\nprompt: Run $ARGUMENTS.\nargumentHint: <what>\nagent: full\nmodel: fast-model\ndependencies:\n  - agent:full\n"
+    },
+    {
+      "path": ".claude/definitions/mcp/remote.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: remote\ndescription: remote description\nversion: 1.0.0\ntransport:\n  type: http\n  url: https://example.test/mcp\n  headers:\n    Authorization: ${API_TOKEN}\n    X-Static: one\n    X-Key: ${KEY}\n"
+    },
+    {
+      "path": ".claude/definitions/mcp/search.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: search\ndescription: search description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: search-mcp\n  args:\n    - --flag\n    - ${AI_DEV_TOOLING_HOME}/skills/plain/scripts/run.sh\n  env:\n    TOKEN: ${TOKEN}\n    MODE: fast\ndisabledByDefault: true\n"
+    },
+    {
+      "path": ".claude/definitions/mcp/stream.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: stream\ndescription: stream description\nversion: 1.0.0\ntransport:\n  type: sse\n  url: https://example.test/sse\n  headers:\n    X-Key: ${KEY}\n"
+    },
+    {
+      "path": ".claude/definitions/plugin/kit.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: plugin\nname: kit\ndescription: kit description\nversion: 1.0.0\ncomponents:\n  - command:run\n  - skill:manual\n  - rule:scoped\n  - rule:ondemand\n  - mcp:remote\n  - mcp:stream\n"
+    },
+    {
+      "path": ".claude/definitions/rule/always.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: rule\nname: always\ndescription: always description\nversion: 1.0.0\ninstructions: Follow always instructions.\nactivation:\n  mode: always\n"
+    },
+    {
+      "path": ".claude/definitions/rule/ondemand.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: rule\nname: ondemand\ndescription: ondemand description\nversion: 1.0.0\ninstructions: Follow ondemand instructions.\nactivation:\n  mode: on-demand\n"
+    },
+    {
+      "path": ".claude/definitions/rule/scoped.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: rule\nname: scoped\ndescription: scoped description\nversion: 1.0.0\ninstructions: Follow scoped instructions.\nactivation:\n  mode: paths\n  paths:\n    - src/**\n    - tests/**\n"
+    },
+    {
+      "path": ".claude/definitions/skill/listed.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: skill\nname: listed\ndescription: listed description\nversion: 1.0.0\ninstructions: Follow listed instructions.\ninputSchema:\n  type: object\nkeywords:\n  - list\ninvocation:\n  automatic: true\n  alwaysInPrompt: true\n"
+    },
+    {
+      "path": ".claude/definitions/skill/manual.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: skill\nname: manual\ndescription: manual description\nversion: 1.0.0\ninstructions: Follow manual instructions.\ninputSchema:\n  type: object\nkeywords: []\ninvocation:\n  automatic: false\n  userInvocable: true\nargumentHint: <target>\n"
+    },
+    {
+      "path": ".claude/definitions/skill/plain.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: skill\nname: plain\ndescription: plain description\nversion: 1.0.0\ninstructions: Follow plain instructions.\ninputSchema:\n  type: object\nkeywords: []\n"
+    },
+    {
+      "path": ".claude/rule-capsules/ondemand/RULE.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "Follow ondemand instructions.\n"
+    },
+    {
+      "path": ".claude/rules/always.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "Follow always instructions.\n"
+    },
+    {
+      "path": ".claude/rules/scoped.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\npaths:\n  - src/**\n  - tests/**\n---\nFollow scoped instructions.\n"
+    },
+    {
+      "path": ".claude/skills/listed/SKILL.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\nname: listed\ndescription: listed description\ndisable-model-invocation: false\n---\nFollow listed instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: skill\nname: listed\ndescription: listed description\nversion: 1.0.0\ninputSchema:\n  type: object\nkeywords:\n  - list\ninvocation:\n  automatic: true\n  alwaysInPrompt: true\n```\n\n"
+    },
+    {
+      "path": ".claude/skills/manual/SKILL.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\nname: manual\ndescription: manual description\nargument-hint: <target>\ndisable-model-invocation: true\nuser-invocable: true\n---\nFollow manual instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: skill\nname: manual\ndescription: manual description\nversion: 1.0.0\ninputSchema:\n  type: object\nkeywords: []\ninvocation:\n  automatic: false\n  userInvocable: true\nargumentHint: <target>\n```\n\n"
+    },
+    {
+      "path": ".claude/skills/plain/scripts/run.sh",
+      "executable": true,
+      "managedBlock": false,
+      "content": "#!/bin/sh\necho ok\n"
+    },
+    {
+      "path": ".claude/skills/plain/SKILL.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\nname: plain\ndescription: plain description\n---\nFollow plain instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: skill\nname: plain\ndescription: plain description\nversion: 1.0.0\ninputSchema:\n  type: object\nkeywords: []\n```\n\n"
+    }
+  ],
+  "configs": [
+    {
+      "path": ".mcp.json",
+      "format": "json",
+      "section": "mcpServers",
+      "entries": {
+        "remote": {
+          "type": "http",
+          "url": "https://example.test/mcp",
+          "headers": {
+            "Authorization": "${API_TOKEN}",
+            "X-Static": "one",
+            "X-Key": "${KEY}"
+          }
+        },
+        "search": {
+          "command": "search-mcp",
+          "args": [
+            "--flag",
+            "<target>/.claude/skills/plain/scripts/run.sh"
+          ],
+          "env": {
+            "TOKEN": "${TOKEN}",
+            "MODE": "fast"
+          }
+        },
+        "stream": {
+          "type": "sse",
+          "url": "https://example.test/sse",
+          "headers": {
+            "X-Key": "${KEY}"
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "agent:full: capabilityRequirements is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "agent:full: inputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "agent:full: outputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "agent:full: permissions is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "command:run: agent is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "mcp:search: disabledByDefault is preserved in the canonical contract; this profile does not enforce it natively.",
+    "plugin:kit: installed as a portable dependency bundle; native plugin hooks and runtime code are not executed."
+  ]
+}
