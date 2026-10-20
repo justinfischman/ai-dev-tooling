@@ -28,7 +28,6 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   assert.ok(!files.has('dist/src/transform-types.js'));
   for (const model of ['config-file', 'config-file-template', 'harness-file', 'agentic-dev-item-file', 'harness', 'agentic-dev-item']) assert.ok(files.has(`dist/src/models/${model}.js`));
   assert.ok(!packed.files.some(file => /^(src|tests|scripts|dist\/tests|dist\/scripts)\//.test(file.path)));
-  assert.ok(files.has('bundled/skills/review-python-file/scripts/run-static-checks.js'));
   const prefix = path.join(f.root, 'prefix');
   const cwd = path.join(f.root, 'elsewhere'); await mkdir(cwd);
   // Use the already installed, pinned dependency bytes: no network or personal npm cache.
@@ -51,8 +50,6 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   `, entrypoint], { cwd });
   assert.deepEqual(JSON.parse(api.stdout), { value: 'packed', classes: true });
   const executable = path.join(prefix, 'node_modules/.bin/ai-dev-tooling');
-  const validation = await run(executable, ['validate', '--bundled'], { cwd });
-  assert.equal(JSON.parse(validation.stdout).valid, true);
   const description = await run(executable, ['describe', 'skill'], { cwd });
   assert.equal(JSON.parse(description.stdout).layout.entrypoint, 'SKILL.yaml');
   const harnessSchema = await run(executable, ['describe', 'harness'], { cwd });

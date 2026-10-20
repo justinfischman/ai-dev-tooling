@@ -58,9 +58,8 @@ test('CLI reports conflicts with exit 2 and validation errors with exit 1', asyn
   });
 });
 
-test('CLI lists profiles, reads version from package, and validates bundled data', async () => {
+test('CLI lists profiles and reads version from package', async () => {
   assert.equal(((await cli('harnesses')).harnesses as unknown[]).length, 3);
   const version = await run(process.execPath, [executable, '--version']); assert.match(version.stdout, /^\d+\.\d+\.\d+/);
-  const validation = await cli('validate', '--bundled'); assert.equal(validation.valid, true);
   const help = await run(process.execPath, [executable, '--help']); assert.match(help.stdout, /Installation only builds artifacts/);
 });

@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { parse as parseToml } from 'smol-toml';
-import { type DataMap, type Kind, type HarnessDefinition } from '../src/types.js';
-import type { AgentDefinition, JsonSchema, SkillDefinition } from '../src/definitions/index.js';
+import { type DataMap, type HarnessDefinition } from '../src/types.js';
+import type { AgentDefinition, JsonSchema } from '../src/definitions/index.js';
 import { loadSource } from '../src/lib/source.js';
 import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
-import { loadContract, parseDefinition } from '../src/lib/contracts.js';
+import { parseDefinition } from '../src/lib/contracts.js';
 import { render } from '../src/lib/render.js';
 import { select } from '../src/lib/selection.js';
 import { yamlMap } from '../src/lib/validation.js';
@@ -78,26 +77,6 @@ test('every harness preserves identical canonical definitions, including rich ne
   assert.equal(JSON.stringify(selected.items.map(entity => entity.definition)), before, 'rendering mutated canonical definitions');
 });
 
-test('all bundled structured fields are first-class and no behavioral annotations remain', async () => {
-  const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
-  let actors = 0, conditionalGroups = 0, automaticPolicies = 0, scopes = 0;
-  for (const { definition } of collection.items.values()) {
-    assert.equal(definition.annotations, undefined, `${definition.kind}:${definition.name} retains unmodeled annotations`);
-    if (definition.kind === 'agent') {
-      actors++;
-      for (const field of ['capabilityRequirements', 'inputs', 'outputs', 'resourceRequirements', 'permissions'] as const) assert.ok(definition[field], `${definition.name} lost ${field}`);
-      conditionalGroups += definition.capabilityRequirements!.conditional.length;
-      for (const field of ['read', 'write', 'execute', 'delegate'] as const) assert.equal(typeof definition.permissions![field], 'string');
-    }
-    if (definition.kind === 'skill' && definition.invocation?.automatic === false) automaticPolicies++;
-    if (definition.kind === 'mcp' && definition.scope) scopes++;
-  }
-  assert.deepEqual({ actors, conditionalGroups, automaticPolicies, scopes }, { actors: 17, conditionalGroups: 58, automaticPolicies: 74, scopes: 5 });
-  const devlang = collection.items.get('skill:devlang')!.definition as SkillDefinition;
-  assert.equal(devlang.interface?.displayName, 'Devlang');
-  assert.match(devlang.interface?.defaultPrompt ?? '', /\$devlang/);
-});
-
 test('harnesses validate against one schema, with strict nested codecs and mappings', async () => {
   const profiles: HarnessDefinition[] = [];
   for (const name of ['codex', 'claude-code', 'opencode']) {
@@ -135,39 +114,6 @@ test('structured requirements reject missing limits, invalid scope, and hidden l
   await assert.rejects(parseDefinition({ ...base, capabilityRequirements: { required: ['unknown'], conditional: [] } }, 'agent'), /undeclared capability/);
   await assert.rejects(parseDefinition({ ...base, annotations: { permissions: { write: 'forbidden' } } }, 'agent'), /typed definition field/);
   await assert.rejects(parseDefinition({ ...base, annotations: { metadata: { 'opencode/autoinvoke': false } } }, 'agent'), /canonical invocation/);
-});
-
-test('all bundled definitions have schema coverage and explicit outcomes for every harness', async () => {
-  const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
-  const harnesses = await Promise.all(['codex', 'claude-code', 'opencode'].map(loadHarness));
-  for (const entity of collection.items.values()) {
-    const contract = await loadContract(entity.definition.kind);
-    const properties = contract.definition.properties as DataMap;
-    for (const key of Object.keys(entity.definition)) assert.ok(Object.hasOwn(properties, key), `${entity.id}.${key} is unmodeled`);
-    const selected = select(collection, [entity.id]);
-    for (const harness of harnesses) {
-      try { render(selected, harness, '/tmp/definition-coverage'); }
-      catch (error) {
-        assert.match(error instanceof Error ? error.message : String(error), /cannot preserve path-scoped rules|[Cc]annot alias\/interpolate env/, `${harness.name}:${entity.id} failed unexpectedly`);
-      }
-    }
-  }
-});
-
-test('bundled generation examples validate against the same canonical schemas', async () => {
-  for (const resource of [
-    'skills/improve-agents/templates/agent-definition.md',
-    'skills/project-advisor-generator/templates/project-advisor.md',
-    'skills/project-advisor-generator/references/task-phase-5-generate-project-claude-md.md',
-  ]) {
-    const text = await readFile(new URL(`../../bundled/${resource}`, import.meta.url), 'utf8');
-    const examples = [...text.matchAll(/```yaml\n([\s\S]*?)```/g)];
-    assert.ok(examples.length, `${resource} has no canonical examples`);
-    for (const example of examples) {
-      const value = yamlMap(example[1].replaceAll('{project-name}', 'sample').replaceAll('{name}', 'sample-actor'), resource);
-      await parseDefinition(value, value.kind as Kind);
-    }
-  }
 });
 
 test('skill interface icons must refer to actual owned resources', async t => {

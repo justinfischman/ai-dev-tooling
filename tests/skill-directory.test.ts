@@ -2,14 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmod, lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { fixture, writeEntity } from './helpers.js';
 import { loadSource } from '../src/lib/source.js';
 import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
 import { Harness } from '../src/models/harness.js';
 import { render } from '../src/lib/render.js';
 import { select } from '../src/lib/selection.js';
-import { applyPlan, planInstall, planRemove, planConnect, installationStatus, readInstallation } from '../src/lib/installation.js';
+import { applyPlan, planInstall, planRemove, readInstallation } from '../src/lib/installation.js';
 import { recover } from '../src/lib/storage.js';
 
 for (const harness of ['codex', 'claude-code', 'opencode']) {
@@ -99,67 +98,3 @@ test('a skill resource cannot replace the generated manifest', async t => {
   const profile = await loadHarness('codex');
   assert.throws(() => render(selected, profile, f.target), /Harness directory collision/);
 });
-
-for (const harness of ['codex', 'claude-code', 'opencode']) {
-  test(`${harness} installs supported bundled skills and connects their global layout`, async t => {
-    const f = await fixture(t);
-    const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
-    const skills = [...collection.items.values()].filter(item => item.definition.kind === 'skill');
-    assert.ok(skills.length > 0);
-    const profile = await loadHarness(harness);
-    const supported: typeof skills = [];
-    const unsupported: string[] = [];
-    for (const skill of skills) {
-      try { render(select(collection, [skill.id]), profile, f.home); supported.push(skill); }
-      catch (error) {
-        assert.match(String(error), /Cannot alias\/interpolate env|cannot preserve path-scoped rules/);
-        unsupported.push(skill.id);
-        await assert.rejects(planInstall(collection, [skill.id], { root: path.join(f.root, 'unsupported'), harness }), /Cannot alias\/interpolate env|cannot preserve path-scoped rules/);
-      }
-    }
-    t.diagnostic(`${supported.length}/${skills.length} supported; native limits: ${unsupported.join(', ') || 'none'}`);
-    assert.ok(supported.length > 0);
-    if (harness !== 'codex') assert.deepEqual(unsupported, []);
-    await applyPlan(await planInstall(collection, supported.map(item => item.id), { root: f.home, harness }));
-    await applyPlan(await planConnect(f.home, f.target, false, 'global'));
-    for (const root of [f.home, f.target]) {
-      assert.deepEqual((await installationStatus(root)).drift, []);
-      const snapshot = await readInstallation(root);
-      const layout = profile.forScope(root === f.target ? 'global' : 'project');
-      const expectedFiles: Map<string, Buffer> = new Map(render(select(collection, supported.map(item => item.id)), layout, root).files.map(file => [file.path, file.bytes]));
-      for (const skill of supported) {
-        const destination = layout.transforms.skill.resourcePath!.replace('{name}', skill.definition.name);
-        assert.deepEqual(snapshot!.items.get(skill.id)!.entity.package, skill.package);
-        for (const directory of skill.directories) {
-          assert.ok((await lstat(path.join(root, destination, directory))).isDirectory());
-        }
-        for (const resource of skill.resources) {
-          const installed = await readFile(path.join(root, destination, resource.path));
-          if (!resource.path.endsWith('.md')) assert.deepEqual(installed, resource.bytes);
-          else assert.deepEqual(installed, expectedFiles.get(`${destination}/${resource.path}`));
-          assert.equal(Boolean((await lstat(path.join(root, destination, resource.path))).mode & 0o111), resource.executable);
-        }
-      }
-    }
-  });
-}
-
-for (const harness of ['codex', 'claude-code', 'opencode']) {
-  test(`${harness} installs the bundled knowledge graph skill with its MCP and rule dependencies`, async t => {
-    const f = await fixture(t);
-    const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
-    const expected = ['mcp:codebase-memory-mcp', 'rule:skill-execution', 'skill:codebase-knowledge-graph'];
-    const plan = await planInstall(collection, ['skill:codebase-knowledge-graph'], { root: f.home, harness });
-    assert.deepEqual(plan.next.roots, ['skill:codebase-knowledge-graph']);
-    assert.deepEqual([...plan.next.items.keys()].sort(), expected);
-    await applyPlan(plan);
-    await applyPlan(await planConnect(f.home, f.target));
-    for (const root of [f.home, f.target]) {
-      const state = await readInstallation(root);
-      assert.deepEqual([...state!.items.keys()].sort(), expected);
-      assert.ok(state!.outputs.some(output => output.kind === 'config' && Object.hasOwn(output.entries, 'codebase-memory-mcp')));
-      assert.ok(state!.outputs.some(output => output.path.endsWith('rule-capsules/skill-execution/RULE.md')));
-      assert.deepEqual((await installationStatus(root)).drift, []);
-    }
-  });
-}

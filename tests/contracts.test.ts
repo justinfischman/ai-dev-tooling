@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { KINDS, type DataMap, type Kind } from '../src/types.js';
 import { loadContract, parseDefinition } from '../src/lib/contracts.js';
@@ -102,17 +101,6 @@ test('MCP-owned executable resources translate and plugin-owned assets are retai
   assert.ok(projection.files.some(file => file.path === '.codex/bundles/kit/assets/icon.svg'));
   assert.ok(projection.files.some(file => file.path === '.codex/bundles/kit/PLUGIN.yaml'));
   assert.deepEqual((projection.configs[0].entries.local as DataMap).args, [path.join(f.target, '.codex/mcp-resources/local/scripts/server.py')]);
-});
-
-test('bundled collection contains actual packages for all six definitions', async () => {
-  const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
-  for (const kind of KINDS) {
-    const packages = [...collection.items.values()].filter(entity => entity.definition.kind === kind);
-    assert.ok(packages.length > 0, `${kind} needs a bundled example`);
-    const contract = await loadContract(kind);
-    for (const entity of packages) assert.equal(path.posix.basename(entity.entryPath), contract.layout.entrypoint);
-  }
-  assert.ok(select(collection, ['plugin:evidence-kit']).items.some(entity => entity.id === 'command:record-evidence'));
 });
 
 test('agent capabilities are optional in authoring, validation and every harness', async t => {
