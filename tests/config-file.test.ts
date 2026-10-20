@@ -8,7 +8,7 @@ import { Harness } from '../src/models/harness.js';
 import { HarnessFile } from '../src/models/harness-file.js';
 import { AgenticDevItem } from '../src/models/agentic-dev-item.js';
 import { AgenticDevItemFile } from '../src/models/agentic-dev-item-file.js';
-import type { ConfigFields } from '../src/config-types.js';
+import type { ConfigFields, DirectiveTemplate } from '../src/config-types.js';
 import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
 import { render } from '../src/lib/render.js';
 import { loadSource } from '../src/lib/source.js';
@@ -111,7 +111,7 @@ test('ConfigFile derives native objects, projections and absent sources', () => 
       { action: 'write', resource: ['tests/**'], effect: 'allow', details: { enabled: true }, position: 1 },
     ], whole: [{ name: 'read', paths: ['src/**'] }, { name: 'write', paths: ['tests/**'] }],
   });
-  assert.deepEqual(file.deriveFields({ optional: { $from: '$agent.absent', $convert: 'not' }, default: { $from: '$agent.absent', $default: false } }), { default: false });
+  assert.deepEqual(file.deriveFields({ optional: { $from: '$agent.absent', $use: '!$this' }, default: { $from: '$agent.absent', $default: false } }), { default: false });
   assert.throws(() => file.deriveFields({ required: { $from: '$agent.absent', $required: true } }), /Missing template source/);
   assert.throws(() => file.deriveFields({ constructor: 'bad' }), /Unsafe/);
   assert.throws(() => file.deriveFields({ root: 'scalar', 'root.child': 'value' }), /Conflicting/);
@@ -148,9 +148,8 @@ test('lookup tables map each value, fall back, splice lists, drop duplicates and
 test('directives reject unknown or inconsistent keys and structured interpolation', () => {
   const file = new ConfigFile({ a: 'x', list: ['p'] }, 'agent');
   assert.throws(() => file.deriveFields({ f: { $from: '$agent.a', $bogus: 1 } as never }), /Unknown directive: \$bogus/);
-  assert.throws(() => file.deriveFields({ f: { $from: '$agent.a', $use: 'u', $map: {} } }), /cannot be combined/);
+  assert.throws(() => file.deriveFields({ f: { $from: '$agent.a', $use: 'u', $map: {} } }), /Unmapped value/);
   assert.throws(() => file.deriveFields({ f: { $from: '$agent.a', $else: 'e' } }), /require \$map/);
-  assert.throws(() => file.deriveFields({ f: { $from: '$agent.a', $options: {} } }), /requires \$convert/);
   assert.throws(() => file.deriveFields({ f: { $from: '$agent.a', $unique: true } }), /needs a list/);
   assert.throws(() => file.deriveFields({ f: { $from: '$agent.a', $use: '{$agent.list}' } }), /Cannot interpolate structured value/);
 });
@@ -170,7 +169,7 @@ test('loaders return real Harness and AgenticDevItem objects inheriting ConfigFi
 
 test('OpenCode native permissions are readable templates and do not leak to other harnesses', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await writeEntity(f.source, 'agent', 'reviewer', { capabilities: [{ tools: ['client:read', 'client:write', 'client:shell', 'mcp:search.resolve/library.id', 'mcp:search.*'] }], permissions: { write: 'Only assigned files' } });
+  await writeEntity(f.source, 'agent', 'reviewer', { capabilities: [{ tools: ['client:read', 'client:write', 'client:shell', 'mcp:search.resolve_library_id', 'mcp:search.*'] }], permissions: { write: 'Only assigned files' } });
   const selected = select(await loadSource(f.source), ['agent:reviewer']);
   const before = JSON.stringify(selected);
   const output = render(selected, await loadHarness('opencode'), f.target);
@@ -204,7 +203,7 @@ test('another harness can define its own JSON layout without new code', async t 
 
 test('the shared harness schema rejects obsolete operations and unknown conversions', async () => {
   const raw = yamlMap(await readFile(new URL('../../src/harnesses/opencode.yaml', import.meta.url), 'utf8'), 'harness');
-  const bad: DataMap[] = [{ $from: '$agent.name', $convert: 'execute' }, { $from: '$agent.name', $bogus: 1 }, { $use: 'x' }, { $from: '$agent.name', $options: { unknown: true } }];
+  const bad: DataMap[] = [{ $from: '$agent.name', $into: 'list' }, { $from: '$agent.name', $bogus: 1 }, { $use: 'x' }, { $from: '$agent.name', $when: '' }];
   for (const template of bad) {
     const next = structuredClone(raw); ((next.transforms as DataMap).agent as DataMap).fields = { name: template };
     await assert.rejects(parseHarnessDefinition(next), /permitted shape/);
@@ -215,11 +214,31 @@ test('generic YAML output and unsupported capability reports remain intact', asy
   const f = await fixture(t); await writeEntity(f.source, 'agent', 'sample', { capabilities: [{ tools: ['client:send_agent_message', 'client:wait_agent_result'] }] });
   const base = await loadHarness('opencode');
   const output = render(select(await loadSource(f.source), ['agent:sample']), base, f.target);
-  assert.ok(output.notes.some(note => note.includes('no verified native permission binding')));
+  assert.ok(output.notes.some(note => note.includes('no native equivalent')));
   const custom = new Harness({ ...base.definition, name: 'custom-yaml', transforms: { ...base.transforms, agent: { ...base.transforms.agent, path: '.custom/{name}.yaml', encoding: 'yaml', fields: { title: '$agent.name', instructions: '$agent.BODY' } } } }, 'custom');
   const result = render(select(await loadSource(f.source), ['agent:sample']), custom, f.target);
   assert.equal(parseYaml(result.files.find(file => file.path === '.custom/sample.yaml')!.bytes.toString()).title, 'sample');
   await writeEntity(f.source, 'agent', 'unknown', { capabilities: [{ tools: ['client:unknown_operation'] }] });
   const selected = select(await loadSource(f.source), ['agent:unknown']);
-  assert.throws(() => render(selected, base, f.target), /Unmapped client capability/);
+  assert.throws(() => render(selected, base, f.target), /Unmapped value: client:unknown_operation/);
+});
+
+test('entries, filters, assertions, pairs and string metadata reshape maps without converters', () => {
+  const file = new ConfigFile({ env: { TOKEN: '{env:TOKEN}', MODE: 'fast', ALIAS: '{env:OTHER}' }, args: ['a', 'b'] }, 'mcp');
+  const entries: DirectiveTemplate = { $from: '$mcp.env{}', $into: 'object', $use: ['$name', '$value'] };
+  assert.deepEqual(file.deriveFields({ literal: { ...entries, $when: '$value.LITERAL' } }), { literal: { MODE: 'fast' } });
+  assert.deepEqual(file.deriveFields({ names: { $from: '$mcp.env{}', $when: '$name == $value.ENV', $use: '$name' } }), { names: ['TOKEN'] });
+  assert.deepEqual(file.deriveFields({ none: { $from: '$mcp.env{}', $when: '$name == $value.ENV && $value.LITERAL' } }), {});
+  assert.deepEqual(file.deriveFields({ command: ['run', '$mcp.args[]', 'end'] }), { command: ['run', 'a', 'b', 'end'] });
+  assert.throws(() => file.deriveFields({ strict: { $from: '$mcp.env{}', $assert: '$value.LITERAL || $name == $value.ENV' } }), /ALIAS.*Assertion failed/s);
+  assert.throws(() => file.deriveFields({ bad: { $from: '$mcp.args', $into: 'object' } }), /\$into/);
+});
+
+test('actions render per profile and install-time actions are identical everywhere', () => {
+  const file = new ConfigFile({ env: { TOKEN: '{env:TOKEN}' }, args: ['{path:skills/x/run.py}'] }, 'mcp');
+  const fields = { env: '$mcp.env', args: '$mcp.args' };
+  const install = { path: (argument: string) => `/root/${argument}` };
+  assert.deepEqual(file.deriveFields(fields, {}, { actions: { env: '${<arg>}' }, install }), { env: { TOKEN: '${TOKEN}' }, args: ['/root/skills/x/run.py'] });
+  assert.deepEqual(file.deriveFields(fields, {}, { actions: { env: '{env:<arg>}' }, install }).env, { TOKEN: '{env:TOKEN}' });
+  assert.throws(() => file.deriveFields(fields, {}, { actions: { env: null }, install }), /cannot represent \{env:TOKEN\}/);
 });

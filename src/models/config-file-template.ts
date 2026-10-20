@@ -21,17 +21,32 @@ export class ObjectReferenceTemplate extends ConfigFileTemplate {
  * boolean; a missing operand counts as false. Nothing is evaluated as code.
  */
 export class BooleanExpressionTemplate extends ConfigFileTemplate {
-  public matches(template: string): boolean { return /^[(!\s]*\$(?!\$)/.test(template) && /&&|\|\||^\s*!/.test(template); }
+  public matches(template: string): boolean { return /^[(!\s]*\$(?!\$)/.test(template) && /&&|\|\||==|!=|^\s*!/.test(template); }
   public deriveValue(template: string, context: ConfigReferenceContext): boolean {
-    const tokens = [...template.matchAll(/\s*(&&|\|\||!|\(|\)|\$[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*/gy)];
+    const tokens = [...template.matchAll(/\s*(&&|\|\||==|!=|!|\(|\)|\$[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*/gy)];
     if (tokens.map(match => match[0]).join('') !== template) throw new Error(`Invalid boolean expression: ${template}`);
     const items = tokens.map(match => match[1]);
     let position = 0;
-    const operand = (reference: string): boolean => {
+    const value = (reference: string): ConfigFileValue => {
       const [root, ...parts] = reference.slice(1).split('.');
-      const value = context.resolve(root, parts);
-      if (value !== undefined && typeof value !== 'boolean') throw new Error(`Boolean expression operand is not a boolean: ${reference}`);
-      return value ?? false;
+      return context.resolve(root, parts);
+    };
+    const operand = (reference: string): boolean => {
+      const found = value(reference);
+      if (found !== undefined && typeof found !== 'boolean') throw new Error(`Boolean expression operand is not a boolean: ${reference}`);
+      return found ?? false;
+    };
+    // `a == b` / `a != b` compare two references; a missing side is never equal to anything.
+    const comparison = (reference: string): boolean => {
+      const operator = items[position];
+      if (operator !== '==' && operator !== '!=') return operand(reference);
+      position++;
+      const right = items[position++];
+      if (!right?.startsWith('$')) throw new Error(`Invalid boolean expression: ${template}`);
+      const left = value(reference);
+      const other = value(right);
+      const equal = left !== undefined && other !== undefined && left === other;
+      return operator === '==' ? equal : !equal;
     };
     const unary = (): boolean => {
       const token = items[position++];
@@ -41,7 +56,7 @@ export class BooleanExpressionTemplate extends ConfigFileTemplate {
         if (items[position++] !== ')') throw new Error(`Invalid boolean expression: ${template}`);
         return inner;
       }
-      if (token?.startsWith('$')) return operand(token);
+      if (token?.startsWith('$')) return comparison(token);
       throw new Error(`Invalid boolean expression: ${template}`);
     };
     const conjunction = (): boolean => {

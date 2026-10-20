@@ -61,19 +61,19 @@
       "path": ".claude/definitions/mcp/remote.yaml",
       "executable": false,
       "managedBlock": false,
-      "content": "schemaVersion: 1\nkind: mcp\nname: remote\ndescription: remote description\nversion: 1.0.0\ntransport:\n  type: http\n  url: https://example.test/mcp\n  headers:\n    Authorization: ${API_TOKEN}\n    X-Static: one\n    X-Key: ${KEY}\n"
+      "content": "schemaVersion: 1\nkind: mcp\nname: remote\ndescription: remote description\nversion: 1.0.0\ntransport:\n  type: http\n  url: https://example.test/mcp\n  headers:\n    Authorization: \"{env:API_TOKEN}\"\n    X-Static: one\n    X-Key: \"{env:KEY}\"\n"
     },
     {
       "path": ".claude/definitions/mcp/search.yaml",
       "executable": false,
       "managedBlock": false,
-      "content": "schemaVersion: 1\nkind: mcp\nname: search\ndescription: search description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: search-mcp\n  args:\n    - --flag\n    - ${AI_DEV_TOOLING_HOME}/skills/plain/scripts/run.sh\n  env:\n    TOKEN: ${TOKEN}\n    MODE: fast\ndisabledByDefault: true\n"
+      "content": "schemaVersion: 1\nkind: mcp\nname: search\ndescription: search description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: search-mcp\n  args:\n    - --flag\n    - \"{path:skills/plain/scripts/run.sh}\"\n  env:\n    TOKEN: \"{env:TOKEN}\"\n    MODE: fast\ndisabledByDefault: true\n"
     },
     {
       "path": ".claude/definitions/mcp/stream.yaml",
       "executable": false,
       "managedBlock": false,
-      "content": "schemaVersion: 1\nkind: mcp\nname: stream\ndescription: stream description\nversion: 1.0.0\ntransport:\n  type: sse\n  url: https://example.test/sse\n  headers:\n    X-Key: ${KEY}\n"
+      "content": "schemaVersion: 1\nkind: mcp\nname: stream\ndescription: stream description\nversion: 1.0.0\ntransport:\n  type: sse\n  url: https://example.test/sse\n  headers:\n    X-Key: \"{env:KEY}\"\n"
     },
     {
       "path": ".claude/definitions/plugin/kit.yaml",

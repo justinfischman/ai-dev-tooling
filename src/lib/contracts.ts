@@ -1,8 +1,9 @@
 import { AgenticDevItem } from '../models/agentic-dev-item.js';
 import { readFile } from 'node:fs/promises';
 import type { Definition } from '../definitions/index.js';
-import { KINDS, isRecord, type DataMap, type EntityId, type Kind, type Resource } from '../types.js';
+import { KINDS, isRecord, type Data, type DataMap, type EntityId, type Kind, type Resource } from '../types.js';
 import { dataMap, digest, entityId, relativePath, yamlMap } from './validation.js';
+import { normalizeDeep } from './actions.js';
 import { agentTools, validateCapabilities } from './capabilities.js';
 
 export interface LayoutEntry { path: string; type: 'file' | 'directory'; required: boolean; recursive?: boolean }
@@ -108,6 +109,7 @@ export async function parseDefinition(value: unknown, kind: Kind, expectedName?:
   const data = dataMap(value, kind);
   await validateContractData(data, (await loadContract(kind)).definition, kind);
   if (expectedName !== undefined && data.name !== expectedName) throw new Error(`${kind}:${expectedName}: name must match package directory`);
+  if (kind === 'mcp' && data.transport !== undefined) data.transport = normalizeDeep(data.transport as Data) as DataMap;
   const definition = data as unknown as Definition;
   const annotations = definition.annotations ?? {};
   const reserved = ['tool_requirements', 'capabilityRequirements', 'capabilities', 'inputs', 'outputs', 'resources', 'resourceRequirements', 'permissions', 'scope', 'invocation', 'interface'];
@@ -131,7 +133,7 @@ export function definitionDependencies(definition: Definition): EntityId[] {
   if (definition.kind === 'plugin') result.push(...definition.components);
   if (definition.kind === 'command' && definition.agent) result.push(entityId(`agent:${definition.agent}`));
   if (definition.kind === 'agent') for (const tool of agentTools(definition)) if (tool.server) result.push(entityId(`mcp:${tool.server}`));
-  if (definition.kind === 'mcp') for (const match of JSON.stringify(definition.transport).matchAll(/\$\{AI_DEV_TOOLING_HOME\}\/(agents|skills|rules|commands|mcp)\/([a-z0-9-]+)\//g)) {
+  if (definition.kind === 'mcp') for (const match of JSON.stringify(definition.transport).matchAll(/\{path:(agents|skills|rules|commands|mcp)\/([a-z0-9-]+)\//g)) {
     result.push(entityId(`${match[1] === 'mcp' ? 'mcp' : match[1].slice(0, -1)}:${match[2]}`));
   }
   return [...new Set(result)].sort();

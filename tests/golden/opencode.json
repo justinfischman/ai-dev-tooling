@@ -61,13 +61,13 @@
       "path": ".opencode/definitions/mcp/remote.yaml",
       "executable": false,
       "managedBlock": false,
-      "content": "schemaVersion: 1\nkind: mcp\nname: remote\ndescription: remote description\nversion: 1.0.0\ntransport:\n  type: http\n  url: https://example.test/mcp\n  headers:\n    Authorization: ${API_TOKEN}\n    X-Static: one\n    X-Key: ${KEY}\n"
+      "content": "schemaVersion: 1\nkind: mcp\nname: remote\ndescription: remote description\nversion: 1.0.0\ntransport:\n  type: http\n  url: https://example.test/mcp\n  headers:\n    Authorization: \"{env:API_TOKEN}\"\n    X-Static: one\n    X-Key: \"{env:KEY}\"\n"
     },
     {
       "path": ".opencode/definitions/mcp/search.yaml",
       "executable": false,
       "managedBlock": false,
-      "content": "schemaVersion: 1\nkind: mcp\nname: search\ndescription: search description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: search-mcp\n  args:\n    - --flag\n    - ${AI_DEV_TOOLING_HOME}/skills/plain/scripts/run.sh\n  env:\n    TOKEN: ${TOKEN}\n    MODE: fast\ndisabledByDefault: true\n"
+      "content": "schemaVersion: 1\nkind: mcp\nname: search\ndescription: search description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: search-mcp\n  args:\n    - --flag\n    - \"{path:skills/plain/scripts/run.sh}\"\n  env:\n    TOKEN: \"{env:TOKEN}\"\n    MODE: fast\ndisabledByDefault: true\n"
     },
     {
       "path": ".opencode/definitions/plugin/kit.yaml",
@@ -202,7 +202,7 @@
     "agent:full: inputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "agent:full: outputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "agent:full: permissions is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
-    "wait_agent_result: no verified native permission binding; remains an operation requirement.",
+    "client:wait_agent_result: no native equivalent; remains an operation requirement.",
     "command:run: argumentHint is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "plugin:kit: installed as a portable dependency bundle; native plugin hooks and runtime code are not executed.",
     "rule:scoped: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",

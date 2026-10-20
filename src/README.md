@@ -138,7 +138,7 @@ is explicit status checks; no background watcher is installed.
 - `models/config-file.ts`, `models/config-file-template.ts`: reference/literal handlers and recursive field derivation.
 - `models/harness-file.ts`, `models/agentic-dev-item-file.ts`: configuration subclasses.
 - `models/harness.ts`, `models/agentic-dev-item.ts`: loaded harness/item objects.
-- `config-types.ts`, `lib/config-converters.ts`: typed templates and reusable conversions.
+- `config-types.ts`, `lib/actions.ts`: typed templates and the `{name:arg}` runtime actions.
 - `lib/installation.ts`, `lib/storage.ts`: planning, ownership, updates, recovery.
 - `lib/authoring.ts`, `cli.ts`: validated authoring and CLI commands.
 

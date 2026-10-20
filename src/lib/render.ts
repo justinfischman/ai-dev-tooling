@@ -67,11 +67,13 @@ export function render(selection: Selection, harness: Harness, destination: stri
       }
     }
   }
-  const resolveHome = (value: string): string => value.replace(/\$\{AI_DEV_TOOLING_HOME\}\/([^\s"']+)/g, (_match, reference: string) => {
+  // `{path:relative/resource}` becomes the installed location of that resource; an empty argument is the install root.
+  const resolvePath = (reference: string): string => {
+    if (!reference) return path.resolve(destination);
     const target = paths.get(reference);
     if (!target) throw new Error(`Unresolved installer resource: ${reference}`);
     return path.resolve(destination, target);
-  }).replaceAll('${AI_DEV_TOOLING_HOME}', path.resolve(destination));
+  };
   const occupied = new Set<string>();
   const aggregated = new Map<string, string[]>();
   const servers: DataMap = {};
@@ -88,7 +90,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     addFile(canonical, Buffer.from(yaml(entity.definition, { lineWidth: 0, blockQuote: 'literal' })));
     const itemFile = entity;
     const context = (body: string): HarnessFile => harness.forItem(itemFile, { BODY: body });
-    const options = { resolve: resolveHome, notes: projection.notes };
+    const options = { install: { path: resolvePath }, notes: projection.notes };
     for (const reference of harness.advisoryFields[entity.definition.kind]) {
       if (itemFile.deriveValue(`$${entity.definition.kind}.${reference}`) !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${['mcp', 'plugin'].includes(entity.definition.kind) ? '' : ' and instructions'}; this profile does not enforce it natively.`);
     }
@@ -115,7 +117,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     if (entity.definition.kind === 'mcp') {
       const configuration = harness.mcp.transports[entity.definition.transport.type];
       if (!configuration) throw new Error(`Profile cannot represent ${entity.definition.transport.type.toUpperCase()} transport`);
-      servers[entity.definition.name] = context('').deriveFields(configuration.fields, {}, options);
+      servers[entity.definition.name] = context('').deriveFields(configuration.fields, {}, { ...options, actions: harness.mcp.actions ?? {} });
       continue;
     }
     const transform = harness.transforms[entity.definition.kind];

@@ -62,7 +62,7 @@ export interface HarnessDefinition {
   usage?: UsageProfile;
   transforms: Record<Exclude<Kind, 'plugin' | 'mcp'>, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
-  mcp: { alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
+  mcp: { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }
 export interface OutputFile { managedBlock?: boolean; path: string; bytes: Buffer; executable: boolean }
 export interface ConfigOutput { alternatePaths?: string[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }

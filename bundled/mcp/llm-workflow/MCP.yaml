@@ -7,7 +7,7 @@ transport:
   command: llm-workflow-mcp
   args:
     - --config
-    - ${LLM_WORKFLOW_CONFIG}
+    - "{env:LLM_WORKFLOW_CONFIG}"
   type: stdio
 scope:
   - local

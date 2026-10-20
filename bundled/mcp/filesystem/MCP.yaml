@@ -8,5 +8,5 @@ transport:
   args:
     - -y
     - "@modelcontextprotocol/server-filesystem"
-    - ${FILESYSTEM_ROOT}
+    - "{env:FILESYSTEM_ROOT}"
   type: stdio

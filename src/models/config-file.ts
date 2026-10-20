@@ -1,7 +1,7 @@
 import { isRecord, type Data, type DataMap } from '../types.js';
 import type { ConfigDerivationOptions, ConfigFields, ConfigFileValue, ConfigValueTemplate, DirectiveTemplate } from '../config-types.js';
 import { dataMap } from '../lib/validation.js';
-import { convertValue } from '../lib/config-converters.js';
+import { hasAction, renderActions, sole } from '../lib/actions.js';
 import { BooleanExpressionTemplate, ConfigFileTemplate, InterpolatedTextTemplate, LiteralValueTemplate, ObjectReferenceTemplate } from './config-file-template.js';
 
 function immutable(value: Data): Data {
@@ -13,7 +13,14 @@ function immutable(value: Data): Data {
 }
 
 const unsafe = new Set(['__proto__', 'prototype', 'constructor']);
-const DIRECTIVE_KEYS = ['$from', '$use', '$map', '$key', '$else', '$unique', '$default', '$required', '$convert', '$options'];
+/** Uppercase metadata every string offers: `LITERAL` has no `{action:arg}`; `ENV` is the variable of a sole `{env:NAME}`; `FORWARDED` says so. */
+const TEXT_METADATA: Record<string, (text: string) => ConfigFileValue> = {
+  LITERAL: text => !hasAction(text),
+  ENV: text => sole(text),
+  FORWARDED: text => sole(text) !== undefined,
+};
+const SKIP = Symbol('skip');
+const DIRECTIVE_KEYS = ['$from', '$use', '$map', '$key', '$else', '$unique', '$default', '$required', '$when', '$assert', '$into'];
 
 /** One level of lexical scope: the value `$from` selected (or one element of it) and its position. */
 interface Frame { readonly value: ConfigFileValue; readonly index: number }
@@ -75,6 +82,7 @@ export class ConfigFile {
     if (depth > 64) throw new Error('Template exceeds nesting limit');
     if (!parts.length) return value === undefined ? undefined : structuredClone(value);
     const [part, ...rest] = parts;
+    if (typeof value === 'string' && !rest.length && Object.hasOwn(TEXT_METADATA, part)) return TEXT_METADATA[part](value);
     const repeated = part.endsWith('[]');
     const key = repeated ? part.slice(0, -2) : part;
     if (unsafe.has(key)) throw new Error(`Unsafe reference property: ${key}`);
@@ -88,7 +96,8 @@ export class ConfigFile {
   }
 
   public deriveFields(templates: ConfigFields, defaults: DataMap = {}, options: ConfigDerivationOptions = {}): DataMap {
-    return this.objectValue(templates, [], 0, options, defaults);
+    const derived = this.objectValue(templates, [], 0, options, defaults);
+    return options.actions || options.install ? renderActions(derived, options.actions ?? {}, options.install ?? {}) as DataMap : derived;
   }
   private objectValue(templates: ConfigFields, scope: Scope, depth: number, options: ConfigDerivationOptions, defaults: DataMap = {}): DataMap {
     if (depth > 64) throw new Error('Template exceeds nesting limit');
@@ -115,33 +124,42 @@ export class ConfigFile {
     if (depth > 64) throw new Error('Template exceeds nesting limit');
     if (typeof template === 'string') return this.deriveString(template, scope);
     if (template === null || typeof template !== 'object') return template;
-    if (Array.isArray(template)) return template.map(value => this.templateValue(value, scope, depth + 1, options)).filter((value): value is Data => value !== undefined);
+    // A list element written as a reference ending in `[]` is spliced in: `[$a, $b[]]` is `a` followed by every `b`.
+    if (Array.isArray(template)) return template.flatMap(item => {
+      const value = this.templateValue(item, scope, depth + 1, options);
+      return value === undefined ? [] : typeof item === 'string' && item.endsWith('[]') && Array.isArray(value) ? value : [value];
+    });
     if ('$from' in template) return this.directive(template as DirectiveTemplate, scope, depth, options);
     return this.objectValue(template as Record<string, ConfigValueTemplate>, scope, depth + 1, options);
   }
 
-  /** `$from` selects, `$use`/`$map` reshape each selected value inside a new scope frame, then `$unique` and `$convert` finish. */
+  /**
+   * `$from` selects. Each selected element (or the single value) then passes through `$when`, `$assert`, `$map`, `$use`
+   * inside a new scope frame; `$into`, `$unique` and the fallbacks finish. A list result is spliced into the output list.
+   */
   private directive(template: DirectiveTemplate, scope: Scope, depth: number, options: ConfigDerivationOptions): ConfigFileValue {
     for (const key of Object.keys(template)) if (!DIRECTIVE_KEYS.includes(key)) throw new Error(`Unknown directive: ${key}`);
-    if (template.$use !== undefined && template.$map !== undefined) throw new Error('$use and $map cannot be combined');
     if ((template.$key !== undefined || template.$else !== undefined) && template.$map === undefined) throw new Error('$key and $else require $map');
-    if (template.$options !== undefined && template.$convert === undefined) throw new Error('$options requires $convert');
-    let value = this.deriveString(template.$from, scope);
+    const entries = template.$from.endsWith('{}');
+    const each = entries || template.$from.endsWith('[]');
+    let value = this.deriveString(entries ? template.$from.slice(0, -2) : template.$from, scope);
     if (value === undefined && template.$default !== undefined) value = structuredClone(template.$default);
     if (value === undefined) {
       if (template.$required) throw new Error(`Missing template source: ${template.$from}`);
       return undefined;
     }
-    if (template.$use !== undefined || template.$map !== undefined) {
-      const reshape = (selected: Data, index: number): ConfigFileValue => {
-        try { return reshapeOne(selected, index); } catch (error) {
-          const shown = typeof selected === 'string' ? selected : JSON.stringify(selected);
-          throw new Error(`${template.$from}[${index}] (${shown}): ${error instanceof Error ? error.message : String(error)}`, { cause: error });
-        }
+    if (entries) {
+      if (!isRecord(value)) throw new Error(`Expected a map for ${template.$from}`);
+      value = Object.entries(value).map(([name, entry]) => ({ name, value: entry as Data }));
+    }
+    const shaped = template.$use !== undefined || template.$map !== undefined || template.$when !== undefined || template.$assert !== undefined;
+    if (shaped) {
+      const test = (expression: string, inner: Scope): boolean => {
+        const result = this.deriveString(expression, inner);
+        if (typeof result !== 'boolean') throw new Error(`${expression} is not a boolean`);
+        return result;
       };
-      const reshapeOne = (selected: Data, index: number): ConfigFileValue => {
-        const inner: Scope = [...scope, { value: selected, index }];
-        if (template.$use !== undefined) return this.templateValue(template.$use, inner, depth + 1, options);
+      const mapOne = (selected: Data, inner: Scope): ConfigFileValue => {
         const key = template.$key === undefined ? selected : this.deriveString(template.$key, inner);
         if (typeof key !== 'string') throw new Error(`$map needs a string key, received ${JSON.stringify(key)}`);
         const table = template.$map!;
@@ -149,26 +167,55 @@ export class ConfigFile {
           if (table[key] === null) { options.notes?.push(`${key}: no native equivalent; remains an operation requirement.`); return undefined; }
           return this.templateValue(table[key], inner, depth + 1, options);
         }
-        if (template.$else !== undefined) return this.templateValue(template.$else, inner, depth + 1, options);
-        throw new Error(`Unmapped value: ${key}`);
+        if (template.$else === undefined) throw new Error(`Unmapped value: ${key}`);
+        try { return this.templateValue(template.$else, inner, depth + 1, options); } catch (error) {
+          throw new Error(`Unmapped value: ${key} (fallback failed: ${error instanceof Error ? error.message : String(error)})`, { cause: error });
+        }
       };
-      if (template.$from.endsWith('[]')) {
+      const shapeOne = (selected: Data, index: number): ConfigFileValue | typeof SKIP => {
+        const inner: Scope = [...scope, { value: selected, index }];
+        if (template.$when !== undefined && !test(template.$when, inner)) return SKIP;
+        if (template.$assert !== undefined && !test(template.$assert, inner)) throw new Error(`Assertion failed: ${template.$assert}`);
+        let result: ConfigFileValue = template.$map === undefined ? selected : mapOne(selected, inner);
+        if (template.$use === undefined || result === undefined) return result;
+        const use = (piece: Data, position: number): ConfigFileValue => this.templateValue(template.$use!, [...scope, { value: piece, index: position }], depth + 1, options);
+        result = template.$map !== undefined && Array.isArray(result) ? result.map(use).filter((piece): piece is Data => piece !== undefined) : use(result, index);
+        return result;
+      };
+      const located = (selected: Data, index: number): ConfigFileValue | typeof SKIP => {
+        try { return shapeOne(selected, index); } catch (error) {
+          const shown = typeof selected === 'string' ? selected : JSON.stringify(selected);
+          throw new Error(`${template.$from}[${index}] (${shown}): ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+        }
+      };
+      if (each) {
         if (!Array.isArray(value)) throw new Error(`Expected an array for ${template.$from}`);
-        // Each element yields a value or a list that is spliced in place; an element yielding nothing is dropped.
-        value = value.flatMap((selected, index) => {
-          const piece = reshape(selected, index);
-          return piece === undefined ? [] : Array.isArray(piece) ? piece : [piece];
+        const pieces: Data[] = [];
+        value.forEach((selected, index) => {
+          const piece = located(selected, index);
+          if (piece === SKIP || piece === undefined) return;
+          if (Array.isArray(piece) && template.$into === undefined) pieces.push(...piece); else pieces.push(piece);
         });
+        value = pieces;
+        if (template.$when !== undefined && pieces.length === 0) return undefined;
       } else {
-        value = reshape(value, 0);
-        if (value === undefined) return undefined;
+        const piece = located(value, 0);
+        if (piece === SKIP || piece === undefined) return undefined;
+        value = piece;
       }
+    }
+    if (template.$into !== undefined) {
+      if (!Array.isArray(value)) throw new Error('$into needs a list');
+      value = Object.fromEntries(value.map(pair => {
+        if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string') throw new Error('$into: object needs [name, value] pairs');
+        return [pair[0], pair[1]];
+      })) as DataMap;
     }
     if (template.$unique) {
       if (!Array.isArray(value)) throw new Error('$unique needs a list');
       const seen = new Set<string>();
       value = value.filter(item => { const key = JSON.stringify(item); return seen.has(key) ? false : (seen.add(key), true); });
     }
-    return template.$convert ? convertValue(template.$convert, value, template.$options ?? {}, { resolve: options.resolve ?? (text => text), notes: options.notes ?? [] }) : value;
+    return value;
   }
 }

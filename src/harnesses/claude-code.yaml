@@ -21,7 +21,7 @@ transforms:
       argument-hint: $skill.argumentHint
       disable-model-invocation:
         $from: $skill.invocation.automatic
-        $convert: not
+        $use: "!$this"
       user-invocable: $skill.invocation.userInvocable
     resourcePath: .claude/skills/{name}
   command:
@@ -84,36 +84,24 @@ mcp:
   format: json
   section: mcpServers
   resourcePath: .claude/mcp-resources/{name}
+  actions:
+    env: "${<arg>}"
   transports:
     stdio:
       fields:
-        command:
-          $from: $mcp.transport.command
-          $convert: environment-values
-        args:
-          $from: $mcp.transport.args
-          $convert: environment-values
-        env:
-          $from: $mcp.transport.env
-          $convert: environment-values
+        command: $mcp.transport.command
+        args: $mcp.transport.args
+        env: $mcp.transport.env
     http:
       fields:
         type: $mcp.transport.type
-        url:
-          $from: $mcp.transport.url
-          $convert: environment-values
-        headers:
-          $from: $mcp.transport.headers
-          $convert: environment-values
+        url: $mcp.transport.url
+        headers: $mcp.transport.headers
     sse:
       fields:
         type: $mcp.transport.type
-        url:
-          $from: $mcp.transport.url
-          $convert: environment-values
-        headers:
-          $from: $mcp.transport.headers
-          $convert: environment-values
+        url: $mcp.transport.url
+        headers: $mcp.transport.headers
 canonicalPath: .claude/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:

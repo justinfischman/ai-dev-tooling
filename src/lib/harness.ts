@@ -81,7 +81,7 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
   return { schemaVersion: 1, scopes, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: definition.advisoryFields as unknown as HarnessDefinition['advisoryFields'], transforms,
     ...(definition.usage === undefined ? {} : { usage: usageProfile(definition.usage) }),
     plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
-    mcp: { ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
+    mcp: { ...(mcp.actions ? { actions: mcp.actions as Record<string, string | null> } : {}), ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
 }
 
 export async function harnessNames(): Promise<string[]> {

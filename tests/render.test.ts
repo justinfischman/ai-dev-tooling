@@ -98,7 +98,7 @@ test('Codex refuses unsupported executable interpolation instead of producing an
   await writeEntity(f.source, 'mcp', 'interpolated', { transport: { type: 'stdio', command: '${MCP_EXECUTABLE}' } });
   const selected = select(await loadSource(f.source), ['mcp:interpolated']);
   const harness = await loadHarness('codex');
-  assert.throws(() => render(selected, harness, f.target), /[Cc]annot interpolate executable/);
+  assert.throws(() => render(selected, harness, f.target), /Assertion failed/);
 });
 
 test('agent skills load on demand unless named in preloadSkills', async t => {

@@ -387,35 +387,15 @@ $defs:
           $default: {}
           $required:
             type: boolean
-          $convert:
+          $when:
+            type: string
+            minLength: 1
+          $assert:
+            type: string
+            minLength: 1
+          $into:
             enum:
-              - not
-              - string
-              - environment-values
-              - command-array
-              - literal-string
-              - literal-arguments
-              - literal-environment
-              - forwarded-environment
-              - literal-headers
-              - forwarded-headers
-              - permission-actions
-          $options:
-            type: object
-            additionalProperties: false
-            properties:
-              placeholder:
-                type: string
-              separator:
-                type: string
-              aliases:
-                type: object
-                additionalProperties:
-                  type: string
-              unsupported:
-                type: array
-                items:
-                  type: string
+              - object
 
   harnessScope:
     type: object

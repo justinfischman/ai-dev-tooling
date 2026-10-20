@@ -60,12 +60,11 @@ reserved). A directive may contain only the keys below.
 | --- | --- |
 | `$from` | The value to select. If it ends in `[]`, everything below applies to each element; otherwise once to the whole value. |
 | `$use` | A template for the result. Inside it, the selected value's fields are plain names (`$server`), `$this` is the value itself and `$index` its position. |
-| `$map` | A lookup table instead of `$use`. The key is the value itself or `$key`; a list result is spliced in. |
+| `$map` | A lookup table; with `$use` it runs first and `$use` wraps each result. The key is the value itself or `$key`; a list result is spliced in. |
 | `$key` | Reference giving the lookup key, for example `$type`. |
 | `$else` | Result for a key `$map` does not contain. Without it an unmapped key is an error. |
 | `$unique` | Drop duplicates from a list. |
 | `$default`, `$required` | Value to use, or an error, when the source is absent. |
-| `$convert`, `$options` | A built-in conversion (below). |
 
 A directive adds to the scope; it never narrows it. Inside `$use`, `$agent.NAME`
 still resolves. A name that is both a field of the selected value and a bound object
@@ -82,23 +81,17 @@ transforms:
       model: $agent.model
       permissions:
         $from: $agent.TOOLS[]
-        $use:
-          action: $qualified
-          resource: "*"
-          effect: allow
-        $convert: permission-actions
+        $key: $selector
+        $map:
+          "client:read": read
+          "client:wait_agent_result": null   # no native equivalent: noted, not granted
+        $else: "{$server}_{$operation}"
+        $use: { action: $this, resource: "*", effect: allow }
 ```
 
-The `$use` template says what each native entry contains. `action` takes the current
-tool's qualified name (`$agent.TOOLS` is the flat, deduplicated list of declared tools,
-each with `selector`, `type`, `server`, `operation`, `qualified`); `resource` and `effect` are constants. The optional `permission-actions`
-conversion translates qualified MCP names and uses the profile's alias dictionary for
-basic operations. See `src/harnesses/opencode.yaml` for those aliases and unsupported
-bindings.
-
-A `$map` lookup table translates each tool into native names (a list is spliced in, `null`
-records a "no native equivalent" note, `$else` handles the rest); see the `tools` field in
-`src/harnesses/claude-code.yaml`.
+`$map` translates each declared tool (`$agent.TOOLS` is the flat, deduplicated list, each with `selector`,
+`type`, `server`, `operation`, `qualified`) and `$else` handles the rest; `$use` then wraps each translated name
+in a native entry. See `src/harnesses/opencode.yaml` for the full table.
 
 An omitted capabilities property omits the native field; an empty array produces an
 empty array. This mapping grants the declared actions for all resources. It does not
@@ -145,24 +138,30 @@ Dots in target keys build nested objects too: `interface.title: $skill.name`.
 Source documents remain unchanged. Conflicting target paths and excessive nesting are
 rejected.
 
-## Reusable conversions
+## Maps, filters and actions
 
-A directive can name one built-in conversion with `$convert`; `$options` supplies
-simple settings such as aliases, unsupported names, a name separator, or an
-environment placeholder style. Implementations live in `src/lib/config-converters.ts`.
-These exist only for behavior the directives cannot yet express.
+No conversion functions exist; everything is directive syntax.
 
-| Conversion | Purpose |
+| Syntax | Meaning |
 | --- | --- |
-| `not` | Invert a Boolean. |
-| `string` | Convert a scalar to text. |
-| `environment-values` | Resolve owned resource paths in strings, lists or dictionaries; optionally change variable placeholder spelling. |
-| `command-array` | Combine a transport's executable and arguments into one array. |
-| `literal-string` | Resolve an executable/URL and reject unsupported variable interpolation. |
-| `literal-arguments` | Resolve arguments and report placeholders that remain literal. |
-| `literal-environment`, `forwarded-environment` | Split literal environment values from same-name forwarded variables. |
-| `literal-headers`, `forwarded-headers` | Split literal headers from environment-backed headers. |
-| `permission-actions` | Translate action names with profile aliases and normalization; report unsupported bindings. |
+| `$from: $mcp.transport.env{}` | Iterate a map as `{name, value}` entries (`$name`, `$value` inside). |
+| `$when: <boolean>` | Keep only elements for which it holds; a filtered result that ends up empty is omitted. |
+| `$assert: <boolean>` | Fail with the element named if it does not hold. |
+| `$into: object` | Collect `[name, value]` pairs (from `$use: [$name, $value]`) into a map. |
+| `$map` then `$use` | Translate each element, then wrap the result; `null` records a "no native equivalent" note. |
+| `[$a, $b[]]` | A list element ending in `[]` is spliced into the list. |
+| `a == b`, `a != b` | Compare two references in boolean expressions; a missing side is never equal. |
+| `!$this` | Invert a Boolean. |
+
+Every string offers uppercase metadata: `$value.LITERAL` (contains no action), `$value.ENV` (the variable
+of a sole `{env:NAME}`) and `$value.FORWARDED` (whether it is one).
+
+Canonical MCP values use runtime actions written `{name:argument}`: `{env:GITHUB_TOKEN}` reads an
+environment variable and `{path:skills/x/run.py}` is the installed location of an owned resource (resolved
+identically for every harness). The legacy `${NAME}` and `${AI_DEV_TOOLING_HOME}/...` spellings are accepted and
+normalized when definitions load. Each profile spells `env` natively under `mcp.actions`
+(`env: "${<arg>}"` or `env: "{env:<arg>}"`); `null` means unsupported and fails with a clear error.
+Compare the Codex profile (forwards a sole `{env:NAME}` by name via `$when`/`$assert`) with the others.
 
 All profiles use the same `HarnessDefinition` schema, available through
 `describe harness`.

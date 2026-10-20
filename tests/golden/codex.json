@@ -97,13 +97,13 @@
       "path": ".codex/definitions/mcp/remote.yaml",
       "executable": false,
       "managedBlock": false,
-      "content": "schemaVersion: 1\nkind: mcp\nname: remote\ndescription: remote description\nversion: 1.0.0\ntransport:\n  type: http\n  url: https://example.test/mcp\n  headers:\n    Authorization: ${API_TOKEN}\n    X-Static: one\n    X-Key: ${KEY}\n"
+      "content": "schemaVersion: 1\nkind: mcp\nname: remote\ndescription: remote description\nversion: 1.0.0\ntransport:\n  type: http\n  url: https://example.test/mcp\n  headers:\n    Authorization: \"{env:API_TOKEN}\"\n    X-Static: one\n    X-Key: \"{env:KEY}\"\n"
     },
     {
       "path": ".codex/definitions/mcp/search.yaml",
       "executable": false,
       "managedBlock": false,
-      "content": "schemaVersion: 1\nkind: mcp\nname: search\ndescription: search description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: search-mcp\n  args:\n    - --flag\n    - ${AI_DEV_TOOLING_HOME}/skills/plain/scripts/run.sh\n  env:\n    TOKEN: ${TOKEN}\n    MODE: fast\ndisabledByDefault: true\n"
+      "content": "schemaVersion: 1\nkind: mcp\nname: search\ndescription: search description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: search-mcp\n  args:\n    - --flag\n    - \"{path:skills/plain/scripts/run.sh}\"\n  env:\n    TOKEN: \"{env:TOKEN}\"\n    MODE: fast\ndisabledByDefault: true\n"
     },
     {
       "path": ".codex/definitions/plugin/kit.yaml",

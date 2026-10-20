@@ -64,32 +64,42 @@ mcp:
   format: toml
   section: mcp_servers
   resourcePath: .codex/mcp-resources/{name}
+  # Codex cannot interpolate; a sole `{env:NAME}` env/header value is forwarded by name, anywhere else it stays literal text.
+  actions:
+    env: "${<arg>}"
   transports:
     stdio:
       fields:
         command:
           $from: $mcp.transport.command
-          $convert: literal-string
-        args:
-          $from: $mcp.transport.args
-          $convert: literal-arguments
+          $assert: $this.LITERAL
+        args: $mcp.transport.args
         env:
-          $from: $mcp.transport.env
-          $convert: literal-environment
+          $from: $mcp.transport.env{}
+          $when: $value.LITERAL
+          $into: object
+          $use: [$name, $value]
         env_vars:
-          $from: $mcp.transport.env
-          $convert: forwarded-environment
+          $from: $mcp.transport.env{}
+          $assert: $value.LITERAL || $name == $value.ENV
+          $when: $name == $value.ENV
+          $use: $name
     http:
       fields:
         url:
           $from: $mcp.transport.url
-          $convert: literal-string
+          $assert: $this.LITERAL
         http_headers:
-          $from: $mcp.transport.headers
-          $convert: literal-headers
+          $from: $mcp.transport.headers{}
+          $when: $value.LITERAL
+          $into: object
+          $use: [$name, $value]
         env_http_headers:
-          $from: $mcp.transport.headers
-          $convert: forwarded-headers
+          $from: $mcp.transport.headers{}
+          $assert: $value.LITERAL || $value.FORWARDED
+          $when: $value.FORWARDED
+          $into: object
+          $use: [$name, $value.ENV]
 canonicalPath: .codex/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:

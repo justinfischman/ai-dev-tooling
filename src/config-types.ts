@@ -1,14 +1,12 @@
 import type { Data } from './types.js';
 
 export type ConfigFileValue = Data | undefined;
-export const CONVERTERS = ['not', 'string', 'environment-values', 'command-array', 'literal-string', 'literal-arguments', 'literal-environment', 'forwarded-environment', 'literal-headers', 'forwarded-headers', 'permission-actions'] as const;
-export type ConfigConverter = typeof CONVERTERS[number];
-export interface ConverterOptions { placeholder?: string; aliases?: Record<string, string>; unsupported?: string[]; separator?: string }
 /**
  * A map with `$from` is a directive; every other map is a plain native object. Directive keys:
  * `$from` selects a value (a trailing `[]` makes the rest apply per element), `$use` projects it, `$map` looks it up
  * (`$key` picks the lookup key, `$else` is the fallback), `$unique` drops duplicates, `$default` and `$required`
- * cover an absent source, and `$convert`/`$options` name a built-in conversion.
+ * cover an absent source. A trailing `{}` in `$from` iterates a map as `{name, value}` entries. Per element, `$when`
+ * filters, `$assert` must hold, `$map` then `$use` reshape, and `$into: object` collects `[name, value]` pairs into a map.
  */
 export interface DirectiveTemplate {
   $from: string;
@@ -19,12 +17,18 @@ export interface DirectiveTemplate {
   $unique?: boolean;
   $default?: Data;
   $required?: boolean;
-  $convert?: ConfigConverter;
-  $options?: ConverterOptions;
+  $when?: string;
+  $assert?: string;
+  $into?: 'object';
 }
 export interface PlainTemplate { [key: string]: ConfigValueTemplate }
 export type ConfigValueTemplate = string | number | boolean | null | ConfigValueTemplate[] | DirectiveTemplate | PlainTemplate;
-export interface ConfigDerivationOptions { resolve?: (value: string) => string; notes?: string[] }
+export interface ConfigDerivationOptions {
+  /** Native spelling of each `{name:arg}` action (`<arg>` is the argument); applied to the derived value when present. */
+  actions?: Record<string, string | null>;
+  /** Actions resolved while installing (for example `path`), identical for every harness. */
+  install?: Record<string, (argument: string) => string>;
+  notes?: string[];
+}
 export type ConfigFields = Record<string, ConfigValueTemplate>;
-export interface ConfigConversionContext { resolve: (value: string) => string; notes: string[] }
 export interface ConfigReferenceContext { resolve: (root: string, path: string[]) => ConfigFileValue }

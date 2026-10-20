@@ -10,8 +10,8 @@ transport:
     - mcp-remote
     - https://127.0.0.1:27124/mcp/
     - --header
-    - Authorization:${OBSIDIAN_AUTH_HEADER}
+    - "Authorization:{env:OBSIDIAN_AUTH_HEADER}"
   env:
-    OBSIDIAN_AUTH_HEADER: ${OBSIDIAN_AUTH_HEADER}
-    NODE_EXTRA_CA_CERTS: ${OBSIDIAN_CA_CERT}
+    OBSIDIAN_AUTH_HEADER: "{env:OBSIDIAN_AUTH_HEADER}"
+    NODE_EXTRA_CA_CERTS: "{env:OBSIDIAN_CA_CERT}"
   type: stdio

@@ -36,9 +36,9 @@ advisory. See [declarative transforms](harness-transforms.md).
 
 MCP stdio and HTTP transports translate to native config entries. SSE is supported
 by the Claude Code profile and rejected for incompatible profiles. Environment
-values remain symbolic: OpenCode converts placeholders to its env syntax; Codex
+values remain symbolic `{env:NAME}` actions that each profile spells natively; Codex
 forwards same-name variables and maps environment-backed headers. Unsupported
-aliases fail, and literal argument placeholders produce notes. Owned helper paths
+aliases fail, and argument placeholders pass through literally. Owned helper paths
 resolve against the target's MCP resource directory. Authentication, installed
 server executables, project trust, and runtime authorization remain client concerns.
 

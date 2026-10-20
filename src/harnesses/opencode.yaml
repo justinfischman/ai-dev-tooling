@@ -37,32 +37,30 @@ transforms:
       model: $agent.model
       permissions:
         $from: $agent.TOOLS[]
+        $key: $selector
+        $map:
+          "client:discover_tools": execute
+          "client:read_resource": opencode_read_mcp_resource
+          "client:delegate_agent": subagent
+          "client:read": read
+          "client:write": edit
+          "client:edit": edit
+          "client:bash": shell
+          "client:shell": shell
+          "client:glob": glob
+          "client:grep": grep
+          "client:webfetch": webfetch
+          "client:websearch": websearch
+          "client:question": question
+          "client:skill": skill
+          "client:subagent": subagent
+          "client:send_agent_message": null
+          "client:wait_agent_result": null
+        $else: "{$server}_{$operation}"
         $use:
-          action: $qualified
+          action: $this
           resource: "*"
           effect: allow
-        $convert: permission-actions
-        $options:
-          separator: _
-          aliases:
-            discover_tools: execute
-            read_resource: opencode_read_mcp_resource
-            delegate_agent: subagent
-            read: read
-            write: edit
-            edit: edit
-            bash: shell
-            shell: shell
-            glob: glob
-            grep: grep
-            webfetch: webfetch
-            websearch: websearch
-            question: question
-            skill: skill
-            subagent: subagent
-          unsupported:
-            - send_agent_message
-            - wait_agent_result
     defaults:
       mode: subagent
     resourcePath: .opencode/agent-resources/{name}
@@ -88,35 +86,23 @@ mcp:
   resourcePath: .opencode/mcp-resources/{name}
   previousSections:
     - mcp
+  actions:
+    env: "{env:<arg>}"
   transports:
     stdio:
       fields:
         type: local
         disabled: $mcp.disabledByDefault
         command:
-          $from: $mcp.transport
-          $convert: command-array
-          $options:
-            placeholder: "{env:{name}}"
-        environment:
-          $from: $mcp.transport.env
-          $convert: environment-values
-          $options:
-            placeholder: "{env:{name}}"
+          - $mcp.transport.command
+          - $mcp.transport.args[]
+        environment: $mcp.transport.env
     http:
       fields:
         type: remote
         disabled: $mcp.disabledByDefault
-        url:
-          $from: $mcp.transport.url
-          $convert: environment-values
-          $options:
-            placeholder: "{env:{name}}"
-        headers:
-          $from: $mcp.transport.headers
-          $convert: environment-values
-          $options:
-            placeholder: "{env:{name}}"
+        url: $mcp.transport.url
+        headers: $mcp.transport.headers
 canonicalPath: .opencode/definitions/{kind}/{name}.yaml
 advisoryFields:
   skill:
