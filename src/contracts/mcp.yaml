@@ -23,6 +23,10 @@ layout:
     - path: LICENSE
       type: file
       required: false
+# Optional fields a harness may map natively; the ones a profile never references are reported as advisory.
+nativeFields:
+  - scope
+  - disabledByDefault
 definition:
   $schema: https://json-schema.org/draft/2020-12/schema
   type: object

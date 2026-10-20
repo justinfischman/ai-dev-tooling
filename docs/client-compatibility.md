@@ -58,8 +58,8 @@ Native format references used by the implementation:
 All outputs retain an identical derivative canonical YAML definition under the
 profile's `canonicalPath`. Conditional agent capabilities, input/output contracts,
 resource requirements, and permission scopes remain in active native instructions.
-Profiles explicitly list fields without native enforcement in `advisoryFields`;
-the renderer emits a note whenever those fields are present. See the
+Each contract lists its natively mappable optional fields (`nativeFields`). Any such field a
+profile never references is advisory, derived automatically; the renderer emits a note whenever it is present. See the
 [field-coverage audit](definition-field-coverage.md) for complete observed coverage.
 
 See the [harness audit](harness-audit.md) for verified mappings, fixes, and limits,

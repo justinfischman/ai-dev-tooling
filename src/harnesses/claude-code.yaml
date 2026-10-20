@@ -103,22 +103,6 @@ mcp:
         url: $mcp.transport.url
         headers: $mcp.transport.headers
 canonicalPath: .claude/definitions/{kind}/{name}.yaml
-advisoryFields:
-  skill:
-    - interface
-  rule: []
-  mcp:
-    - scope
-    - disabledByDefault
-  plugin: []
-  command:
-    - agent
-    - arguments
-  agent:
-    - inputs
-    - outputs
-    - resourceRequirements
-    - permissions
 usage:
   sources:
     - label: sessions

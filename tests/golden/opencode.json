@@ -206,6 +206,7 @@
     "command:run: argumentHint is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "plugin:kit: installed as a portable dependency bundle; native plugin hooks and runtime code are not executed.",
     "rule:scoped: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "skill:manual: argumentHint is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "skill:manual: invocation.userInvocable is preserved in the canonical contract and instructions; this profile does not enforce it natively."
   ]
 }

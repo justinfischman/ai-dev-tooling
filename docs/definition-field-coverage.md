@@ -53,7 +53,7 @@ companion files, and which fields have no native enforcement.
 
 Each profile declares the same sections:
 
-- `schemaVersion`, `name`, `canonicalPath`, and `advisoryFields`.
+- `schemaVersion`, `name`, and `canonicalPath`.
 - `transforms.skill/rule/agent/command`, using the same transform schema.
 - `plugin` and `mcp`, using shared section schemas.
 
@@ -78,7 +78,7 @@ visible to the executing actor. Native mappings supplement this portable contrac
 
 Descriptive permissions are not native permission grants. MCP `scope` values are
 discovery categories, not an installation scope or access policy. Fields that lack
-native enforcement are listed in profile `advisoryFields` and produce explicit
+native enforcement are derived from each contract's `nativeFields` and produce explicit
 notes when present. Unsupported transport or path-rule transformations still fail
 rather than silently broaden behavior. The identical canonical definition does not
 imply identical capabilities in every host runtime.

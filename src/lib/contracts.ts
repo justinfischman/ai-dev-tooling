@@ -8,7 +8,9 @@ import { agentTools, validateCapabilities } from './capabilities.js';
 
 export interface LayoutEntry { path: string; type: 'file' | 'directory'; required: boolean; recursive?: boolean }
 export interface PackageLayout { type: 'directory'; entrypoint: string; additionalEntries: boolean; entries: LayoutEntry[] }
-export interface DefinitionContract { schemaVersion: 1; kind: Kind; directory: string; layout: PackageLayout; definition: DataMap }
+/** A field path, or `{ field: 'VIEW' }` when a profile reaches the field through an uppercase metadata view. */
+export type NativeField = string | Record<string, string>;
+export interface DefinitionContract { schemaVersion: 1; kind: Kind; directory: string; layout: PackageLayout; definition: DataMap; nativeFields: NativeField[] }
 
 const documents = new Map<string, Promise<DataMap>>();
 function document(name: string): Promise<DataMap> {
@@ -35,7 +37,7 @@ export async function loadContract(kind: Kind): Promise<DefinitionContract> {
   });
   if (!entries.some(entry => entry.path === entrypoint && entry.type === 'file' && entry.required)) throw new Error(`Missing entrypoint contract: ${kind}`);
   return { schemaVersion: 1, kind, directory: relativePath(raw.directory), layout: { type: 'directory', entrypoint, additionalEntries: layout.additionalEntries, entries },
-    definition: dataMap(raw.definition, `${kind}.definition`) };
+    definition: dataMap(raw.definition, `${kind}.definition`), nativeFields: Array.isArray(raw.nativeFields) ? raw.nativeFields as NativeField[] : [] };
 }
 
 /** JSON Schema evaluator for the vocabulary used by the package-owned contracts. */

@@ -1,10 +1,10 @@
 import { Harness } from '../models/harness.js';
 import { fileURLToPath } from 'node:url';
 import { readdir, readFile } from 'node:fs/promises';
-import { type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind, type ScopeLayout, type UsageProfile } from '../types.js';
+import { KINDS, isRecord, type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind, type ScopeLayout, type UsageProfile } from '../types.js';
 import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './validation.js';
 
-import { loadHarnessSchema, validateContractData } from './contracts.js';
+import { loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
 
 const profiles = new URL('../harnesses/', import.meta.url);
 const contentKinds: Exclude<Kind, 'plugin' | 'mcp'>[] = ['agent', 'skill', 'rule', 'command'];
@@ -56,9 +56,32 @@ function templatePath(value: unknown, canonical = false): string {
   return target;
 }
 
+/** Every `$kind.path` the profile reads, so unreferenced native fields can be reported as advisory. */
+function referencedFields(value: unknown, found = new Set<string>()): Set<string> {
+  if (typeof value === 'string') for (const match of value.matchAll(/\$([a-z]+)\.([A-Za-z0-9_.]+)/g)) found.add(`${match[1]}.${match[2].replace(/\.$/, '')}`);
+  else if (Array.isArray(value)) for (const entry of value) referencedFields(entry, found);
+  else if (isRecord(value)) for (const entry of Object.values(value)) referencedFields(entry, found);
+  return found;
+}
+
+/** Advisory = a field the kind's contract lists as natively mappable that this profile never reads. */
+async function advisoryFields(definition: DataMap): Promise<HarnessDefinition['advisoryFields']> {
+  const read = referencedFields({ transforms: definition.transforms, mcp: definition.mcp, plugin: definition.plugin });
+  const result = {} as HarnessDefinition['advisoryFields'];
+  for (const kind of KINDS) {
+    result[kind] = (await loadContract(kind)).nativeFields.flatMap(entry => {
+      const [field, view] = typeof entry === 'string' ? [entry, undefined] : Object.entries(entry)[0];
+      const covered = [...read].some(token => [`${kind}.${field}`, ...(view ? [`${kind}.${view}`] : [])].some(own => token === own || token.startsWith(`${own}.`) || own.startsWith(`${token}.`)));
+      return covered ? [] : [field];
+    });
+  }
+  return result;
+}
+
 /** Every harness file has exactly the same schema; only its data and codec choices vary. */
 export async function parseHarnessDefinition(value: unknown, expectedName?: string): Promise<HarnessDefinition> {
-  const definition = dataMap(value, 'harness');
+  // `advisoryFields` is derived from the contracts; a previously resolved definition may carry it, so it is never authoritative.
+  const { advisoryFields: _derived, ...definition } = dataMap(value, 'harness');
   await validateContractData(definition, await loadHarnessSchema(), 'harness');
   if (expectedName !== undefined && definition.name !== expectedName) throw new Error('Harness name must match profile filename');
   const scopes = {} as HarnessDefinition['scopes'];
@@ -78,7 +101,7 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
   const mcp = dataMap(definition.mcp, 'mcp');
   const section = nonempty(mcp.section, 'mcp.section');
   if (section.split('.').some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Unsafe config section');
-  return { schemaVersion: 1, scopes, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: definition.advisoryFields as unknown as HarnessDefinition['advisoryFields'], transforms,
+  return { schemaVersion: 1, scopes, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: await advisoryFields(definition), transforms,
     ...(definition.usage === undefined ? {} : { usage: usageProfile(definition.usage) }),
     plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
     mcp: { ...(mcp.actions ? { actions: mcp.actions as Record<string, string | null> } : {}), ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };

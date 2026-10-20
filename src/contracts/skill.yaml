@@ -9,6 +9,12 @@ layout:
     - path: SKILL.yaml
       type: file
       required: true
+# Optional fields a harness may map natively; the ones a profile never references are reported as advisory.
+nativeFields:
+  - argumentHint
+  - invocation.automatic
+  - invocation.userInvocable
+  - interface
 definition:
   $schema: https://json-schema.org/draft/2020-12/schema
   type: object

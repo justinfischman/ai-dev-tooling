@@ -101,24 +101,6 @@ mcp:
           $into: object
           $use: [$name, $value.ENV]
 canonicalPath: .codex/definitions/{kind}/{name}.yaml
-advisoryFields:
-  skill:
-    - invocation.userInvocable
-  rule: []
-  mcp:
-    - scope
-    - disabledByDefault
-  plugin: []
-  command:
-    - agent
-    - model
-    - arguments
-  agent:
-    - preloadSkills
-    - inputs
-    - outputs
-    - resourceRequirements
-    - permissions
 usage:
   sources:
     - label: sessions

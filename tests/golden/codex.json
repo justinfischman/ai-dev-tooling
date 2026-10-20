@@ -197,10 +197,13 @@
     "agent:full: inputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "agent:full: outputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "agent:full: permissions is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "agent:full: capabilities is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "command:run: argumentHint is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "command:run: agent is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "command:run: model is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "mcp:search: disabledByDefault is preserved in the canonical contract; this profile does not enforce it natively.",
     "plugin:kit: installed as a portable dependency bundle; native plugin hooks and runtime code are not executed.",
+    "skill:manual: argumentHint is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "skill:manual: invocation.userInvocable is preserved in the canonical contract and instructions; this profile does not enforce it natively."
   ]
 }

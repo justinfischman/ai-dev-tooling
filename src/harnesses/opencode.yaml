@@ -104,21 +104,3 @@ mcp:
         url: $mcp.transport.url
         headers: $mcp.transport.headers
 canonicalPath: .opencode/definitions/{kind}/{name}.yaml
-advisoryFields:
-  skill:
-    - invocation.userInvocable
-    - interface
-  rule:
-    - activation.paths
-  mcp:
-    - scope
-  plugin: []
-  command:
-    - argumentHint
-    - arguments
-  agent:
-    - preloadSkills
-    - inputs
-    - outputs
-    - resourceRequirements
-    - permissions
