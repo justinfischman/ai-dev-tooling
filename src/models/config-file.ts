@@ -134,7 +134,7 @@ export class ConfigFile {
   }
 
   /**
-   * `$from` selects. Each selected element (or the single value) then passes through `$when`, `$assert`, `$map`, `$use`
+   * `$from` selects. Each selected element (or the single value) then passes through `$assert`, `$when`, `$map`, `$use`
    * inside a new scope frame; `$into`, `$unique` and the fallbacks finish. A list result is spliced into the output list.
    */
   private directive(template: DirectiveTemplate, scope: Scope, depth: number, options: ConfigDerivationOptions): ConfigFileValue {
@@ -174,8 +174,8 @@ export class ConfigFile {
       };
       const shapeOne = (selected: Data, index: number): ConfigFileValue | typeof SKIP => {
         const inner: Scope = [...scope, { value: selected, index }];
-        if (template.$when !== undefined && !test(template.$when, inner)) return SKIP;
         if (template.$assert !== undefined && !test(template.$assert, inner)) throw new Error(`Assertion failed: ${template.$assert}`);
+        if (template.$when !== undefined && !test(template.$when, inner)) return SKIP;
         let result: ConfigFileValue = template.$map === undefined ? selected : mapOne(selected, inner);
         if (template.$use === undefined || result === undefined) return result;
         const use = (piece: Data, position: number): ConfigFileValue => this.templateValue(template.$use!, [...scope, { value: piece, index: position }], depth + 1, options);

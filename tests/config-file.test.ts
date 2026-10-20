@@ -231,6 +231,8 @@ test('entries, filters, assertions, pairs and string metadata reshape maps witho
   assert.deepEqual(file.deriveFields({ none: { $from: '$mcp.env{}', $when: '$name == $value.ENV && $value.LITERAL' } }), {});
   assert.deepEqual(file.deriveFields({ command: ['run', '$mcp.args[]', 'end'] }), { command: ['run', 'a', 'b', 'end'] });
   assert.throws(() => file.deriveFields({ strict: { $from: '$mcp.env{}', $assert: '$value.LITERAL || $name == $value.ENV' } }), /ALIAS.*Assertion failed/s);
+  // $assert sees every element, even ones $when would filter out.
+  assert.throws(() => file.deriveFields({ both: { $from: '$mcp.env{}', $when: '$value.LITERAL', $assert: '$value.LITERAL || $name == $value.ENV' } }), /ALIAS.*Assertion failed/s);
   assert.throws(() => file.deriveFields({ bad: { $from: '$mcp.args', $into: 'object' } }), /\$into/);
 });
 
