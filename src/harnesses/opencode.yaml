@@ -36,9 +36,9 @@ transforms:
       description: $agent.description
       model: $agent.model
       permissions:
-        $from: $agent.capabilities[]
+        $from: $agent.TOOLS[]
         $use:
-          action: $this
+          action: $qualified
           resource: "*"
           effect: allow
         $convert: permission-actions
@@ -132,7 +132,6 @@ advisoryFields:
     - arguments
   agent:
     - preloadSkills
-    - capabilityRequirements
     - inputs
     - outputs
     - resourceRequirements

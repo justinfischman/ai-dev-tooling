@@ -25,13 +25,18 @@ async function collection(source: string, sse: boolean, scoped: boolean): Promis
   if (scoped) await writeEntity(source, 'rule', 'scoped', { activation: { mode: 'paths', paths: ['src/**', 'tests/**'] } });
   await writeEntity(source, 'agent', 'full', {
     dependencies: ['skill:plain', 'skill:listed', 'rule:always', 'mcp:search'], preloadSkills: ['plain'], model: 'fast-model',
-    capabilities: ['read_resource', 'search.query', 'glob', 'discover_tools'],
-    capabilityRequirements: { required: ['read_resource'], conditional: [{ capabilities: ['search.query', 'glob'], when: 'Searching.', limits: 'Read only.' }] },
+    capabilities: [
+      { tools: ['client:skill', 'client:read_resource', 'client:discover_tools'] },
+      { when: 'Searching.', limits: 'Read only.', tools: ['mcp:search.query', 'client:glob', 'mcp:filesystem.read_text_file', 'client:wait_agent_result'] },
+      { when: 'Editing.', limits: 'Assigned files only.', tools: ['mcp:filesystem.edit_file', 'mcp:bash.run'] },
+    ],
     inputs: ['a request'], outputs: ['a report'], permissions: { read: 'src', write: 'none' },
   });
   await writeEntity(source, 'agent', 'bare');
   await writeEntity(source, 'command', 'run', { prompt: 'Run $ARGUMENTS.', argumentHint: '<what>', agent: 'full', model: 'fast-model', dependencies: ['agent:full'] });
   await writeEntity(source, 'mcp', 'search', { transport: { type: 'stdio', command: 'search-mcp', args: ['--flag', '${AI_DEV_TOOLING_HOME}/skills/plain/scripts/run.sh'], env: { TOKEN: '${TOKEN}', MODE: 'fast' } }, disabledByDefault: true });
+  await writeEntity(source, 'mcp', 'filesystem', { transport: { type: 'stdio', command: 'fs-mcp' } });
+  await writeEntity(source, 'mcp', 'bash', { transport: { type: 'stdio', command: 'bash-mcp' } });
   await writeEntity(source, 'mcp', 'remote', { transport: { type: 'http', url: 'https://example.test/mcp', headers: { Authorization: '${API_TOKEN}', 'X-Static': 'one', 'X-Key': '${KEY}' } } });
   if (sse) await writeEntity(source, 'mcp', 'stream', { transport: { type: 'sse', url: 'https://example.test/sse', headers: { 'X-Key': '${KEY}' } } });
   await writeEntity(source, 'plugin', 'kit', { components: ['command:run', 'skill:manual', ...scoped ? ['rule:scoped'] : [], 'rule:ondemand', 'mcp:remote', ...sse ? ['mcp:stream'] : []] });

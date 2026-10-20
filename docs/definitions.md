@@ -223,18 +223,18 @@ Type: `src/definitions/command.ts`. Actual package:
 
 ## Agent
 
-An agent owns actor instructions and an optional `capabilities` array. Instructions state its
+An agent owns actor instructions and optional `capabilities` groups. Instructions state its
 motivation, scope, behavior, and expected output. Imported skills/rules/agents are
-explicit typed dependencies. A qualified capability such as `filesystem.read_file`
-also imports its MCP server; unqualified capabilities describe client operations.
-Omitting capabilities adds no native capability grants or inferred MCP dependencies.
+explicit typed dependencies. Each group is `{tools, when?, limits?}`; a group without
+`when` is required. A tool is a prefixed string: `mcp:<server>.<operation>` (imports that
+MCP server) or `client:<operation>` (an operation the harness itself provides, such as
+`client:skill`). Omitting capabilities adds no native grants or inferred MCP dependencies.
+Profiles read the flattened list as `$agent.TOOLS[]` (see harness transforms).
 Skill dependencies load on demand: the rendered instructions list each one with a link
 and tell the agent to open a procedure only when it applies. An optional `preloadSkills`
 array names skills (each must also be a declared `skill:` dependency) that a harness may
 load eagerly with the agent; harnesses that cannot preload keep it as advisory metadata.
-Optional `capabilityRequirements` contains `required` selectors and `conditional`
-groups, each with `capabilities`, `when`, and `limits`. Every selector in either
-branch must be declared in `capabilities`. Optional `inputs`, `outputs`, and
+Optional `inputs`, `outputs`, and
 `resourceRequirements` are string arrays. Optional `permissions` declares descriptive
 `read`, `write`, `execute`, and `delegate` scopes. `model` is optional. Supporting
 references and assets are optional. These contracts remain in active instructions;
@@ -249,13 +249,11 @@ name: reviewer
 description: Review a scoped change and report source-backed findings.
 version: 1.0.0
 dependencies: [skill:code-review, rule:cite-evidence]
-capabilities: [read_resource, filesystem.read_text_file]
-capabilityRequirements:
-  required: [read_resource]
-  conditional:
-    - capabilities: [filesystem.read_text_file]
-      when: Assigned source inspection is needed.
-      limits: Read only the assigned project scope.
+capabilities:
+  - tools: [client:skill, client:read_resource]
+  - tools: [mcp:filesystem.read_text_file]
+    when: Assigned source inspection is needed.
+    limits: Read only the assigned project scope.
 inputs: [Scoped diff and acceptance criteria]
 outputs: [Actionable findings with verified evidence]
 resourceRequirements: [Imported procedures and assigned source files]

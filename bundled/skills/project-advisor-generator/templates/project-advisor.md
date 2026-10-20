@@ -20,19 +20,15 @@ dependencies:
   - "rule:{project-name}-constraints"
   - rule:agent-collaboration
 capabilities:
-  - discover_tools
-  - read_resource
-  - filesystem.list_allowed_directories
-  - filesystem.read_text_file
-  - filesystem.list_directory
-  - filesystem.search_files
-  - bash.run
-capabilityRequirements:
-  required: [discover_tools, read_resource, filesystem.list_allowed_directories, filesystem.read_text_file]
-  conditional:
-    - capabilities: [filesystem.list_directory, filesystem.search_files, bash.run]
-      when: Scoped enumeration, filename/content search, or read-only git inspection is needed.
-      limits: Explicit root and bounded read-only commands; no mutations or services.
+  - tools:
+      - client:skill
+      - client:discover_tools
+      - client:read_resource
+      - mcp:filesystem.list_allowed_directories
+      - mcp:filesystem.read_text_file
+  - tools: [mcp:filesystem.list_directory, mcp:filesystem.search_files, mcp:bash.run]
+    when: Scoped enumeration, filename/content search, or read-only git inspection is needed.
+    limits: Explicit root and bounded read-only commands; no mutations or services.
 inputs: [Requested behavior, architecture question, and optional source paths]
 outputs: [Evidence-backed recommendations, wiring requirements, risks, and unknowns]
 resourceRequirements: [Installed dependencies and the owned project inventory]

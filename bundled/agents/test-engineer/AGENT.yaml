@@ -15,53 +15,36 @@ dependencies:
   - skill:shell-execution
   - skill:write-tests
 capabilities:
-  - discover_tools
-  - read_resource
-  - filesystem.list_allowed_directories
-  - filesystem.read_text_file
-  - filesystem.read_multiple_files
-  - filesystem.list_directory
-  - filesystem.directory_tree
-  - filesystem.search_files
-  - filesystem.get_file_info
-  - filesystem.edit_file
-  - filesystem.write_file
-  - filesystem.create_directory
-  - bash.run
-  - bash.run_background
-  - bash.list_background
-  - bash.kill_background
-capabilityRequirements:
-  required:
-    - discover_tools
-    - read_resource
-    - filesystem.list_allowed_directories
-    - filesystem.read_text_file
-  conditional:
-    - capabilities:
-        - filesystem.read_multiple_files
-        - filesystem.list_directory
-        - filesystem.directory_tree
-        - filesystem.search_files
-        - filesystem.get_file_info
-      when: Repository enumeration, batched reads or filename discovery.
-      limits: Read-only assigned scope; search_files matches paths, not content.
-    - capabilities:
-        - filesystem.edit_file
-        - filesystem.write_file
-        - filesystem.create_directory
-      when: Assigned creation/editing; review-only mode forbids writes.
-      limits: The permissions.write scope applies.
-    - capabilities:
-        - bash.run
-      when: Content search, read-only git inspection or authorized role-specific checks.
-      limits: The permissions.execute scope and shared command controls apply.
-    - capabilities:
-        - bash.run_background
-        - bash.list_background
-        - bash.kill_background
-      when: An authorized check needs background execution.
-      limits: Task-owned processes only; retain identity and inspect completion.
+  - tools:
+      - client:skill
+      - client:discover_tools
+      - client:read_resource
+      - mcp:filesystem.list_allowed_directories
+      - mcp:filesystem.read_text_file
+  - when: Repository enumeration, batched reads or filename discovery.
+    limits: Read-only assigned scope; search_files matches paths, not content.
+    tools:
+      - mcp:filesystem.read_multiple_files
+      - mcp:filesystem.list_directory
+      - mcp:filesystem.directory_tree
+      - mcp:filesystem.search_files
+      - mcp:filesystem.get_file_info
+  - when: Assigned creation/editing; review-only mode forbids writes.
+    limits: The permissions.write scope applies.
+    tools:
+      - mcp:filesystem.edit_file
+      - mcp:filesystem.write_file
+      - mcp:filesystem.create_directory
+  - when: Content search, read-only git inspection or authorized role-specific checks.
+    limits: The permissions.execute scope and shared command controls apply.
+    tools:
+      - mcp:bash.run
+  - when: An authorized check needs background execution.
+    limits: Task-owned processes only; retain identity and inspect completion.
+    tools:
+      - mcp:bash.run_background
+      - mcp:bash.list_background
+      - mcp:bash.kill_background
 inputs:
   - Acceptance criteria, implementation behavior, assigned tests/fixtures and available test commands.
 outputs:

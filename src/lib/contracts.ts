@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import type { Definition } from '../definitions/index.js';
 import { KINDS, isRecord, type DataMap, type EntityId, type Kind, type Resource } from '../types.js';
 import { dataMap, digest, entityId, relativePath, yamlMap } from './validation.js';
+import { agentTools, validateCapabilities } from './capabilities.js';
 
 export interface LayoutEntry { path: string; type: 'file' | 'directory'; required: boolean; recursive?: boolean }
 export interface PackageLayout { type: 'directory'; entrypoint: string; additionalEntries: boolean; entries: LayoutEntry[] }
@@ -109,17 +110,12 @@ export async function parseDefinition(value: unknown, kind: Kind, expectedName?:
   if (expectedName !== undefined && data.name !== expectedName) throw new Error(`${kind}:${expectedName}: name must match package directory`);
   const definition = data as unknown as Definition;
   const annotations = definition.annotations ?? {};
-  const reserved = ['tool_requirements', 'capabilityRequirements', 'inputs', 'outputs', 'resources', 'resourceRequirements', 'permissions', 'scope', 'invocation', 'interface'];
+  const reserved = ['tool_requirements', 'capabilityRequirements', 'capabilities', 'inputs', 'outputs', 'resources', 'resourceRequirements', 'permissions', 'scope', 'invocation', 'interface'];
   for (const key of reserved) if (Object.hasOwn(annotations, key)) throw new Error(`${kind}.annotations.${key}: use the typed definition field`);
   if (isRecord(annotations.metadata) && Object.keys(annotations.metadata).some(key => key.startsWith('opencode/') || key.startsWith('claude-code/'))) {
     throw new Error(`${kind}.annotations.metadata: use canonical invocation or activation fields`);
   }
-  if (definition.kind === 'agent' && definition.capabilityRequirements) {
-    const requirements = definition.capabilityRequirements;
-    for (const capability of [...requirements.required, ...requirements.conditional.flatMap(entry => entry.capabilities)]) {
-      if (!(definition.capabilities ?? []).includes(capability)) throw new Error(`agent.capabilityRequirements: undeclared capability ${capability}`);
-    }
-  }
+  if (definition.kind === 'agent') validateCapabilities(definition);
   if (definition.kind === 'skill') for (const icon of [definition.interface?.iconSmall, definition.interface?.iconLarge]) {
     if (icon) relativePath(icon.replace(/^\.\//, ''));
   }
@@ -134,13 +130,7 @@ export function definitionDependencies(definition: Definition): EntityId[] {
   const result = [...definition.dependencies ?? []];
   if (definition.kind === 'plugin') result.push(...definition.components);
   if (definition.kind === 'command' && definition.agent) result.push(entityId(`agent:${definition.agent}`));
-  if (definition.kind === 'agent') for (const capability of definition.capabilities ?? []) {
-    if (capability.includes('.')) {
-      const [server, ...parts] = capability.split('.');
-      if (!parts.join('.') || /\s/.test(capability)) throw new Error(`Invalid qualified capability: ${capability}`);
-      result.push(entityId(`mcp:${server}`));
-    }
-  }
+  if (definition.kind === 'agent') for (const tool of agentTools(definition)) if (tool.server) result.push(entityId(`mcp:${tool.server}`));
   if (definition.kind === 'mcp') for (const match of JSON.stringify(definition.transport).matchAll(/\$\{AI_DEV_TOOLING_HOME\}\/(agents|skills|rules|commands|mcp)\/([a-z0-9-]+)\//g)) {
     result.push(entityId(`${match[1] === 'mcp' ? 'mcp' : match[1].slice(0, -1)}:${match[2]}`));
   }

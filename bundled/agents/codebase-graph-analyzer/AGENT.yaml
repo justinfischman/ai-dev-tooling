@@ -14,50 +14,33 @@ dependencies:
   - skill:shell-execution
   - skill:verify-codebase-graph
 capabilities:
-  - discover_tools
-  - read_resource
-  - filesystem.list_allowed_directories
-  - filesystem.read_text_file
-  - codebase-memory-mcp.search_graph
-  - codebase-memory-mcp.trace_path
-  - codebase-memory-mcp.get_code_snippet
-  - codebase-memory-mcp.check_index_coverage
-  - filesystem.read_multiple_files
-  - filesystem.list_directory
-  - filesystem.directory_tree
-  - filesystem.search_files
-  - filesystem.get_file_info
-  - bash.run
-  - codebase-memory-mcp.query_graph
-  - codebase-memory-mcp.get_architecture
-capabilityRequirements:
-  required:
-    - discover_tools
-    - read_resource
-    - filesystem.list_allowed_directories
-    - filesystem.read_text_file
-    - codebase-memory-mcp.search_graph
-    - codebase-memory-mcp.trace_path
-    - codebase-memory-mcp.get_code_snippet
-    - codebase-memory-mcp.check_index_coverage
-  conditional:
-    - capabilities:
-        - filesystem.read_multiple_files
-        - filesystem.list_directory
-        - filesystem.directory_tree
-        - filesystem.search_files
-        - filesystem.get_file_info
-      when: Repository enumeration, batched reads or filename discovery.
-      limits: Read-only assigned scope; search_files matches paths, not content.
-    - capabilities:
-        - bash.run
-      when: Content search, read-only git inspection or authorized role-specific checks.
-      limits: The permissions.execute scope and shared command controls apply.
-    - capabilities:
-        - codebase-memory-mcp.query_graph
-        - codebase-memory-mcp.get_architecture
-      when: The scoped structural claim requires broader relationships or architecture context.
-      limits: Read-only graph queries only; no index mutation. A graph miss is not proof of absence.
+  - tools:
+      - client:skill
+      - client:discover_tools
+      - client:read_resource
+      - mcp:filesystem.list_allowed_directories
+      - mcp:filesystem.read_text_file
+      - mcp:codebase-memory-mcp.search_graph
+      - mcp:codebase-memory-mcp.trace_path
+      - mcp:codebase-memory-mcp.get_code_snippet
+      - mcp:codebase-memory-mcp.check_index_coverage
+  - when: Repository enumeration, batched reads or filename discovery.
+    limits: Read-only assigned scope; search_files matches paths, not content.
+    tools:
+      - mcp:filesystem.read_multiple_files
+      - mcp:filesystem.list_directory
+      - mcp:filesystem.directory_tree
+      - mcp:filesystem.search_files
+      - mcp:filesystem.get_file_info
+  - when: Content search, read-only git inspection or authorized role-specific checks.
+    limits: The permissions.execute scope and shared command controls apply.
+    tools:
+      - mcp:bash.run
+  - when: The scoped structural claim requires broader relationships or architecture context.
+    limits: Read-only graph queries only; no index mutation. A graph miss is not proof of absence.
+    tools:
+      - mcp:codebase-memory-mcp.query_graph
+      - mcp:codebase-memory-mcp.get_architecture
 inputs:
   - Exact indexed project, claim/scope and generation when known.
 outputs:

@@ -29,8 +29,7 @@ test('every harness preserves identical canonical definitions, including rich ne
   });
   await mkdir(path.join(iconFolder, 'assets')); await writeFile(path.join(iconFolder, 'assets/icon.svg'), '<svg/>');
   await writeEntity(f.source, 'agent', 'reviewer', {
-    dependencies: ['skill:inspect', 'rule:quality', 'mcp:search'], capabilities: ['read_resource', 'search.query'],
-    capabilityRequirements: { required: ['read_resource'], conditional: [{ capabilities: ['search.query'], when: 'Evidence is missing.', limits: 'Read-only assigned scope.' }] },
+    dependencies: ['skill:inspect', 'rule:quality', 'mcp:search'], capabilities: [{ tools: ['client:read_resource'] }, { when: 'Evidence is missing.', limits: 'Read-only assigned scope.', tools: ['mcp:search.query'] }],
     inputs: ['Scoped change'], outputs: ['Verified findings'], resourceRequirements: ['Imported procedures'],
     permissions: { read: 'Assigned project', write: 'Forbidden', execute: 'Read-only checks', delegate: 'Forbidden' },
   });
@@ -58,7 +57,7 @@ test('every harness preserves identical canonical definitions, including rich ne
     assert.deepEqual(contract.permissions, { read: 'Assigned project', write: 'Forbidden', execute: 'Read-only checks', delegate: 'Forbidden' });
     assert.deepEqual(contract.inputs, ['Scoped change']); assert.deepEqual(contract.outputs, ['Verified findings']);
     assert.deepEqual(contract.resourceRequirements, ['Imported procedures']);
-    assert.match(JSON.stringify(contract.capabilityRequirements), /Read-only assigned scope/);
+    assert.match(JSON.stringify(contract.capabilities), /Read-only assigned scope/);
     const skillPath = harness.transforms.skill.path.replaceAll('{name}', 'inspect');
     const skill = output.files.find(file => file.path === skillPath)!.bytes.toString();
     assert.match(skill, /inputSchema:/); assert.match(skill, /results:/); assert.match(skill, /invocation:/);
@@ -109,12 +108,17 @@ test('recursive input schemas validate structure instead of accepting arbitrary 
   ]) await assert.rejects(parseDefinition({ ...base, inputSchema: bad }, 'skill'), /permitted shape/);
 });
 
-test('structured requirements reject missing limits, invalid scope, and hidden legacy fields', async t => {
-  const f = await fixture(t); const folder = await writeEntity(f.source, 'agent', 'actor', { capabilities: ['read_resource'] });
+test('capability groups reject bad selectors, duplicates and legacy fields; scope and annotations stay typed', async t => {
+  const f = await fixture(t); const folder = await writeEntity(f.source, 'agent', 'actor', { capabilities: [{ tools: ['client:read_resource'] }] });
   const base = yamlMap(await readFile(path.join(folder, 'AGENT.yaml'), 'utf8'), 'agent');
-  await assert.rejects(parseDefinition({ ...base, capabilityRequirements: { required: [], conditional: [{ capabilities: ['read_resource'], when: 'Always' }] } }, 'agent'), /limits.*required/);
+  await assert.rejects(parseDefinition({ ...base, capabilities: [{ when: 'Always' }] }, 'agent'), /tools.*required/);
+  await assert.rejects(parseDefinition({ ...base, capabilities: [{ tools: [] }] }, 'agent'), /insufficient/);
+  for (const selector of ['read_resource', 'client:', 'mcp:server', 'mcp:Server.read', 'other:read']) {
+    await assert.rejects(parseDefinition({ ...base, capabilities: [{ tools: [selector] }] }, 'agent'), /does not match/, selector);
+  }
+  await assert.rejects(parseDefinition({ ...base, capabilities: [{ tools: ['client:a'] }, { when: 'Sometimes', tools: ['client:a'] }] }, 'agent'), /appears more than once/);
+  await assert.rejects(parseDefinition({ ...base, capabilityRequirements: { required: [], conditional: [] } }, 'agent'), /unknown field/);
   await assert.rejects(parseDefinition({ ...base, permissions: { write: true } }, 'agent'), /expected string/);
-  await assert.rejects(parseDefinition({ ...base, capabilityRequirements: { required: ['unknown'], conditional: [] } }, 'agent'), /undeclared capability/);
   await assert.rejects(parseDefinition({ ...base, annotations: { permissions: { write: 'forbidden' } } }, 'agent'), /typed definition field/);
   await assert.rejects(parseDefinition({ ...base, annotations: { metadata: { 'opencode/autoinvoke': false } } }, 'agent'), /canonical invocation/);
 });

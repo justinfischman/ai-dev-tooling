@@ -18,19 +18,13 @@ dependencies:
   - skill:mcp-tool-discovery
   - skill:orchestrate-change
 capabilities:
-  - discover_tools
-  - read_resource
-  - delegate_agent
-  - send_agent_message
-  - wait_agent_result
-capabilityRequirements:
-  required:
-    - discover_tools
-    - read_resource
-    - delegate_agent
-    - send_agent_message
-    - wait_agent_result
-  conditional: []
+  - tools:
+      - client:skill
+      - client:discover_tools
+      - client:read_resource
+      - client:delegate_agent
+      - client:send_agent_message
+      - client:wait_agent_result
 inputs:
   - Validated inline plan or delegated plan-file result, repository root, acceptance criteria and ownership.
 outputs:

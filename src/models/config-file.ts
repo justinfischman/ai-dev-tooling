@@ -134,12 +134,21 @@ export class ConfigFile {
     }
     if (template.$use !== undefined || template.$map !== undefined) {
       const reshape = (selected: Data, index: number): ConfigFileValue => {
+        try { return reshapeOne(selected, index); } catch (error) {
+          const shown = typeof selected === 'string' ? selected : JSON.stringify(selected);
+          throw new Error(`${template.$from}[${index}] (${shown}): ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+        }
+      };
+      const reshapeOne = (selected: Data, index: number): ConfigFileValue => {
         const inner: Scope = [...scope, { value: selected, index }];
         if (template.$use !== undefined) return this.templateValue(template.$use, inner, depth + 1, options);
         const key = template.$key === undefined ? selected : this.deriveString(template.$key, inner);
         if (typeof key !== 'string') throw new Error(`$map needs a string key, received ${JSON.stringify(key)}`);
         const table = template.$map!;
-        if (Object.hasOwn(table, key)) return this.templateValue(table[key], inner, depth + 1, options);
+        if (Object.hasOwn(table, key)) {
+          if (table[key] === null) { options.notes?.push(`${key}: no native equivalent; remains an operation requirement.`); return undefined; }
+          return this.templateValue(table[key], inner, depth + 1, options);
+        }
         if (template.$else !== undefined) return this.templateValue(template.$else, inner, depth + 1, options);
         throw new Error(`Unmapped value: ${key}`);
       };

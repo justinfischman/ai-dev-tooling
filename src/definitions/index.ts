@@ -9,7 +9,7 @@ export type { SkillDefinition, RuleDefinition, MCPDefinition, PluginDefinition, 
 export type { CommandArgument } from './command.js';
 export type { RuleActivation } from './rule.js';
 export type { StdioTransport, RemoteTransport } from './mcp.js';
-export type { CapabilityRequirements, ConditionalCapabilities, AgentPermissions } from './agent.js';
+export type { CapabilityGroup, AgentPermissions } from './agent.js';
 export type { InvocationPolicy, SkillInterface } from './skill.js';
 export type { JsonSchema, JsonSchemaObject, JsonType } from './json-schema.js';
 export type Definition = SkillDefinition | RuleDefinition | MCPDefinition | PluginDefinition | CommandDefinition | AgentDefinition;

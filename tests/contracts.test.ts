@@ -108,7 +108,6 @@ test('agent capabilities are optional in authoring, validation and every harness
   const filename = await createEntity(f.source, 'agent:minimal', { description: 'An agent without capability declarations' });
   const definition = yamlMap(await readFile(filename, 'utf8'), 'agent');
   assert.equal(Object.hasOwn(definition, 'capabilities'), false);
-  assert.equal(Object.hasOwn(definition, 'capabilityRequirements'), false);
   const selected = select(await loadSource(f.source), ['agent:minimal']);
   assert.deepEqual(selected.items[0].dependencies, []);
   for (const name of ['codex', 'claude-code', 'opencode']) {
@@ -125,6 +124,6 @@ test('agent capabilities are optional in authoring, validation and every harness
   for (const invalid of [null, 'read', [true], {}]) {
     await assert.rejects(parseDefinition({ ...definition, capabilities: invalid }, 'agent'), /expected/);
   }
-  await assert.rejects(parseDefinition({ ...definition, capabilityRequirements: { required: ['read'], conditional: [] } }, 'agent'), /undeclared capability read/);
-  await parseDefinition({ ...definition, capabilityRequirements: { required: [], conditional: [] } }, 'agent');
+  await parseDefinition({ ...definition, capabilities: [] }, 'agent');
+  await parseDefinition({ ...definition, capabilities: [{ tools: ['client:read'] }, { when: 'Searching', tools: ['mcp:search.query'] }] }, 'agent');
 });

@@ -170,7 +170,7 @@ test('loaders return real Harness and AgenticDevItem objects inheriting ConfigFi
 
 test('OpenCode native permissions are readable templates and do not leak to other harnesses', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await writeEntity(f.source, 'agent', 'reviewer', { capabilities: ['read', 'write', 'shell', 'search.resolve/library.id', 'search.*'], permissions: { write: 'Only assigned files' } });
+  await writeEntity(f.source, 'agent', 'reviewer', { capabilities: [{ tools: ['client:read', 'client:write', 'client:shell', 'mcp:search.resolve/library.id', 'mcp:search.*'] }], permissions: { write: 'Only assigned files' } });
   const selected = select(await loadSource(f.source), ['agent:reviewer']);
   const before = JSON.stringify(selected);
   const output = render(selected, await loadHarness('opencode'), f.target);
@@ -189,12 +189,12 @@ test('OpenCode native permissions are readable templates and do not leak to othe
 });
 
 test('another harness can define its own JSON layout without new code', async t => {
-  const f = await fixture(t); await writeEntity(f.source, 'agent', 'reviewer', { capabilities: ['glob', 'grep'] });
+  const f = await fixture(t); await writeEntity(f.source, 'agent', 'reviewer', { capabilities: [{ tools: ['client:glob', 'client:grep'] }] });
   const raw = yamlMap(await readFile(new URL('../../src/harnesses/opencode.yaml', import.meta.url), 'utf8'), 'harness');
   raw.name = 'example';
   const agent = (raw.transforms as DataMap).agent as DataMap;
   agent.path = '.example/{name}.json'; agent.encoding = 'json'; agent.defaults = {};
-  agent.fields = { 'custom.title': '$agent.name', 'custom.instructions': '$agent.BODY', 'custom.policy': { $from: '$agent.capabilities[]', $use: { selector: '$this', targets: ['src/**'], decision: 'ask' } } };
+  agent.fields = { 'custom.title': '$agent.name', 'custom.instructions': '$agent.BODY', 'custom.policy': { $from: '$agent.TOOLS[]', $use: { selector: '$qualified', targets: ['src/**'], decision: 'ask' } } };
   const harness = new Harness(await parseHarnessDefinition(raw), 'test');
   const output = render(select(await loadSource(f.source), ['agent:reviewer']), harness, f.target);
   const native = JSON.parse(output.files.find(file => file.path === '.example/reviewer.json')!.bytes.toString());
@@ -212,14 +212,14 @@ test('the shared harness schema rejects obsolete operations and unknown conversi
 });
 
 test('generic YAML output and unsupported capability reports remain intact', async t => {
-  const f = await fixture(t); await writeEntity(f.source, 'agent', 'sample', { capabilities: ['send_agent_message', 'wait_agent_result'] });
+  const f = await fixture(t); await writeEntity(f.source, 'agent', 'sample', { capabilities: [{ tools: ['client:send_agent_message', 'client:wait_agent_result'] }] });
   const base = await loadHarness('opencode');
   const output = render(select(await loadSource(f.source), ['agent:sample']), base, f.target);
   assert.ok(output.notes.some(note => note.includes('no verified native permission binding')));
   const custom = new Harness({ ...base.definition, name: 'custom-yaml', transforms: { ...base.transforms, agent: { ...base.transforms.agent, path: '.custom/{name}.yaml', encoding: 'yaml', fields: { title: '$agent.name', instructions: '$agent.BODY' } } } }, 'custom');
   const result = render(select(await loadSource(f.source), ['agent:sample']), custom, f.target);
   assert.equal(parseYaml(result.files.find(file => file.path === '.custom/sample.yaml')!.bytes.toString()).title, 'sample');
-  await writeEntity(f.source, 'agent', 'unknown', { capabilities: ['unknown_operation'] });
+  await writeEntity(f.source, 'agent', 'unknown', { capabilities: [{ tools: ['client:unknown_operation'] }] });
   const selected = select(await loadSource(f.source), ['agent:unknown']);
   assert.throws(() => render(selected, base, f.target), /Unmapped client capability/);
 });

@@ -12,10 +12,8 @@ name: "{name}"
 description: "Role purpose and when to choose this actor."
 version: 1.0.0
 dependencies: [skill:mcp-tool-discovery, rule:agent-collaboration]
-capabilities: [discover_tools, read_resource]
-capabilityRequirements:
-  required: [discover_tools, read_resource]
-  conditional: []
+capabilities:
+  - tools: [client:skill, client:discover_tools, client:read_resource]
 inputs: [Precise task inputs]
 outputs: [Concrete deliverables and actual verification evidence]
 resourceRequirements: [Imported installed skills/rules and applicable references]

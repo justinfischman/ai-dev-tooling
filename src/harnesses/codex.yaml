@@ -105,7 +105,6 @@ advisoryFields:
     - arguments
   agent:
     - preloadSkills
-    - capabilityRequirements
     - inputs
     - outputs
     - resourceRequirements

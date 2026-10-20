@@ -13,9 +13,9 @@ explicit canonical fields with matching TypeScript and YAML validation:
 
 | Observed source structure | Canonical field | Observed coverage |
 | --- | --- | --- |
-| Agent `tool_requirements.required` | `capabilityRequirements.required` | All 17 agents; 81 required selectors |
-| Agent `tool_requirements.conditional[].tools` | `capabilityRequirements.conditional[].capabilities` | 58 conditional groups |
-| Conditional `when` and `limits` | Same named fields in each conditional group | All 58 groups |
+| Agent `tool_requirements.required` | `capabilities[]` group without `when` | All 17 agents; 81 required selectors |
+| Agent `tool_requirements.conditional[].tools` | `capabilities[]` group with `when` | 58 conditional groups |
+| Conditional `when` and `limits` | Same named fields in each capability group | All 58 groups |
 | Agent input/output descriptions | `inputs`, `outputs` | All 17 agents |
 | Agent resource descriptions | `resourceRequirements` | All 17 agents |
 | Agent read/write/execute/delegate scopes | `permissions.read/write/execute/delegate` | All 17 agents |

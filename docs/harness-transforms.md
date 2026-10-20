@@ -81,19 +81,24 @@ transforms:
       description: $agent.description
       model: $agent.model
       permissions:
-        $from: $agent.capabilities[]
+        $from: $agent.TOOLS[]
         $use:
-          action: $this
+          action: $qualified
           resource: "*"
           effect: allow
         $convert: permission-actions
 ```
 
 The `$use` template says what each native entry contains. `action` takes the current
-capability; `resource` and `effect` are constants. The optional `permission-actions`
+tool's qualified name (`$agent.TOOLS` is the flat, deduplicated list of declared tools,
+each with `selector`, `type`, `server`, `operation`, `qualified`); `resource` and `effect` are constants. The optional `permission-actions`
 conversion translates qualified MCP names and uses the profile's alias dictionary for
 basic operations. See `src/harnesses/opencode.yaml` for those aliases and unsupported
 bindings.
+
+A `$map` lookup table translates each tool into native names (a list is spliced in, `null`
+records a "no native equivalent" note, `$else` handles the rest); see the `tools` field in
+`src/harnesses/claude-code.yaml`.
 
 An omitted capabilities property omits the native field; an empty array produces an
 empty array. This mapping grants the declared actions for all resources. It does not

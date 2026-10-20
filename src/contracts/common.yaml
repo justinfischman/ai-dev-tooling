@@ -219,34 +219,25 @@ $defs:
           pattern:
             type: string
             format: regex
-  capabilityRequirements:
-    type: object
-    additionalProperties: false
-    required:
-      - required
-      - conditional
-    properties:
+  capabilityGroups:
+    description: Tool groups. A group without `when` is required; a group with `when` is conditional on that situation.
+    type: array
+    items:
+      type: object
+      additionalProperties: false
       required:
-        $ref: common.yaml#/$defs/strings
-      conditional:
-        type: array
-        items:
-          type: object
-          additionalProperties: false
-          required:
-            - capabilities
-            - when
-            - limits
-          properties:
-            capabilities:
-              type: array
-              minItems: 1
-              items:
-                $ref: common.yaml#/$defs/text
-            when:
-              $ref: common.yaml#/$defs/text
-            limits:
-              $ref: common.yaml#/$defs/text
+        - tools
+      properties:
+        tools:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            pattern: ^(mcp:[a-z0-9][a-z0-9-]*\.[^\s.][^\s]*|client:[^\s:.]+)$
+        when:
+          $ref: common.yaml#/$defs/text
+        limits:
+          $ref: common.yaml#/$defs/text
   agentPermissions:
     type: object
     additionalProperties: false
@@ -287,7 +278,7 @@ $defs:
         $ref: common.yaml#/$defs/text
   harnessReference:
     type: string
-    pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|preloadSkills|capabilityRequirements|inputs|outputs|resourceRequirements|permissions|activation|scope|disabledByDefault|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
+    pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|preloadSkills|inputs|outputs|resourceRequirements|permissions|activation|scope|disabledByDefault|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
   harnessFields:
     type: object
     additionalProperties:

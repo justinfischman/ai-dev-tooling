@@ -55,7 +55,7 @@
       "path": ".codex/agents/full.toml",
       "executable": false,
       "managedBlock": false,
-      "content": "name = \"full\"\ndescription = \"full description\"\ndeveloper_instructions = \"Follow full instructions.\\n\\n## Canonical definition contract\\n\\n```yaml\\nschemaVersion: 1\\nkind: agent\\nname: full\\ndescription: full description\\nversion: 1.0.0\\ndependencies:\\n  - skill:plain\\n  - skill:listed\\n  - rule:always\\n  - mcp:search\\npreloadSkills:\\n  - plain\\nmodel: fast-model\\ncapabilities:\\n  - read_resource\\n  - search.query\\n  - glob\\n  - discover_tools\\ncapabilityRequirements:\\n  required:\\n    - read_resource\\n  conditional:\\n    - capabilities:\\n        - search.query\\n        - glob\\n      when: Searching.\\n      limits: Read only.\\ninputs:\\n  - a request\\noutputs:\\n  - a report\\npermissions:\\n  read: src\\n  write: none\\n```\\n\\n\\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\\n- rule:always: [instructions](<../../AGENTS.md>)\\n- skill:listed: [instructions](<../../.agents/skills/listed/SKILL.md>)\\n- skill:plain: [instructions](<../../.agents/skills/plain/SKILL.md>)\\n\\nRequired capabilities: read_resource, search.query, glob, discover_tools.\"\nmodel = \"fast-model\"\n"
+      "content": "name = \"full\"\ndescription = \"full description\"\ndeveloper_instructions = \"Follow full instructions.\\n\\n## Canonical definition contract\\n\\n```yaml\\nschemaVersion: 1\\nkind: agent\\nname: full\\ndescription: full description\\nversion: 1.0.0\\ndependencies:\\n  - skill:plain\\n  - skill:listed\\n  - rule:always\\n  - mcp:search\\npreloadSkills:\\n  - plain\\nmodel: fast-model\\ncapabilities:\\n  - tools:\\n      - client:skill\\n      - client:read_resource\\n      - client:discover_tools\\n  - when: Searching.\\n    limits: Read only.\\n    tools:\\n      - mcp:search.query\\n      - client:glob\\n      - mcp:filesystem.read_text_file\\n      - client:wait_agent_result\\n  - when: Editing.\\n    limits: Assigned files only.\\n    tools:\\n      - mcp:filesystem.edit_file\\n      - mcp:bash.run\\ninputs:\\n  - a request\\noutputs:\\n  - a report\\npermissions:\\n  read: src\\n  write: none\\n```\\n\\n\\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\\n- rule:always: [instructions](<../../AGENTS.md>)\\n- skill:listed: [instructions](<../../.agents/skills/listed/SKILL.md>)\\n- skill:plain: [instructions](<../../.agents/skills/plain/SKILL.md>)\\n\\nRequired capabilities: client:skill, client:read_resource, client:discover_tools.\\n\\nConditional capabilities:\\n- mcp:search.query, client:glob, mcp:filesystem.read_text_file, client:wait_agent_result: when Searching. Limits: Read only.\\n- mcp:filesystem.edit_file, mcp:bash.run: when Editing. Limits: Assigned files only.\"\nmodel = \"fast-model\"\n"
     },
     {
       "path": ".codex/bundles/kit/PLUGIN.yaml",
@@ -73,13 +73,25 @@
       "path": ".codex/definitions/agent/full.yaml",
       "executable": false,
       "managedBlock": false,
-      "content": "schemaVersion: 1\nkind: agent\nname: full\ndescription: full description\nversion: 1.0.0\ninstructions: Follow full instructions.\ndependencies:\n  - skill:plain\n  - skill:listed\n  - rule:always\n  - mcp:search\npreloadSkills:\n  - plain\nmodel: fast-model\ncapabilities:\n  - read_resource\n  - search.query\n  - glob\n  - discover_tools\ncapabilityRequirements:\n  required:\n    - read_resource\n  conditional:\n    - capabilities:\n        - search.query\n        - glob\n      when: Searching.\n      limits: Read only.\ninputs:\n  - a request\noutputs:\n  - a report\npermissions:\n  read: src\n  write: none\n"
+      "content": "schemaVersion: 1\nkind: agent\nname: full\ndescription: full description\nversion: 1.0.0\ninstructions: Follow full instructions.\ndependencies:\n  - skill:plain\n  - skill:listed\n  - rule:always\n  - mcp:search\npreloadSkills:\n  - plain\nmodel: fast-model\ncapabilities:\n  - tools:\n      - client:skill\n      - client:read_resource\n      - client:discover_tools\n  - when: Searching.\n    limits: Read only.\n    tools:\n      - mcp:search.query\n      - client:glob\n      - mcp:filesystem.read_text_file\n      - client:wait_agent_result\n  - when: Editing.\n    limits: Assigned files only.\n    tools:\n      - mcp:filesystem.edit_file\n      - mcp:bash.run\ninputs:\n  - a request\noutputs:\n  - a report\npermissions:\n  read: src\n  write: none\n"
     },
     {
       "path": ".codex/definitions/command/run.yaml",
       "executable": false,
       "managedBlock": false,
       "content": "schemaVersion: 1\nkind: command\nname: run\ndescription: run description\nversion: 1.0.0\nprompt: Run $ARGUMENTS.\nargumentHint: <what>\nagent: full\nmodel: fast-model\ndependencies:\n  - agent:full\n"
+    },
+    {
+      "path": ".codex/definitions/mcp/bash.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: bash\ndescription: bash description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: bash-mcp\n"
+    },
+    {
+      "path": ".codex/definitions/mcp/filesystem.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: filesystem\ndescription: filesystem description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: fs-mcp\n"
     },
     {
       "path": ".codex/definitions/mcp/remote.yaml",
@@ -148,6 +160,12 @@
       "format": "toml",
       "section": "mcp_servers",
       "entries": {
+        "bash": {
+          "command": "bash-mcp"
+        },
+        "filesystem": {
+          "command": "fs-mcp"
+        },
         "remote": {
           "url": "https://example.test/mcp",
           "http_headers": {
@@ -176,7 +194,6 @@
   ],
   "notes": [
     "agent:full: preloadSkills is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
-    "agent:full: capabilityRequirements is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "agent:full: inputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "agent:full: outputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "agent:full: permissions is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
