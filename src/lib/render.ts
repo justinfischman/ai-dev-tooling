@@ -128,6 +128,9 @@ export function render(selection: Selection, harness: Harness, destination: stri
     const target = entryTarget(entity, harness);
     const sourceEntry = entity.entryPath;
     let body = rewrite(instructionsFor(entity.definition).trim(), sourceEntry, target);
+    if (entity.definition.kind === 'rule' && entity.definition.activation.mode === 'paths' && harness.advisoryFields.rule.includes('activation.paths')) {
+      body += `\n\nApplies to: ${entity.definition.activation.paths.join(', ')}`;
+    }
     const contract = { ...dataMap(entity.definition, entity.id) };
     delete contract.instructions; delete contract.prompt;
     if (transform.embedContract !== false) body += `\n\n## Canonical definition contract\n\n\`\`\`yaml\n${yaml(contract, { lineWidth: 0, blockQuote: 'literal' })}\`\`\`\n`;

@@ -147,8 +147,9 @@ rendered instruction body ends with the canonical definition contract; the shipp
 to false for rules, because always-on text is paid for on every model call, and the byte-identical
 copy under `canonicalPath` keeps the full record. OpenCode accepts path-scoped rules
 as general instructions in its managed `AGENTS.md` block. Their original paths
-remain in the canonical definition and instruction contract as advisory context;
-OpenCode does not enforce path filtering.
+remain in the canonical definition. When a profile lists `activation.paths` as
+advisory, the renderer also adds `Applies to: <paths>` to the instruction body,
+even with `embedContract: false`. OpenCode does not enforce path filtering.
 
 `mcp.path`, `alternatePaths`, `format` and `section` control configuration merging.
 `previousSections` permits migration of owned keys from an old section. Ownership,
