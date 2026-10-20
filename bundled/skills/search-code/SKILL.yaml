@@ -20,7 +20,7 @@ keywords:
   - search
   - code
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # search-code
 

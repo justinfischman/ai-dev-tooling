@@ -27,7 +27,7 @@ keywords:
   - update
   - docs
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # update-docs
 

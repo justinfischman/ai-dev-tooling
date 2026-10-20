@@ -23,7 +23,7 @@ keywords:
   - veracode
   - compliance
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # veracode-compliance
 

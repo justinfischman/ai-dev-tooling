@@ -24,7 +24,7 @@ keywords:
   - impact
   - check
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # impact-check
 

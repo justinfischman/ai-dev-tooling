@@ -26,7 +26,7 @@ keywords:
   - manage
   - packages
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # manage-packages
 

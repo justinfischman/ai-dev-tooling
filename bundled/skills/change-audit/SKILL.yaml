@@ -27,7 +27,7 @@ keywords:
   - change
   - audit
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # change-audit
 

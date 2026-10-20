@@ -20,7 +20,7 @@ keywords:
   - decompose
   - task
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # decompose-task
 

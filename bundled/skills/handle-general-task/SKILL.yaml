@@ -22,7 +22,7 @@ keywords:
   - general
   - task
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # handle-general-task
 

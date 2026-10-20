@@ -37,7 +37,7 @@ keywords:
   - migration
   - impact
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Refactor a repository safely
 

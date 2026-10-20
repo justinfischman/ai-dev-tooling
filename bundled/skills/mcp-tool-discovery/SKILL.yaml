@@ -24,7 +24,7 @@ keywords:
   - tool
   - discovery
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Relevant tool discovery
 

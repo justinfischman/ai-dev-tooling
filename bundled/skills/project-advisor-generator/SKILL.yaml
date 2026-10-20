@@ -23,7 +23,7 @@ keywords:
   - advisor
   - generator
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # project-advisor-generator
 

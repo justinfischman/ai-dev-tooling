@@ -24,7 +24,7 @@ keywords:
   - write
   - tests
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # write-tests
 

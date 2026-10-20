@@ -28,7 +28,7 @@ keywords:
   - and
   - plan
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Plan a repository change
 

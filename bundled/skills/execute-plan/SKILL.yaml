@@ -55,7 +55,7 @@ keywords:
   - execute
   - plan
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Advance a validated implementation plan
 

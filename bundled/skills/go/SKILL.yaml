@@ -29,7 +29,7 @@ keywords:
   - intent
   - workflow
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Route a task by intent
 

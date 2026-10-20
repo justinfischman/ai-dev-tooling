@@ -22,7 +22,7 @@ keywords:
   - review
   - evidence
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # review-architecture
 

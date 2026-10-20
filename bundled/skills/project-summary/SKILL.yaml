@@ -22,7 +22,7 @@ keywords:
   - summary
   - architecture
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   1. Clarify the requested project path and questions.
   2. Inspect entrypoints, package metadata, and representative implementation files using available read tools.

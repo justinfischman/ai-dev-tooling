@@ -22,7 +22,7 @@ keywords:
   - read
   - files
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # read-files
 

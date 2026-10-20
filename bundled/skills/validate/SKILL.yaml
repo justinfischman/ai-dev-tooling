@@ -22,7 +22,7 @@ inputSchema:
 keywords:
   - validate
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # validate
 

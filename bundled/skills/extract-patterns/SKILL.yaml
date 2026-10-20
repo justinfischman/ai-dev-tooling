@@ -23,7 +23,7 @@ keywords:
   - extract
   - patterns
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # extract-patterns
 

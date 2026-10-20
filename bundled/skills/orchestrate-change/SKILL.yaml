@@ -61,7 +61,7 @@ keywords:
   - planning
   - delegation
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Advance an authorized repository change
 

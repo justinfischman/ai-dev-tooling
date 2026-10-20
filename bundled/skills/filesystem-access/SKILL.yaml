@@ -21,7 +21,7 @@ keywords:
   - filesystem
   - access
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Filesystem Access
 

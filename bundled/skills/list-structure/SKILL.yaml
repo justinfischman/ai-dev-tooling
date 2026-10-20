@@ -20,7 +20,7 @@ keywords:
   - list
   - structure
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # list-structure
 

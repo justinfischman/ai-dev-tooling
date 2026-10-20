@@ -27,7 +27,7 @@ keywords:
   - shell
   - execution
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Shell Execution
 

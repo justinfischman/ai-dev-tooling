@@ -27,7 +27,7 @@ keywords:
   - quality
   - security
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Review a code change
 

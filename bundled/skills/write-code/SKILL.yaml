@@ -31,7 +31,7 @@ keywords:
   - write
   - code
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # write-code
 

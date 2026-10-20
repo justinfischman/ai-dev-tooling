@@ -23,7 +23,7 @@ keywords:
   - trace
   - dependencies
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # trace-dependencies
 

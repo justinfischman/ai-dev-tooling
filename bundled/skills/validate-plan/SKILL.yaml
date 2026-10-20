@@ -22,7 +22,7 @@ keywords:
   - validate
   - plan
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # validate-plan
 

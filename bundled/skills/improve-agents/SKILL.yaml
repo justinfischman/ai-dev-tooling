@@ -21,7 +21,7 @@ keywords:
   - audit
   - profiles
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # Improve Agents
 

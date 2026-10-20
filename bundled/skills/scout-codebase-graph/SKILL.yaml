@@ -25,7 +25,7 @@ keywords:
   - codebase
   - graph
 invocation:
-  automatic: false
+  automatic: true
 instructions: |
   # scout-codebase-graph
 
