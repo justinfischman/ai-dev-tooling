@@ -42,6 +42,8 @@ transforms:
       skills: $skills
     resourcePath: .claude/agent-resources/{name}
   rule:
+    # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
+    embedContract: false
     onDemandPath: .claude/rule-capsules/{name}/RULE.md
     path: .claude/rules/{name}.md
     encoding: markdown

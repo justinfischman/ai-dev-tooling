@@ -142,7 +142,10 @@ skills, commands, rules and companion files.
 Profiles choose Markdown, TOML, JSON, YAML or instruction text output. `defaults`
 supplies native constants. `companions` describes additional YAML files. Aggregate
 instruction blocks follow the declared path. `supportedActivations` can limit rule
-activation modes without custom expressions. OpenCode accepts path-scoped rules
+activation modes without custom expressions. `embedContract` (default true) controls whether the
+rendered instruction body ends with the canonical definition contract; the shipped profiles set it
+to false for rules, because always-on text is paid for on every model call, and the byte-identical
+copy under `canonicalPath` keeps the full record. OpenCode accepts path-scoped rules
 as general instructions in its managed `AGENTS.md` block. Their original paths
 remain in the canonical definition and instruction contract as advisory context;
 OpenCode does not enforce path filtering.

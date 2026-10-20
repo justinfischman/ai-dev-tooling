@@ -39,6 +39,8 @@ export interface FileTransform {
   resourcePath?: string;
   resourceMappings?: Record<string, string>;
   aggregate?: boolean;
+  /** Append the canonical definition contract to the rendered body; the byte-identical copy under `canonicalPath` stays either way. Defaults to true. */
+  embedContract?: boolean;
   supportedActivations?: ('always' | 'on-demand' | 'paths')[];
   onDemandPath?: string;
   companions?: CompanionTransform[];

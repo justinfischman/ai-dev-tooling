@@ -130,7 +130,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     let body = rewrite(instructionsFor(entity.definition).trim(), sourceEntry, target);
     const contract = { ...dataMap(entity.definition, entity.id) };
     delete contract.instructions; delete contract.prompt;
-    body += `\n\n## Canonical definition contract\n\n\`\`\`yaml\n${yaml(contract, { lineWidth: 0, blockQuote: 'literal' })}\`\`\`\n`;
+    if (transform.embedContract !== false) body += `\n\n## Canonical definition contract\n\n\`\`\`yaml\n${yaml(contract, { lineWidth: 0, blockQuote: 'literal' })}\`\`\`\n`;
     const related = entity.dependencies.filter(id => entrypoints.has(id)).map(id => {
       const dependency = entrypoints.get(id)!;
       return `- ${id}: [instructions](<${path.posix.relative(path.posix.dirname(target), dependency)}>)`;

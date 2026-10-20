@@ -278,7 +278,7 @@ resource locations, companion files, and explicit advisory-field declarations.
 `describe harness` exposes that shared schema. A profile changes representation;
 it does not define another version of the skill, rule, MCP, plugin, command, or agent.
 Every output retains a byte-identical derivative canonical YAML record, and
-instruction-based definitions include their structured contract in native instructions. Canonical instruction text remains inside YAML; translation emits the
+instruction-based definitions include their structured contract in native instructions unless the profile sets `embedContract: false` for that kind (rules, in the shipped profiles). Canonical instruction text remains inside YAML; translation emits the
 Markdown/TOML/JSON the selected harness consumes. Owned resource links are
 rewritten, executable bits retained, and output collisions rejected.
 

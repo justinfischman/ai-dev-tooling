@@ -74,6 +74,22 @@ test('disabledByDefault becomes OpenCode `disabled` and is advisory elsewhere', 
   for (const name of ['claude-code', 'codex']) assert.ok(render(selected, harnessFor[name], f.target).notes.some(note => note.includes('mcp:heavy: disabledByDefault')), name);
 });
 
+test('profiles keep the canonical contract out of rule text but not out of agents or the canonical copy', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const selected = select(await loadSource(f.source), ['agent:reviewer']);
+  for (const name of ['codex', 'claude-code', 'opencode']) {
+    const harness = await loadHarness(name);
+    const output = render(selected, harness, f.target);
+    const text = (file: { path: string }): string => (output.files.find(candidate => candidate.path === file.path) as { bytes: Buffer }).bytes.toString();
+    const rule = output.files.filter(file => /(^|\/)(AGENTS\.md|rules\/quality\.md)$/.test(file.path));
+    assert.ok(rule.length, `${name} omitted the rule output`);
+    for (const file of rule) { assert.match(text(file), /Verify observable behavior/); assert.doesNotMatch(text(file), /Canonical definition contract/); }
+    const canonical = harness.canonicalPath.replaceAll('{kind}', 'rule').replaceAll('{name}', 'quality');
+    assert.match(text({ path: canonical }), /name: quality/);
+    assert.match(output.files.filter(file => /agents\//.test(file.path) && !file.path.includes('definitions')).map(text).join('\n'), /Canonical definition contract/);
+  }
+});
+
 test('ConfigFile owns template handlers and subclasses can add a specific template rule', () => {
   class Greeting extends ConfigFileTemplate {
     public matches(template: string): boolean { return template === '{{greeting}}'; }

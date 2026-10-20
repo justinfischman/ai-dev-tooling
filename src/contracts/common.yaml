@@ -325,6 +325,8 @@ $defs:
         type: object
       aggregate:
         type: boolean
+      embedContract:
+        type: boolean
       onDemandPath:
         type: string
         minLength: 1

@@ -67,6 +67,8 @@ transforms:
       mode: subagent
     resourcePath: .opencode/agent-resources/{name}
   rule:
+    # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
+    embedContract: false
     onDemandPath: .opencode/rule-capsules/{name}/RULE.md
     path: AGENTS.md
     encoding: text

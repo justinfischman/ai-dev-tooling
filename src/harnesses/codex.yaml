@@ -48,6 +48,8 @@ transforms:
       model: $agent.model
     resourcePath: .codex/agent-resources/{name}
   rule:
+    # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
+    embedContract: false
     onDemandPath: .codex/rule-capsules/{name}/RULE.md
     path: AGENTS.md
     encoding: text

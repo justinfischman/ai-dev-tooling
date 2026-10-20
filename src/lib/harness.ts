@@ -22,12 +22,13 @@ function fieldBindings(value: unknown): Record<string, FieldBinding> {
 function transform(value: unknown, context: string): FileTransform {
   const object = dataMap(value, context);
   for (const key of Object.keys(object)) {
-    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'resourceMappings', 'aggregate', 'onDemandPath', 'companions', 'supportedActivations'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
+    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'resourceMappings', 'aggregate', 'embedContract', 'onDemandPath', 'companions', 'supportedActivations'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
   }
   const target = templatePath(object.path);
   if (!['markdown', 'toml', 'text', 'json', 'yaml'].includes(String(object.encoding))) throw new Error(`${context}: invalid encoding`);
   const fields = fieldBindings(object.fields ?? {});
   if (object.aggregate !== undefined && typeof object.aggregate !== 'boolean') throw new Error(`${context}: aggregate must be boolean`);
+  if (object.embedContract !== undefined && typeof object.embedContract !== 'boolean') throw new Error(`${context}: embedContract must be boolean`);
   return {
     path: target, encoding: object.encoding as FileTransform['encoding'],
     ...(object.supportedActivations ? { supportedActivations: object.supportedActivations as FileTransform['supportedActivations'] } : {}),
@@ -36,6 +37,7 @@ function transform(value: unknown, context: string): FileTransform {
     ...(object.resourcePath === undefined ? {} : { resourcePath: templatePath(object.resourcePath) }),
     ...(object.onDemandPath === undefined ? {} : { onDemandPath: templatePath(object.onDemandPath) }),
     ...(object.aggregate === undefined ? {} : { aggregate: object.aggregate }),
+    ...(object.embedContract === undefined ? {} : { embedContract: object.embedContract }),
     ...(object.companions === undefined ? {} : { companions: (object.companions as DataMap[]).map(companion => ({ path: templatePath(companion.path), encoding: 'yaml' as const, fields: fieldBindings(companion.fields) })) }),
   };
 }
