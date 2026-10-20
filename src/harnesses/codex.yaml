@@ -104,8 +104,23 @@ advisoryFields:
     - model
     - arguments
   agent:
+    - preloadSkills
     - capabilityRequirements
     - inputs
     - outputs
     - resourceRequirements
     - permissions
+usage:
+  sources:
+    - label: sessions
+      glob: sessions/**/*.jsonl
+  call:
+    match:
+      type: event_msg
+      payload.type: token_count
+    contextTokens:
+      - payload.info.last_token_usage.input_tokens
+    cachedTokens:
+      - payload.info.last_token_usage.cached_input_tokens
+    outputTokens:
+      - payload.info.last_token_usage.output_tokens

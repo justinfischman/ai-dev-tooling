@@ -1,0 +1,16 @@
+schemaVersion: 1
+kind: rule
+name: rule-compact-context-at-phase-boundaries
+description: Compact or restart context at phase boundaries so finished exploration is not re-sent on every later call.
+version: 1.0.0
+activation:
+  mode: always
+keywords:
+  - compaction
+  - context
+  - tokens
+  - handoff
+instructions: |
+  Every call re-sends the whole conversation, so finished work should not stay in it. When a phase ends (explore, plan, implement, validate), when the user changes topic, or when the context holds a lot of raw tool output you no longer need, compact before continuing. Use the client's compaction or new-session mechanism when it has one; otherwise write a handoff to a scratch file and continue from it.
+  A handoff holds only: the objective, decisions with reasons, constraints, files changed or to change as `path:line`, verified results, and open items. Drop raw tool output, file contents, search results and failed attempts. Do not repeat information the project's files already hold; point to them.
+  After compacting, re-read only the files the next step edits. If the client cannot compact, say so and offer a fresh session with the handoff instead of continuing to grow the context.

@@ -124,6 +124,60 @@ definition:
               properties:
                 fields:
                   $ref: common.yaml#/$defs/harnessFields
+    usage:
+      type: object
+      additionalProperties: false
+      description: Optional description of this harness's session transcripts, used by the generic usage report.
+      required:
+        - sources
+        - call
+      properties:
+        sources:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - label
+              - glob
+            properties:
+              label:
+                type: string
+                minLength: 1
+              glob:
+                type: string
+                minLength: 1
+        call:
+          type: object
+          additionalProperties: false
+          required:
+            - match
+            - contextTokens
+          properties:
+            match:
+              type: object
+              additionalProperties:
+                type: string
+            dedupeBy:
+              type: string
+              minLength: 1
+            contextTokens:
+              type: array
+              minItems: 1
+              items:
+                type: string
+                minLength: 1
+            cachedTokens:
+              type: array
+              items:
+                type: string
+                minLength: 1
+            outputTokens:
+              type: array
+              items:
+                type: string
+                minLength: 1
     advisoryFields:
       type: object
       additionalProperties: false

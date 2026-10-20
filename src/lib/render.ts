@@ -89,7 +89,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     const itemFile = entity;
     const context = (body: string): HarnessFile => {
       const file = harness.forItem(itemFile).bind('body', body)
-        .bind('skills', entity.dependencies.filter(id => id.startsWith('skill:')).map(id => id.slice(6)));
+        .bind('skills', entity.definition.kind === 'agent' ? entity.definition.preloadSkills : undefined);
       if (entity.definition.kind === 'rule' && entity.definition.activation.mode === 'paths') file.bind('paths', entity.definition.activation.paths);
       else file.bind('paths', undefined);
       return file;
@@ -138,7 +138,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
       const dependency = entrypoints.get(id)!;
       return `- ${id}: [instructions](<${path.posix.relative(path.posix.dirname(target), dependency)}>)`;
     });
-    if (related.length) body += `\n\nRequired instructions:\n${related.join('\n')}`;
+    if (related.length) body += `\n\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\n${related.join('\n')}`;
     if (entity.definition.kind === 'agent' && entity.definition.capabilities?.length) {
       body += `\n\nRequired capabilities: ${entity.definition.capabilities.join(', ')}.`;
     }

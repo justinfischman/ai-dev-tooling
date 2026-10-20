@@ -48,12 +48,18 @@ export interface FileTransform {
 export interface CompanionTransform { path: string; encoding: 'yaml'; fields: Record<string, FieldBinding> }
 export type InstallationScope = 'project' | 'global';
 export interface ScopeLayout { root: string; pathMappings: Record<string, string> }
+/** Where a harness stores session transcripts and which JSON paths hold per-call token counts. Globs are relative to the harness's global root. */
+export interface UsageProfile {
+  sources: { label: string; glob: string }[];
+  call: { match: Record<string, string>; dedupeBy?: string; contextTokens: string[]; cachedTokens?: string[]; outputTokens?: string[] };
+}
 export interface HarnessDefinition {
   scopes: Record<InstallationScope, ScopeLayout>;
   schemaVersion: 1;
   name: string;
   canonicalPath: string;
   advisoryFields: Record<Kind, string[]>;
+  usage?: UsageProfile;
   transforms: Record<Exclude<Kind, 'plugin' | 'mcp'>, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
   mcp: { alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };

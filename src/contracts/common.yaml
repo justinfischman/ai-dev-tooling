@@ -287,7 +287,7 @@ $defs:
         $ref: common.yaml#/$defs/text
   harnessReference:
     type: string
-    pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|capabilityRequirements|inputs|outputs|resourceRequirements|permissions|activation|scope|disabledByDefault|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
+    pattern: ^(body|skills|paths|schemaVersion|kind|name|description|version|dependencies|annotations|model|argumentHint|agent|arguments|inputSchema|keywords|invocation|interface|capabilities|preloadSkills|capabilityRequirements|inputs|outputs|resourceRequirements|permissions|activation|scope|disabledByDefault|transport|components)(\.[a-zA-Z][a-zA-Z0-9]*)*$
   harnessFields:
     type: object
     additionalProperties:

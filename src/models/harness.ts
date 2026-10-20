@@ -14,6 +14,7 @@ export class Harness extends HarnessFile implements HarnessDefinition {
   public readonly transforms: HarnessDefinition['transforms'];
   public readonly plugin: HarnessDefinition['plugin'];
   public readonly mcp: HarnessDefinition['mcp'];
+  public readonly usage?: HarnessDefinition['usage'];
   public constructor(definition: HarnessDefinition, public readonly digest: string, filePath = '') {
     super(definition, filePath);
     this.scopes = this.definition.scopes;
@@ -24,6 +25,7 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     this.transforms = this.definition.transforms;
     this.plugin = this.definition.plugin;
     this.mcp = this.definition.mcp;
+    if (this.definition.usage) this.usage = this.definition.usage;
   }
   /** Resolve a declared root; target overrides do not change the selected layout. */
   public installationRoot(scope: InstallationScope, target?: string, home = homedir(), cwd = process.cwd()): string {

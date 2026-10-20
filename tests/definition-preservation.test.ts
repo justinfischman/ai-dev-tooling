@@ -83,7 +83,9 @@ test('harnesses validate against one schema, with strict nested codecs and mappi
   for (const name of ['codex', 'claude-code', 'opencode']) {
     const raw = yamlMap(await readFile(new URL(`../../src/harnesses/${name}.yaml`, import.meta.url), 'utf8'), name);
     const profile = await parseHarnessDefinition(raw, name); profiles.push(profile);
-    assert.deepEqual(Object.keys(profile).sort(), Object.keys(profiles[0]).sort());
+    // `usage` is the one optional section: a harness whose transcript format is not described simply omits it.
+    const shape = (definition: HarnessDefinition): string[] => Object.keys(definition).filter(key => key !== 'usage').sort();
+    assert.deepEqual(shape(profile), shape(profiles[0]));
     await assert.rejects(parseHarnessDefinition({ ...raw, harnessOnlyMagic: true }), /unknown field/);
     const mcp = { ...raw.mcp as DataMap }; delete mcp.transports;
     await assert.rejects(parseHarnessDefinition({ ...raw, mcp }), /required/);

@@ -100,3 +100,25 @@ test('Codex refuses unsupported executable interpolation instead of producing an
   const harness = await loadHarness('codex');
   assert.throws(() => render(selected, harness, f.target), /[Cc]annot interpolate executable/);
 });
+
+test('agent skills load on demand unless named in preloadSkills', async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'skill', 'inspect');
+  await writeEntity(f.source, 'skill', 'verify');
+  await writeEntity(f.source, 'agent', 'lazy', { dependencies: ['skill:inspect', 'skill:verify'] });
+  await writeEntity(f.source, 'agent', 'eager', { dependencies: ['skill:inspect', 'skill:verify'], preloadSkills: ['verify'] });
+  const projection = render(select(await loadSource(f.source), ['agent:lazy', 'agent:eager']), await loadHarness('claude-code'), f.target);
+  const text = (name: string): string => projection.files.find(file => file.path === `.claude/agents/${name}.md`)!.bytes.toString();
+  assert.doesNotMatch(text('lazy'), /^skills:/m);
+  assert.match(text('lazy'), /Required instructions \(open each file only when its procedure applies/);
+  assert.match(text('lazy'), /skill:inspect: \[instructions\]/);
+  assert.match(text('eager'), /^skills:\n {2}- verify$/m);
+  assert.doesNotMatch(text('eager'), /^ {2}- inspect$/m);
+});
+
+test('preloadSkills must name declared skill dependencies', async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'skill', 'inspect');
+  await writeEntity(f.source, 'agent', 'bad', { dependencies: ['skill:inspect'], preloadSkills: ['verify'] });
+  await assert.rejects(loadSource(f.source), /preloadSkills entry skill:verify is not a declared dependency/);
+});

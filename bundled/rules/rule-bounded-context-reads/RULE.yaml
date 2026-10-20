@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: rule
+name: rule-bounded-context-reads
+description: Keep tool output small by reading ranges, batching reads, bounding list calls, and treating images and spill files as costly.
+version: 1.0.0
+activation:
+  mode: always
+keywords:
+  - tokens
+  - context
+  - reads
+  - images
+instructions: |
+  Everything a tool returns is re-sent on every later call, so fetch only what the next step needs.
+  - Read ranges, not whole files: locate with a search (symbol, grep, outline) and read the matching line range. Read a whole file only when you will edit most of it.
+  - Batch independent reads and searches into one call or one command. Do not read the same file twice; keep the facts you need.
+  - Bound every list or query tool: pass a limit, page size, field filter or minimal-output option. Never call an unfiltered list on a large collection.
+  - Cap command output: filter, count, or take the head and tail of logs; write bulk output to a file and read the relevant part.
+  - Read a saved tool-output file by range or search, never in full.
+  - Treat images as costly: view each at most once, crop or downscale when the client allows it, and prefer a text source (page snapshot, accessibility tree, extracted text, data file). Delegate image inspection to a subagent that returns a short text description.
+  - Delegate reads that would exceed about 200 lines of output to a subagent that returns a short report with `path:line` evidence.

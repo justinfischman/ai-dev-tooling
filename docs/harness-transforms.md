@@ -156,6 +156,19 @@ even with `embedContract: false`. OpenCode does not enforce path filtering.
 conflict detection, update and removal still use temporary-root-tested installer
 logic; template derivation itself performs no filesystem writes or client execution.
 
+## Session usage mapping
+
+A profile may declare an optional `usage` section describing where the harness stores
+session transcripts and which JSON paths hold per-call token counts, so
+`ai-dev-tooling usage --harness <name>` can report context growth without any
+harness-specific code. `sources` lists labelled `glob`s (`*` within a segment, `**` across
+directories; symbolic links are not followed) relative to the profile's global scope
+root. `call.match` selects one record per model call by dotted path equality,
+`call.dedupeBy` merges records that repeat the same call (the last wins), and
+`contextTokens` lists the paths summed into the context size sent on that call;
+`cachedTokens` and `outputTokens` are optional. A harness whose transcript is not a
+JSON-lines file omits the section and the command reports that it is not described.
+
 ## Installation scopes
 
 Every profile declares the same two `scopes`: `project` and `global`. Each has a

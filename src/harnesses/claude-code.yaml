@@ -103,3 +103,21 @@ advisoryFields:
     - outputs
     - resourceRequirements
     - permissions
+usage:
+  sources:
+    - label: sessions
+      glob: .claude/projects/*/*.jsonl
+    - label: subagents
+      glob: .claude/projects/*/*/subagents/*.jsonl
+  call:
+    match:
+      type: assistant
+    dedupeBy: message.id
+    contextTokens:
+      - message.usage.input_tokens
+      - message.usage.cache_read_input_tokens
+      - message.usage.cache_creation_input_tokens
+    cachedTokens:
+      - message.usage.cache_read_input_tokens
+    outputTokens:
+      - message.usage.output_tokens

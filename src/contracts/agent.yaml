@@ -54,6 +54,9 @@ definition:
       $ref: common.yaml#/$defs/text
     capabilities:
       $ref: common.yaml#/$defs/strings
+    preloadSkills:
+      description: Skill names (each also a skill dependency) a harness may load eagerly with the agent. Every other dependency is read on demand.
+      $ref: common.yaml#/$defs/strings
     model:
       $ref: common.yaml#/$defs/text
     capabilityRequirements:

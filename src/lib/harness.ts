@@ -1,7 +1,7 @@
 import { Harness } from '../models/harness.js';
 import { fileURLToPath } from 'node:url';
 import { readdir, readFile } from 'node:fs/promises';
-import { type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind, type ScopeLayout } from '../types.js';
+import { type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind, type ScopeLayout, type UsageProfile } from '../types.js';
 import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './validation.js';
 
 import { loadHarnessSchema, validateContractData } from './contracts.js';
@@ -42,6 +42,12 @@ function transform(value: unknown, context: string): FileTransform {
   };
 }
 
+function usageProfile(value: unknown): UsageProfile {
+  const usage = value as UsageProfile;
+  for (const source of usage.sources) relativePath(source.glob);
+  return usage;
+}
+
 function templatePath(value: unknown, canonical = false): string {
   const target = relativePath(value);
   const remaining = target.replaceAll('{name}', '').replaceAll(canonical ? '{kind}' : '{name}', '');
@@ -73,6 +79,7 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
   const section = nonempty(mcp.section, 'mcp.section');
   if (section.split('.').some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Unsafe config section');
   return { schemaVersion: 1, scopes, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: definition.advisoryFields as unknown as HarnessDefinition['advisoryFields'], transforms,
+    ...(definition.usage === undefined ? {} : { usage: usageProfile(definition.usage) }),
     plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
     mcp: { ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
 }

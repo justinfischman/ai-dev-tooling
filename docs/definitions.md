@@ -228,6 +228,10 @@ motivation, scope, behavior, and expected output. Imported skills/rules/agents a
 explicit typed dependencies. A qualified capability such as `filesystem.read_file`
 also imports its MCP server; unqualified capabilities describe client operations.
 Omitting capabilities adds no native capability grants or inferred MCP dependencies.
+Skill dependencies load on demand: the rendered instructions list each one with a link
+and tell the agent to open a procedure only when it applies. An optional `preloadSkills`
+array names skills (each must also be a declared `skill:` dependency) that a harness may
+load eagerly with the agent; harnesses that cannot preload keep it as advisory metadata.
 Optional `capabilityRequirements` contains `required` selectors and `conditional`
 groups, each with `capabilities`, `when`, and `limits`. Every selector in either
 branch must be declared in `capabilities`. Optional `inputs`, `outputs`, and

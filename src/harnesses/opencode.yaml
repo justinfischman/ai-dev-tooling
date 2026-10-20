@@ -131,6 +131,7 @@ advisoryFields:
     - argumentHint
     - arguments
   agent:
+    - preloadSkills
     - capabilityRequirements
     - inputs
     - outputs

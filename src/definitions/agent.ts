@@ -7,6 +7,8 @@ export interface AgentPermissions { read?: string; write?: string; execute?: str
 export interface AgentDefinition extends DefinitionBase<'agent'> {
   instructions: string;
   capabilities?: string[];
+  /** Skills a harness may load eagerly with the agent; other skill dependencies load on demand. */
+  preloadSkills?: string[];
   model?: string;
   capabilityRequirements?: CapabilityRequirements;
   inputs?: string[];

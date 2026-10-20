@@ -71,6 +71,12 @@ export async function loadSource(directory: string, source?: SourceSpec, revisio
   for (const entity of items.values()) for (const dependency of entity.dependencies) {
     if (!items.has(dependency)) throw new Error(`Missing dependency: ${entity.id} -> ${dependency}`);
   }
+  for (const entity of items.values()) {
+    if (entity.definition.kind !== 'agent') continue;
+    for (const skill of entity.definition.preloadSkills ?? []) {
+      if (!entity.dependencies.includes(`skill:${skill}`)) throw new Error(`${entity.id}: preloadSkills entry skill:${skill} is not a declared dependency`);
+    }
+  }
   const collection: Collection = { source: source ?? { location: root }, ...(revision ? { revision } : {}), items };
   validateReferences(collection);
   return collection;

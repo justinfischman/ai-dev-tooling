@@ -21,6 +21,7 @@ ai-dev-tooling update --home ./artifacts
 ai-dev-tooling connect --home ./artifacts --target ./project --update
 ai-dev-tooling disconnect --target ./project
 ai-dev-tooling remove --all --home ./artifacts
+ai-dev-tooling usage --harness claude-code --top 5
 ```
 
 `describe <kind>` returns the actual layout object and YAML document schema.
@@ -43,6 +44,14 @@ dependencies. `install --update` accepts changed same-source records; `--replace
 explicitly accepts changed provenance. Existing connected snapshots require
 `connect --update` to refresh. `recover --home <directory>` recovers an interrupted
 transaction before a fresh plan.
+
+`usage` reads the session transcripts a harness profile describes (see
+[harness transforms](harness-transforms.md)) and reports, per session and per source, the
+number of model calls, the first and last context size, total context tokens sent
+(with the cached portion), output tokens, the share of tokens that is the first call's
+fixed prefix re-sent on every call (`baselineShare`), and the three largest context jumps.
+`--target` overrides the root searched and `--top` limits the sessions listed (default 10).
+It is read-only and fails for a harness whose profile has no `usage` section.
 
 Structured results are JSON (`--json` is accepted). Exit 0 means success, exit 1
 an invalid request or runtime error, and exit 2 reported mutation conflicts.
