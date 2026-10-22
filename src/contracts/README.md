@@ -6,7 +6,7 @@ installed-snapshot validation ([ADR-0003](../../docs/adr/0003-six-canonical-defi
 | File | Describes |
 |---|---|
 | `skill.yaml`, `rule.yaml`, `mcp.yaml`, `plugin.yaml`, `command.yaml`, `agent.yaml`, `hook.yaml` | One definition kind each. |
-| `harness.yaml` | The single schema every file in [../harnesses/](../harnesses/README.md) must satisfy. |
+| `harness.yaml` | The single schema every file in [../harnesses/](../harnesses/README.md) must satisfy, including the required `hooks` block. Mode-dependent rules (`config`/`file`/`none`) and canonical event and effect names are checked by `../lib/harness-hooks.ts`, not by this schema. |
 | `common.yaml` | Shared `$defs` referenced by the others (for example `harnessScope`, `embedContract`). |
 
 ## Shape of a kind contract

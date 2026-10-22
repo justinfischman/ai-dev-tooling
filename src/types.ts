@@ -2,6 +2,7 @@ import type { AgenticDevItem } from './models/agentic-dev-item.js';
 import type { ConfigValueTemplate } from './config-types.js';
 export type { Harness } from './models/harness.js';
 import type { Definition } from './definitions/index.js';
+import type { HookEffect, HookEventName } from './definitions/hook.js';
 export const KINDS = ['agent', 'skill', 'rule', 'command', 'plugin', 'mcp', 'hook'] as const;
 export type Kind = typeof KINDS[number];
 /** Kinds rendered through a profile's `transforms` entry; plugin, mcp and hook have their own profile blocks. */
@@ -55,6 +56,32 @@ export interface UsageProfile {
   sources: { label: string; glob: string }[];
   call: { match: Record<string, string>; dedupeBy?: string; contextTokens: string[]; cachedTokens?: string[]; outputTokens?: string[] };
 }
+/** One canonical event as a client supports it. Absent from `HookProfileDefinition.events` means unsupported. */
+export interface HookEventProfile {
+  /** The client's name for the event. */
+  native: string;
+  /** Effects the client can honour on this event. */
+  effects: HookEffect[];
+  /** Directive template turning a canonical tool selector into native matcher names (`$hook.selector.tools[]`). */
+  selector?: ConfigValueTemplate;
+  /** Separator placed between mapped matcher names; defaults to `|`. */
+  matcherJoin?: string;
+  /** Native payload to canonical envelope mapping, consumed by the runner. */
+  input?: Record<string, ConfigValueTemplate>;
+  /** Canonical decision to native output mapping, consumed by the runner. */
+  output?: Record<string, ConfigValueTemplate>;
+  /** Per-event code fragment for generated-file mode. */
+  snippet?: string;
+}
+/** `mode: config`: registrations are groups merged into a native config file section. */
+export interface HookConfigTarget { path: string; format: 'json' | 'toml'; section: string; group: ConfigValueTemplate }
+/** `mode: file`: one generated text file per hook. */
+export interface HookFileTarget { path: string; encoding: 'text'; template: string }
+/** Discriminated on `mode`; `none` declares that the client cannot run hooks. */
+export type HookProfileDefinition =
+  | { mode: 'config'; resourcePath: string; events: Partial<Record<HookEventName, HookEventProfile>>; config: HookConfigTarget; notes?: string }
+  | { mode: 'file'; resourcePath: string; events: Partial<Record<HookEventName, HookEventProfile>>; file: HookFileTarget; notes?: string }
+  | { mode: 'none'; notes?: string };
 export interface HarnessDefinition {
   scopes: Record<InstallationScope, ScopeLayout>;
   schemaVersion: 1;
@@ -64,6 +91,7 @@ export interface HarnessDefinition {
   usage?: UsageProfile;
   transforms: Record<ContentKind, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
+  hooks: HookProfileDefinition;
   mcp: { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }
 export interface OutputFile { managedBlock?: boolean; path: string; bytes: Buffer; executable: boolean }

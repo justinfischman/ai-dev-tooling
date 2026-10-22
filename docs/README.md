@@ -24,7 +24,7 @@ Repository authoring policy for agents and contributors: [`AGENTS.md`](../AGENTS
 | [cli.md](cli.md) | Commands, options, exit codes | Current | `src/cli.ts`, `ai-dev-tooling --help` |
 | [harness-transforms.md](harness-transforms.md) | Profile language: references, directives, examples | Current | `src/models/config-file.ts`, `src/harnesses/` |
 | [client-compatibility.md](client-compatibility.md) | How definitions map to each harness | Current | `src/harnesses/` |
-| [hooks-design.md](hooks-design.md) | Hooks as a seventh kind; see [ADR-0012](adr/0012-hooks-as-seventh-kind.md) | Proposal | definition kind implemented; rendering and install not yet |
+| [hooks-design.md](hooks-design.md) | Hooks as a seventh kind; see [ADR-0012](adr/0012-hooks-as-seventh-kind.md) | Proposal | definition kind and profile `hooks` block implemented; rendering and install not yet |
 | [definition-field-coverage.md](definition-field-coverage.md) | Bundled field coverage and cross-harness preservation | Audit | its collection counts are out of date (see below) |
 | [harness-audit.md](harness-audit.md) | Harness configuration and discovery audit | Audit | profiles in `src/harnesses/` |
 | [agent-equipment.md](agent-equipment.md) | Agent operation binding and sources audit | Audit | `bundled/agents/` |

@@ -133,7 +133,7 @@ is explicit status checks; no background watcher is installed.
 ## Implementation and verification
 
 - `definitions/`: seven public document interfaces and their discriminated union.
-- `hooks/`: hook vocabulary (`EventCatalog`), validation rules and the composition root; see [hooks/README.md](hooks/README.md).
+- `hooks/`: hook vocabulary (`EventCatalog`), validation rules, the read-only view of a profile's `hooks` block (`profile/`) and the composition root; see [hooks/README.md](hooks/README.md).
 - `contracts/`, `lib/contracts.ts`: document schemas, layout contracts, validation,
   scaffolding inputs, and package dependency extraction.
 - `lib/source.ts`, `lib/selection.ts`: source snapshots, references, closure.

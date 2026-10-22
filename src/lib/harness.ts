@@ -5,6 +5,7 @@ import { KINDS, isRecord, type DataMap, type ContentKind, type FileTransform, ty
 import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './validation.js';
 
 import { harnessNames, profileDirectory } from './harness-names.js';
+import { parseHookProfile } from './harness-hooks.js';
 import { loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
 
 /** Hooks are excluded on purpose: they render through their own profile block, not `transforms`. */
@@ -75,7 +76,7 @@ function referencedFields(value: unknown, found = new Set<string>()): Set<string
 
 /** Advisory = a field the kind's contract lists as natively mappable that this profile never reads. */
 async function advisoryFields(definition: DataMap): Promise<HarnessDefinition['advisoryFields']> {
-  const read = referencedFields({ transforms: definition.transforms, mcp: definition.mcp, plugin: definition.plugin });
+  const read = referencedFields({ transforms: definition.transforms, mcp: definition.mcp, plugin: definition.plugin, hooks: definition.hooks });
   const result = {} as HarnessDefinition['advisoryFields'];
   for (const kind of KINDS) {
     result[kind] = (await loadContract(kind)).nativeFields.flatMap(entry => {
@@ -113,6 +114,7 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
   return { schemaVersion: 1, scopes, name: slug(definition.name), canonicalPath: templatePath(definition.canonicalPath, true), advisoryFields: await advisoryFields(definition), transforms,
     ...(definition.usage === undefined ? {} : { usage: usageProfile(definition.usage) }),
     plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
+    hooks: parseHookProfile(definition.hooks),
     mcp: { ...(mcp.actions ? { actions: mcp.actions as Record<string, string | null> } : {}), ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
 }
 

@@ -11,6 +11,7 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `capabilities.ts` | Parse agent tool selectors (`mcp:<server>.<operation>`, `client:<operation>`) and validate capability groups. |
 | `harness-names.ts` | `profileDirectory` and `harnessNames()`: the single source of truth for which harnesses exist (the `*.yaml` files in `src/harnesses/`). Also used to derive reserved `annotations.metadata` key prefixes in `contracts.ts`. |
 | `harness.ts` | Load harness profiles (package-owned only; re-exports `harnessNames`), validate them (`parseHarnessDefinition`), derive advisory fields from contracts. |
+| `harness-hooks.ts` | `parseHookProfile`: builds the typed `hooks` block of a profile, enforces what each `mode` requires or forbids and validates events and effects against the `EventCatalog`. |
 | `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. Rejects `hook` items with a named error until a hook projector exists. |
 | `actions.ts` | `{name:arg}` runtime actions in canonical strings: normalize legacy spellings, render per profile. |
 | `references.ts` | Rewrite Markdown link destinations, leaving fenced code alone. |

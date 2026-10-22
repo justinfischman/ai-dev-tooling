@@ -1,0 +1,31 @@
+import type { HookEventName } from '../../definitions/hook.js';
+import type { HookConfigTarget, HookFileTarget, HookProfileDefinition } from '../../types.js';
+import type { DirectiveEvaluator } from './directive-evaluator.js';
+import { EventBinding } from './event-binding.js';
+import { SelectorMapper } from './selector-mapper.js';
+
+const DEFAULT_JOIN = '|';
+
+/** Read-only view of one harness's parsed `hooks` block. Profiles stay the single source of client knowledge. */
+export class HookProfile {
+  private readonly bindings = new Map<string, EventBinding>();
+
+  constructor(private readonly definition: HookProfileDefinition, evaluator: DirectiveEvaluator) {
+    if (definition.mode === 'none') return;
+    for (const [event, profile] of Object.entries(definition.events)) {
+      this.bindings.set(event, new EventBinding(event as HookEventName, profile, new SelectorMapper(profile.selector, profile.matcherJoin ?? DEFAULT_JOIN, evaluator)));
+    }
+  }
+
+  mode(): HookProfileDefinition['mode'] { return this.definition.mode; }
+  /** Where the runner and mapping files go; absent for `mode: none`. */
+  resourcePath(): string | undefined { return this.definition.mode === 'none' ? undefined : this.definition.resourcePath; }
+  notes(): string | undefined { return this.definition.notes; }
+  /** The binding for a canonical event; undefined when the client does not support it. */
+  binding(event: string): EventBinding | undefined { return this.bindings.get(event); }
+  eventNames(): string[] { return [...this.bindings.keys()].sort(); }
+  /** Present only for `mode: config`. */
+  config(): HookConfigTarget | undefined { return this.definition.mode === 'config' ? this.definition.config : undefined; }
+  /** Present only for `mode: file`. */
+  file(): HookFileTarget | undefined { return this.definition.mode === 'file' ? this.definition.file : undefined; }
+}

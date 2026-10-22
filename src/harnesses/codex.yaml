@@ -12,6 +12,36 @@ scopes:
 plugin:
   mode: bundle
   resourcePath: .codex/bundles/{name}
+hooks:
+  mode: config
+  resourcePath: .codex/hook-resources/{name}
+  # Codex lists a hook as untrusted until the user reviews it, and a changed hook needs a new review.
+  notes: Hooks stay inactive until reviewed in /hooks; updating a hook requires re-review.
+  events:
+    tool.before:
+      native: PreToolUse
+      effects: [observe, deny, rewrite-input]
+      matcherJoin: "|"
+      selector:
+        $from: $hook.selector.tools[]
+        $key: $selector
+        $map:
+          "client:bash": [Bash]
+          "client:shell": [Bash]
+          "client:write": [apply_patch]
+          "client:edit": [apply_patch]
+        $else: "mcp__{$server}__{$operation}"
+        $unique: true
+  config:
+    path: .codex/hooks.json
+    format: json
+    section: hooks
+    group:
+      matcher: $matcher
+      hooks:
+        - type: command
+          command: "{runner}"
+          timeout: $hook.handler.timeoutSeconds
 transforms:
   skill:
     path: .agents/skills/{name}/SKILL.md

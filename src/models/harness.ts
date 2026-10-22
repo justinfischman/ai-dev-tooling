@@ -2,7 +2,9 @@ import path from 'node:path';
 import { homedir } from 'node:os';
 import { relativePath } from '../lib/validation.js';
 import type { HarnessDefinition, InstallationScope } from '../types.js';
+import { HookProfile } from '../hooks/profile/hook-profile.js';
 import { HarnessFile } from './harness-file.js';
+import { ConfigFileDirectiveEvaluator } from './config-file-directive-evaluator.js';
 
 /** A loaded harness profile, its identity, and its reusable configuration file. */
 export class Harness extends HarnessFile implements HarnessDefinition {
@@ -14,6 +16,9 @@ export class Harness extends HarnessFile implements HarnessDefinition {
   public readonly transforms: HarnessDefinition['transforms'];
   public readonly plugin: HarnessDefinition['plugin'];
   public readonly mcp: HarnessDefinition['mcp'];
+  public readonly hooks: HarnessDefinition['hooks'];
+  /** Read-only view of `hooks` for projection code. */
+  public readonly hookProfile: HookProfile;
   public readonly usage?: HarnessDefinition['usage'];
   public constructor(definition: HarnessDefinition, public readonly digest: string, filePath = '') {
     super(definition, filePath);
@@ -25,6 +30,8 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     this.transforms = this.definition.transforms;
     this.plugin = this.definition.plugin;
     this.mcp = this.definition.mcp;
+    this.hooks = this.definition.hooks;
+    this.hookProfile = new HookProfile(this.hooks, new ConfigFileDirectiveEvaluator());
     if (this.definition.usage) this.usage = this.definition.usage;
   }
   /** Resolve a declared root; target overrides do not change the selected layout. */
@@ -47,6 +54,9 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     definition.mcp.path = mapped(definition.mcp.path);
     definition.mcp.resourcePath = mapped(definition.mcp.resourcePath);
     if (definition.mcp.alternatePaths) definition.mcp.alternatePaths = definition.mcp.alternatePaths.map(mapped);
+    if (definition.hooks.mode !== 'none') definition.hooks.resourcePath = mapped(definition.hooks.resourcePath);
+    if (definition.hooks.mode === 'config') definition.hooks.config.path = mapped(definition.hooks.config.path);
+    if (definition.hooks.mode === 'file') definition.hooks.file.path = mapped(definition.hooks.file.path);
     for (const transform of Object.values(definition.transforms)) {
       transform.path = mapped(transform.path);
       if (transform.resourcePath) transform.resourcePath = mapped(transform.resourcePath);

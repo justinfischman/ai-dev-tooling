@@ -5,7 +5,7 @@ separate TypeScript interface, a YAML document schema, and a package layout.
 `EntityPackage<Definition>` adds source paths, resource bytes, dependencies, and a
 content digest for installation; it does not replace those seven distinct types.
 The `hook` kind is definition-only for now: it loads, validates, scaffolds and joins
-dependency closures, but no profile can render it yet, so planning a selection that
+dependency closures, and every profile declares a `hooks` block, but nothing renders it yet, so planning a selection that
 contains one fails with `hook rendering is not implemented yet`.
 
 The machine-readable contracts are in `src/contracts/<kind>.yaml`. Each contains
@@ -332,7 +332,8 @@ The flow is: **package layout validation → definition schema validation → ty
 package → dependency closure → harness profile → managed native files**.
 Every file in `src/harnesses/` conforms to the same `HarnessDefinition` and
 `src/contracts/harness.yaml` schema. It owns target paths, field mappings, object/property templates and reusable conversions,
-resource locations, companion files, and explicit advisory-field declarations.
+resource locations, companion files, the `hooks` block (how the client would run hooks; see
+[harness-transforms.md](harness-transforms.md)), and explicit advisory-field declarations.
 `describe harness` exposes that shared schema. A profile changes representation;
 it does not define another version of the skill, rule, MCP, plugin, command, or agent.
 Every output retains a byte-identical derivative canonical YAML record, and

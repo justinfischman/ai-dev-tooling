@@ -1,0 +1,73 @@
+# A profile for an invented client. Every native name is made up on purpose: code that passes with this profile
+# holds no knowledge of any real client. The file-mode variant is derived from this one in the tests.
+schemaVersion: 1
+name: synthetic
+canonicalPath: .synth/definitions/{kind}/{name}.yaml
+scopes:
+  project:
+    root: .
+    pathMappings: {}
+  global:
+    root: ~/.synth
+    pathMappings:
+      .synth: .
+plugin:
+  mode: bundle
+  resourcePath: .synth/bundles/{name}
+hooks:
+  mode: config
+  resourcePath: .synth/hook-resources/{name}
+  notes: Synthetic clients require a manual trust step.
+  events:
+    tool.before:
+      native: BeforeInvoke
+      effects: [observe, deny]
+      matcherJoin: ","
+      selector:
+        $from: $hook.selector.tools[]
+        $key: $selector
+        $map:
+          "client:read": [FileFetch]
+          "client:shell": [CmdRun, CmdRunAlt]
+          "client:question": null
+        $else: "ext::{$server}::{$operation}"
+        $unique: true
+  config:
+    path: .synth/hooks.json
+    format: json
+    section: triggers
+    group:
+      when: $matcher
+      run:
+        - command: "{runner}"
+          limit: $hook.handler.timeoutSeconds
+transforms:
+  skill:
+    path: .synth/skills/{name}/SKILL.md
+    fields:
+      name: $skill.name
+      description: $skill.description
+    resourcePath: .synth/skills/{name}
+  command:
+    path: .synth/commands/{name}.md
+    fields:
+      description: $command.description
+    resourcePath: .synth/command-resources/{name}
+  agent:
+    path: .synth/agents/{name}.md
+    fields:
+      description: $agent.description
+    resourcePath: .synth/agent-resources/{name}
+  rule:
+    path: .synth/rules/{name}.md
+    fields: {}
+    resourcePath: .synth/rule-resources/{name}
+mcp:
+  path: .synth/mcp.json
+  format: json
+  section: servers
+  resourcePath: .synth/mcp-resources/{name}
+  transports:
+    stdio:
+      fields:
+        command: $mcp.transport.command

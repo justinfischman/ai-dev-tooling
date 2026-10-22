@@ -100,6 +100,36 @@ Conditional requirements remain instructions. OpenCode applies its own ordered
 policies. [OpenCode permissions](https://dev.opencode.ai/v2/docs/permissions/),
 [MCP action naming](https://dev.opencode.ai/v2/docs/mcp-servers/).
 
+## Hooks block
+
+`hooks` (required) declares how the client runs hooks; it is separate from `transforms`. `mode: config` merges
+registration groups into a native config file (`config.path`, `format`, `section`, `group`), `mode: file` writes one
+generated text file per hook (`file.path`, `template`), `mode: none` declares no hook support and allows nothing else.
+`events` maps a canonical event name to `native`, `effects` (a subset of what the event catalog allows), and optionally
+`selector`, `matcherJoin` (default `|`), `input`, `output` and `snippet`. An event that is absent is unsupported.
+
+```yaml
+hooks:
+  mode: config
+  resourcePath: .example/hook-resources/{name}
+  events:
+    tool.before:
+      native: BeforeTool
+      effects: [observe, deny]
+      selector:
+        $from: $hook.selector.tools[]
+        $key: $selector
+        $map: { "client:shell": [Shell] }
+        $else: "mcp__{$server}__{$operation}"
+  config: { path: .example/hooks.json, format: json, section: hooks, group: { matcher: $matcher } }
+```
+
+A selector template sees `$hook.selector.tools[]`, each tool with `selector`, `type`, `server`, `operation` and
+`qualified` (as `$agent.TOOLS[]` does), and is evaluated by the same directive engine; the joined result is the native
+matcher. `{runner}`, `$matcher` and `$event` are placeholders reserved for the hook emitters (not yet implemented), as are
+the `input`/`output` mapping templates and the file-mode template tokens. Hook fields the block reads (for example
+`$hook.handler.timeoutSeconds`) are not advisory. Hook paths follow the scope's `pathMappings` like other outputs.
+
 ## Other field templates
 
 ```yaml

@@ -45,8 +45,10 @@ server executables, project trust, and runtime authorization remain client conce
 
 Plugin components have their own canonical packages and are transformed separately.
 The portable plugin manifest and assets remain in the profile's bundle directory.
-Native runtime hooks, plugin modules, and marketplace registration are outside this
-portable composition contract. Installation runs none of those components.
+Native runtime hooks bundled inside plugins, plugin modules, and marketplace registration are outside this
+portable composition contract. Installation runs none of those components. Standalone `hook` definitions are a
+separate kind: each profile's `hooks` block declares how its client would run them (see below), but nothing renders
+or installs hooks yet.
 
 Native format references used by the implementation:
 [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
@@ -65,3 +67,18 @@ profile never references is advisory, derived automatically; the renderer emits 
 
 See the [harness audit](harness-audit.md) for verified mappings, fixes, and limits,
 and the [hook definition proposal](hooks-design.md) for the planned extension.
+
+## Hook support declared by profiles
+
+Only `tool.before` is declared today. These are profile data (`hooks` in `src/harnesses/*.yaml`); no hook is rendered
+yet. Phase 0 smoke results are in `plans/hooks/phase0-results.md`.
+
+| Client | `hooks.mode` | Native event | Target | Honoured effects |
+|---|---|---|---|---|
+| Claude Code | `config` | `PreToolUse` | `.claude/settings.json`, section `hooks` | `observe`, `deny`, `rewrite-input` |
+| Codex | `config` | `PreToolUse` | `.codex/hooks.json`, section `hooks`; hooks stay inactive until reviewed in `/hooks` (profile `notes`) | `observe`, `deny`, `rewrite-input` |
+| OpenCode | `file` | `execute.before` | generated `.opencode/plugins/{name}.ts` | `observe`, `deny`, `rewrite-input` |
+
+The Claude Code and Codex rows follow the documented formats; their deny and rewrite behaviour was not observed at
+runtime in Phase 0. Selector mappings cover the client tools listed in each profile; an unmapped client tool is a
+named error. Codex does not map `client:read`.

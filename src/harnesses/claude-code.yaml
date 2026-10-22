@@ -11,6 +11,39 @@ scopes:
 plugin:
   mode: bundle
   resourcePath: .claude/bundles/{name}
+hooks:
+  mode: config
+  resourcePath: .claude/hook-resources/{name}
+  events:
+    tool.before:
+      native: PreToolUse
+      effects: [observe, deny, rewrite-input]
+      matcherJoin: "|"
+      selector:
+        $from: $hook.selector.tools[]
+        $key: $selector
+        $map:
+          "client:read": [Read]
+          "client:write": [Write]
+          "client:edit": [Edit]
+          "client:bash": [Bash]
+          "client:shell": [Bash]
+          "client:glob": [Glob]
+          "client:grep": [Grep]
+          "client:webfetch": [WebFetch]
+          "client:websearch": [WebSearch]
+        $else: "mcp__{$server}__{$operation}"
+        $unique: true
+  config:
+    path: .claude/settings.json
+    format: json
+    section: hooks
+    group:
+      matcher: $matcher
+      hooks:
+        - type: command
+          command: "{runner}"
+          timeout: $hook.handler.timeoutSeconds
 transforms:
   skill:
     path: .claude/skills/{name}/SKILL.md

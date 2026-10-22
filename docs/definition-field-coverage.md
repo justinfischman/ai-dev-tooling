@@ -1,7 +1,7 @@
 # Bundled field coverage and cross-harness preservation
 
-This audit covers every current canonical package: 17 agents, 74 skills, 35 rules,
-11 MCPs, one command, and one plugin (139 total), plus the owned Devlang UI sidecar
+This audit covers every current canonical package: 17 agents, 74 skills, 38 rules,
+11 MCPs, one command, and one plugin (142 total), plus the owned Devlang UI sidecar
 and the bundled actor/skill/rule generation examples. It describes the observed
 collection, not every conceivable external native plugin or harness extension.
 
@@ -21,7 +21,7 @@ explicit canonical fields with matching TypeScript and YAML validation:
 | Agent read/write/execute/delegate scopes | `permissions.read/write/execute/delegate` | All 17 agents |
 | Skill `metadata.opencode/autoinvoke` | `invocation.automatic && invocation.alwaysInPrompt` (missing flag is false) | All skills |
 | Skill UI display name, description and prompt | `interface.displayName/shortDescription/defaultPrompt` | Devlang |
-| Rule client-scoped on-demand/path flags | `activation.mode` and `activation.paths` | All 35 rules; duplicate flags removed |
+| Rule client-scoped on-demand/path flags | `activation.mode` and `activation.paths` | All 38 rules; duplicate flags removed |
 | MCP discovery scope | `scope` | Five MCPs |
 | Nested workflow input and result shapes | Recursive `JsonSchema` / `inputSchema` | All 74 skill schemas |
 | Command argument entries | `arguments[].name/description/required` | The bundled command |

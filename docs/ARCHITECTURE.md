@@ -36,7 +36,7 @@ services, installs packages, runs plugin code or edits authentication or trust.
 
 ## 3. Module map
 
-Dependency direction is `cli` -> `lib` -> (`models`, `hooks`, `definitions`, `contracts`, `harnesses` data); `hooks` imports only `definitions`.
+Dependency direction is `cli` -> `lib` -> (`models`, `hooks`, `definitions`, `contracts`, `harnesses` data); `hooks` imports only `definitions` and the shared type files (`types.ts`, `config-types.ts`); it never imports `lib` or `models`.
 
 | Path | Responsibility |
 |---|---|
@@ -45,7 +45,7 @@ Dependency direction is `cli` -> `lib` -> (`models`, `hooks`, `definitions`, `co
 | `src/definitions/` | One TypeScript interface per kind plus `Definition` union, base and JSON Schema types. |
 | `src/contracts/` | YAML contracts: one per kind (layout + document schema), `harness.yaml`, `common.yaml`. See [src/contracts/README.md](../src/contracts/README.md). |
 | `src/harnesses/` | YAML profiles for the supported harnesses. See [src/harnesses/README.md](../src/harnesses/README.md). |
-| `src/hooks/` | Hook objects, injected and wired only in `src/hooks/index.ts`: `EventCatalog` of `EventSpec`s (the closed canonical event vocabulary), one `HookRule` class per cross-field rule, `HookValidator` (the only class `parseDefinition` calls for hooks), and the factories `createEventCatalog` and `createHookValidator`. Definition side only; projection, emitters and the runner are later steps. See [src/hooks/README.md](../src/hooks/README.md). |
+| `src/hooks/` | Hook objects, injected and wired only in `src/hooks/index.ts`: `EventCatalog` of `EventSpec`s (the closed canonical event vocabulary), one `HookRule` class per cross-field rule, `HookValidator` (the only class `parseDefinition` calls for hooks), and the factories `createEventCatalog` and `createHookValidator`. `profile/` holds the read-only view of a profile's `hooks` block (`HookProfile`, `EventBinding`, `SelectorMapper`, `Matcher`) behind the `DirectiveEvaluator` interface, which `src/models/config-file-directive-evaluator.ts` implements with the existing `ConfigFile` directive engine; `Harness` builds the `HookProfile` (`hookProfile`). Profile parsing and validation are in `src/lib/harness-hooks.ts`. Projection, emitters and the runner are later steps. See [src/hooks/README.md](../src/hooks/README.md). |
 | `src/models/` | `ConfigFile` (document, references, template handlers, `deriveValue`), `HarnessFile`, `AgenticDevItemFile` subclasses, and the loaded `Harness` and `AgenticDevItem` objects. |
 | `src/lib/` | Loading, selection, rendering, installation, storage, usage, profile discovery (`harness-names.ts`). See [src/lib/README.md](../src/lib/README.md). |
 | `bundled/` | The shipped canonical collection. See [bundled/README.md](../bundled/README.md). |

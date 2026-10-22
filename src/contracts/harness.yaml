@@ -11,6 +11,7 @@ definition:
     - transforms
     - plugin
     - mcp
+    - hooks
     - scopes
   properties:
     scopes:
@@ -60,6 +61,94 @@ definition:
         resourcePath:
           type: string
           minLength: 1
+    hooks:
+      type: object
+      additionalProperties: false
+      description: How this client runs hooks. `mode` selects the strategy; mode-specific requirements are enforced when the profile is loaded.
+      required:
+        - mode
+      properties:
+        mode:
+          description: config merges registration groups into a native config file; file writes one generated file per hook; none means the client cannot run hooks.
+          enum:
+            - config
+            - file
+            - none
+        resourcePath:
+          type: string
+          minLength: 1
+        notes:
+          type: string
+          minLength: 1
+        events:
+          type: object
+          description: Canonical event name to its native binding. An absent event is unsupported on this client.
+          additionalProperties: false
+          patternProperties:
+            ^[a-z]+(\.[a-z]+)*$:
+              type: object
+              additionalProperties: false
+              required:
+                - native
+                - effects
+              properties:
+                native:
+                  type: string
+                  minLength: 1
+                effects:
+                  type: array
+                  uniqueItems: true
+                  items:
+                    type: string
+                    minLength: 1
+                selector:
+                  $ref: common.yaml#/$defs/configValue
+                matcherJoin:
+                  type: string
+                  minLength: 1
+                input:
+                  $ref: common.yaml#/$defs/harnessFields
+                output:
+                  $ref: common.yaml#/$defs/harnessFields
+                snippet:
+                  type: string
+                  minLength: 1
+        config:
+          type: object
+          additionalProperties: false
+          required:
+            - path
+            - format
+            - section
+            - group
+          properties:
+            path:
+              type: string
+              minLength: 1
+            format:
+              enum:
+                - json
+                - toml
+            section:
+              type: string
+              pattern: ^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$
+            group:
+              $ref: common.yaml#/$defs/configValue
+        file:
+          type: object
+          additionalProperties: false
+          required:
+            - path
+            - template
+          properties:
+            path:
+              type: string
+              minLength: 1
+            encoding:
+              const: text
+            template:
+              type: string
+              minLength: 1
     mcp:
       type: object
       additionalProperties: false
