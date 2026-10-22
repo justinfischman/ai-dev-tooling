@@ -135,8 +135,8 @@ has the tokens `{name}`, `{digest}`, `{$matcherExpression}` (a JS boolean over `
 fields (`sessionId`, `cwd`, `prompt`, `source`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`,
 `tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input` and `output.allow`
 are `{exitCode?, stdout?, stderr?}` templates in which `$reason` and `$updatedInput` (whole value) and `{reason}` (text)
-are filled by the runner. Both are copied verbatim into the hook's `runner/hook.json`. Hook fields the block reads (for example
-`$hook.handler.timeoutSeconds`) are not advisory. Hook paths follow the scope's `pathMappings` like other outputs.
+are filled by the runner. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
+advisory fields. Hook paths follow the scope's `pathMappings` like other outputs.
 
 ## Other field templates
 

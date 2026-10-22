@@ -12,10 +12,14 @@ import { change, commit, directoryChange, directoryTree, optionalDirectory, file
 import { normalizeSource, withSource } from './source.js';
 import { KINDS, type Kind } from '../types.js';
 import { packageDefinition, parseDefinition } from './contracts.js';
+import { defaultMergeStrategies, stable, type MergeContext, type MergeName } from './config-merge.js';
+
+const mergeStrategies = defaultMergeStrategies();
 
 export interface InstalledEntity { entity: AgenticDevItem; source: SourceSpec; revision?: string }
 interface FileOwnership { kind: 'file' | 'block'; path: string; digest: string; content?: string }
-interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap }
+/** `merge` is persisted only for `groups`; absent means `entries`, so states written before group ownership stay valid. */
+interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap; merge?: 'groups' }
 interface DirectoryOwnership { kind: 'directory'; path: string }
 type Ownership = FileOwnership | ConfigOwnership | DirectoryOwnership;
 export interface Installation {
@@ -101,7 +105,8 @@ export async function readInstallation(root: string): Promise<Installation | nul
       outputs.push({ kind: 'directory', path: target });
     } else if (output.kind === 'config') {
       if (!['json', 'toml'].includes(String(output.format)) || typeof output.section !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$/.test(output.section) || output.section.split('.').some(key => ['__proto__', 'prototype', 'constructor'].includes(key))) throw new Error('Malformed config ownership');
-      outputs.push({ kind: 'config', path: target, format: output.format as 'json' | 'toml', section: output.section, entries: dataMap(output.entries, 'owned entries') });
+      if (output.merge !== undefined && output.merge !== 'groups') throw new Error('Malformed config ownership');
+      outputs.push({ kind: 'config', path: target, format: output.format as 'json' | 'toml', section: output.section, entries: dataMap(output.entries, 'owned entries'), ...(output.merge === 'groups' ? { merge: 'groups' as const } : {}) });
     } else {
       if (!['file', 'block'].includes(String(output.kind)) || typeof output.digest !== 'string' || !/^[a-f0-9]{64}$/.test(output.digest) ||
           (output.kind === 'block' && typeof output.content !== 'string')) throw new Error('Malformed file ownership');
@@ -155,11 +160,6 @@ function configSection(document: DataMap, section: string, create = false): Data
   return current;
 }
 
-const stable = (value: unknown): string => {
-  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
-  if (isRecord(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;
-  return JSON.stringify(value) ?? 'undefined';
-};
 
 export async function planSnapshot(root: string, next: Installation, previous: Installation | null, harness: Harness): Promise<Plan> {
   root = path.resolve(root);
@@ -214,6 +214,9 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     if (config || owned?.kind === 'config') {
       const format = config?.format ?? (owned as ConfigOwnership).format;
       const section = config?.section ?? (owned as ConfigOwnership).section;
+      const mergeName: MergeName = config?.merge ?? (owned as ConfigOwnership | undefined)?.merge ?? 'entries';
+      if (owned?.kind === 'config' && config && (owned.merge ?? 'entries') !== (config.merge ?? 'entries')) throw new Error(`Config profile changed incompatibly: ${target}`);
+      const strategy = mergeStrategies.forName(mergeName);
       const migration = owned?.kind === 'config' && owned.section !== section && (config?.previousSections ?? []).includes(owned.section);
       if (owned?.kind === 'config' && (owned.format !== format || (owned.section !== section && !migration))) throw new Error(`Config profile changed incompatibly: ${target}`);
       const document = parseConfig(existing?.bytes, format);
@@ -223,20 +226,10 @@ export async function planSnapshot(root: string, next: Installation, previous: I
       const previousSection = owned?.kind === 'config' ? owned.section : section;
       if (migration && section.startsWith(`${previousSection}.`) && Object.hasOwn(previousEntries, section.slice(previousSection.length + 1).split('.')[0])) throw new Error('Legacy configuration entry overlaps the new nested section; rename it before updating');
       const ownedEntries = configSection(document, previousSection);
-      let conflict = false;
-      for (const [key, value] of Object.entries(previousEntries)) {
-        if (stable(ownedEntries[key]) !== stable(value)) { plan.conflicts.push(`Modified managed configuration: ${target}:${key}`); conflict = true; }
-      }
-      for (const key of Object.keys(config?.entries ?? {})) {
-        if (Object.hasOwn(entries, key) && (migration || !Object.hasOwn(previousEntries, key))) { plan.conflicts.push(`Unmanaged configuration: ${target}:${key}`); conflict = true; }
-      }
-      if (conflict) continue;
-      const updated = { ...entries };
-      for (const key of Object.keys(previousEntries)) {
-        if (migration) delete ownedEntries[key];
-        else delete updated[key];
-      }
-      Object.assign(updated, config?.entries ?? {});
+      const mergeContext: MergeContext = { target, entries, ownedEntries, previousEntries, desired: config?.entries ?? {}, migration };
+      const messages = strategy.conflicts(mergeContext);
+      if (messages.length) { plan.conflicts.push(...messages); continue; }
+      const updated = strategy.apply(mergeContext);
       const sectionParts = section.split('.');
       const leaf = sectionParts.pop()!;
       const parent = sectionParts.length ? configSection(document, sectionParts.join('.'), true) : document;
@@ -248,7 +241,7 @@ export async function planSnapshot(root: string, next: Installation, previous: I
         const key = sectionParts[depth - 1];
         if (isRecord(ancestor[key]) && Object.keys(ancestor[key]).length === 0) delete ancestor[key];
       }
-      if (config) plan.next.outputs.push({ kind: 'config', path: target, format, section, entries: config.entries });
+      if (config) plan.next.outputs.push({ kind: 'config', path: target, format, section, entries: config.entries, ...(mergeName === 'groups' ? { merge: 'groups' as const } : {}) });
       // Preserve exact existing bytes if the semantic configuration is unchanged.
       const original = parseConfig(existing?.bytes, format);
       let encoded = format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringifyToml(document);
@@ -256,7 +249,7 @@ export async function planSnapshot(root: string, next: Installation, previous: I
         encoded = existing.bytes.toString('utf8');
         if (migration) for (const key of Object.keys(previousEntries)) encoded = applyEdits(encoded, modify(encoded, [...previousSection.split('.'), key], undefined, {}));
         for (const key of new Set([...(migration ? [] : Object.keys(previousEntries)), ...Object.keys(config?.entries ?? {})])) {
-          encoded = applyEdits(encoded, modify(encoded, [...section.split('.'), key], updated[key], { formattingOptions: { insertSpaces: true, tabSize: 2 } }));
+          encoded = strategy.editJson(encoded, section.split('.'), key, mergeContext, updated);
         }
         for (let depth = sectionParts.length; depth > 0; depth--) {
           const parentPath = sectionParts.slice(0, depth - 1);
@@ -401,7 +394,7 @@ export async function installationStatus(root: string) {
     } else if (owned.kind === 'config') {
       const document = parseConfig(current?.bytes, owned.format);
       const entries = configSection(document, owned.section);
-      for (const [name, value] of Object.entries(owned.entries)) if (stable(entries[name]) !== stable(value)) drift.push(`${owned.path}:${name}`);
+      for (const name of mergeStrategies.forName(owned.merge).drift(entries, owned.entries)) drift.push(`${owned.path}:${name}`);
     }
   }
   const profile = await loadHarness(installation.harness);

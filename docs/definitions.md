@@ -8,9 +8,9 @@ The `hook` kind loads, validates, scaffolds, joins dependency closures and rende
 `HookProjector`, which checks compatibility first: an event, effect or selector the profile cannot represent fails with
 the unmet requirement (or is skipped with a note when the hook sets `onUnsupported: skip`). A supported hook produces the
 portable runner and its `hook.json` under the profile's hook `resourcePath` (`runner/`) plus the client registration: a
-config group in the client's hook file or a generated plugin file, depending on the profile `mode`. Merging config groups
-into a shared native file during `connect` is not implemented yet (a pre-existing entry for the same native event is a
-conflict).
+config group in the client's hook file or a generated plugin file, depending on the profile `mode`. Config groups are merged
+into a shared native file during `connect` per group: the user's own groups stay, only identical-to-recorded groups are
+owned, a hand-edited owned group or an identical unmanaged one is a conflict, and removal deletes only owned groups.
 
 The machine-readable contracts are in `src/contracts/<kind>.yaml`. Each contains
 `layout` (required/optional files and folders) and `definition` (a JSON Schema,

@@ -31,11 +31,8 @@ layout:
     - path: LICENSE
       type: file
       required: false
-# Optional fields a harness may map natively; the ones a profile never references are reported as advisory.
-nativeFields:
-  - handler.timeoutSeconds
-  - handler.onError
-  - handler.cwd
+# The portable runner enforces timeoutSeconds, onError and cwd for every harness, so none of them is advisory.
+nativeFields: []
 definition:
   $schema: https://json-schema.org/draft/2020-12/schema
   type: object

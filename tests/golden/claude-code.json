@@ -406,10 +406,6 @@
     "agent:full: permissions is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "client:wait_agent_result: no native equivalent; remains an operation requirement.",
     "command:run: agent is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
-    "hook:audit: handler.onError is preserved in the canonical contract; this profile does not enforce it natively.",
-    "hook:audit: handler.cwd is preserved in the canonical contract; this profile does not enforce it natively.",
-    "hook:guard: handler.onError is preserved in the canonical contract; this profile does not enforce it natively.",
-    "hook:guard: handler.cwd is preserved in the canonical contract; this profile does not enforce it natively.",
     "mcp:search: disabledByDefault is preserved in the canonical contract; this profile does not enforce it natively.",
     "plugin:kit: installed as a portable dependency bundle; hook components are rendered; native plugin hook files are not."
   ]

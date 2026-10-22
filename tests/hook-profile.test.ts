@@ -80,11 +80,9 @@ test('file mode requires a file target and mode none carries nothing else', asyn
   }
 });
 
-test('hook profile reads are advisory-aware: referenced hook fields are not advisory', async () => {
+test('no hook field is advisory because the runner enforces timeout, error policy and cwd', async () => {
   const harness = await synthetic();
-  assert.ok(!harness.advisoryFields.hook.includes('handler.timeoutSeconds'));
-  assert.ok(harness.advisoryFields.hook.includes('handler.onError'));
-  assert.ok(harness.advisoryFields.hook.includes('handler.cwd'));
+  assert.deepEqual(harness.advisoryFields.hook, []);
 });
 
 test('HookProfile exposes mode, paths, notes and bindings for the synthetic config variant', async () => {

@@ -159,7 +159,7 @@ test('hook contract places packages under hooks/ with optional resource folders'
   assert.equal(contract.directory, 'hooks');
   assert.equal(contract.layout.entrypoint, 'HOOK.yaml');
   assert.deepEqual(contract.layout.entries.map(entry => entry.path).sort(), ['HOOK.yaml', 'LICENSE', 'README.md', 'assets', 'references', 'scripts', 'templates']);
-  assert.deepEqual(contract.nativeFields, ['handler.timeoutSeconds', 'handler.onError', 'handler.cwd']);
+  assert.deepEqual(contract.nativeFields, []);
 });
 
 test('create scaffolds a valid minimal tool.before hook with a placeholder handler', async t => {

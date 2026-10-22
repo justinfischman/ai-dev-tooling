@@ -49,8 +49,8 @@ Native runtime hooks bundled inside plugins, plugin modules, and marketplace reg
 portable composition contract. Installation runs none of those components. Standalone `hook` definitions are a
 separate kind: each profile's `hooks` block declares how its client runs them (see below). `render` produces the
 runner, `hook.json` and the client registration (config groups or a generated plugin file); merging group registrations
-into a shared native config file during `connect` is not implemented yet and a pre-existing entry for the same native
-event is reported as a conflict.
+into a shared native config file during `connect` is per group (`GroupMerge`): the user's own hooks are kept and only the
+installed groups are updated or removed.
 
 Native format references used by the implementation:
 [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
