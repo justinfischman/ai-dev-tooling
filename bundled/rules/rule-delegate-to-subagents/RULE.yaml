@@ -2,7 +2,7 @@ schemaVersion: 1
 kind: rule
 name: rule-delegate-to-subagents
 description: Delegate context-heavy work to subagents so the main thread stays focused on orchestration.
-version: 1.0.0
+version: 1.1.0
 activation:
   mode: always
 keywords:
@@ -11,3 +11,5 @@ keywords:
   - context
 instructions: |
   The user authorizes subagent use by default. Delegate work that would pull large content into the main context (multi-file reads, broad searches, library docs, reviews, research questions) to a subagent when the client supports it. Give each subagent a bounded goal and only the context it needs. Require a final report of 20 lines or fewer with findings and `path:line` evidence, not file contents. Keep orchestration, decisions, and user communication in the main thread. Do small edits and quick lookups directly.
+
+  Keep resubmitted prompts to a minimum. Before spawning, check for a live or finished agent that already holds the context you need; if the follow-up depends on its findings, continue that agent with the advertised mechanism instead of starting a new one. Spawn a fresh agent when the work is independent, when independent eyes are the point (reviews), or when the existing agent's context has grown larger than a minimal brief would cost. A brief is the goal, exact paths or line ranges, acceptance criteria and the report format. Pass paths rather than pasted file contents or conversation history, and write background shared by several agents once to a scratch file they read by path. Never send the same brief twice.
