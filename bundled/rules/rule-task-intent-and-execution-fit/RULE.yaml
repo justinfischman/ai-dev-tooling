@@ -1,45 +1,20 @@
 schemaVersion: 1
 kind: rule
 name: rule-task-intent-and-execution-fit
-description: Resolve intent and relevant context on every user request, including questions, corrections, and continuations, without requiring trigger words; apply execution-fit checks when relevant.
-version: 1.0.0
+description: Resolve what a request means from conversation and repository evidence before acting.
+version: 1.1.0
 activation:
   mode: always
 keywords:
   - task
   - intent
-  - and
-  - execution
-  - fit
 instructions: |
-  Use these standards on every user request. Skill discovery alone does not guarantee invocation; load this rule through the client’s always-on instruction mechanism. In OpenCode, reference this SKILL.md from the `instructions` configuration or require it from an always-loaded AGENTS.md. Keywords are not an activation requirement.
+  # Task Intent
 
-  # Task Intent and Execution Fit
+  Resolve what the user means before answering, planning or editing, even for short requests such as "fix this" or "keep going". Take referenced objects, actions and dependencies from the conversation, the active objective, accepted plans and prior authorization. Consult repository files or logs only when needed, retrieve the smallest useful evidence, and never invent missing context.
 
-  Reference standards for request interpretation and execution fit. This rule does not itself change router classification, configuration, or retries; those require an authorized implementation task.
+  A correction or status question steers the active task; keep its objective unless the user cancels or replaces it. A separate request starts a new objective.
 
-  ## Request interpretation
+  Before a substantive plan or file change, state the objects, target actions and dependencies in a compact table. Skip it for questions and small follow-ups. Ask only when material ambiguity remains after checking the evidence.
 
-  Resolve what the user means before answering, planning, choosing tools, or modifying files, even for short requests such as “read over it,” “fix this,” or “keep going.” Do not wait for words such as “context,” “plan,” or “development.” Identify the referenced objects, desired actions, and relevant dependencies from the request and available evidence.
-
-  Use the current conversation, active objective, accepted plan, and prior authorization to resolve pronouns and continuations. Consult relevant available repository instructions, notes, files, logs, or task artifacts when needed to establish meaning or verify claims. Discover unknown paths through authorized read-only inspection. Retrieve the smallest useful evidence; do not load entire histories, unrelated inventories, or tool catalogs. Do not claim access to unavailable context or invent missing facts.
-
-  A correction or status question steers the active task; preserve its objective unless the user clearly cancels, replaces, or completes it. A clearly separate request establishes a new objective. Infer intended work semantically: “start development and complete the objective” inherits implementation intent, and documentation mentioned in history does not establish a documentation-only task.
-
-  Before a substantive plan or file modifications, show a compact matrix in the user-visible response:
-
-  | Identified object | Target action | Implicit dependencies / evidence |
-  |---|---|---|
-  | Requested or necessary component, file, tool, or environment | Requested outcome or check | Known path, prerequisite, relevant assumption, or unresolved requirement |
-
-  Distinguish requested work from inferred dependencies and state the execution path connecting them. For straightforward questions or small follow-ups, apply the same reasoning without printing a matrix or restating an already established blueprint. Update the interpretation when material facts change.
-
-  Clarify only material ambiguity that remains after consulting available evidence, conflicting requirements, or a required approval. Continue independent authorized work. Routine choices and previously approved work need no new blueprint approval.
-
-  ## Relevant tool discovery
-
-  Before selecting tools, match the request to available capabilities and inspect only the relevant advertised operations. Apply `mcp-tool-discovery` when installed or supplied through active instructions; derive capability selection from the active client's advertised tool names, descriptions, schemas, and namespace catalogs rather than a fixed server list. Code Mode search/execution wrappers are optional client features: use exact advertised discovery and invocation schemas when present, and retain authorized direct tools when available. Check the active agent's permissions and role before invocation. Listing a connection or schema does not verify execution; an authorized read-only smoke check must inspect an actual tool result. Do not infer underlying MCP availability from the router's top-level client schema count.
-
-  ## Execution fit and failures
-
-  When executor, agent, tool, or model selection is available, when assessing whether a prepared request fits a model or context limit, or when interpreting a failure or retry, read [execution fit and failure standards](<references/execution-fit.md>) first and apply it.
+  After a failure, change something meaningful before retrying; an unchanged request that failed for context size, unsupported tools or invalid parameters will fail again.

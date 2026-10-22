@@ -1,0 +1,45 @@
+schemaVersion: 1
+kind: rule
+name: rule-global
+description: Cross-project working rules not covered by a narrower rule - object-first design, pilots, degradation stop, post-change audit report and Git conventions.
+version: 2.0.0
+dependencies:
+  - skill:devlang
+activation:
+  mode: always
+keywords:
+  - global
+instructions: |
+  # Global Rules
+
+  Fix code rather than weakening contracts or suppressing errors, and stay inside the requested scope.
+
+  ## Design
+  - Start with objects: list them, the state each owns, what each can do, what they share, and how they interact. Behavior lives with the state it uses. If a design reads as a sequence of steps or a central manager, refactor it into collaborating objects.
+  - Keep source files near 300 lines. Split by responsibility; never create `_helpers` or `_utils` modules.
+
+  ## Working
+  - Pilot before broad application when a change touches two or more packages, introduces a pattern, or migrates shared code: apply to one representative target, review build, tests and output, fix the method rather than patching the pilot, then apply the locked steps to the rest.
+  - Stop and tell the user when quality degrades (skipped rules, duplicated code, fixes causing new bugs, forgotten decisions, `Any` or skipped tests creeping in). Summarize completed, remaining and what went wrong, and recommend a fresh session.
+  - Plans include a documentation and testing phase and an integration validation phase, and skip deprecated directories. The plan file stays read-only during implementation.
+  - Do not use a shell or another tool to reach a path the client has denied. Explain the dependency and continue independent work.
+
+  ## Post-change audit
+  After code changes, list the files changed, run `git diff` on them to confirm no committed work was reverted, check the nearest README, AGENTS.md and tests, run the relevant tests, and end with:
+
+  ```
+  POST-CHANGE AUDIT
+  - Files changed: {list}
+  - Docs updated (in-scope): {list or "none needed"}
+  - Tests updated (in-scope): {list or "none needed"}
+  - Out-of-scope staleness detected: {list or "none"}
+  - Tests run: {PASSED | FAILED - details}
+  ```
+
+  ## Git
+  - Branches: `feature/`, `fix/`, `hotfix/`, `chore/`, `refactor/` or `docs/` plus a short description.
+  - Commits: Conventional Commits, `<type>(<scope>): <summary>` in the imperative, at most 72 characters, explaining why.
+  - Never force-push `main`, `master` or shared branches. Commit lock files. Never commit `.env`, secrets, `.DS_Store`, `node_modules/` or `__pycache__/`.
+
+  ## DEVLANG
+  Treat DEVLANG tags as request labels. For unclear tags or properties, use the `devlang` skill's lookup and request only relevant definitions; never load the full schema.
