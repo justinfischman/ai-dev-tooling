@@ -35,12 +35,12 @@ test('every bundled profile declares hooks and supports tool.before', async () =
   for (const name of await harnessNames()) {
     const profile = (await loadHarness(name)).hookProfile;
     assert.equal(profile.mode(), expected[name], name);
-    assert.deepEqual(profile.eventNames(), ['tool.after', 'tool.before'], name);
+    assert.ok(['tool.after', 'tool.before', 'prompt.submit'].every(event => profile.binding(event as 'tool.before')), name);
     const binding = profile.binding('tool.before');
     assert.ok(binding, name);
     assert.ok(binding.supports('deny') && binding.supports('rewrite-input'), name);
     assert.equal(binding.supports('add-context'), false, name);
-    assert.equal(profile.binding('session.start'), undefined, name);
+    assert.equal(profile.binding('session.end'), undefined, name);
   }
 });
 

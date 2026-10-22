@@ -19,8 +19,8 @@ export class EventBinding {
   input(): Readonly<Record<string, ConfigValueTemplate>> | undefined { return this.profile.input; }
   output(): Readonly<Record<string, ConfigValueTemplate>> | undefined { return this.profile.output; }
   snippet(): string | undefined { return this.profile.snippet; }
-  /** True when the event distinguishes tool outcomes and so declares which ones the client can tell apart. */
-  hasOutcomes(): boolean { return this.profile.outcomes !== undefined; }
+  /** The outcome a hook event requests on this client: its declared one (default `any`) when the event carries outcomes, else undefined. */
+  outcomeFor(event: { outcome?: HookOutcome }): HookOutcome | undefined { return this.profile.outcomes ? event.outcome ?? 'any' : undefined; }
   /** Native event names for an outcome; events without outcomes use their single native name; undefined = unsupported. */
   nativesFor(outcome: HookOutcome): readonly string[] | undefined { return this.profile.outcomes ? this.profile.outcomes[outcome] : [this.profile.native]; }
 }

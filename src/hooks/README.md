@@ -11,7 +11,7 @@ Hook objects. Definition side (the canonical event vocabulary and the validation
 | `validation/rules.ts` | One class per rule: `EventKnownRule`, `EffectsAllowedForEventRule`, `SelectorMatchesEventRule`, `ToolsNonEmptyRule`, `OutcomeOnlyOnToolAfterRule`, `NoSecretLiteralRule`. |
 | `validation/hook-validator.ts` | `HookValidator` runs the injected rules; `parseDefinition` calls `assertValid`. |
 | `profile/hook-profile.ts` | `HookProfile`: `mode()`, `resourcePath()`, `notes()`, `binding(event)` (undefined when unsupported), `eventNames()`, `config()`, `file()`. Built by `Harness` from the parsed `hooks` block. |
-| `profile/event-binding.ts` | `EventBinding`: native name, `supports(effect)`, `selectorMapper()`, `nativesFor(outcome)`/`hasOutcomes()` (per-outcome native events), `input()`/`output()`/`snippet()` templates. |
+| `profile/event-binding.ts` | `EventBinding`: native name, `supports(effect)`, `selectorMapper()`, `outcomeFor(event)`/`nativesFor(outcome)` (per-outcome native events), `input()`/`output()`/`snippet()` templates. |
 | `profile/selector-mapper.ts`, `profile/matcher.ts` | `SelectorMapper.matcherFor(selector)` returns a `Matcher` (`isAll()`, `text()`) by evaluating the profile's directive template; `profile/tool-ref.ts` gives templates the `$selector`/`$server`/`$operation` view of each tool. |
 | `profile/directive-evaluator.ts` | `DirectiveEvaluator`: the narrow interface to the template engine; implemented in `../models/config-file-directive-evaluator.ts` so this directory never imports `models`. |
 | `projection/kind-projector.ts` | `KindProjector` (`kind`, `resourceTemplate(profile)`, `project(entity, context, sink)`) and `ProjectorRegistry`: the Open/Closed seam `render` consults before its per-kind branches. |

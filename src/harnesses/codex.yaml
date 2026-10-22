@@ -75,6 +75,48 @@ hooks:
           stdout:
             hookSpecificOutput:
               additionalContext: $additionalContext
+    prompt.submit:
+      # deny has no output mapping: the runner's default is exit 2 with the reason on stderr, which blocks the prompt.
+      native: UserPromptSubmit
+      effects: [observe, deny, add-context]
+      input:
+        sessionId: session_id
+        cwd: cwd
+        prompt: prompt
+      output:
+        add-context:
+          exitCode: 0
+          stdout:
+            hookSpecificOutput:
+              hookEventName: UserPromptSubmit
+              additionalContext: $additionalContext
+    session.start:
+      native: SessionStart
+      effects: [observe, add-context]
+      input:
+        sessionId: session_id
+        cwd: cwd
+        source: source
+      output:
+        add-context:
+          exitCode: 0
+          stdout:
+            hookSpecificOutput:
+              hookEventName: SessionStart
+              additionalContext: $additionalContext
+    turn.end:
+      # A Stop hook continues the turn with `decision: block`; the reason becomes the continuation text.
+      native: Stop
+      effects: [observe, continue-turn]
+      input:
+        sessionId: session_id
+        cwd: cwd
+      output:
+        continue-turn:
+          exitCode: 0
+          stdout:
+            decision: block
+            reason: $reason
   config:
     path: .codex/hooks.json
     format: json

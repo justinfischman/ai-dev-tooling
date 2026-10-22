@@ -1,0 +1,32 @@
+{
+  "client": "opencode-v2",
+  "canonicalEvents": [
+    "prompt.submit"
+  ],
+  "nativeEvents": {
+    "prompt.submit": "prompt"
+  },
+  "sources": [
+    "plans/hooks/research/opencode-v2.md section 2 (session.hook(\"prompt\"): mutable prompt, cannot reject)"
+  ],
+  "unconfirmed": [
+    "prompt.text field name: research lists text, files, agents, skills",
+    "not exercised in a live session"
+  ],
+  "unsupported": {
+    "prompt.submit": {
+      "deny": "session.hook(\"prompt\") cannot reject",
+      "add-context": "no context field on the prompt hook"
+    },
+    "session.start": "ctx.event.subscribe delivered zero events (#44788); retest required, so not offered",
+    "turn.end": "no blocking Stop hook in v2 (matrix section 1 marks it U)"
+  },
+  "event": {
+    "sessionID": "ses_0001",
+    "messageID": "msg_0001",
+    "prompt": {
+      "text": "fix the build"
+    },
+    "delivery": "steer"
+  }
+}

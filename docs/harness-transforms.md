@@ -137,7 +137,7 @@ has the tokens `{name}` and `{digest}` (plain text tokens), and `{$matcherNames}
 tool), `{$runnerArgv}`, `{$runnerTimeoutMs}` and `{$failClosed}` (code literals, JSON-encoded, with the `$` marker); the
 profile template itself decides how the names are compared with the client's event, and other braces are left alone. `input` maps envelope
 fields (`sessionId`, `cwd`, `prompt`, `source`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`,
-`tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context` and `output.allow`
+`tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context`, `output.continue-turn` and `output.allow`
 are `{exitCode?, stdout?, stderr?}` templates in which `$reason`, `$updatedInput`, `$updatedOutput` and `$additionalContext` (whole value) and `{reason}` (text)
 are filled by the runner. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
 advisory fields. Hook paths follow the scope's `pathMappings` like other outputs.

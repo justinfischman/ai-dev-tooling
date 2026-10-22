@@ -1,0 +1,79 @@
+{
+  "client": "claude-code",
+  "canonicalEvents": [
+    "prompt.submit",
+    "session.start",
+    "turn.end"
+  ],
+  "nativeEvents": {
+    "prompt.submit": "UserPromptSubmit",
+    "session.start": "SessionStart",
+    "turn.end": "Stop"
+  },
+  "sources": [
+    "plans/hooks/research/claude-code.md (Per-Turn/Per-Session events, JSON Output Schema, exit-code contract)",
+    "plans/hooks/01-capability-matrix.md sections 1 and 3"
+  ],
+  "unconfirmed": [
+    "stdin field names (prompt, source) come from documentation, not an observed payload",
+    "hookSpecificOutput.hookEventName nesting for additionalContext: documented, not exercised live",
+    "runtime behaviour: not exercised in a live session"
+  ],
+  "events": {
+    "prompt.submit": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "UserPromptSubmit",
+        "prompt": "fix the build"
+      },
+      "decisionOutputs": {
+        "add-context": {
+          "stdout": {
+            "hookSpecificOutput": {
+              "hookEventName": "UserPromptSubmit",
+              "additionalContext": "remember the style guide"
+            }
+          }
+        },
+        "deny": {
+          "exitCode": 2,
+          "stderr": "blocked by policy"
+        }
+      }
+    },
+    "session.start": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "SessionStart",
+        "source": "startup"
+      },
+      "decisionOutputs": {
+        "add-context": {
+          "stdout": {
+            "hookSpecificOutput": {
+              "hookEventName": "SessionStart",
+              "additionalContext": "remember the style guide"
+            }
+          }
+        }
+      }
+    },
+    "turn.end": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "Stop"
+      },
+      "decisionOutputs": {
+        "continue-turn": {
+          "stdout": {
+            "decision": "block",
+            "reason": "tests still failing"
+          }
+        }
+      }
+    }
+  }
+}

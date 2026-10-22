@@ -15,7 +15,7 @@ export class RegistrationBuilder {
       const binding = profile.binding(event.name);
       if (!binding) throw new Error(`hook:${definition.name}: event ${event.name} has no binding; run compatibility first`);
       const matcher = binding.selectorMapper().matcherFor(definition.selector, notes);
-      const outcome = binding.hasOutcomes() ? event.outcome ?? 'any' : undefined;
+      const outcome = binding.outcomeFor(event);
       const natives = outcome === undefined ? [binding.nativeName()] : binding.nativesFor(outcome);
       if (!natives) throw new Error(`hook:${definition.name}: outcome ${outcome} of ${event.name} has no native event; run compatibility first`);
       return natives.map(native => new HookRegistration(definition.name, event.name, outcome, native, matcher, definition.handler.timeoutSeconds, command, argv));

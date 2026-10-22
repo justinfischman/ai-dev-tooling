@@ -3,7 +3,7 @@ import type { JsonObject, JsonValue } from './json.js';
 /** Envelope fields a profile `input` mapping may fill from the native payload. */
 export const MAPPABLE_ENVELOPE_FIELDS = ['sessionId', 'cwd', 'prompt', 'source', 'tool.name', 'tool.nativeName', 'tool.input', 'tool.result', 'tool.error'] as const;
 
-export type OutputAction = 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-context' | 'allow';
+export type OutputAction = 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-context' | 'continue-turn' | 'allow';
 /** What one decision becomes natively. Strings and nested values may use `$reason`, `$updatedInput`, ... and `{reason}`. */
 export interface OutputRule { exitCode?: number; stdout?: JsonValue; stderr?: string }
 
@@ -43,6 +43,8 @@ export interface Decision {
   updatedInput?: JsonObject;
   updatedOutput?: JsonValue;
   additionalContext?: string;
+  /** Ask the client to keep the turn going; `reason` is the continuation text. */
+  continueTurn?: boolean;
   systemMessage?: string;
 }
 

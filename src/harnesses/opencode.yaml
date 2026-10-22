@@ -92,6 +92,17 @@ hooks:
           if (event.status === "error") event.error = decision.updatedOutput
           else event.result = decision.updatedOutput
         })
+    prompt.submit:
+      # session.hook("prompt") can edit the prompt but not reject it, and has no context field: observe only.
+      native: prompt
+      effects: [observe]
+      input:
+        sessionId: sessionID
+        prompt: prompt
+      snippet: |-
+        ctx.session.hook({$nativeEvent}, async (event) => {
+          run({ sessionID: event.sessionID, prompt: event.prompt.text })
+        })
   file:
     path: .opencode/plugins/{name}.ts
     encoding: text

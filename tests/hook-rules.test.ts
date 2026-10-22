@@ -43,8 +43,10 @@ test('EventSpec answers effect and selector questions; EventCatalog is a closed 
   assert.throws(() => new EventCatalog([spec, spec]), /duplicate event/);
 });
 
-test('shipped catalog is the tool-event vocabulary', () => {
-  assert.deepEqual(createEventCatalog().names(), ['tool.after', 'tool.before']);
+test('shipped catalog is the tool, prompt, session and turn vocabulary', () => {
+  assert.deepEqual(createEventCatalog().names(), ['prompt.submit', 'session.start', 'tool.after', 'tool.before', 'turn.end']);
+  assert.equal(createEventCatalog().get('turn.end')!.allows('continue-turn'), true);
+  assert.equal(createEventCatalog().get('prompt.submit')!.allows('deny'), true);
   const after = createEventCatalog().get('tool.after')!;
   assert.deepEqual(['observe', 'rewrite-output', 'add-context', 'deny', 'rewrite-input'].map(effect => after.allows(effect as never)), [true, true, true, false, false]);
   const spec = createEventCatalog().get('tool.before')!;
@@ -119,7 +121,7 @@ test('HookValidator aggregates every rule and names the hook', () => {
 test('createHookValidator wires the six rules over the shipped catalog', () => {
   const validator = createHookValidator();
   assert.deepEqual(validator.check(hook()), []);
-  assert.ok(validator.check(hook({ events: [{ name: 'session.start' }] })).some(message => /unknown event/.test(message)));
+  assert.ok(validator.check(hook({ events: [{ name: 'session.end' }] })).some(message => /unknown event/.test(message)));
   assert.ok(validator.check(hook({ effects: ['continue-turn'] })).some(message => /not allowed/.test(message)));
   assert.ok(validator.check(hook({ events: [{ name: 'tool.before', outcome: 'any' }] })).some(message => /only/.test(message)));
   assert.ok(validator.check(hook({ selector: { kind: 'tools', tools: [] } })).some(message => /at least one/.test(message)));
@@ -150,7 +152,7 @@ test('hook contract rejects malformed shapes before the rules run', async () => 
 
 test('parseDefinition delegates cross-field checks to the hook validator with named messages', async () => {
   const valid = hook() as unknown as Record<string, unknown>;
-  await assert.rejects(parseDefinition({ ...valid, events: [{ name: 'session.start' }] }, 'hook'), /hook:guard: .*unknown event "session.start"/);
+  await assert.rejects(parseDefinition({ ...valid, events: [{ name: 'session.end' }] }, 'hook'), /hook:guard: .*unknown event "session.end"/);
   await assert.rejects(parseDefinition({ ...valid, effects: ['continue-turn'] }, 'hook'), /hook:guard: .*"continue-turn" is not allowed for event "tool.before"/);
   await assert.rejects(parseDefinition({ ...valid, events: [{ name: 'tool.before', outcome: 'success' }] }, 'hook'), /outcome.*only.*tool.after/);
   await assert.rejects(parseDefinition({ ...valid, handler: { ...hook().handler, args: ['AKIAABCDEFGHIJKLMNOP'] } }, 'hook'), /secret/);

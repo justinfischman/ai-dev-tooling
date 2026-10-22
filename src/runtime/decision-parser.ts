@@ -38,6 +38,10 @@ export class DecisionParser {
       if (!isObject(raw.updatedInput)) return { kind: 'error', message: 'updatedInput must be an object' };
       decision.updatedInput = raw.updatedInput;
     }
+    if (raw.continueTurn !== undefined) {
+      if (typeof raw.continueTurn !== 'boolean') return { kind: 'error', message: 'continueTurn must be a boolean' };
+      decision.continueTurn = raw.continueTurn;
+    }
     if (raw.updatedOutput !== undefined) decision.updatedOutput = raw.updatedOutput;
     return { kind: 'decision', decision };
   }

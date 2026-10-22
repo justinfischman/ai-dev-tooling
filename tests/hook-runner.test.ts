@@ -149,6 +149,8 @@ test('DecisionParser maps exit codes and canonical JSON', () => {
   const parser = new DecisionParser();
   assert.deepEqual(parser.parse(ok({ exitCode: 2, stderr: '' })), { kind: 'decision', decision: { decision: 'deny', reason: 'blocked by hook' } });
   assert.deepEqual(parser.parse(ok({ stdout: json({ decision: 'allow', systemMessage: 'm', updatedOutput: [1] }) })), { kind: 'decision', decision: { decision: 'allow', systemMessage: 'm', updatedOutput: [1] } });
+  assert.deepEqual(parser.parse(ok({ stdout: json({ continueTurn: true, reason: 'go on' }) })), { kind: 'decision', decision: { continueTurn: true, reason: 'go on' } });
+  assert.deepEqual(parser.parse(ok({ stdout: json({ continueTurn: 'yes' }) })), { kind: 'error', message: 'continueTurn must be a boolean' });
 });
 
 test('end to end: the compiled runner runs a real handler script from a copied runtime directory', async t => {

@@ -72,7 +72,7 @@ and [ADR-0012](adr/0012-hooks-as-seventh-kind.md) for hook definitions.
 
 ## Hook support declared by profiles
 
-`tool.before` and `tool.after` are declared. These are profile data (`hooks` in `src/harnesses/*.yaml`); no hook is rendered
+`tool.before`, `tool.after`, `prompt.submit`, `session.start` and `turn.end` are declared. These are profile data (`hooks` in `src/harnesses/*.yaml`); no hook is rendered
 yet. Phase 0 smoke results are in `plans/hooks/phase0-results.md`.
 
 | Client | `hooks.mode` | Native event | Target | Honoured effects |
@@ -88,6 +88,16 @@ yet. Phase 0 smoke results are in `plans/hooks/phase0-results.md`.
 | Claude Code | `success`: `PostToolUse`; `failure`: `PostToolUseFailure`; `any`: both | `observe`, `rewrite-output`, `add-context` | none |
 | Codex | `success` and `any`: `PostToolUse` | `observe`, `add-context` | outcome `failure` (no failure event); effect `rewrite-output` (`updatedMCPToolOutput` is unsupported) |
 | OpenCode | all outcomes: `execute.after`, filtered on `status` (`completed` or `error`) | `observe`, `rewrite-output` (replaces `result`, or `error` when the tool failed) | effect `add-context` (`execute.after` can only edit result or error) |
+
+Prompt, session and turn events (no outcomes; selector `all` only):
+
+| Event | Claude Code | Codex | OpenCode |
+|---|---|---|---|
+| `prompt.submit` | `UserPromptSubmit`: `observe`, `deny` (exit 2), `add-context` | `UserPromptSubmit`: `observe`, `deny` (exit 2), `add-context` | `session.hook("prompt")`: `observe` only; `deny` and `add-context` fail planning (the hook cannot reject and has no context field) |
+| `session.start` | `SessionStart`: `observe`, `add-context` | `SessionStart`: `observe`, `add-context` | unsupported: `ctx.event.subscribe` delivered no events in the reported OpenCode bug #44788 and has not been retested |
+| `turn.end` | `Stop`: `observe`, `continue-turn` (`decision: block` + `reason`) | `Stop`: `observe`, `continue-turn` | unsupported: v2 has no blocking Stop hook |
+
+`session.end` and `compact.*` are deferred until fixtures exist. Fixtures: `tests/fixtures/hooks/*.prompt-session-turn.json`.
 
 Field names in the Claude Code and Codex post-tool payloads are inferred from research and not yet observed live; see
 the `unconfirmed` lists in `tests/fixtures/hooks/*.tool-after.json`.

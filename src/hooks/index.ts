@@ -26,6 +26,9 @@ export function createEventCatalog(): EventCatalog {
   return new EventCatalog([
     new EventSpec('tool.before', ['observe', 'deny', 'rewrite-input'], true),
     new EventSpec('tool.after', ['observe', 'rewrite-output', 'add-context'], true),
+    new EventSpec('prompt.submit', ['observe', 'deny', 'add-context'], false),
+    new EventSpec('session.start', ['observe', 'add-context'], false),
+    new EventSpec('turn.end', ['observe', 'continue-turn'], false),
   ]);
 }
 
