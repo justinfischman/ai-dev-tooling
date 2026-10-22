@@ -78,7 +78,9 @@ export interface HookEventProfile {
   effectOutcomes?: Partial<Record<HookEffect, HookOutcome[]>>;
 }
 /** `mode: config`: registrations are groups merged into a native config file section. */
-export interface HookConfigTarget { path: string; format: 'json' | 'toml'; section: string; group: ConfigValueTemplate }
+/** Another native file the client also loads for the same kind of entries; `ignoreKeys` names section keys that are not entries (for example trust state). */
+export interface ConfigOtherSource { path: string; format: 'json' | 'toml'; section: string; ignoreKeys?: string[] }
+export interface HookConfigTarget { path: string; format: 'json' | 'toml'; section: string; group: ConfigValueTemplate; otherSources?: ConfigOtherSource[] }
 /** `mode: file`: one generated text file per hook. */
 export interface HookFileTarget { path: string; encoding: 'text'; template: string }
 /** Discriminated on `mode`; `none` declares that the client cannot run hooks. */
@@ -100,7 +102,7 @@ export interface HarnessDefinition {
 }
 export interface OutputFile { managedBlock?: boolean; path: string; bytes: Buffer; executable: boolean }
 /** `merge: 'groups'` marks entries whose values are arrays of registration groups shared with other owners. */
-export interface ConfigOutput { merge?: 'entries' | 'groups'; alternatePaths?: string[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
+export interface ConfigOutput { merge?: 'entries' | 'groups'; alternatePaths?: string[]; otherSources?: ConfigOtherSource[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
 export interface Projection { directories: string[]; files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

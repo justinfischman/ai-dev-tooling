@@ -9,7 +9,7 @@ All profiles are validated against one schema, [../contracts/harness.yaml](../co
 - `name`, `schemaVersion`, `canonicalPath` (where the byte-identical canonical YAML copy goes).
 - `scopes.project` and `scopes.global`: `root` and `pathMappings` used by `--scope` and `--target`.
 - `transforms.<agent|skill|rule|command>`: output `path`, optional `encoding` (inferred from the path extension when omitted), `fields` (the native field mapping), `defaults`, `resourcePath`, `resourceMappings`, `aggregate`, `embedContract`, `onDemandPath`, `companions`, `supportedActivations`.
-- `hooks` (required): `mode` (`config`, `file` or `none`), `resourcePath`, `events` (native name, honoured effects, selector mapping, the runner's `input`/`output` mapping data), and the `config` or `file` target; today each profile declares only `tool.before`. Details in [../../docs/harness-transforms.md](../../docs/harness-transforms.md).
+- `hooks` (required): `mode` (`config`, `file` or `none`), `resourcePath`, `events` (native name, honoured effects, selector mapping, the runner's `input`/`output` mapping data), and the `config` (optionally with `otherSources`, other native files the client also loads hooks from) or `file` target; today each profile declares only `tool.before`. Details in [../../docs/harness-transforms.md](../../docs/harness-transforms.md).
 - `plugin` (bundle mode and resource path) and `mcp` (output file, format, section, transports, `actions`, `alternatePaths`).
 - Optional `usage`: transcript globs and JSON field paths for the `usage` command. Present in `claude-code.yaml` and `codex.yaml` only.
 

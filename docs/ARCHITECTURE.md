@@ -126,6 +126,5 @@ collection loads, required profiles load). `npm test` builds, then runs `node --
 
 - Running or configuring MCP services, authentication, project trust.
 - Native plugin runtime hooks and marketplace registration (plugins are portable bundles).
-- A codex-style warning when a target holds hooks in two native files at once (hooks file and inline config): the installer does not detect it yet ([ADR-0012](adr/0012-hooks-as-seventh-kind.md)).
 - Automatic or background update checks.
 - Migration of installation state older than schema 3.

@@ -48,7 +48,7 @@ Phase 3 added `prompt.submit`, `session.start` and `turn.end` (OpenCode supports
 - A `native` handler escape hatch (client code in a definition): it would put client knowledge into canonical definitions.
 - `http`, `mcp_tool`, `prompt` and `agent` handlers; events other than `tool.before`, `tool.after`, `prompt.submit`, `session.start` and `turn.end` (`session.end` and `compact.*` are not implemented; `permission.request` and `subagent.*` are in [ADR-0013](0013-permission-and-subagent-events.md), other handler types in [ADR-0014](0014-additional-handler-types.md)); subagent-scoped and plugin-native
   hook files; migrating the existing kinds to `KindProjector`.
-- Warning about hooks held in two native files of one target (Codex hooks file plus inline config) is not implemented.
+- Warning about hooks held in two native files of one target (Codex hooks file plus inline config): not part of the original scope; added afterwards as the generic profile field `hooks.config.otherSources` (planning notes the other file when it already holds hook entries).
 
 ## Alternatives Considered
 

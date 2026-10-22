@@ -55,7 +55,11 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     definition.mcp.resourcePath = mapped(definition.mcp.resourcePath);
     if (definition.mcp.alternatePaths) definition.mcp.alternatePaths = definition.mcp.alternatePaths.map(mapped);
     if (definition.hooks.mode !== 'none') definition.hooks.resourcePath = mapped(definition.hooks.resourcePath);
-    if (definition.hooks.mode === 'config') definition.hooks.config.path = mapped(definition.hooks.config.path);
+    if (definition.hooks.mode === 'config') {
+      definition.hooks.config.path = mapped(definition.hooks.config.path);
+      definition.hooks.config.otherSources = definition.hooks.config.otherSources?.map(other => ({ ...other, path: mapped(other.path) }));
+      if (definition.hooks.config.otherSources === undefined) delete definition.hooks.config.otherSources;
+    }
     if (definition.hooks.mode === 'file') definition.hooks.file.path = mapped(definition.hooks.file.path);
     for (const transform of Object.values(definition.transforms)) {
       transform.path = mapped(transform.path);

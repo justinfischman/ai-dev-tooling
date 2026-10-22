@@ -173,6 +173,12 @@ hooks:
     path: .codex/hooks.json
     format: json
     section: hooks
+    # Codex also loads inline [[hooks.<Event>]] tables from config.toml (live check: both files load, merged); [hooks.state.*] holds trust hashes, not hooks.
+    otherSources:
+      - path: .codex/config.toml
+        format: toml
+        section: hooks
+        ignoreKeys: [state]
     group:
       matcher: $matcher
       hooks:

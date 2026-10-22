@@ -1,4 +1,4 @@
-import type { DataMap, HookEventProfile, HookProfileDefinition } from '../types.js';
+import type { ConfigOtherSource, DataMap, HookEventProfile, HookProfileDefinition } from '../types.js';
 import { createEventCatalog, type EventCatalog } from '../hooks/index.js';
 import type { HookEffect, HookEventName } from '../definitions/hook.js';
 import { dataMap, nonempty, relativePath } from './validation.js';
@@ -50,7 +50,12 @@ export function parseHookProfile(value: unknown, catalog: EventCatalog = createE
     const config = dataMap(hooks.config, 'hooks.config');
     const section = nonempty(config.section, 'hooks.config.section');
     if (section.split('.').some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Unsafe config section');
-    return { mode: 'config', resourcePath, events, ...notes, config: { path: hookPath(config.path, 'hooks.config.path'), format: config.format as 'json' | 'toml', section, group: config.group as DataMap } };
+    const otherSources = ((config.otherSources ?? []) as DataMap[]).map((other, index): ConfigOtherSource => {
+      const otherSection = nonempty(other.section, `hooks.config.otherSources[${index}].section`);
+      if (otherSection.split('.').some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Unsafe config section');
+      return { path: hookPath(other.path, `hooks.config.otherSources[${index}].path`), format: other.format as 'json' | 'toml', section: otherSection, ...(other.ignoreKeys === undefined ? {} : { ignoreKeys: other.ignoreKeys as string[] }) };
+    });
+    return { mode: 'config', resourcePath, events, ...notes, config: { path: hookPath(config.path, 'hooks.config.path'), format: config.format as 'json' | 'toml', section, group: config.group as DataMap, ...(otherSources.length ? { otherSources } : {}) } };
   }
   if (hooks.config !== undefined) throw new Error('hooks.config: not allowed when mode is file');
   if (hooks.file === undefined) throw new Error('hooks.file: required when mode is file');

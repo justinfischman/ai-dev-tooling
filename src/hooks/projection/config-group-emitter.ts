@@ -29,6 +29,6 @@ export class ConfigGroupEmitter implements HookEmitter {
       const existing = entries[registration.nativeEvent];
       entries[registration.nativeEvent] = [...Array.isArray(existing) ? existing : [], group];
     }
-    context.sink.addConfig({ path: target.path.replaceAll('{name}', definition.name), format: target.format, section: target.section, entries, merge: 'groups' });
+    context.sink.addConfig({ path: target.path.replaceAll('{name}', definition.name), format: target.format, section: target.section, entries, merge: 'groups', ...(target.otherSources ? { otherSources: target.otherSources } : {}) });
   }
 }

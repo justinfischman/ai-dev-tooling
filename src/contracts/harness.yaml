@@ -176,6 +176,33 @@ definition:
               pattern: ^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$
             group:
               $ref: common.yaml#/$defs/configValue
+            otherSources:
+              type: array
+              description: Other native files the client also loads hooks from. Installing warns when one of them already holds hook entries, because the client then loads both files.
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - path
+                  - format
+                  - section
+                properties:
+                  path:
+                    type: string
+                    minLength: 1
+                  format:
+                    enum:
+                      - json
+                      - toml
+                  section:
+                    type: string
+                    pattern: ^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$
+                  ignoreKeys:
+                    type: array
+                    uniqueItems: true
+                    items:
+                      type: string
+                      minLength: 1
         file:
           type: object
           additionalProperties: false

@@ -185,6 +185,13 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     const target = ownedPath ?? present[0] ?? config.path;
     if (desired.has(target) || directories.has(target)) throw new Error(`Harness config collision: ${target}`);
     configs.set(target, { ...config, path: target });
+    for (const other of config.otherSources ?? []) {
+      const file = await optionalFile(root, other.path);
+      if (!file || other.path === target) continue;
+      const section = configSection(parseConfig(file.bytes, other.format), other.section);
+      const entries = Object.keys(section).filter(key => !(other.ignoreKeys ?? []).includes(key));
+      if (entries.length) plan.notes.push(`${other.path} already holds entries in section ${other.section} (${entries.join(', ')}); the client loads both ${target} and ${other.path}, so hooks in either file take effect together`);
+    }
   }
   const old = new Map(previous?.outputs.map(output => [output.path, output]) ?? []);
   const targets = [...new Set([...desired.keys(), ...directories, ...configs.keys(), ...old.keys()])].sort();

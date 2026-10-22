@@ -97,6 +97,8 @@ Prompt, session and turn events (no outcomes; selector `all` only):
 | `session.start` | `SessionStart`: `observe`, `add-context` | `SessionStart`: `observe`, `add-context` | unsupported: `ctx.event.subscribe` works again in 2.1.0 (#44788 retested), but a plugin never receives the root session's `session.created` |
 | `turn.end` | `Stop`: `observe`, `continue-turn` (`decision: block` + `reason`) | `Stop`: `observe`, `continue-turn` | unsupported: v2 has no blocking Stop hook; an observe-only form is now possible from `session.execution.succeeded`/`failed` events but is not implemented |
 
+Codex also loads inline `[[hooks.<Event>]]` tables from `.codex/config.toml` next to `.codex/hooks.json`; when that file already holds hook entries, planning adds a note that both files are loaded (profile field `hooks.config.otherSources`).
+
 Permission and subagent events (ADR-0013):
 
 | Event | Claude Code | Codex | OpenCode |

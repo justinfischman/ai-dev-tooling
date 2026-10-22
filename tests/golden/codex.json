@@ -351,7 +351,17 @@
           }
         ]
       },
-      "merge": "groups"
+      "merge": "groups",
+      "otherSources": [
+        {
+          "path": ".codex/config.toml",
+          "format": "toml",
+          "section": "hooks",
+          "ignoreKeys": [
+            "state"
+          ]
+        }
+      ]
     },
     {
       "path": ".codex/config.toml",
