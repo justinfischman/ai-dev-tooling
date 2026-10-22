@@ -260,7 +260,7 @@ onUnsupported: fail
 ```
 
 - `events`: one or more `{name, outcome?}`. Names come from the closed event catalog
-  (`src/hooks/vocabulary/event-catalog.ts`); `tool.before`, `tool.after`, `prompt.submit`, `session.start` and `turn.end` are registered (`session.end` and `compact.*` are not yet), plus `permission.request`, `subagent.start` and `subagent.stop`, anything
+  (`src/hooks/vocabulary/event-catalog.ts`); `tool.before`, `tool.after`, `prompt.submit`, `session.start`, `session.end`, `compact.before`, `compact.after` and `turn.end` are registered, plus `permission.request`, `subagent.start` and `subagent.stop`, anything
   else fails validation with the list of known events. `outcome` (`success|failure|any`, default `any`) is
   accepted only on `tool.after`; a client that cannot tell the requested outcome apart fails planning.
 - `selector`: `{kind: all}` or `{kind: tools, tools: [...]}` with at least one `client:<operation>`
@@ -272,7 +272,7 @@ onUnsupported: fail
   `updatedOutput` to rewrite a tool result or `additionalContext` to add context. Non-tool events (`prompt.submit`, `session.start`, `turn.end`) take only `selector: {kind: all}`;
   their effects are `prompt.submit`: `observe`, `deny`, `add-context`; `session.start`: `observe`, `add-context`; `turn.end`: `observe`, `continue-turn`
   `permission.request` takes a tool selector and the effects `observe`, `deny`; `subagent.start`: `observe`, `add-context`; `subagent.stop`: `observe`, `continue-turn`
-  (the handler returns `continueTurn: true` and a non-empty `reason`, the continuation text; without a reason the decision is invalid and `onError` applies). `envelope.agentType` carries the client's subagent kind on `subagent.start` and `subagent.stop` (Claude Code and Codex send `agent_type`). `envelope.continuation` is true when the client reports the turn already continued (Stop `stop_hook_active`).
+  (the handler returns `continueTurn: true` and a non-empty `reason`, the continuation text; without a reason the decision is invalid and `onError` applies). `envelope.agentType` carries the client's subagent kind on `subagent.start` and `subagent.stop` (Claude Code and Codex send `agent_type`). `envelope.reason` is the exit reason of `session.end` and the trigger (`manual` or `auto`) of `compact.before` and `compact.after`; those three events are observe-only. `envelope.continuation` is true when the client reports the turn already continued (Stop `stop_hook_active`).
 - `handler`: the only variant is `type: command`, all of `command`, `args`, `cwd` (`project|package`),
   `timeoutSeconds` (integer >= 1) and `onError` (`allow` = fail open, `deny` = fail closed) are required.
   Literal secret-like values in `command` or `args` are rejected; reference credentials by environment variable.

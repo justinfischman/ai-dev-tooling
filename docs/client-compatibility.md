@@ -109,7 +109,17 @@ Permission and subagent events (ADR-0013):
 
 No canonical `allow` effect exists, and other handler types are not implemented ([ADR-0014](adr/0014-additional-handler-types.md)).
 
-`session.end` and `compact.*` are deferred until fixtures exist. Fixtures: `tests/fixtures/hooks/*.prompt-session-turn.json`.
+Session end and compaction events (observe only; `envelope.reason` carries the exit reason or the compaction trigger):
+
+| Event | Claude Code | Codex | OpenCode |
+|---|---|---|---|
+| `session.end` | `SessionEnd` (`reason`): `observe`; confirmed live (`reason: other` at the end of `claude -p`) | `SessionEnd` (`reason`): `observe`; **unconfirmed** (a live `codex exec` fired no hooks at all, and the event only runs on archive, delete, close or idle) | unsupported: sessions persist and OpenCode has no end event (`session.deleted` and `session.archived` are not an end) |
+| `compact.before` | `PreCompact` (`trigger`): `observe`; confirmed live (`manual`) | `PreCompact` (`trigger`): `observe`; **unconfirmed** | `session.compaction.started` on `ctx.event.subscribe` (`reason`): `observe`; confirmed live (`reason: manual`) |
+| `compact.after` | `PostCompact` (`trigger`): `observe`; confirmed live | `PostCompact` (`trigger`): `observe`; **unconfirmed** | `session.compaction.ended`: `observe`; **unconfirmed** (the event was never seen; only its start was) |
+
+`add-context` on `compact.before` is not offered: Claude Code accepted a `PreCompact` `additionalContext` but it did not reach the compact summary (checked live). Every other effect fails planning on these events.
+
+Fixtures: `tests/fixtures/hooks/*.prompt-session-turn.json`, `*.session-compact.json`.
 
 Live verification (2026-10-22, Claude Code 2.1.287, codex-cli 0.155.1, OpenCode 2.1.0; details in `plans/hooks/phase0-results.md`): the
 payloads and output shapes of every supported event were driven through a real non-interactive run, except Codex `permission.request`

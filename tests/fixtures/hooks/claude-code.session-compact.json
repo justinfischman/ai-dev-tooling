@@ -1,0 +1,51 @@
+{
+  "client": "claude-code",
+  "canonicalEvents": [
+    "session.end",
+    "compact.before",
+    "compact.after"
+  ],
+  "nativeEvents": {
+    "session.end": "SessionEnd",
+    "compact.before": "PreCompact",
+    "compact.after": "PostCompact"
+  },
+  "sources": [
+    "live check 2026-10-22, claude 2.1.287: SessionEnd (reason other, at the end of claude -p), PreCompact and PostCompact (trigger manual, from /compact)"
+  ],
+  "unconfirmed": [
+    "PreCompact add-context: a hookSpecificOutput additionalContext was not visible in the compact summary, so compact.before is observe-only",
+    "SessionEnd reason values other than other; compact trigger auto"
+  ],
+  "events": {
+    "session.end": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "SessionEnd",
+        "reason": "other"
+      },
+      "reason": "other"
+    },
+    "compact.before": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "PreCompact",
+        "trigger": "manual",
+        "custom_instructions": null
+      },
+      "reason": "manual"
+    },
+    "compact.after": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "PostCompact",
+        "trigger": "manual",
+        "compact_summary": "summary"
+      },
+      "reason": "manual"
+    }
+  }
+}

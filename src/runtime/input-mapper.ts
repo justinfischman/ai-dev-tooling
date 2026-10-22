@@ -24,6 +24,7 @@ export class InputMapper {
     if (typeof mapped.source === 'string') envelope.source = mapped.source;
     if (typeof mapped.continuation === 'boolean') envelope.continuation = mapped.continuation;
     if (typeof mapped.agentType === 'string') envelope.agentType = mapped.agentType;
+    if (typeof mapped.reason === 'string') envelope.reason = mapped.reason;
     if (isObject(mapped.tool)) envelope.tool = mapped.tool;
     return this.bounded(envelope);
   }

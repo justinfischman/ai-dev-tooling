@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { stringify } from 'yaml';
-import type { HookDefinition, HookSelector } from '../src/definitions/index.js';
+import type { HookDefinition, HookEventName, HookSelector } from '../src/definitions/index.js';
 import { EventCatalog, EventSpec } from '../src/hooks/vocabulary/event-catalog.js';
 import { createEventCatalog, createHookValidator } from '../src/hooks/index.js';
 import { EffectsAllowedForEventRule, EventKnownRule, NoSecretLiteralRule, OutcomeOnlyOnToolAfterRule, SelectorMatchesEventRule, ToolsNonEmptyRule } from '../src/hooks/validation/rules.js';
@@ -43,8 +43,8 @@ test('EventSpec answers effect and selector questions; EventCatalog is a closed 
   assert.throws(() => new EventCatalog([spec, spec]), /duplicate event/);
 });
 
-test('shipped catalog is the tool, prompt, session and turn vocabulary', () => {
-  assert.deepEqual(createEventCatalog().names(), ['permission.request', 'prompt.submit', 'session.start', 'subagent.start', 'subagent.stop', 'tool.after', 'tool.before', 'turn.end']);
+test('shipped catalog is the tool, prompt, session, compaction and turn vocabulary', () => {
+  assert.deepEqual(createEventCatalog().names(), ['compact.after', 'compact.before', 'permission.request', 'prompt.submit', 'session.end', 'session.start', 'subagent.start', 'subagent.stop', 'tool.after', 'tool.before', 'turn.end']);
   assert.equal(createEventCatalog().get('turn.end')!.allows('continue-turn'), true);
   assert.equal(createEventCatalog().get('prompt.submit')!.allows('deny'), true);
   const after = createEventCatalog().get('tool.after')!;
@@ -121,7 +121,7 @@ test('HookValidator aggregates every rule and names the hook', () => {
 test('createHookValidator wires the six rules over the shipped catalog', () => {
   const validator = createHookValidator();
   assert.deepEqual(validator.check(hook()), []);
-  assert.ok(validator.check(hook({ events: [{ name: 'session.end' }] })).some(message => /unknown event/.test(message)));
+  assert.ok(validator.check(hook({ events: [{ name: 'session.pause' as HookEventName }] })).some(message => /unknown event/.test(message)));
   assert.ok(validator.check(hook({ effects: ['continue-turn'] })).some(message => /not allowed/.test(message)));
   assert.ok(validator.check(hook({ events: [{ name: 'tool.before', outcome: 'any' }] })).some(message => /only/.test(message)));
   assert.ok(validator.check(hook({ selector: { kind: 'tools', tools: [] } })).some(message => /at least one/.test(message)));
@@ -152,7 +152,7 @@ test('hook contract rejects malformed shapes before the rules run', async () => 
 
 test('parseDefinition delegates cross-field checks to the hook validator with named messages', async () => {
   const valid = hook() as unknown as Record<string, unknown>;
-  await assert.rejects(parseDefinition({ ...valid, events: [{ name: 'session.end' }] }, 'hook'), /hook:guard: .*unknown event "session.end"/);
+  await assert.rejects(parseDefinition({ ...valid, events: [{ name: 'session.pause' }] }, 'hook'), /hook:guard: .*unknown event "session.pause"/);
   await assert.rejects(parseDefinition({ ...valid, effects: ['continue-turn'] }, 'hook'), /hook:guard: .*"continue-turn" is not allowed for event "tool.before"/);
   await assert.rejects(parseDefinition({ ...valid, events: [{ name: 'tool.before', outcome: 'success' }] }, 'hook'), /outcome.*only.*tool.after/);
   await assert.rejects(parseDefinition({ ...valid, handler: { ...hook().handler, args: ['AKIAABCDEFGHIJKLMNOP'] } }, 'hook'), /secret/);

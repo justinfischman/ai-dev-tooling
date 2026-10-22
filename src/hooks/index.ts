@@ -32,6 +32,9 @@ export function createEventCatalog(): EventCatalog {
     new EventSpec('permission.request', ['observe', 'deny'], true),
     new EventSpec('subagent.start', ['observe', 'add-context'], false),
     new EventSpec('subagent.stop', ['observe', 'continue-turn'], false),
+    new EventSpec('session.end', ['observe'], false),
+    new EventSpec('compact.before', ['observe'], false),
+    new EventSpec('compact.after', ['observe'], false),
   ]);
 }
 

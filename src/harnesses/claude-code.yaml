@@ -184,6 +184,27 @@ hooks:
           stdout:
             decision: block
             reason: $reason
+    session.end:
+      native: SessionEnd
+      effects: [observe]
+      input:
+        sessionId: session_id
+        cwd: cwd
+        reason: reason
+    compact.before:
+      native: PreCompact
+      effects: [observe]
+      input:
+        sessionId: session_id
+        cwd: cwd
+        reason: trigger
+    compact.after:
+      native: PostCompact
+      effects: [observe]
+      input:
+        sessionId: session_id
+        cwd: cwd
+        reason: trigger
   config:
     path: .claude/settings.json
     format: json

@@ -40,7 +40,7 @@ test('every bundled profile declares hooks and supports tool.before', async () =
     assert.ok(binding, name);
     assert.ok(binding.supports('deny') && binding.supports('rewrite-input'), name);
     assert.equal(binding.supports('add-context'), false, name);
-    assert.equal(profile.binding('session.end'), undefined, name);
+    assert.equal(profile.binding('session.pause'), undefined, name);
   }
 });
 

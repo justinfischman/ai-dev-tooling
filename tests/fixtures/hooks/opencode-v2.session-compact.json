@@ -1,0 +1,61 @@
+{
+  "client": "opencode-v2",
+  "canonicalEvents": [
+    "compact.before",
+    "compact.after"
+  ],
+  "nativeEvents": {
+    "compact.before": "session.compaction.started",
+    "compact.after": "session.compaction.ended"
+  },
+  "sources": [
+    "live check 2026-10-22, opencode 2.1.0: session.compaction.started data {sessionID, reason: manual, inputID}"
+  ],
+  "unconfirmed": [
+    "session.compaction.ended: never observed (the run was stopped before the compaction finished); name and data.sessionID are assumed"
+  ],
+  "unsupported": {
+    "session.end": "OpenCode sessions persist and have no end event; session.deleted and session.archived are not an end"
+  },
+  "stream": [
+    {
+      "type": "session.created",
+      "data": {
+        "sessionID": "ses_root"
+      }
+    },
+    {
+      "type": "session.compaction.started",
+      "data": {
+        "sessionID": "ses_root",
+        "reason": "manual",
+        "inputID": "msg_1"
+      }
+    },
+    {
+      "type": "session.compaction.ended",
+      "data": {
+        "sessionID": "ses_root"
+      }
+    },
+    {
+      "type": "session.execution.succeeded",
+      "data": {
+        "sessionID": "ses_root"
+      }
+    }
+  ],
+  "expected": {
+    "compact.before": [
+      {
+        "sessionId": "ses_root",
+        "reason": "manual"
+      }
+    ],
+    "compact.after": [
+      {
+        "sessionId": "ses_root"
+      }
+    ]
+  }
+}

@@ -157,6 +157,37 @@ hooks:
             }
           } catch {}
         })()
+    compact.before:
+      # Observe only: the start of a compaction arrives on ctx.event.subscribe as session.compaction.started.
+      native: session.compaction.started
+      effects: [observe]
+      input:
+        sessionId: sessionID
+        reason: reason
+      snippet: |-
+        ;(async () => {
+          try {
+            for await (const event of ctx.event.subscribe({ signal: new AbortController().signal })) {
+              if (event.type !== {$nativeEvent}) continue
+              try { run({ sessionID: event.data.sessionID, reason: event.data.reason }) } catch {}
+            }
+          } catch {}
+        })()
+    compact.after:
+      # Observe only: the end of a compaction arrives as session.compaction.ended.
+      native: session.compaction.ended
+      effects: [observe]
+      input:
+        sessionId: sessionID
+      snippet: |-
+        ;(async () => {
+          try {
+            for await (const event of ctx.event.subscribe({ signal: new AbortController().signal })) {
+              if (event.type !== {$nativeEvent}) continue
+              try { run({ sessionID: event.data.sessionID }) } catch {}
+            }
+          } catch {}
+        })()
     permission.request:
       # No selector mapping: OpenCode permission actions are not tool names, so only `selector: all` is representable.
       # The evaluate hook is skipped for configured deny rules and can set effect allow, ask or deny (research opencode-v2.md section 3).

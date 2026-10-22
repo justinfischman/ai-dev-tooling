@@ -46,7 +46,7 @@ const definition = (cell: Cell): HookDefinition => ({
 const expectedReason = (client: string, cell: Cell): string => {
   assert.equal(client, 'opencode');
   if (cell.event !== 'session.start') return `effect ${cell.effect} is not supported on ${cell.event} (supported: observe)`;
-  return `event ${cell.event} is not supported (supported: permission.request, prompt.submit, subagent.start, subagent.stop, tool.after, tool.before, turn.end)`;
+  return `event ${cell.event} is not supported (supported: compact.after, compact.before, permission.request, prompt.submit, subagent.start, subagent.stop, tool.after, tool.before, turn.end)`;
 };
 
 for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: every prompt, session and turn cell is supported or a failing plan with a named reason`, async () => {
