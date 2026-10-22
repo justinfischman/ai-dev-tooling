@@ -16,8 +16,8 @@
     "permission.request": {
       "tool selectors": "permission actions are not tool names; only selector all"
     },
-    "subagent.start": "a tool named subagent plus child session.created needs ctx.event.subscribe (#44788, unretested)",
-    "subagent.stop": "same"
+    "subagent.start": "effects other than observe: the event stream is read-only (observe-only is implemented from child session.created, see opencode-v2.session-events.json)",
+    "subagent.stop": "effects other than observe: the event stream is read-only (observe-only is implemented from child session execution events)"
   },
   "event": {
     "sessionID": "ses_0001",
@@ -32,5 +32,5 @@
     "permission.hook(\"evaluate\") event: sessionID, action (for example shell, subagent), resources (array of strings)",
     "setting event.effect = deny and event.message denies the call; the message reaches the model"
   ],
-  "retest44788": "ctx.event.subscribe now delivers events: a subagent's session.created carries parentID (subagent.start observable) and session.execution.started/succeeded give per-session turn starts and ends; subagent.stop would need to track child session ids. Not implemented yet"
+  "retest44788": "ctx.event.subscribe delivers events in 2.1.0; subagent.start/stop are implemented observe-only from them (opencode-v2.session-events.json)"
 }

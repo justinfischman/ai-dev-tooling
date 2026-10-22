@@ -95,7 +95,7 @@ Prompt, session and turn events (no outcomes; selector `all` only):
 |---|---|---|---|
 | `prompt.submit` | `UserPromptSubmit`: `observe`, `deny` (exit 2), `add-context` | `UserPromptSubmit`: `observe`, `deny` (exit 2), `add-context` | `session.hook("prompt")`: `observe` only; `deny` and `add-context` fail planning (the hook cannot reject and has no context field) |
 | `session.start` | `SessionStart`: `observe`, `add-context` | `SessionStart`: `observe`, `add-context` | unsupported: `ctx.event.subscribe` works again in 2.1.0 (#44788 retested), but a plugin never receives the root session's `session.created` |
-| `turn.end` | `Stop`: `observe`, `continue-turn` (`decision: block` + `reason`) | `Stop`: `observe`, `continue-turn` | unsupported: v2 has no blocking Stop hook; an observe-only form is now possible from `session.execution.succeeded`/`failed` events but is not implemented |
+| `turn.end` | `Stop`: `observe`, `continue-turn` (`decision: block` + `reason`) | `Stop`: `observe`, `continue-turn` | `observe` only, from `session.execution.succeeded`/`failed` on `ctx.event.subscribe` (root sessions; no blocking Stop hook in v2), `continue-turn` fails planning |
 
 Codex also loads inline `[[hooks.<Event>]]` tables from `.codex/config.toml` next to `.codex/hooks.json`; when that file already holds hook entries, planning adds a note that both files are loaded (profile field `hooks.config.otherSources`).
 
@@ -104,8 +104,8 @@ Permission and subagent events (ADR-0013):
 | Event | Claude Code | Codex | OpenCode |
 |---|---|---|---|
 | `permission.request` | `PermissionRequest`: `observe`, `deny`; tool selector | same | `permission.hook("evaluate")`: `observe`, `deny`; `selector: all` only (tool selectors fail planning) |
-| `subagent.start` | `SubagentStart`: `observe`, `add-context` | same | unsupported: observe-only is now possible from a child `session.created` with `parentID`, not implemented |
-| `subagent.stop` | `SubagentStop`: `observe`, `continue-turn` | same | unsupported: observe-only would track child session ids and `session.execution.succeeded`, not implemented |
+| `subagent.start` | `SubagentStart`: `observe`, `add-context` | same | `observe` only, from a child `session.created` (with `parentID` and `agent`); other effects fail planning |
+| `subagent.stop` | `SubagentStop`: `observe`, `continue-turn` | same | `observe` only, from the end of a child session's execution; other effects fail planning |
 
 No canonical `allow` effect exists, and other handler types are not implemented ([ADR-0014](adr/0014-additional-handler-types.md)).
 

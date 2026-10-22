@@ -22,6 +22,7 @@ commits predate the TypeScript rebuild and are not listed. Short hashes refer to
 
 ### Added
 
+- OpenCode `turn.end`, `subagent.start` and `subagent.stop` (observe only) from `ctx.event.subscribe` (profile snippets: root `session.execution.succeeded|failed`, child `session.created` with `parentID`, child execution end); other effects fail planning, `session.start` stays unsupported. Live-checked on OpenCode 2.1.0 in isolated XDG dirs; fixture `tests/fixtures/hooks/opencode-v2.session-events.json`, tests `tests/hook-opencode-events.test.ts`.
 - Generic two-file hook warning: profile field `hooks.config.otherSources` (contract, `HookConfigTarget`, `ConfigOutput.otherSources`) makes planning and connect note when another native file the client also loads (Codex `.codex/config.toml`, ignoring `[hooks.state]` trust data) already holds hook entries. No client names in `src/`; tests in `tests/hook-other-sources.test.ts`. ADR-0012 non-goal updated.
 - Canonical envelope field `agentType` (mappable input field, `Envelope.agentType`): Claude Code and Codex map `agent_type` for `subagent.start` and `subagent.stop`; the render-and-run tests assert the value reaches the handler.
 - Live verification of the hook shapes (Claude Code 2.1.287, codex-cli 0.155.1, OpenCode 2.1.0): fixtures gain `confirmed`, `liveChecked` and a reduced `unconfirmed` list and carry real payload shapes (Codex `tool_response` is a string, OpenCode `result`/`error` shapes); OpenCode bug #44788 retested (`ctx.event.subscribe` delivers events); `plans/hooks/phase0-results.md` records the run.

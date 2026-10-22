@@ -18,8 +18,8 @@ type StructuralEvent = 'permission.request' | 'subagent.start' | 'subagent.stop'
 interface Cell { event: StructuralEvent; effect: HookEffect }
 const ALLOWED: Record<StructuralEvent, HookEffect[]> = { 'permission.request': ['observe', 'deny'], 'subagent.start': ['observe', 'add-context'], 'subagent.stop': ['observe', 'continue-turn'] };
 const cells = (): Cell[] => (Object.keys(ALLOWED) as StructuralEvent[]).flatMap(event => ALLOWED[event].map(effect => ({ event, effect })));
-/** OpenCode offers only permission.hook("evaluate") (observe, deny); subagents need ctx.event.subscribe, which is unverified (#44788). */
-const isSupported = (client: string, cell: Cell): boolean => client !== 'opencode' || cell.event === 'permission.request';
+/** OpenCode offers permission.hook("evaluate") (observe, deny) and observe-only subagent events from ctx.event.subscribe (child session events, checked live on 2.1.0). */
+const isSupported = (client: string, cell: Cell): boolean => client !== 'opencode' || cell.event === 'permission.request' || cell.effect === 'observe';
 const NATIVE: Record<StructuralEvent, string> = { 'permission.request': 'PermissionRequest', 'subagent.start': 'SubagentStart', 'subagent.stop': 'SubagentStop' };
 const HANDLER_OUTPUT: Partial<Record<HookEffect, string>> = {
   observe: `{schemaVersion:1}`,
@@ -31,7 +31,7 @@ interface NativeEvent { stdin: DataMap; decisionOutputs: Record<string, { stdout
 interface StructuralFixture { events: Record<StructuralEvent, NativeEvent>; event: { sessionID: string; action: string; resources: string[]; effect: string } }
 const fixtureOf = async (name: string): Promise<StructuralFixture> => JSON.parse(await readFile(new URL(`../../tests/fixtures/hooks/${name}.permission-subagent.json`, import.meta.url), 'utf8')) as StructuralFixture;
 const selectorFor = (event: StructuralEvent): HookSelector => event === 'permission.request' ? { kind: 'tools', tools: ['client:shell'] } : { kind: 'all' };
-const reasonFor = (cell: Cell): string => `event ${cell.event} is not supported (supported: permission.request, prompt.submit, tool.after, tool.before)`;
+const reasonFor = (cell: Cell): string => `effect ${cell.effect} is not supported on ${cell.event} (supported: observe)`;
 const definition = (cell: Cell, selector: HookSelector): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'struct', description: 'Struct', version: '1.0.0',
   events: [{ name: cell.event }], selector, effects: [cell.effect],

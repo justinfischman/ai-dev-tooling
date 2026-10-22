@@ -1,0 +1,107 @@
+{
+  "client": "opencode-v2",
+  "canonicalEvents": [
+    "turn.end",
+    "subagent.start",
+    "subagent.stop"
+  ],
+  "nativeEvents": {
+    "turn.end": "session.execution.succeeded|failed (root sessions)",
+    "subagent.start": "session.created with parentID",
+    "subagent.stop": "session.execution.succeeded|failed (child sessions)"
+  },
+  "sources": [
+    "plans/hooks/research/opencode-v2.md section 4 (events)",
+    "live check 2026-10-22 against OpenCode 2.1.0: ctx.event.subscribe delivered these events during opencode run --standalone --auto"
+  ],
+  "liveChecked": "2026-10-22 against OpenCode 2.1.0 (opencode run --standalone --auto, isolated XDG dirs); a plugin logged the stream",
+  "confirmed": [
+    "session.created for a subagent child session: data.sessionID, data.parentID, data.agent (general), data.title",
+    "session.execution.started|succeeded|failed with data.sessionID, for root and child sessions",
+    "a child's session.created arrives before its execution events",
+    "end to end through our generated plugins (opencode run, isolated XDG): subagent.start envelope has sessionId and agentType general; subagent.stop follows the child's tool result; turn.end fires once for the root session and never for the child"
+  ],
+  "unconfirmed": [
+    "session.execution.failed payload beyond data.sessionID",
+    "nested subagents (a child spawning a child)"
+  ],
+  "unsupported": {
+    "session.start": "the root session's session.created is never delivered to a plugin",
+    "effects": "observe only: the stream is read-only"
+  },
+  "stream": [
+    {
+      "type": "project.updated",
+      "data": {
+        "projectID": "p1"
+      }
+    },
+    {
+      "type": "session.execution.started",
+      "data": {
+        "sessionID": "ses_root"
+      }
+    },
+    {
+      "type": "session.created",
+      "data": {
+        "sessionID": "ses_child",
+        "parentID": "ses_root",
+        "agent": "general",
+        "title": "Reply with hi"
+      }
+    },
+    {
+      "type": "session.execution.started",
+      "data": {
+        "sessionID": "ses_child"
+      }
+    },
+    {
+      "type": "session.execution.succeeded",
+      "data": {
+        "sessionID": "ses_child"
+      }
+    },
+    {
+      "type": "session.execution.succeeded",
+      "data": {
+        "sessionID": "ses_root"
+      }
+    },
+    {
+      "type": "session.execution.started",
+      "data": {
+        "sessionID": "ses_root"
+      }
+    },
+    {
+      "type": "session.execution.failed",
+      "data": {
+        "sessionID": "ses_root"
+      }
+    }
+  ],
+  "expected": {
+    "turn.end": [
+      {
+        "sessionId": "ses_root"
+      },
+      {
+        "sessionId": "ses_root"
+      }
+    ],
+    "subagent.start": [
+      {
+        "sessionId": "ses_child",
+        "agentType": "general"
+      }
+    ],
+    "subagent.stop": [
+      {
+        "sessionId": "ses_child",
+        "agentType": "general"
+      }
+    ]
+  }
+}

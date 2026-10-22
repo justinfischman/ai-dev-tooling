@@ -105,6 +105,58 @@ hooks:
         ctx.session.hook({$nativeEvent}, async (event) => {
           run({ sessionID: event.sessionID, prompt: event.prompt.text })
         })
+    turn.end:
+      # Observe only: OpenCode v2 has no blocking Stop hook. A root session's turn ends with session.execution.succeeded or .failed
+      # on ctx.event.subscribe (live check, OpenCode 2.1.0); sessions seen as children (session.created with parentID) are subagents, not turns.
+      native: session.execution
+      effects: [observe]
+      input:
+        sessionId: sessionID
+      snippet: |-
+        const children = new Map()
+        ;(async () => {
+          try {
+            for await (const event of ctx.event.subscribe({ signal: new AbortController().signal })) {
+              if (event.type === "session.created" && event.data.parentID) children.set(event.data.sessionID, event.data.agent)
+              if (!event.type.startsWith({$nativeEvent} + ".") || event.type.endsWith(".started") || children.has(event.data.sessionID)) continue
+              try { run({ sessionID: event.data.sessionID }) } catch {}
+            }
+          } catch {}
+        })()
+    subagent.start:
+      # Observe only: a subagent is a child session; its session.created event carries parentID and the agent name (live check, OpenCode 2.1.0).
+      native: session.created
+      effects: [observe]
+      input:
+        sessionId: sessionID
+        agentType: agent
+      snippet: |-
+        ;(async () => {
+          try {
+            for await (const event of ctx.event.subscribe({ signal: new AbortController().signal })) {
+              if (event.type !== {$nativeEvent} || !event.data.parentID) continue
+              try { run({ sessionID: event.data.sessionID, agent: event.data.agent }) } catch {}
+            }
+          } catch {}
+        })()
+    subagent.stop:
+      # Observe only: the end of a child session's execution (session.execution.succeeded or .failed).
+      native: session.execution
+      effects: [observe]
+      input:
+        sessionId: sessionID
+        agentType: agent
+      snippet: |-
+        const children = new Map()
+        ;(async () => {
+          try {
+            for await (const event of ctx.event.subscribe({ signal: new AbortController().signal })) {
+              if (event.type === "session.created" && event.data.parentID) children.set(event.data.sessionID, event.data.agent)
+              if (!event.type.startsWith({$nativeEvent} + ".") || event.type.endsWith(".started") || !children.has(event.data.sessionID)) continue
+              try { run({ sessionID: event.data.sessionID, agent: children.get(event.data.sessionID) }) } catch {}
+            }
+          } catch {}
+        })()
     permission.request:
       # No selector mapping: OpenCode permission actions are not tool names, so only `selector: all` is representable.
       # The evaluate hook is skipped for configured deny rules and can set effect allow, ask or deny (research opencode-v2.md section 3).

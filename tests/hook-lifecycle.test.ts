@@ -20,7 +20,7 @@ interface Cell { event: LifecycleEvent; effect: HookEffect }
 const ALLOWED: Record<LifecycleEvent, HookEffect[]> = { 'prompt.submit': ['observe', 'deny', 'add-context'], 'session.start': ['observe', 'add-context'], 'turn.end': ['observe', 'continue-turn'] };
 const cells = (): Cell[] => (Object.keys(ALLOWED) as LifecycleEvent[]).flatMap(event => ALLOWED[event].map(effect => ({ event, effect })));
 /** Support matrix from plans/hooks/01-capability-matrix.md sections 1 and 3, narrowed to what research verifies for OpenCode. */
-const OPENCODE_SUPPORTED: Cell[] = [{ event: 'prompt.submit', effect: 'observe' }];
+const OPENCODE_SUPPORTED: Cell[] = [{ event: 'prompt.submit', effect: 'observe' }, { event: 'turn.end', effect: 'observe' }];
 const isSupported = (client: string, cell: Cell): boolean => client !== 'opencode' || OPENCODE_SUPPORTED.some(entry => entry.event === cell.event && entry.effect === cell.effect);
 const NATIVE: Record<LifecycleEvent, string> = { 'prompt.submit': 'UserPromptSubmit', 'session.start': 'SessionStart', 'turn.end': 'Stop' };
 const HANDLER_OUTPUT: Record<HookEffect, string> = {
@@ -45,8 +45,8 @@ const definition = (cell: Cell): HookDefinition => ({
 /** The exact planning reason for an unsupported OpenCode cell (the only client with any). */
 const expectedReason = (client: string, cell: Cell): string => {
   assert.equal(client, 'opencode');
-  if (cell.event === 'prompt.submit') return `effect ${cell.effect} is not supported on prompt.submit (supported: observe)`;
-  return `event ${cell.event} is not supported (supported: permission.request, prompt.submit, tool.after, tool.before)`;
+  if (cell.event !== 'session.start') return `effect ${cell.effect} is not supported on ${cell.event} (supported: observe)`;
+  return `event ${cell.event} is not supported (supported: permission.request, prompt.submit, subagent.start, subagent.stop, tool.after, tool.before, turn.end)`;
 };
 
 for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: every prompt, session and turn cell is supported or a failing plan with a named reason`, async () => {
