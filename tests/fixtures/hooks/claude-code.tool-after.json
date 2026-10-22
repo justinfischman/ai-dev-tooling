@@ -32,6 +32,7 @@
     "rewrite-output": {
       "stdout": {
         "hookSpecificOutput": {
+          "hookEventName": "PostToolUse",
           "updatedToolOutput": {
             "stdout": "redacted"
           }
@@ -41,6 +42,7 @@
     "add-context": {
       "stdout": {
         "hookSpecificOutput": {
+          "hookEventName": "PostToolUse",
           "additionalContext": "tests ran"
         }
       }

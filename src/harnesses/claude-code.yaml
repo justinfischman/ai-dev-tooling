@@ -80,11 +80,13 @@ hooks:
           exitCode: 0
           stdout:
             hookSpecificOutput:
+              hookEventName: PostToolUse
               updatedToolOutput: $updatedOutput
         add-context:
           exitCode: 0
           stdout:
             hookSpecificOutput:
+              hookEventName: PostToolUse
               additionalContext: $additionalContext
     prompt.submit:
       # deny has no output mapping: the runner's default is exit 2 with the reason on stderr, which blocks the prompt.

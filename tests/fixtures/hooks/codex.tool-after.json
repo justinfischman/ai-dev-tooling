@@ -36,6 +36,7 @@
     "add-context": {
       "stdout": {
         "hookSpecificOutput": {
+          "hookEventName": "PostToolUse",
           "additionalContext": "tests ran"
         }
       }
