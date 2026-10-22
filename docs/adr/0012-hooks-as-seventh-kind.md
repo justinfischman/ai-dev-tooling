@@ -17,8 +17,9 @@ supported by every target client, so "observe-only" was not the right first scop
 
 Add `hook` as a first-class canonical kind (`hooks/<name>/HOOK.yaml`) with the same identity, versioning, dependency
 closure, source snapshots and ownership as the other six kinds. A hook declares canonical events, a tool selector, the
-effects it may have (`observe`, `deny`, `rewrite-input` in the pilot), a `command` handler and `onUnsupported`.
-The pilot supports one event, `tool.before`, on Claude Code, Codex and OpenCode (v2 plugin API), through profile YAML only.
+effects it may have (`observe`, `deny`, `rewrite-input` in the pilot; `rewrite-output` and `add-context` added in Phase 2), a `command` handler and `onUnsupported`.
+The pilot supported one event, `tool.before`, on Claude Code, Codex and OpenCode (v2 plugin API), through profile YAML only.
+Phase 2 (2026-10-22) added `tool.after` with per-outcome mapping; unsupported cells (Codex `failure` and `rewrite-output`, OpenCode `add-context`) fail planning. See `docs/client-compatibility.md`.
 
 - **Profiles decide, code does not.** Each profile has a required `hooks` block: `mode: config` (registration groups
   merged into a native config file), `mode: file` (one generated plugin file per hook) or `mode: none`, plus per event the
@@ -45,7 +46,7 @@ The pilot supports one event, `tool.before`, on Claude Code, Codex and OpenCode 
 ## Non-goals
 
 - A `native` handler escape hatch (client code in a definition): it would put client knowledge into canonical definitions.
-- `http`, `mcp_tool`, `prompt` and `agent` handlers; events other than `tool.before`; subagent-scoped and plugin-native
+- `http`, `mcp_tool`, `prompt` and `agent` handlers; events other than `tool.before` and `tool.after` (Phase 3+ per `plans/hooks/`); subagent-scoped and plugin-native
   hook files; migrating the existing kinds to `KindProjector`.
 - Warning about hooks held in two native files of one target (Codex hooks file plus inline config) is not implemented.
 
