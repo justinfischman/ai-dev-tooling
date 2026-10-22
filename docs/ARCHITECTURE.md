@@ -8,7 +8,7 @@ Status: current. Verified against `src/` on 2026-10-22. Decisions behind this de
 ## 1. Purpose
 
 `ai-dev-tooling` keeps one canonical collection of agent tooling (agents, skills, rules, MCP servers,
-plugins, commands) and installs it into the native project or global configuration of a coding-agent
+plugins, commands, hooks) and installs it into the native project or global configuration of a coding-agent
 harness. It is a CLI and library (`package.json` `bin` = `dist/src/cli.js`; `exports` = `dist/src/lib/source.js`).
 
 ## 2. Context
@@ -36,7 +36,7 @@ services, installs packages, runs plugin code or edits authentication or trust.
 
 ## 3. Module map
 
-Dependency direction is `cli` -> `lib` -> (`models`, `definitions`, `contracts`, `harnesses` data).
+Dependency direction is `cli` -> `lib` -> (`models`, `hooks`, `definitions`, `contracts`, `harnesses` data); `hooks` imports only `definitions`.
 
 | Path | Responsibility |
 |---|---|
@@ -45,6 +45,7 @@ Dependency direction is `cli` -> `lib` -> (`models`, `definitions`, `contracts`,
 | `src/definitions/` | One TypeScript interface per kind plus `Definition` union, base and JSON Schema types. |
 | `src/contracts/` | YAML contracts: one per kind (layout + document schema), `harness.yaml`, `common.yaml`. See [src/contracts/README.md](../src/contracts/README.md). |
 | `src/harnesses/` | YAML profiles for the supported harnesses. See [src/harnesses/README.md](../src/harnesses/README.md). |
+| `src/hooks/` | Hook objects, injected and wired only in `src/hooks/index.ts`: `EventCatalog` of `EventSpec`s (the closed canonical event vocabulary), one `HookRule` class per cross-field rule, `HookValidator` (the only class `parseDefinition` calls for hooks), and the factories `createEventCatalog` and `createHookValidator`. Definition side only; projection, emitters and the runner are later steps. See [src/hooks/README.md](../src/hooks/README.md). |
 | `src/models/` | `ConfigFile` (document, references, template handlers, `deriveValue`), `HarnessFile`, `AgenticDevItemFile` subclasses, and the loaded `Harness` and `AgenticDevItem` objects. |
 | `src/lib/` | Loading, selection, rendering, installation, storage, usage, profile discovery (`harness-names.ts`). See [src/lib/README.md](../src/lib/README.md). |
 | `bundled/` | The shipped canonical collection. See [bundled/README.md](../bundled/README.md). |
@@ -68,7 +69,7 @@ disposable checkout with hooks disabled (`core.hooksPath=/dev/null`) and submodu
 `select` (`src/lib/selection.ts`) expands `kind:name` selectors, quoted wildcards or `--all`, then visits
 `item.dependencies` depth-first, pushing each item after its dependencies; visited items are skipped so cycles end.
 `definitionDependencies` (`src/lib/contracts.ts`) supplies the dependency list: explicit `dependencies`, plugin
-`components`, a command's `agent`, the MCP server of each `mcp:` agent tool, and `{path:<kind>/<name>/...}` references in an MCP transport.
+`components`, a command's `agent`, the MCP server of each `mcp:` agent tool, and `{path:<folder>/<name>/...}` references in an MCP transport or a hook handler's `command`/`args`. The folder is mapped to a kind from each loaded contract's `directory:` (the function is async for that reason); unknown folders are ignored and a hook's own folder is not a dependency.
 
 ### Render
 
@@ -101,8 +102,8 @@ sources and compares digests; `usage` reads session transcripts as described by 
 1. **Harness-agnostic core.** Harness facts live only in profile YAML ([ADR-0002](adr/0002-harness-agnostic-core.md)).
    `--harness` is required (no default), help text names no harness, reserved metadata key prefixes come from
    `harnessNames()` (`src/lib/harness-names.ts`), and `tests/harness-agnostic.test.ts` forbids profile names in `src/**/*.ts`.
-2. **One canonical definition per item**, in one of six kinds, with a YAML entrypoint, TypeScript interface and contract
-   ([ADR-0003](adr/0003-six-canonical-definitions.md)).
+2. **One canonical definition per item**, in one of seven kinds (`KINDS` in `src/types.ts`, the single source for every TypeScript kind list), with a YAML entrypoint, TypeScript interface and contract
+   ([ADR-0003](adr/0003-six-canonical-definitions.md) records the original six; `hook` is the seventh and is definition-only until its projector lands, see [ADR-0012](adr/0012-hooks-as-seventh-kind.md)).
 3. **Native output is generated** and each harness also receives the byte-identical canonical copy
    ([ADR-0006](adr/0006-native-output-is-generated.md)).
 4. **Closure install.** Selecting an item installs everything it depends on; removal prunes orphans
@@ -124,6 +125,6 @@ collection loads, required profiles load). `npm test` builds, then runs `node --
 
 - Running or configuring MCP services, authentication, project trust.
 - Native plugin runtime hooks and marketplace registration (plugins are portable bundles).
-- Hooks as a canonical kind: proposed only ([ADR-0012](adr/0012-hooks-as-seventh-kind.md), [hooks-design.md](hooks-design.md)).
+- Rendering and installing hooks: the `hook` definition kind exists and validates, but `render` rejects it (`hook rendering is not implemented yet`) until the projection, emitter and runner steps land ([ADR-0012](adr/0012-hooks-as-seventh-kind.md), [hooks-design.md](hooks-design.md)).
 - Automatic or background update checks.
 - Migration of installation state older than schema 3.

@@ -6,12 +6,12 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | Module | Responsibility |
 |---|---|
 | `source.ts` | `loadSource` (validate and load a collection), `withSource` (local root or disposable Git checkout), link and resource reference validation. Package entry point (`exports` in `package.json`); also re-exports the model classes. |
-| `contracts.ts` | Load kind contracts, validate data against them (`validateContractData`), `parseDefinition`, `validateLayout`, `definitionDependencies`, `packageDefinition`, `loadHarnessSchema`. |
+| `contracts.ts` | Load kind contracts, validate data against them (`validateContractData`), `parseDefinition`, `validateLayout`, `definitionDependencies` (async; resolves `{path:}` folders from contracts), `packageDefinition` (async), `loadHarnessSchema`. Delegates hook cross-field checks to `src/hooks`. |
 | `selection.ts` | Expand selectors (`kind:name`, quoted wildcards, `--all`) and compute the transitive dependency closure. |
 | `capabilities.ts` | Parse agent tool selectors (`mcp:<server>.<operation>`, `client:<operation>`) and validate capability groups. |
 | `harness-names.ts` | `profileDirectory` and `harnessNames()`: the single source of truth for which harnesses exist (the `*.yaml` files in `src/harnesses/`). Also used to derive reserved `annotations.metadata` key prefixes in `contracts.ts`. |
 | `harness.ts` | Load harness profiles (package-owned only; re-exports `harnessNames`), validate them (`parseHarnessDefinition`), derive advisory fields from contracts. |
-| `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. |
+| `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. Rejects `hook` items with a named error until a hook projector exists. |
 | `actions.ts` | `{name:arg}` runtime actions in canonical strings: normalize legacy spellings, render per profile. |
 | `references.ts` | Rewrite Markdown link destinations, leaving fenced code alone. |
 | `installation.ts` | Installation state (schema 3), ownership, plans for install, remove, connect and update, status and update checks, applying a plan. |

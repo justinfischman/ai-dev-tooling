@@ -1,9 +1,12 @@
 # Definition types and package layouts
 
-A **definition** is a skill, rule, MCP, plugin, command, or agent. Each has a
+A **definition** is a skill, rule, MCP, plugin, command, agent, or hook. Each has a
 separate TypeScript interface, a YAML document schema, and a package layout.
 `EntityPackage<Definition>` adds source paths, resource bytes, dependencies, and a
-content digest for installation; it does not replace those six distinct types.
+content digest for installation; it does not replace those seven distinct types.
+The `hook` kind is definition-only for now: it loads, validates, scaffolds and joins
+dependency closures, but no profile can render it yet, so planning a selection that
+contains one fails with `hook rendering is not implemented yet`.
 
 The machine-readable contracts are in `src/contracts/<kind>.yaml`. Each contains
 `layout` (required/optional files and folders) and `definition` (a JSON Schema,
@@ -19,6 +22,7 @@ ai-dev-tooling describe mcp
 ai-dev-tooling describe plugin
 ai-dev-tooling describe command
 ai-dev-tooling describe agent
+ai-dev-tooling describe hook
 ai-dev-tooling describe harness
 ```
 
@@ -46,6 +50,7 @@ Symlinks, special files, and directories where required files belong are rejecte
 | Plugin | `plugins/<name>/PLUGIN.yaml` | `assets` | `components` |
 | Command | `commands/<name>/COMMAND.yaml` | `references`, `templates`, `scripts`, `assets` | `prompt` |
 | Agent | `agents/<name>/AGENT.yaml` | `references`, `assets` | `instructions` |
+| Hook | `hooks/<name>/HOOK.yaml` | `scripts`, `references`, `templates`, `assets` | `events`, `selector`, `effects`, `handler`, `onUnsupported` |
 
 ## Skill
 
@@ -220,6 +225,57 @@ prompt: |
 
 Type: `src/definitions/command.ts`. Actual package:
 [`bundled/commands/record-evidence/COMMAND.yaml`](../bundled/commands/record-evidence/COMMAND.yaml).
+
+## Hook
+
+A hook runs a command when a client reaches a canonical event. The definition is
+client-neutral; profiles will choose each client's native registration (a later step).
+Type: `src/definitions/hook.ts`; contract: `src/contracts/hook.yaml`.
+
+```yaml
+schemaVersion: 1
+kind: hook
+name: guard-secret-reads
+description: Deny reads of dotenv files.
+version: 1.0.0
+events:
+  - name: tool.before
+selector:
+  kind: tools
+  tools: ["client:read", "mcp:filesystem.read_text_file"]
+effects: [deny]
+handler:
+  type: command
+  command: node
+  args: ["{path:hooks/guard-secret-reads/scripts/guard.js}"]
+  cwd: project
+  timeoutSeconds: 10
+  onError: allow
+onUnsupported: fail
+```
+
+- `events`: one or more `{name, outcome?}`. Names come from the closed event catalog
+  (`src/hooks/vocabulary/event-catalog.ts`); today only `tool.before` is registered, anything
+  else fails validation with the list of known events. `outcome` (`success|failure|any`) is
+  reserved for `tool.after`.
+- `selector`: `{kind: all}` or `{kind: tools, tools: [...]}` with at least one `client:<operation>`
+  or `mcp:<server>.<operation>` entry (the same vocabulary as agent capabilities). Tool selectors
+  are accepted only on events that take one.
+- `effects`: at least one of `observe`, `deny`, `rewrite-input`, `rewrite-output`, `add-context`,
+  `continue-turn`, each of which must be legal for every listed event (for `tool.before`: `observe`,
+  `deny`, `rewrite-input`).
+- `handler`: the only variant is `type: command`, all of `command`, `args`, `cwd` (`project|package`),
+  `timeoutSeconds` (integer >= 1) and `onError` (`allow` = fail open, `deny` = fail closed) are required.
+  Literal secret-like values in `command` or `args` are rejected; reference credentials by environment variable.
+- `onUnsupported`: `fail` or `skip`, explicit per hook.
+- `{path:<folder>/<name>/...}` tokens in `handler.command` and `handler.args` add the named object to the
+  dependency closure (a hook calling a skill-owned script pulls that skill in). The folder is mapped to a
+  kind from each contract's `directory:`; a hook's references to its own folder are not dependencies.
+- `nativeFields` (profiles may map them natively; unreferenced ones become advisory notes):
+  `handler.timeoutSeconds`, `handler.onError`, `handler.cwd`.
+- Cross-field rules live in `src/hooks/validation/` (one class per rule, aggregated by `HookValidator`).
+  `create <root> hook:<name>` scaffolds a minimal `tool.before` observer whose handler command is the
+  placeholder `REPLACE_WITH_HOOK_EXECUTABLE`.
 
 ## Agent
 

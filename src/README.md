@@ -1,8 +1,8 @@
 # Portable definition runtime
 
-The canonical source model has six distinct interfaces in `src/definitions/`:
+The canonical source model has seven distinct interfaces in `src/definitions/`:
 `SkillDefinition`, `RuleDefinition`, `MCPDefinition`, `PluginDefinition`,
-`CommandDefinition`, and `AgentDefinition`. Their union is `Definition`. Nested
+`CommandDefinition`, `AgentDefinition`, and `HookDefinition`. Their union is `Definition`. Nested
 agent requirements, permissions, invocation policies, UI metadata, discovery scopes,
 and recursive JSON Schema values are first-class types, not annotations.
 `EntityPackage<D>` adds loaded resources, source-relative paths, dependency closure
@@ -24,6 +24,7 @@ loading, scaffolding, introspection, and installed-snapshot validation.
 - [Plugin contract](contracts/plugin.yaml): `plugins/<name>/PLUGIN.yaml`
 - [Command contract](contracts/command.yaml): `commands/<name>/COMMAND.yaml`
 - [Agent contract](contracts/agent.yaml): `agents/<name>/AGENT.yaml`
+- [Hook contract](contracts/hook.yaml): `hooks/<name>/HOOK.yaml` (definition only; no profile renders hooks yet)
 
 Shared schema fragments live in `contracts/common.yaml`. The contract evaluator
 supports the vocabulary used in these package-owned schemas. It does not execute
@@ -131,7 +132,8 @@ is explicit status checks; no background watcher is installed.
 
 ## Implementation and verification
 
-- `definitions/`: six public document interfaces and their discriminated union.
+- `definitions/`: seven public document interfaces and their discriminated union.
+- `hooks/`: hook vocabulary (`EventCatalog`), validation rules and the composition root; see [hooks/README.md](hooks/README.md).
 - `contracts/`, `lib/contracts.ts`: document schemas, layout contracts, validation,
   scaffolding inputs, and package dependency extraction.
 - `lib/source.ts`, `lib/selection.ts`: source snapshots, references, closure.

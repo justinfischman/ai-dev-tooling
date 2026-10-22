@@ -1,4 +1,4 @@
-import { type Collection, type EntityId, type Selection } from '../types.js';
+import { KINDS, type Collection, type EntityId, type Selection } from '../types.js';
 import { entityId } from './validation.js';
 
 export function expandSelectors(selectors: readonly string[], candidates: Iterable<EntityId>, all = false): EntityId[] {
@@ -7,7 +7,7 @@ export function expandSelectors(selectors: readonly string[], candidates: Iterab
   const roots = new Set<EntityId>(all ? catalog : []);
   for (const selector of selectors) {
     if (/[?*]/.test(selector)) {
-      if (!/^(agent|skill|rule|command|plugin|mcp):[a-z0-9*?-]+$/.test(selector)) throw new Error(`Invalid selector: ${selector}`);
+      if (!new RegExp(`^(${KINDS.join('|')}):[a-z0-9*?-]+$`).test(selector)) throw new Error(`Invalid selector: ${selector}`);
       const pattern = new RegExp(`^${selector.replace(/\*/g, '.*').replace(/\?/g, '.')}$`);
       const matches = catalog.filter(id => pattern.test(id));
       if (!matches.length) throw new Error(`No objects match: ${selector}`);

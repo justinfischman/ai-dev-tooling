@@ -9,7 +9,10 @@ import { instructionsFor } from '../definitions/index.js';
 
 const expand = (template: string, name: string): string => relativePath(template.replaceAll('{name}', name));
 
+const unrenderable = (id: string): Error => new Error(`${id}: hook rendering is not implemented yet; no profile can represent hooks`);
+
 function entryTarget(entity: EntityPackage, harness: Harness): string {
+  if (entity.definition.kind === 'hook') throw unrenderable(entity.id);
   if (entity.definition.kind === 'mcp') return harness.mcp.path;
   if (entity.definition.kind === 'plugin') return `${expand(harness.plugin.resourcePath, entity.definition.name)}/PLUGIN.yaml`;
   const transform = harness.transforms[entity.definition.kind];
@@ -20,6 +23,7 @@ function entryTarget(entity: EntityPackage, harness: Harness): string {
 
 function resourceTarget(entity: EntityPackage, harness: Harness): string | undefined {
   const kind = entity.definition.kind;
+  if (kind === 'hook') throw unrenderable(entity.id);
   const template = kind === 'mcp' ? harness.mcp.resourcePath : kind === 'plugin' ? harness.plugin.resourcePath : harness.transforms[kind].resourcePath;
   return template ? expand(template, entity.definition.name) : undefined;
 }
@@ -27,7 +31,7 @@ function resourceTarget(entity: EntityPackage, harness: Harness): string | undef
 /** Longest matching source path relocates a file or a whole directory subtree. */
 function resourceEntryTarget(entity: EntityPackage, harness: Harness, source: string): string {
   const kind = entity.definition.kind;
-  const mappings = kind === 'mcp' || kind === 'plugin' ? {} : harness.transforms[kind].resourceMappings ?? {};
+  const mappings = kind === 'mcp' || kind === 'plugin' || kind === 'hook' ? {} : harness.transforms[kind].resourceMappings ?? {};
   const prefix = Object.keys(mappings).sort((a, b) => b.length - a.length).find(prefix => source === prefix || source.startsWith(`${prefix}/`));
   if (prefix) return relativePath(`${expand(mappings[prefix], entity.definition.name)}${source.slice(prefix.length)}`);
   const root = resourceTarget(entity, harness);
@@ -85,6 +89,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     projection.files.push({ path: target, bytes, executable, ...(managedBlock ? { managedBlock: true } : {}) });
   };
   for (const entity of [...selection.items].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (entity.definition.kind === 'hook') throw unrenderable(entity.id);
     const canonical = relativePath(harness.canonicalPath.replaceAll('{kind}', entity.definition.kind).replaceAll('{name}', entity.definition.name));
     // These derivative copies are byte-identical across harnesses; the source remains canonical.
     addFile(canonical, Buffer.from(yaml(entity.definition, { lineWidth: 0, blockQuote: 'literal' })));

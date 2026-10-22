@@ -1,13 +1,14 @@
 import { Harness } from '../models/harness.js';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
-import { KINDS, isRecord, type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind, type ScopeLayout, type UsageProfile } from '../types.js';
+import { KINDS, isRecord, type DataMap, type ContentKind, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind, type ScopeLayout, type UsageProfile } from '../types.js';
 import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './validation.js';
 
 import { harnessNames, profileDirectory } from './harness-names.js';
 import { loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
 
-const contentKinds: Exclude<Kind, 'plugin' | 'mcp'>[] = ['agent', 'skill', 'rule', 'command'];
+/** Hooks are excluded on purpose: they render through their own profile block, not `transforms`. */
+const contentKinds: ContentKind[] = ['agent', 'skill', 'rule', 'command'];
 
 function fieldBindings(value: unknown): Record<string, FieldBinding> {
   const fields = dataMap(value, 'fields');

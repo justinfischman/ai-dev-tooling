@@ -18,6 +18,7 @@ commits predate the TypeScript rebuild and are not listed. Short hashes refer to
 
 ### Added
 
+- `hook` definition kind (definition side only; no profile renders hooks yet): `HookDefinition` (`src/definitions/hook.ts`), contract `src/contracts/hook.yaml` (`hooks/<name>/HOOK.yaml`), `EventCatalog`, six `HookRule` classes and `HookValidator` in `src/hooks/`, `create hook:<name>` scaffold, `describe hook`, and `{path:}` dependency extraction for hook handlers. Only `tool.before` is registered in the catalog. `render` rejects hook items with `hook rendering is not implemented yet`. Hooks are the seventh kind in `KINDS`; the wildcard selector pattern, CLI help and `describe` usage derive from it. `definitionDependencies` and `packageDefinition` are now async and map `{path:<folder>/...}` folders to kinds from the loaded contracts' `directory:` values, so `plugins/` and `hooks/` references now resolve (previously ignored). Plan: `plans/hooks/`.
 - Documentation set: `docs/README.md` index with a documentation rule, `docs/ARCHITECTURE.md`, `docs/adr/` (template, index, ADR-0001 to ADR-0012), this changelog, READMEs for `bundled/`, `src/lib`, `src/harnesses`, `src/contracts`, `tests/` and `scripts/`, status lines in `plans/`, and an extended `project.devlang`.
 - Token usage: `usage` command reporting context growth from the session transcripts a harness profile describes (`ecfc623`).
 - Context rules `rule-compact-context-at-phase-boundaries` and `rule-bounded-context-reads` (`ecfc623`).

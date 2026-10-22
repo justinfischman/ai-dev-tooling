@@ -12,8 +12,8 @@ import { select } from '../src/lib/selection.js';
 import { yamlMap } from '../src/lib/validation.js';
 import { fixture, writeEntity } from './helpers.js';
 
-const requiredField: Record<Kind, string> = { skill: 'inputSchema', rule: 'activation', mcp: 'transport', plugin: 'components', command: 'prompt', agent: 'instructions' };
-const wrongField: Record<Kind, string> = { skill: 'transport', rule: 'inputSchema', mcp: 'instructions', plugin: 'prompt', command: 'capabilities', agent: 'activation' };
+const requiredField: Record<Kind, string> = { skill: 'inputSchema', rule: 'activation', mcp: 'transport', plugin: 'components', command: 'prompt', agent: 'instructions', hook: 'events' };
+const wrongField: Record<Kind, string> = { skill: 'transport', rule: 'inputSchema', mcp: 'instructions', plugin: 'prompt', command: 'capabilities', agent: 'activation', hook: 'prompt' };
 
 for (const kind of KINDS) {
   test(`${kind} contract drives its named entrypoint and validates kind-specific fields`, async t => {

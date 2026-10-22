@@ -25,6 +25,8 @@ export async function writeEntity(source: string, kind: Kind, name: string, fiel
     command: { prompt: `Follow ${name} instructions.` },
     mcp: { transport: { type: 'stdio', command: 'fixture-mcp' } },
     plugin: { components: ['skill:inspect'] },
+    hook: { events: [{ name: 'tool.before' }], selector: { kind: 'all' }, effects: ['observe'], onUnsupported: 'fail',
+      handler: { type: 'command', command: 'node', args: ['guard.js'], cwd: 'project', timeoutSeconds: 10, onError: 'allow' } },
   };
   await writeFile(path.join(directory, `${kind.toUpperCase()}.yaml`), stringify({
     schemaVersion: 1, kind, name, description: `${name} description`, version: '1.0.0', ...defaults[kind], ...fields,

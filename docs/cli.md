@@ -2,11 +2,12 @@
 
 The executable is `ai-dev-tooling`, built from strict TypeScript. Requires Node.js
 20+; Git URL sources also require Git. See [definition contracts](definitions.md)
-for the six package layouts and [the runtime guide](../src/README.md) for ownership,
+for the seven package layouts and [the runtime guide](../src/README.md) for ownership,
 updates, recovery, and native transformation limits.
 
 ```sh
 ai-dev-tooling describe skill
+ai-dev-tooling describe hook
 ai-dev-tooling describe harness
 ai-dev-tooling create ./collection skill:inspect --description 'Inspect changes'
 ai-dev-tooling validate ./collection

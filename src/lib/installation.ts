@@ -85,7 +85,7 @@ export async function readInstallation(root: string): Promise<Installation | nul
     if (object.directories !== undefined && (!Array.isArray(object.directories) || object.directories.some(directory => typeof directory !== 'string'))) throw new Error('Malformed installed directories');
     const directories = (object.directories as string[] | undefined ?? []).map(relativePath);
     if (new Set(directories).size !== directories.length) throw new Error('Duplicate installed directory');
-    const entity = packageDefinition(definition, resources, entryPath, resourceBase, directories);
+    const entity = await packageDefinition(definition, resources, entryPath, resourceBase, directories);
     if (entity.digest !== object.digest || JSON.stringify(entity.dependencies) !== JSON.stringify(object.dependencies)) throw new Error('Installed definition snapshot was modified');
     items.set(id, { entity, source, ...(typeof entry.revision === 'string' ? { revision: entry.revision } : {}) });
   }

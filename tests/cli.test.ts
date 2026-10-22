@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import { lstat, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { KINDS } from '../src/types.js';
 import { fixture, completeCollection, writeEntity } from './helpers.js';
 
 const run = promisify(execFile);
@@ -62,4 +63,7 @@ test('CLI lists profiles and reads version from package', async () => {
   assert.equal(((await cli('harnesses')).harnesses as unknown[]).length, 3);
   const version = await run(process.execPath, [executable, '--version']); assert.match(version.stdout, /^\d+\.\d+\.\d+/);
   const help = await run(process.execPath, [executable, '--help']); assert.match(help.stdout, /Installation only builds artifacts/);
+  assert.ok(help.stdout.includes(`Kinds: ${KINDS.join(', ')}.`), 'help lists every kind from KINDS');
+  assert.ok(help.stdout.includes(`describe <${[...KINDS, 'harness'].join('|')}>`));
+  assert.equal((await cli('describe', 'hook')).kind, 'hook');
 });

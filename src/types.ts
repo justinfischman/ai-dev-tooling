@@ -2,8 +2,10 @@ import type { AgenticDevItem } from './models/agentic-dev-item.js';
 import type { ConfigValueTemplate } from './config-types.js';
 export type { Harness } from './models/harness.js';
 import type { Definition } from './definitions/index.js';
-export const KINDS = ['agent', 'skill', 'rule', 'command', 'plugin', 'mcp'] as const;
+export const KINDS = ['agent', 'skill', 'rule', 'command', 'plugin', 'mcp', 'hook'] as const;
 export type Kind = typeof KINDS[number];
+/** Kinds rendered through a profile's `transforms` entry; plugin, mcp and hook have their own profile blocks. */
+export type ContentKind = Exclude<Kind, 'plugin' | 'mcp' | 'hook'>;
 export type EntityId = `${Kind}:${string}`;
 export const kindFolder = (kind: Kind): string => kind === 'mcp' ? 'mcp' : `${kind}s`;
 export type Data = null | boolean | number | string | Data[] | DataMap;
@@ -60,7 +62,7 @@ export interface HarnessDefinition {
   canonicalPath: string;
   advisoryFields: Record<Kind, string[]>;
   usage?: UsageProfile;
-  transforms: Record<Exclude<Kind, 'plugin' | 'mcp'>, FileTransform>;
+  transforms: Record<ContentKind, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
   mcp: { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }

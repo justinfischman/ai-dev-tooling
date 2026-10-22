@@ -18,7 +18,7 @@ import type { SourceSpec } from './types.js';
 const HELP = `ai-dev-tooling — portable coding-agent tooling
 
   harnesses
-  describe <skill|rule|mcp|plugin|command|agent|harness>
+  describe <${[...KINDS, 'harness'].join('|')}>
   create <source-root> <kind:name> --description <text> [--body-file <file>]
   validate|list <source> [--source-root <subdirectory>] [--ref <git-ref>]
   plan|install <source> <kind:name...> --harness <name> [--all]
@@ -30,7 +30,7 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
   recover
   usage [--harness <name>] [--target <root>] [--top <n>]
 
-Kinds: agent, skill, rule, command, plugin, mcp. Quote wildcards: 'skill:*'.
+Kinds: ${KINDS.join(', ')}. Quote wildcards: 'skill:*'.
 Harnesses: one per profile (list them with the harnesses command); each has project and global layouts.
 --harness <name> is required wherever a harness applies; there is no default.
 Sources: local collection root, https://, ssh:// or file:// Git repository.

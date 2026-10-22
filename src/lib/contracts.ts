@@ -6,6 +6,7 @@ import { dataMap, digest, entityId, relativePath, yamlMap } from './validation.j
 import { harnessNames } from './harness-names.js';
 import { normalizeDeep } from './actions.js';
 import { agentTools, validateCapabilities } from './capabilities.js';
+import { createHookValidator } from '../hooks/index.js';
 
 export interface LayoutEntry { path: string; type: 'file' | 'directory'; required: boolean; recursive?: boolean }
 export interface PackageLayout { type: 'directory'; entrypoint: string; additionalEntries: boolean; entries: LayoutEntry[] }
@@ -122,6 +123,7 @@ export async function parseDefinition(value: unknown, kind: Kind, expectedName?:
     throw new Error(`${kind}.annotations.metadata: use canonical invocation or activation fields`);
   }
   if (definition.kind === 'agent') validateCapabilities(definition);
+  if (definition.kind === 'hook') createHookValidator().assertValid(definition);
   if (definition.kind === 'skill') for (const icon of [definition.interface?.iconSmall, definition.interface?.iconLarge]) {
     if (icon) relativePath(icon.replace(/^\.\//, ''));
   }
@@ -132,19 +134,32 @@ export async function loadHarnessSchema(): Promise<DataMap> {
   return dataMap((await document('harness')).definition, 'harness.definition');
 }
 
-export function definitionDependencies(definition: Definition): EntityId[] {
+/** Package folder (`skills`, `hooks`, ...) to kind, read from each loaded contract's `directory:`. */
+async function kindsByFolder(): Promise<Map<string, Kind>> {
+  const folders = new Map<string, Kind>();
+  for (const kind of KINDS) folders.set((await loadContract(kind)).directory, kind);
+  return folders;
+}
+
+export async function definitionDependencies(definition: Definition): Promise<EntityId[]> {
   const result = [...definition.dependencies ?? []];
   if (definition.kind === 'plugin') result.push(...definition.components);
   if (definition.kind === 'command' && definition.agent) result.push(entityId(`agent:${definition.agent}`));
   if (definition.kind === 'agent') for (const tool of agentTools(definition)) if (tool.server) result.push(entityId(`mcp:${tool.server}`));
-  if (definition.kind === 'mcp') for (const match of JSON.stringify(definition.transport).matchAll(/\{path:(agents|skills|rules|commands|mcp)\/([a-z0-9-]+)\//g)) {
-    result.push(entityId(`${match[1] === 'mcp' ? 'mcp' : match[1].slice(0, -1)}:${match[2]}`));
+  const executable = definition.kind === 'mcp' ? definition.transport : definition.kind === 'hook' ? [definition.handler.command, ...definition.handler.args] : undefined;
+  if (executable !== undefined) {
+    const folders = await kindsByFolder();
+    for (const match of JSON.stringify(executable).matchAll(/\{path:([a-z0-9-]+)\/([a-z0-9-]+)\//g)) {
+      const kind = folders.get(match[1]);
+      if (kind) result.push(entityId(`${kind}:${match[2]}`));
+    }
   }
-  return [...new Set(result)].sort();
+  // A hook always calls its own scripts; that is not a dependency. Other kinds keep their recorded dependency lists.
+  return [...new Set(result)].filter(id => definition.kind !== 'hook' || id !== `hook:${definition.name}`).sort();
 }
 
-export function packageDefinition(definition: Definition, resources: Resource[], entryPath: string, resourceBase: string, directories: string[] = []): AgenticDevItem {
-  const dependencies = definitionDependencies(definition);
+export async function packageDefinition(definition: Definition, resources: Resource[], entryPath: string, resourceBase: string, directories: string[] = []): Promise<AgenticDevItem> {
+  const dependencies = await definitionDependencies(definition);
   return new AgenticDevItem({ id: entityId(`${definition.kind}:${definition.name}`), definition, dependencies, resources, directories, entryPath, resourceBase,
     digest: digest(JSON.stringify({ definition, entryPath, resourceBase, ...(directories.length ? { directories } : {}), resources: resources.map(resource => [resource.path, digest(resource.bytes), resource.executable]) })) });
 }

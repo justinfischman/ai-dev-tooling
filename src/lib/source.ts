@@ -62,7 +62,7 @@ export async function loadSource(directory: string, source?: SourceSpec, revisio
       const main = contents.files.find(resource => resource.path === contract.layout.entrypoint)!;
       const definition = await parseDefinition(yamlMap(main.bytes.toString('utf8'), `${directory}/${main.path}`), kind, name);
       const resourceBase = `${contract.directory}/${name}`;
-      const entity = packageDefinition(definition, contents.files.filter(resource => resource !== main), `${resourceBase}/${main.path}`, resourceBase, contents.entries.filter(entry => entry.type === 'directory').map(entry => entry.path));
+      const entity = await packageDefinition(definition, contents.files.filter(resource => resource !== main), `${resourceBase}/${main.path}`, resourceBase, contents.entries.filter(entry => entry.type === 'directory').map(entry => entry.path));
       if (items.has(entity.id)) throw new Error(`Duplicate definition: ${entity.id}`);
       items.set(entity.id, entity);
     }

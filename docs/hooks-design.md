@@ -1,8 +1,9 @@
 # Proposed hook definition
 
-Status: design proposal. `hook` is not yet an accepted CLI kind. The six existing
-definitions and their contracts remain implemented; the examples below describe
-the proposed extension.
+Status: design proposal. `hook` is now an accepted definition kind (it loads, validates,
+scaffolds and joins dependency closures; see [definitions.md](definitions.md)), but no
+profile renders it yet. The shapes below are the original proposal; where they differ,
+the implemented contract in `src/contracts/hook.yaml` wins.
 
 A hook should be a first-class canonical package, with the same identity,
 versioning, dependency closure, source snapshots and ownership as agents and skills.
