@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import type { Definition } from '../definitions/index.js';
 import { KINDS, isRecord, type Data, type DataMap, type EntityId, type Kind, type Resource } from '../types.js';
 import { dataMap, digest, entityId, relativePath, yamlMap } from './validation.js';
+import { harnessNames } from './harness-names.js';
 import { normalizeDeep } from './actions.js';
 import { agentTools, validateCapabilities } from './capabilities.js';
 
@@ -116,7 +117,8 @@ export async function parseDefinition(value: unknown, kind: Kind, expectedName?:
   const annotations = definition.annotations ?? {};
   const reserved = ['tool_requirements', 'capabilityRequirements', 'capabilities', 'inputs', 'outputs', 'resources', 'resourceRequirements', 'permissions', 'scope', 'invocation', 'interface'];
   for (const key of reserved) if (Object.hasOwn(annotations, key)) throw new Error(`${kind}.annotations.${key}: use the typed definition field`);
-  if (isRecord(annotations.metadata) && Object.keys(annotations.metadata).some(key => key.startsWith('opencode/') || key.startsWith('claude-code/'))) {
+  const profilePrefixes = (await harnessNames()).map(name => `${name}/`);
+  if (isRecord(annotations.metadata) && Object.keys(annotations.metadata).some(key => profilePrefixes.some(prefix => key.startsWith(prefix)))) {
     throw new Error(`${kind}.annotations.metadata: use canonical invocation or activation fields`);
   }
   if (definition.kind === 'agent') validateCapabilities(definition);

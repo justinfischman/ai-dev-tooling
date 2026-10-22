@@ -14,12 +14,12 @@ ai-dev-tooling list --bundled
 ai-dev-tooling harnesses
 ai-dev-tooling plan --bundled plugin:evidence-kit --harness codex --home ./artifacts
 ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts
-ai-dev-tooling connect --home ./artifacts --target ./project --dry-run
-ai-dev-tooling connect --home ./artifacts --target ./project
+ai-dev-tooling connect --home ./artifacts --target ./project --dry-run --harness codex
+ai-dev-tooling connect --home ./artifacts --target ./project --harness codex
 ai-dev-tooling status --home ./artifacts --check-updates
 ai-dev-tooling update --home ./artifacts
-ai-dev-tooling connect --home ./artifacts --target ./project --update
-ai-dev-tooling disconnect --target ./project
+ai-dev-tooling connect --home ./artifacts --target ./project --update --harness codex
+ai-dev-tooling disconnect --target ./project --harness codex
 ai-dev-tooling remove --all --home ./artifacts
 ai-dev-tooling usage --harness claude-code --top 5
 ```
@@ -36,7 +36,9 @@ Selections accept typed IDs and quoted typed wildcards; `--all` selects every
 available definition. Dependencies are always included. Installation creates a
 managed artifact directory; `connect` explicitly applies it to a project. Each
 harness needs a separate artifact directory. Default homes are
-`~/.local/share/ai-dev-tooling/<harness>`; Codex is the default harness.
+`~/.local/share/ai-dev-tooling/<harness>`. There is no default harness: `--harness <name>` is required
+whenever a harness applies (install, plan, usage, connect, and any command without `--home`); run `harnesses`
+to list the available profiles.
 
 `status` reads local provenance and drift; `--check-updates` also reads upstream
 sources. `update` compares content hashes, refreshes roots, and prunes orphan

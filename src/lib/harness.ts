@@ -1,12 +1,12 @@
 import { Harness } from '../models/harness.js';
 import { fileURLToPath } from 'node:url';
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { KINDS, isRecord, type DataMap, type FileTransform, type HarnessDefinition, type FieldBinding, type Kind, type ScopeLayout, type UsageProfile } from '../types.js';
 import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './validation.js';
 
+import { harnessNames, profileDirectory } from './harness-names.js';
 import { loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
 
-const profiles = new URL('../harnesses/', import.meta.url);
 const contentKinds: Exclude<Kind, 'plugin' | 'mcp'>[] = ['agent', 'skill', 'rule', 'command'];
 
 function fieldBindings(value: unknown): Record<string, FieldBinding> {
@@ -115,15 +115,13 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
     mcp: { ...(mcp.actions ? { actions: mcp.actions as Record<string, string | null> } : {}), ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
 }
 
-export async function harnessNames(): Promise<string[]> {
-  return (await readdir(profiles)).filter(name => name.endsWith('.yaml')).map(name => name.slice(0, -5)).sort();
-}
-
 /** Profiles are loaded exclusively from package-owned assets, never from collections. */
 export async function loadHarness(name: string): Promise<Harness> {
   slug(name, 'harness');
   if (!(await harnessNames()).includes(name)) throw new Error(`Unknown harness: ${name}`);
-  const text = await readFile(new URL(`${name}.yaml`, profiles), 'utf8');
+  const text = await readFile(new URL(`${name}.yaml`, profileDirectory), 'utf8');
   const definition = await parseHarnessDefinition(yamlMap(text, `harness:${name}`), name);
-  return new Harness(definition, digest(text), fileURLToPath(new URL(`${name}.yaml`, profiles)));
+  return new Harness(definition, digest(text), fileURLToPath(new URL(`${name}.yaml`, profileDirectory)));
 }
+
+export { harnessNames };

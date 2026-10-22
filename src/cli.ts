@@ -31,11 +31,12 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
   usage [--harness <name>] [--target <root>] [--top <n>]
 
 Kinds: agent, skill, rule, command, plugin, mcp. Quote wildcards: 'skill:*'.
-Harnesses: codex, claude-code, opencode (project and global layouts).
+Harnesses: one per profile (list them with the harnesses command); each has project and global layouts.
+--harness <name> is required wherever a harness applies; there is no default.
 Sources: local collection root, https://, ssh:// or file:// Git repository.
 --bundled uses the packaged collection instead of a source argument.
 --home <directory> selects the managed artifact directory.
-Default home: ~/.local/share/ai-dev-tooling/<harness> (codex by default).
+Default home: ~/.local/share/ai-dev-tooling/<harness>.
 Installation only builds artifacts when --home is used or no destination is given.
 --scope project|global installs directly; --target overrides its default root.
 Without --scope, --target selects the project layout.
@@ -106,7 +107,12 @@ export async function main(argv: string[]): Promise<void> {
   }
   const args = parse(argv);
   if (args.command === 'help' || args.flags.has('help')) { console.log(HELP); return; }
-  const harness = args.values.get('harness') ?? 'codex';
+  const harnessOption = args.values.get('harness');
+  const harnessFree = ['harnesses', 'describe', 'create', 'list', 'validate'].includes(args.command);
+  const needsHarness = !harnessFree && (harnessOption !== undefined || !args.values.has('home') || ['plan', 'install', 'usage'].includes(args.command)
+    || args.values.has('scope') || args.values.has('target'));
+  if (needsHarness && harnessOption === undefined) throw new Error('--harness <name> is required (see the harnesses command)');
+  const harness = harnessOption ?? '';
   const artifactHome = path.resolve(args.values.get('home') ?? path.join(homedir(), '.local/share/ai-dev-tooling', harness));
   const scopeValue = args.values.get('scope');
   if (scopeValue !== undefined && scopeValue !== 'project' && scopeValue !== 'global') throw new Error('--scope must be project or global');

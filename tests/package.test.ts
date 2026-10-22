@@ -55,7 +55,7 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   const harnessSchema = await run(executable, ['describe', 'harness'], { cwd });
   assert.equal(JSON.parse(harnessSchema.stdout).kind, 'harness');
   await run(executable, ['install', f.source, 'plugin:review-kit', '--harness', 'codex', '--home', f.home], { cwd });
-  await run(executable, ['connect', '--home', f.home, '--target', f.target], { cwd });
+  await run(executable, ['connect', '--home', f.home, '--harness', 'codex', '--target', f.target], { cwd });
   assert.match(await readFile(path.join(f.target, '.codex/agents/reviewer.toml'), 'utf8'), /Required instructions/);
   assert.match(await readFile(path.join(f.target, '.agents/skills/inspect/references/details.md'), 'utf8'), /Inspect the implementation/);
 });

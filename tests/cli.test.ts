@@ -25,16 +25,16 @@ test('CLI performs a complete create, install, connect, update and remove lifecy
   assert.equal(plan.applied, false); await assert.rejects(lstat(f.home), { code: 'ENOENT' });
   const installed = await cli('install', f.source, 'skill:example', ...args);
   assert.equal(installed.applied, true);
-  await cli('connect', '--home', f.home, '--target', f.target, '--dry-run');
+  await cli('connect', '--home', f.home, '--target', f.target, '--harness', 'codex', '--dry-run');
   await assert.rejects(lstat(f.target), { code: 'ENOENT' });
-  await cli('connect', '--home', f.home, '--target', f.target);
+  await cli('connect', '--home', f.home, '--target', f.target, '--harness', 'codex');
   await writeEntity(f.source, 'skill', 'example', { version: '2.0.0', instructions: 'Updated task.' });
   const check = await cli('status', '--home', f.home, '--check-updates');
   assert.equal((check.updates as unknown[]).length, 1);
   await cli('update', '--home', f.home);
-  await cli('connect', '--home', f.home, '--target', f.target, '--update');
+  await cli('connect', '--home', f.home, '--target', f.target, '--harness', 'codex', '--update');
   assert.match(await readFile(path.join(f.target, '.agents/skills/example/SKILL.md'), 'utf8'), /Updated task/);
-  await cli('disconnect', '--home', f.home, '--target', f.target);
+  await cli('disconnect', '--home', f.home, '--target', f.target, '--harness', 'codex');
   await assert.rejects(lstat(path.join(f.target, '.agents/skills/example/SKILL.md')), { code: 'ENOENT' });
   await cli('remove', '--all', '--home', f.home);
   assert.deepEqual((await cli('status', '--home', f.home)).items, []);
@@ -43,14 +43,14 @@ test('CLI performs a complete create, install, connect, update and remove lifecy
 test('CLI reports conflicts with exit 2 and validation errors with exit 1', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   for (const args of [
-    ['nonsense'], ['install', f.source], ['status', 'extra'], ['status', '--all'],
+    ['nonsense'], ['install', f.source], ['install', f.source, 'skill:inspect', '--home', f.home], ['status', 'extra'], ['status', '--all'],
     ['install', f.source, '--harness'], ['status', '--wat'], ['status', '--home', f.home, '--home', f.home],
   ]) {
     await assert.rejects(run(process.execPath, [executable, ...args]), error => {
       assert.equal((error as { code: number }).code, 1); return true;
     });
   }
-  await cli('install', f.source, 'skill:inspect', '--home', f.home);
+  await cli('install', f.source, 'skill:inspect', '--home', f.home, '--harness', 'codex');
   await writeFile(path.join(f.home, '.agents/skills/inspect/SKILL.md'), 'Local modification.');
   await assert.rejects(run(process.execPath, [executable, 'remove', '--all', '--home', f.home]), error => {
     const result = error as { code: number; stdout: string };

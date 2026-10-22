@@ -12,6 +12,10 @@ The entries were backfilled on 2026-10-20 from `git log` starting at `47197ce` (
 commits predate the TypeScript rebuild and are not listed. Short hashes refer to commits. Items marked
 **BREAKING** carry `!` in the commit subject and a `BREAKING CHANGE` footer.
 
+### Changed
+
+- **BREAKING** The CLI no longer defaults to the `codex` harness: `--harness <name>` is required wherever a harness applies. Reserved `annotations.metadata` key prefixes are now derived from the profiles in `src/harnesses/`, and help text no longer names harnesses. `tests/harness-agnostic.test.ts` forbids profile names in `src/**/*.ts`.
+
 ### Added
 
 - Documentation set: `docs/README.md` index with a documentation rule, `docs/ARCHITECTURE.md`, `docs/adr/` (template, index, ADR-0001 to ADR-0012), this changelog, READMEs for `bundled/`, `src/lib`, `src/harnesses`, `src/contracts`, `tests/` and `scripts/`, status lines in `plans/`, and an extended `project.devlang`.

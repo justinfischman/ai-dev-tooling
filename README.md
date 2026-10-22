@@ -34,12 +34,12 @@ connect the generated files to a project:
 ```sh
 ai-dev-tooling plan --bundled plugin:evidence-kit --harness codex --home ./artifacts
 ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts
-ai-dev-tooling connect --home ./artifacts --target ./my-project --dry-run
-ai-dev-tooling connect --home ./artifacts --target ./my-project
+ai-dev-tooling connect --home ./artifacts --target ./my-project --dry-run --harness codex
+ai-dev-tooling connect --home ./artifacts --target ./my-project --harness codex
 ai-dev-tooling status --home ./artifacts --check-updates
 ai-dev-tooling update --home ./artifacts
-ai-dev-tooling connect --home ./artifacts --target ./my-project --update
-ai-dev-tooling disconnect --target ./my-project
+ai-dev-tooling connect --home ./artifacts --target ./my-project --update --harness codex
+ai-dev-tooling disconnect --target ./my-project --harness codex
 ```
 
 The artifact workflow renders files before an explicit connection.
