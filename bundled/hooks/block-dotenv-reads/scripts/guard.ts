@@ -30,7 +30,10 @@ async function readStdin(): Promise<string> {
 }
 
 /** Compared by real path: a symlinked install directory (for example /tmp on macOS) must not make the guard silently do nothing. */
-const isEntryPoint = (): boolean => process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+const isEntryPoint = (): boolean => {
+  if (process.argv[1] === undefined) return true;
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return true; }
+};
 
 if (isEntryPoint()) {
   try {
