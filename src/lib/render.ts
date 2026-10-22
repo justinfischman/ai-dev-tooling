@@ -114,6 +114,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     return target;
   };
   const projectionContext: ProjectionContext = { hookProfile: harness.hookProfile, harnessName: harness.name, resolvePath, outputPath };
+  for (const kind of new Set(selection.items.map(item => item.definition.kind))) projectors.find(kind)?.checkSelection?.(selection.items.filter(item => item.definition.kind === kind), projectionContext);
   for (const entity of [...selection.items].sort((a, b) => a.id.localeCompare(b.id))) {
     const canonical = relativePath(harness.canonicalPath.replaceAll('{kind}', entity.definition.kind).replaceAll('{name}', entity.definition.name));
     // These derivative copies are byte-identical across harnesses; the source remains canonical.

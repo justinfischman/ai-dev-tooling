@@ -135,9 +135,9 @@ hooks:
             decision: block
             reason: $reason
     permission.request:
-      # Only deny is offered: allowing a permission automatically has no canonical effect yet (see ADR-0013).
+      # allow auto-approves the request; it must be declared by the hook and is never implied (ADR-0015).
       native: PermissionRequest
-      effects: [observe, deny]
+      effects: [observe, deny, allow]
       matcherJoin: "|"
       selector: *toolSelector
       input:
@@ -155,6 +155,13 @@ hooks:
               decision:
                 behavior: deny
                 message: $reason
+        allow:
+          exitCode: 0
+          stdout:
+            hookSpecificOutput:
+              hookEventName: PermissionRequest
+              decision:
+                behavior: allow
     subagent.start:
       native: SubagentStart
       effects: [observe, add-context]

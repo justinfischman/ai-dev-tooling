@@ -66,6 +66,8 @@ export interface HookEventProfile {
   selector?: ConfigValueTemplate;
   /** Separator placed between mapped matcher names; defaults to `|`. */
   matcherJoin?: string;
+  /** The client guarantees a deny from any hook beats another hook's allow on this event; absent means it does not (checked at planning). */
+  denyPrecedence?: boolean;
   /** Native payload to canonical envelope mapping, consumed by the runner. */
   input?: Record<string, ConfigValueTemplate>;
   /** Canonical decision to native output mapping, consumed by the runner. */

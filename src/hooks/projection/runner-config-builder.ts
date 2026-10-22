@@ -26,6 +26,7 @@ export class RunnerConfigBuilder {
       event: registration.canonicalEvent,
       harness: context.harness,
       handler: { command: handler.command, args: handler.args, cwd: handler.cwd, timeoutSeconds: handler.timeoutSeconds, onError: handler.onError },
+      effects: [...context.definition.effects],
       input: toData(binding.input() ?? {}, 'input'),
       output: toData(binding.output() ?? {}, 'output'),
     };

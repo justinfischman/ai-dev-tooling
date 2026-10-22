@@ -103,11 +103,11 @@ Permission and subagent events (ADR-0013):
 
 | Event | Claude Code | Codex | OpenCode |
 |---|---|---|---|
-| `permission.request` | `PermissionRequest`: `observe`, `deny`; tool selector | same | `permission.hook("evaluate")`: `observe`, `deny`; `selector: all` only (tool selectors fail planning) |
+| `permission.request` | `PermissionRequest`: `observe`, `deny`, `allow` (confirmed live); tool selector | `observe`, `deny`; `allow` fails planning (the event could not be triggered, ADR-0015) | `permission.hook("evaluate")`: `observe`, `deny`, `allow` (confirmed live); `selector: all` only (tool selectors fail planning) |
 | `subagent.start` | `SubagentStart`: `observe`, `add-context` | same | `observe` only, from a child `session.created` (with `parentID` and `agent`); other effects fail planning |
 | `subagent.stop` | `SubagentStop`: `observe`, `continue-turn` | same | `observe` only, from the end of a child session's execution; other effects fail planning |
 
-No canonical `allow` effect exists, and other handler types are not implemented ([ADR-0014](adr/0014-additional-handler-types.md)).
+`allow` ([ADR-0015](adr/0015-permission-allow-effect.md)) must be declared by the hook and is valid only on `permission.request`. Claude Code does not make a deny hook beat an allow hook (checked live), so planning refuses an allow hook next to a deny hook on that event there; OpenCode never lets an allow overwrite a deny. The plan lists every hook that can auto-approve. Other handler types are not implemented ([ADR-0014](adr/0014-additional-handler-types.md)).
 
 Session end and compaction events (observe only; `envelope.reason` carries the exit reason or the compaction trigger):
 

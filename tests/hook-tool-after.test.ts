@@ -67,6 +67,7 @@ const HANDLERS: Record<HookEffect, string> = {
   deny: `{schemaVersion:1}`,
   'rewrite-input': `{schemaVersion:1}`,
   'continue-turn': `{schemaVersion:1}`,
+  allow: `{schemaVersion:1}`,
 };
 async function renderCell(t: Parameters<typeof fixture>[0], profile: string, cell: Cell): Promise<{ projection: Projection; target: string }> {
   const f = await fixture(t);

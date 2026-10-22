@@ -120,7 +120,7 @@ hooks:
             decision: block
             reason: $reason
     permission.request:
-      # Only deny is offered: allowing a permission automatically has no canonical effect yet (see ADR-0013).
+      # Only deny is offered: PermissionRequest never fired under codex exec, so allow (ADR-0015) stays unconfirmed and unsupported.
       native: PermissionRequest
       effects: [observe, deny]
       matcherJoin: "|"

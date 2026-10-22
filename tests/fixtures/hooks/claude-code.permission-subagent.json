@@ -12,7 +12,8 @@
   },
   "sources": [
     "plans/hooks/research/claude-code.md (Tool Execution and Structural events, JSON Output Schema)",
-    "plans/hooks/01-capability-matrix.md sections 1 and 3"
+    "plans/hooks/01-capability-matrix.md sections 1 and 3",
+    "live check 2026-10-22 (ADR-0015): with an ask rule on Bash(echo *) in claude -p, no hooks blocks the call, an allow hook lets it run, a deny hook alone denies it, and allow + deny hooks together let it RUN (deny does not beat allow natively)"
   ],
   "unconfirmed": [],
   "unsupported": {
@@ -39,6 +40,16 @@
               "decision": {
                 "behavior": "deny",
                 "message": "blocked by policy"
+              }
+            }
+          }
+        },
+        "allow": {
+          "stdout": {
+            "hookSpecificOutput": {
+              "hookEventName": "PermissionRequest",
+              "decision": {
+                "behavior": "allow"
               }
             }
           }

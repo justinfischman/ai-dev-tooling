@@ -30,6 +30,7 @@ const HANDLER_OUTPUT: Record<HookEffect, string> = {
   'continue-turn': `{schemaVersion:1,continueTurn:true,reason:'tests still failing'}`,
   'rewrite-input': `{schemaVersion:1}`,
   'rewrite-output': `{schemaVersion:1}`,
+  allow: `{schemaVersion:1}`,
 };
 
 interface NativeEvent { stdin: DataMap; decisionOutputs: Record<string, { stdout?: unknown; exitCode?: number; stderr?: string }> }

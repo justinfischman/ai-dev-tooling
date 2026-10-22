@@ -7,7 +7,7 @@ export type HookOutcome = 'success' | 'failure' | 'any';
 /** `outcome` is only meaningful on `tool.after`; the validator rejects it elsewhere. */
 export interface HookEvent { name: HookEventName; outcome?: HookOutcome }
 export type HookSelector = { kind: 'all' } | { kind: 'tools'; tools: string[] };
-export type HookEffect = 'observe' | 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-context' | 'continue-turn';
+export type HookEffect = 'observe' | 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-context' | 'continue-turn' | 'allow';
 export interface CommandHandler {
   type: 'command';
   command: string;

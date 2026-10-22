@@ -20,6 +20,7 @@ function eventProfile(event: string, value: unknown, catalog: EventCatalog): Hoo
     native: raw.native as string, effects,
     ...(raw.selector === undefined ? {} : { selector: raw.selector as HookEventProfile['selector'] }),
     ...(raw.matcherJoin === undefined ? {} : { matcherJoin: raw.matcherJoin as string }),
+    ...(raw.denyPrecedence === undefined ? {} : { denyPrecedence: raw.denyPrecedence as boolean }),
     ...(raw.input === undefined ? {} : { input: raw.input as NonNullable<HookEventProfile['input']> }),
     ...(raw.output === undefined ? {} : { output: raw.output as NonNullable<HookEventProfile['output']> }),
     ...(raw.snippet === undefined ? {} : { snippet: raw.snippet as string }),

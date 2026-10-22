@@ -192,7 +192,9 @@ hooks:
       # No selector mapping: OpenCode permission actions are not tool names, so only `selector: all` is representable.
       # The evaluate hook is skipped for configured deny rules and can set effect allow, ask or deny (research opencode-v2.md section 3).
       native: evaluate
-      effects: [observe, deny]
+      effects: [observe, deny, allow]
+      # Our snippet never lets an allow overwrite a deny, whatever the plugin order.
+      denyPrecedence: true
       input:
         sessionId: sessionID
         tool.name: action
@@ -203,6 +205,9 @@ hooks:
           stdout:
             decision: deny
             reason: $reason
+        allow:
+          stdout:
+            decision: allow
       snippet: |-
         ctx.permission.hook({$nativeEvent}, async (event) => {
           let decision
@@ -214,6 +219,11 @@ hooks:
               event.effect = "deny"
               event.message = error instanceof Error ? error.message : "hook runner failed"
             }
+            return
+          }
+          // A deny from any hook beats an allow: another plugin's allow must not overwrite an earlier deny.
+          if (decision.decision === "allow") {
+            if (event.effect !== "deny") event.effect = "allow"
             return
           }
           if (decision.decision !== "deny") return

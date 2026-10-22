@@ -35,11 +35,12 @@ export class OutputMapper {
 
   private actionFor(decision: Decision): OutputAction | undefined {
     if (decision.decision === 'deny') return 'deny';
+    if (decision.decision === 'allow' && this.rules.allow) return 'allow';
     if (decision.continueTurn === true) return 'continue-turn';
     if (decision.updatedInput !== undefined) return 'rewrite-input';
     if (decision.updatedOutput !== undefined) return 'rewrite-output';
     if (decision.additionalContext !== undefined) return 'add-context';
-    return decision.decision === 'allow' && this.rules.allow ? 'allow' : undefined;
+    return undefined;
   }
 }
 

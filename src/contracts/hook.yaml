@@ -119,6 +119,7 @@ definition:
           - rewrite-output
           - add-context
           - continue-turn
+          - allow
     handler:
       type: object
       additionalProperties: false

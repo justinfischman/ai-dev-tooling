@@ -30,6 +30,12 @@ export class HookRunner {
     return this.output.map(decision, diagnostics);
   }
 
+  /** An `allow` is never implied: a permission.request hook must declare the effect to auto-approve. (Elsewhere `allow` only accompanies a rewrite and approves nothing by itself.) */
+  private rejection(decision: Decision): string | undefined {
+    if (decision.decision !== 'allow' || this.config.event !== 'permission.request') return undefined;
+    return this.config.effects.includes('allow') ? undefined : 'handler returned allow but the hook did not declare the allow effect';
+  }
+
   private async decide(envelope: Envelope, diagnostics: string[]): Promise<Decision> {
     const handler = this.config.handler;
     const result = await this.host.run({
@@ -40,8 +46,9 @@ export class HookRunner {
       maxStdoutBytes: MAX_STDOUT_BYTES, maxStderrBytes: MAX_STDERR_BYTES,
     });
     const outcome = this.parser.parse(result);
-    if (outcome.kind === 'decision') return outcome.decision;
-    const resolution = this.policy.resolve(outcome.message);
+    const message = outcome.kind === 'decision' ? this.rejection(outcome.decision) : outcome.message;
+    if (outcome.kind === 'decision' && message === undefined) return outcome.decision;
+    const resolution = this.policy.resolve(message ?? '');
     if (resolution.diagnostic) diagnostics.push(resolution.diagnostic);
     return resolution.decision;
   }

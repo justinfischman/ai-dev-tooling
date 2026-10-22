@@ -49,11 +49,13 @@ export function parseRunnerConfig(source: string): RunnerConfig {
     if (!(ACTIONS as readonly string[]).includes(action)) throw new Error(`hook.json: output.${action}: unknown action`);
     output[action as OutputAction] = outputRule(rule, action);
   }
+  const rawEffects = raw.effects ?? [];
+  if (!Array.isArray(rawEffects) || !rawEffects.every((effect): effect is string => typeof effect === 'string')) throw new Error('hook.json: effects must be strings');
   const maxInput = raw.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
   if (typeof maxInput !== 'number' || !Number.isInteger(maxInput) || maxInput < 1024) throw new Error('hook.json: maxInputBytes must be an integer of at least 1024');
   return {
     schemaVersion: 1, hookId: text(raw.hookId, 'hookId'), event: text(raw.event, 'event'), harness: text(raw.harness, 'harness'),
     handler: { command: text(handler.command, 'handler.command'), args: handler.args, cwd: handler.cwd, timeoutSeconds: handler.timeoutSeconds, onError: handler.onError },
-    input, output, maxInputBytes: maxInput,
+    input, output, effects: rawEffects, maxInputBytes: maxInput,
   };
 }

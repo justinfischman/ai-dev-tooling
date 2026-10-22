@@ -25,6 +25,22 @@ export class HookProjector implements KindProjector {
 
   resourceTemplate(profile: ProjectionProfile): string | undefined { return profile.hookProfile.resourcePath(); }
 
+  /** An allow hook next to a deny hook on one event needs a client that guarantees deny precedence (ADR-0015). */
+  checkSelection(entities: readonly EntityPackage[], context: ProjectionContext): void {
+    const hooks = entities.flatMap(entity => entity.definition.kind === 'hook' ? [{ id: entity.id, definition: entity.definition }] : []);
+    for (const event of ['permission.request'] as const) {
+      const binding = context.hookProfile.binding(event);
+      if (!binding || binding.guaranteesDenyPrecedence()) continue;
+      const on = hooks.filter(hook => hook.definition.events.some(entry => entry.name === event));
+      const allowing = on.filter(hook => hook.definition.effects.includes('allow'));
+      const denying = on.filter(hook => hook.definition.effects.includes('deny'));
+      for (const hook of allowing) {
+        const other = denying.find(candidate => candidate.id !== hook.id);
+        if (other) throw new Error(`${hook.id}: effect allow cannot be installed with ${other.id} (deny on ${event}): ${context.harnessName} does not guarantee that a deny from one hook beats an allow from another`);
+      }
+    }
+  }
+
   project(entity: EntityPackage, context: ProjectionContext, sink: OutputSink): void {
     const definition = entity.definition;
     if (definition.kind !== 'hook') throw new Error(`${entity.id}: HookProjector received a ${definition.kind}`);
@@ -42,6 +58,7 @@ export class HookProjector implements KindProjector {
       definition, profile, harness: context.harnessName, digest: entity.digest, handler: resolveHandler(definition.handler, context.resolvePath),
       resourceRoot, resourceDirectory: context.outputPath(entity.resourceBase), sink,
     });
+    if (definition.effects.includes('allow')) sink.addNote(`${entity.id}: can auto-approve permission requests (effect allow); review its handler before connecting`);
     const activation = profile.notes();
     if (activation) sink.addNote(`${entity.id}: ${activation}`);
   }

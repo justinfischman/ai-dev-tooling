@@ -13,6 +13,8 @@ export class EventBinding {
 
   canonicalName(): HookEventName { return this.event; }
   nativeName(): string { return this.profile.native; }
+  /** Whether the client guarantees a deny beats another hook's allow on this event. */
+  guaranteesDenyPrecedence(): boolean { return this.profile.denyPrecedence === true; }
   supports(effect: HookEffect): boolean { return this.profile.effects.includes(effect); }
   effects(): readonly HookEffect[] { return this.profile.effects; }
   selectorMapper(): SelectorMapper { return this.mapper; }

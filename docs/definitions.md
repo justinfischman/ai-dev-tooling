@@ -267,11 +267,11 @@ onUnsupported: fail
   or `mcp:<server>.<operation>` entry (the same vocabulary as agent capabilities). Tool selectors
   are accepted only on events that take one.
 - `effects`: at least one of `observe`, `deny`, `rewrite-input`, `rewrite-output`, `add-context`,
-  `continue-turn`, each of which must be legal for every listed event (for `tool.before`: `observe`,
+  `continue-turn`, `allow` (only on `permission.request`, never implied, see [ADR-0015](adr/0015-permission-allow-effect.md)), each of which must be legal for every listed event (for `tool.before`: `observe`,
   `deny`, `rewrite-input`; for `tool.after`: `observe`, `rewrite-output`, `add-context`). A handler returns
   `updatedOutput` to rewrite a tool result or `additionalContext` to add context. Non-tool events (`prompt.submit`, `session.start`, `turn.end`) take only `selector: {kind: all}`;
   their effects are `prompt.submit`: `observe`, `deny`, `add-context`; `session.start`: `observe`, `add-context`; `turn.end`: `observe`, `continue-turn`
-  `permission.request` takes a tool selector and the effects `observe`, `deny`; `subagent.start`: `observe`, `add-context`; `subagent.stop`: `observe`, `continue-turn`
+  `permission.request` takes a tool selector and the effects `observe`, `deny`, `allow`; `subagent.start`: `observe`, `add-context`; `subagent.stop`: `observe`, `continue-turn`
   (the handler returns `continueTurn: true` and a non-empty `reason`, the continuation text; without a reason the decision is invalid and `onError` applies). `envelope.agentType` carries the client's subagent kind on `subagent.start` and `subagent.stop` (Claude Code and Codex send `agent_type`). `envelope.reason` is the exit reason of `session.end` and the trigger (`manual` or `auto`) of `compact.before` and `compact.after`; those three events are observe-only. `envelope.continuation` is true when the client reports the turn already continued (Stop `stop_hook_active`).
 - `handler`: the only variant is `type: command`, all of `command`, `args`, `cwd` (`project|package`),
   `timeoutSeconds` (integer >= 1) and `onError` (`allow` = fail open, `deny` = fail closed) are required.

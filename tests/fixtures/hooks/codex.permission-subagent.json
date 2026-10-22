@@ -19,7 +19,7 @@
   ],
   "unsupported": {
     "permission.request": {
-      "allow": "no canonical allow effect yet (ADR-0013)"
+      "allow": "not offered: PermissionRequest could not be triggered by codex exec, so a native allow stays unconfirmed (ADR-0015)"
     }
   },
   "events": {

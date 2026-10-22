@@ -26,7 +26,7 @@
 - Update (2026-10-22): OpenCode `subagent.start`, `subagent.stop` and `turn.end` are now supported observe-only from `ctx.event.subscribe` (bug #44788 retested and fixed in 2.1.0: child `session.created` carries `parentID` and `agent`, `session.execution.succeeded|failed` end a turn); other effects fail planning. The next bullet is the original decision.
 - OpenCode `subagent.*` was unsupported and failed planning: the only route is the `subagent` tool plus child `session.created` events through
   `ctx.event.subscribe`, which delivered no events in OpenCode bug #44788 and is not retested.
-- No canonical `allow` effect is added. Auto-approving a permission is security-relevant and needs its own decision; `ask` is unsupported by Codex.
+- No canonical `allow` effect is added here. Auto-approving a permission is security-relevant and was decided separately in [ADR-0015](0015-permission-allow-effect.md); `ask` is unsupported by Codex.
 
 ## Consequences
 

@@ -20,7 +20,7 @@ const config = (change: Partial<RunnerConfig> = {}): RunnerConfig => ({
     deny: { exitCode: 0, stdout: { verdict: 'no', why: '$reason' } },
     'rewrite-input': { stdout: { verdict: 'edit', args: '$updatedInput' } },
   },
-  maxInputBytes: 1024 * 1024, ...change,
+  effects: [], maxInputBytes: 1024 * 1024, ...change,
 });
 const environment: RunnerEnvironment = { cwd: '/work', packageRoot: '/res', env: { PATH: '/bin' } };
 const native = JSON.stringify({ sess: 's1', where: '/work/sub', tool: { id: 'CmdRun', args: { command: 'ls' } }, extra: 1 });
@@ -203,4 +203,38 @@ test('SpawnProcessHost enforces timeout and output bounds without a shell', asyn
   assert.equal(literal.stdout, 'a b; $(x)');
   const missing = await host.run({ ...base, command: '/no/such/binary', args: [], timeoutMs: 1000 });
   assert.ok(missing.spawnError);
+});
+
+const allowing = (change: Partial<RunnerConfig> = {}): RunnerConfig => config({
+  event: 'permission.request', effects: ['observe', 'allow'],
+  output: { deny: { exitCode: 0, stdout: { verdict: 'no', why: '$reason' } }, allow: { exitCode: 0, stdout: { verdict: 'yes' } } }, ...change,
+});
+
+test('allow is mapped only for a hook that declared it, on permission.request', async () => {
+  const granted = await run(allowing(), ok({ stdout: json({ decision: 'allow' }) }));
+  assert.deepEqual(JSON.parse(granted.output.stdout), { verdict: 'yes' });
+  assert.equal(granted.output.exitCode, 0);
+});
+
+test('an allow from a hook that did not declare it is a handler error and never auto-approves', async () => {
+  const open = await run(allowing({ effects: ['observe'] }), ok({ stdout: json({ decision: 'allow' }) }));
+  assert.equal(open.output.stdout, '');
+  assert.match(open.output.stderr, /did not declare the allow effect/);
+  const closed = await run(allowing({ effects: ['observe'], handler: { ...allowing().handler, onError: 'deny' } }), ok({ stdout: json({ decision: 'allow' }) }));
+  assert.deepEqual(JSON.parse(closed.output.stdout), { verdict: 'no', why: 'hook error: handler returned allow but the hook did not declare the allow effect' });
+});
+
+test('a bare allow where the profile maps no allow stays a no-op', async () => {
+  const result = await run(config(), ok({ stdout: json({ decision: 'allow' }) }));
+  assert.deepEqual(result.output, { exitCode: 0, stdout: '', stderr: '' });
+});
+
+test('onError allow on permission.request yields no output (the normal prompt), never a native allow', async () => {
+  const result = await run(allowing(), ok({ exitCode: 1 }));
+  assert.deepEqual(result.output, { exitCode: 0, stdout: '', stderr: 'hook error (allowed): handler exited with code 1\n' });
+});
+
+test('deny wins over allow in the same decision when a handler returns both through exit 2', async () => {
+  const result = await run(allowing(), ok({ exitCode: 2, stderr: 'no' }));
+  assert.deepEqual(JSON.parse(result.output.stdout), { verdict: 'no', why: 'no' });
 });

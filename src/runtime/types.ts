@@ -18,6 +18,8 @@ export interface RunnerConfig {
   /** Envelope field to dotted native payload path. */
   input: Partial<Record<typeof MAPPABLE_ENVELOPE_FIELDS[number], string>>;
   output: Partial<Record<OutputAction, OutputRule>>;
+  /** Effects the hook declared; a decision outside them is a handler error (today only `allow` needs the check). */
+  effects: readonly string[];
   maxInputBytes: number;
 }
 
