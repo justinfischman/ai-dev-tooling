@@ -1,6 +1,6 @@
 # Architecture
 
-Status: current. Verified against `src/` on 2026-10-20. Decisions behind this design are in
+Status: current. Verified against `src/` on 2026-10-22. Decisions behind this design are in
 [adr/](adr/README.md); requirements are in [`project.devlang`](../project.devlang). Field-level formats are in
 [definitions.md](definitions.md), command behavior in [cli.md](cli.md), lifecycle details in
 [`src/README.md`](../src/README.md).
@@ -46,7 +46,7 @@ Dependency direction is `cli` -> `lib` -> (`models`, `definitions`, `contracts`,
 | `src/contracts/` | YAML contracts: one per kind (layout + document schema), `harness.yaml`, `common.yaml`. See [src/contracts/README.md](../src/contracts/README.md). |
 | `src/harnesses/` | YAML profiles for the supported harnesses. See [src/harnesses/README.md](../src/harnesses/README.md). |
 | `src/models/` | `ConfigFile` (document, references, template handlers, `deriveValue`), `HarnessFile`, `AgenticDevItemFile` subclasses, and the loaded `Harness` and `AgenticDevItem` objects. |
-| `src/lib/` | Loading, selection, rendering, installation, storage, usage. See [src/lib/README.md](../src/lib/README.md). |
+| `src/lib/` | Loading, selection, rendering, installation, storage, usage, profile discovery (`harness-names.ts`). See [src/lib/README.md](../src/lib/README.md). |
 | `bundled/` | The shipped canonical collection. See [bundled/README.md](../bundled/README.md). |
 | `scripts/` | Build and package-check programs. See [scripts/README.md](../scripts/README.md). |
 | `tests/` | Node test runner suites and golden output. See [tests/README.md](../tests/README.md). |
@@ -99,8 +99,8 @@ sources and compares digests; `usage` reads session transcripts as described by 
 ## 5. Invariants
 
 1. **Harness-agnostic core.** Harness facts live only in profile YAML ([ADR-0002](adr/0002-harness-agnostic-core.md)).
-   Known deviations in code today: the `codex` default for `--harness` (`src/cli.ts:109`), harness names in the help text
-   (`src/cli.ts:34`, `:38`) and the `opencode/`, `claude-code/` metadata key check (`src/lib/contracts.ts:119`).
+   `--harness` is required (no default), help text names no harness, reserved metadata key prefixes come from
+   `harnessNames()` (`src/lib/harness-names.ts`), and `tests/harness-agnostic.test.ts` forbids profile names in `src/**/*.ts`.
 2. **One canonical definition per item**, in one of six kinds, with a YAML entrypoint, TypeScript interface and contract
    ([ADR-0003](adr/0003-six-canonical-definitions.md)).
 3. **Native output is generated** and each harness also receives the byte-identical canonical copy

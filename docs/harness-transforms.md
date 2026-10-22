@@ -123,7 +123,7 @@ fields:
 
   # Build a string from the selected value's fields.
   tools:
-    $from: $agent.tools[]
+    $from: $agent.TOOLS[]
     $unique: true
     $key: $type
     $map:

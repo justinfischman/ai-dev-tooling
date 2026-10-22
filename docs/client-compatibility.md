@@ -15,7 +15,8 @@ contracts are in `src/contracts/`; see [definition formats](definitions.md).
 | MCP | `.codex/config.toml` | `.mcp.json` | `opencode.json(c)` → `mcp.servers` |
 | Plugin | Generated portable bundle manifest plus transformed components | Same | Same |
 
-Output targets project scope. `install` renders an isolated artifact directory;
+The table shows project-scope paths; `--scope global` remaps them through the profile's
+`scopes` (see [declarative transforms](harness-transforms.md#installation-scopes)). `install` renders an isolated artifact directory;
 `connect --target` explicitly merges native output into a project. It preserves
 unrelated settings, checks ownership, and refuses edited managed output.
 

@@ -98,8 +98,9 @@ Use the same `--scope`, `--target`, and `--harness` for lifecycle commands.
 
 Without a scope or target, `install` builds an isolated artifact tree. `--home`
 selects that tree and cannot be combined with a direct installation destination.
-The default artifact home is `~/.local/share/ai-dev-tooling/<harness>` with Codex as
-the default. `connect --home <artifacts> --scope global --target <directory>` can
+The default artifact home is `~/.local/share/ai-dev-tooling/<harness>`; there is no
+default harness, so `--harness <name>` is required wherever a harness applies (list
+profiles with `harnesses`). `connect --home <artifacts> --scope global --target <directory>` can
 apply an artifact snapshot using the global layout; omit scope for project layout.
 MCP services, authentication, and project trust are never executed or changed by
 the installer.

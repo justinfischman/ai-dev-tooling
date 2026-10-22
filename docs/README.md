@@ -16,7 +16,7 @@ Repository authoring policy for agents and contributors: [`AGENTS.md`](../AGENTS
 
 | Document | Purpose | Status | Verified against / owner |
 |---|---|---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Context, module map, runtime flows, invariants, build | Current | `src/`, verified 2026-10-20 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Context, module map, runtime flows, invariants, build | Current | `src/`, verified 2026-10-22 |
 | [adr/](adr/README.md) | Architecture decision records (12; ADR-0012 is Proposed) | Current | [ADR-0001](adr/0001-record-architecture-decisions.md) |
 | [../CHANGELOG.md](../CHANGELOG.md) | Notable changes, `[Unreleased]` backfilled from `47197ce` | Current | `git log` |
 | [definitions.md](definitions.md) | Canonical format: types, layouts, fields, examples | Current | `src/contracts/`, `src/definitions/` |

@@ -18,7 +18,7 @@ global configuration in different roots (`02b3451`, 2026-10-16).
 Two ways to install, both managed through `.ai-dev-tooling/state.yaml` (schema version 3):
 
 1. **Artifact then connect.** Without `--scope` or `--target`, `install` renders into an isolated artifact
-   directory (`--home`, default `~/.local/share/ai-dev-tooling/<harness>`). `connect --target` applies a
+   directory (`--home`; the default is `~/.local/share/ai-dev-tooling/<harness>`, and `--harness` is required because there is no default harness). `connect --target` applies a
    snapshot to a project; `connect --update`, `disconnect` and `status --check-updates` manage it.
    Modes are recorded as `artifact`, `connected` or `direct`.
 2. **Direct scope.** `--scope project|global` installs to the root and path mappings declared by the harness

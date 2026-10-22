@@ -308,4 +308,4 @@ artifact directory rather than implicit adoption.
 
 See [the complete bundled field audit](definition-field-coverage.md) for observed
 structures, normalized field mappings, native/advisory behavior, and regression
-evidence across all 139 definitions and all three harness profiles.
+evidence across the bundled definitions and every harness profile.

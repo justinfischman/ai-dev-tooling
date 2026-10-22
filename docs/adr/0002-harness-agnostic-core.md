@@ -58,13 +58,9 @@ them.
 
 ## Implementation Notes
 
-Verified on 2026-10-20 with `grep -rniE "claude|codex|opencode" src --include=*.ts`. Remaining
-harness-named references in code, which are deviations from this decision and are not yet fixed:
-
-- `src/cli.ts:109` defaults `--harness` to `codex`; the help text at `src/cli.ts:34` and `:38` names
-  the three harnesses and the Codex default.
-- `src/lib/contracts.ts:119` rejects annotation metadata keys that start with `opencode/` or `claude-code/`.
-
-They should be replaced by profile- or collection-derived behavior; that is a code change outside
-this ADR. Profile fields that name paths (for example `scopes.global.root` in
-`src/harnesses/opencode.yaml`) are the intended place for such knowledge.
+Verified on 2026-10-20 with `grep -rniE "claude|codex|opencode" src --include=*.ts`, which found two deviations.
+Both were resolved in `2570a81` (2026-10-22): `--harness` no longer defaults to `codex` and the help text names no
+harness (`src/cli.ts`), and reserved `annotations.metadata` key prefixes are derived from `harnessNames()` in
+`src/lib/harness-names.ts` (used by `src/lib/contracts.ts`). `tests/harness-agnostic.test.ts` now fails if a profile
+name appears in `src/**/*.ts`. Profile fields that name paths (for example `scopes.global.root` in
+`src/harnesses/opencode.yaml`) are the intended place for harness knowledge.
