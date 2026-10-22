@@ -68,7 +68,7 @@ profile never references is advisory, derived automatically; the renderer emits 
 [field-coverage audit](definition-field-coverage.md) for complete observed coverage.
 
 See the [harness audit](harness-audit.md) for verified mappings, fixes, and limits,
-and the [hook definition proposal](hooks-design.md) for the planned extension.
+and [ADR-0012](adr/0012-hooks-as-seventh-kind.md) for hook definitions.
 
 ## Hook support declared by profiles
 

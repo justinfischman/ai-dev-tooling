@@ -1,7 +1,7 @@
 # Canonical definition format
 
 The seven canonical definitions are **skills, rules, MCPs, plugins, commands,
-agents, and hooks** (hooks are definition-only until rendering lands). Each has a distinct TypeScript interface, YAML document schema, and
+agents, and hooks** . Each has a distinct TypeScript interface, YAML document schema, and
 package layout. The complete field definitions, required/optional folders, examples,
 and translation flow are in [Definition types and package layouts](definitions.md).
 

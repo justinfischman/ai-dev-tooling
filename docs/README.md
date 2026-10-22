@@ -17,14 +17,14 @@ Repository authoring policy for agents and contributors: [`AGENTS.md`](../AGENTS
 | Document | Purpose | Status | Verified against / owner |
 |---|---|---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Context, module map, runtime flows, invariants, build | Current | `src/`, verified 2026-10-22 |
-| [adr/](adr/README.md) | Architecture decision records (12; ADR-0012 is Proposed) | Current | [ADR-0001](adr/0001-record-architecture-decisions.md) |
+| [adr/](adr/README.md) | Architecture decision records (12, all Accepted) | Current | [ADR-0001](adr/0001-record-architecture-decisions.md) |
 | [../CHANGELOG.md](../CHANGELOG.md) | Notable changes, `[Unreleased]` backfilled from `47197ce` | Current | `git log` |
 | [definitions.md](definitions.md) | Canonical format: types, layouts, fields, examples | Current | `src/contracts/`, `src/definitions/` |
 | [format.md](format.md) | Short summary of the canonical format; overlaps `definitions.md` (merge proposed in the survey) | Current | `src/contracts/` |
 | [cli.md](cli.md) | Commands, options, exit codes | Current | `src/cli.ts`, `ai-dev-tooling --help` |
 | [harness-transforms.md](harness-transforms.md) | Profile language: references, directives, examples | Current | `src/models/config-file.ts`, `src/harnesses/` |
 | [client-compatibility.md](client-compatibility.md) | How definitions map to each harness | Current | `src/harnesses/` |
-| [hooks-design.md](hooks-design.md) | Hooks as a seventh kind; see [ADR-0012](adr/0012-hooks-as-seventh-kind.md) | Proposal | definition kind and profile `hooks` block implemented; rendering and install not yet |
+| [hooks-design.md](hooks-design.md) | Pointer to where the implemented hooks design now lives | Current | [ADR-0012](adr/0012-hooks-as-seventh-kind.md) |
 | [definition-field-coverage.md](definition-field-coverage.md) | Bundled field coverage and cross-harness preservation | Audit | its collection counts are out of date (see below) |
 | [harness-audit.md](harness-audit.md) | Harness configuration and discovery audit | Audit | profiles in `src/harnesses/` |
 | [agent-equipment.md](agent-equipment.md) | Agent operation binding and sources audit | Audit | `bundled/agents/` |

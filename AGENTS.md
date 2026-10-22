@@ -7,7 +7,7 @@ One universal installer that renders agents, skills, rules, MCPs, plugins and co
 ## Hard rules
 
 - **Harness-agnostic.** No harness names or harness-specific logic in `src/`. Harness knowledge (paths, frontmatter keys, transcript fields) lives only in `src/harnesses/*.yaml`. New behavior is a canonical typed field that profiles map or ignore, or a generic profile field. `tests/harness-agnostic.test.ts` enforces this.
-- **One canonical definition per item.** Each kind has a package directory with its YAML entrypoint (`AGENT.yaml`, `SKILL.yaml`, `RULE.yaml`, `MCP.yaml`, `PLUGIN.yaml`, `COMMAND.yaml`), typed in `src/definitions/` and specified by `src/contracts/`. Native Markdown, JSON and TOML are generated outputs, never parallel definitions. Do not duplicate canonical MCP records in skill resources.
+- **One canonical definition per item.** Each kind has a package directory with its YAML entrypoint (`AGENT.yaml`, `SKILL.yaml`, `RULE.yaml`, `MCP.yaml`, `PLUGIN.yaml`, `COMMAND.yaml`, `HOOK.yaml`), typed in `src/definitions/` and specified by `src/contracts/`. Native Markdown, JSON and TOML are generated outputs, never parallel definitions. Do not duplicate canonical MCP records in skill resources.
 - **Dependencies are typed.** Installing a selection installs its full transitive closure. Plugins reference components. Agent tools are prefixed: `mcp:<server>.<operation>` or `client:<operation>`.
 - **Skills and actors.** Skills describe procedures, neutral about who runs them. Do not bind bundled skills to catalog actor IDs. Reusable knowledge goes in skill references and constraints in rule capsules.
 - **Strict TypeScript.** No `any`, no `@ts-ignore`, no untyped JavaScript implementations. Fix code rather than weakening a contract.

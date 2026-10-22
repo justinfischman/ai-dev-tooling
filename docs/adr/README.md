@@ -16,7 +16,7 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0009](0009-typescript-only-strict.md) | Strict TypeScript only; no untyped JavaScript implementations | Accepted |
 | [0010](0010-token-reduction.md) | Token reduction: on-demand skills, contract-free always-on rules, usage report | Accepted |
 | [0011](0011-golden-output-and-isolated-tests.md) | Golden output per profile; tests use temporary roots and fixtures | Accepted |
-| [0012](0012-hooks-as-seventh-kind.md) | Hooks as a seventh canonical kind (design in [hooks-design.md](../hooks-design.md)) | Proposed |
+| [0012](0012-hooks-as-seventh-kind.md) | Hooks as a seventh canonical kind | Accepted |
 
 Statuses: Proposed, Accepted, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR
 supersedes it. ADRs 0002 to 0011 were recorded retroactively on 2026-10-20 from `AGENTS.md`, the source and git history.

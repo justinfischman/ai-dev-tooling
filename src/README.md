@@ -24,7 +24,7 @@ loading, scaffolding, introspection, and installed-snapshot validation.
 - [Plugin contract](contracts/plugin.yaml): `plugins/<name>/PLUGIN.yaml`
 - [Command contract](contracts/command.yaml): `commands/<name>/COMMAND.yaml`
 - [Agent contract](contracts/agent.yaml): `agents/<name>/AGENT.yaml`
-- [Hook contract](contracts/hook.yaml): `hooks/<name>/HOOK.yaml` (definition only; no profile renders hooks yet)
+- [Hook contract](contracts/hook.yaml): `hooks/<name>/HOOK.yaml` (each profile's `hooks` block decides how a client runs it)
 
 Shared schema fragments live in `contracts/common.yaml`. The contract evaluator
 supports the vocabulary used in these package-owned schemas. It does not execute
@@ -133,7 +133,7 @@ is explicit status checks; no background watcher is installed.
 ## Implementation and verification
 
 - `definitions/`: seven public document interfaces and their discriminated union.
-- `hooks/`: hook vocabulary (`EventCatalog`), validation rules, the read-only view of a profile's `hooks` block (`profile/`) and the composition root; see [hooks/README.md](hooks/README.md).
+- `hooks/`: hook vocabulary (`EventCatalog`), validation rules, the read-only view of a profile's `hooks` block (`profile/`), projection (compatibility, registration, emitters, runner installation; `projection/`) and the composition root; see [hooks/README.md](hooks/README.md).
 - `contracts/`, `lib/contracts.ts`: document schemas, layout contracts, validation,
   scaffolding inputs, and package dependency extraction.
 - `lib/source.ts`, `lib/selection.ts`: source snapshots, references, closure.
@@ -142,6 +142,8 @@ is explicit status checks; no background watcher is installed.
 - `models/harness-file.ts`, `models/agentic-dev-item-file.ts`: configuration subclasses.
 - `models/harness.ts`, `models/agentic-dev-item.ts`: loaded harness/item objects.
 - `config-types.ts`, `lib/actions.ts`: typed templates and the `{name:arg}` runtime actions.
+- `runtime/`: the portable hook runner, compiled and copied into each installed hook; see [runtime/README.md](runtime/README.md).
+- `lib/config-merge.ts`: entry and group ownership strategies for shared native config files.
 - `lib/installation.ts`, `lib/storage.ts`: planning, ownership, updates, recovery.
 - `lib/authoring.ts`, `cli.ts`: validated authoring and CLI commands.
 

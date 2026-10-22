@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: hook
+name: block-dotenv-reads
+description: Deny tool calls that read or print a dotenv secrets file such as .env or .env.local.
+version: 1.0.0
+events:
+  - name: tool.before
+selector:
+  kind: all
+effects:
+  - deny
+handler:
+  type: command
+  command: node
+  args:
+    - "{path:hooks/block-dotenv-reads/scripts/guard.js}"
+  cwd: project
+  timeoutSeconds: 10
+  # A guard fails closed: a handler error denies the call.
+  onError: deny
+onUnsupported: fail

@@ -1,6 +1,6 @@
 # bundled/
 
-The shipped canonical collection: every agent, skill, rule, MCP server, plugin and command that
+The shipped canonical collection: every agent, skill, rule, MCP server, plugin, command and hook that
 `--bundled` installs. It uses the same layout as any external collection root, so it is also the best
 set of examples. Field-level formats are in [../docs/definitions.md](../docs/definitions.md); the authoring
 summary is in [AGENTS.md](AGENTS.md) in this directory.
@@ -15,6 +15,7 @@ bundled/
   mcp/<name>/MCP.yaml
   plugins/<name>/PLUGIN.yaml
   commands/<name>/COMMAND.yaml
+  hooks/<name>/HOOK.yaml          (+ optional scripts/, references/ ...)
 ```
 
 Which folders and files a package may contain is defined by the kind's contract in
@@ -25,7 +26,7 @@ Which folders and files a package may contain is defined by the kind's contract 
 Counts change often and are deliberately not written here. Print them with:
 
 ```sh
-for d in agents skills rules mcp plugins commands; do echo "$d $(ls bundled/$d | wc -l)"; done
+for d in agents skills rules mcp plugins commands hooks; do echo "$d $(ls bundled/$d | wc -l)"; done
 ```
 
 Notes for reading the result: the `rules` count includes capsules whose names do not start with `rule-`

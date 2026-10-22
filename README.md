@@ -1,6 +1,6 @@
 # AI developer tooling
 
-One canonical collection of skills, rules, MCPs, plugins, commands, and agents,
+One canonical collection of skills, rules, MCPs, plugins, commands, agents, and hooks,
 translated into native project configurations for Codex, Claude Code, and OpenCode.
 Each definition has its own TypeScript type, YAML schema, and validated package
 layout. All harness profiles share one configuration schema and preserve the same

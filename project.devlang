@@ -39,7 +39,7 @@
         - Documentation follows the same rule: examples outside profile documentation do not hard-wire one harness
     </requirements>
     <requirements id="canonical-definitions">
-        - Six canonical kinds (agent, skill, rule, mcp, plugin, command), each in its own package directory with one kind-specific YAML entrypoint
+        - Seven canonical kinds (agent, skill, rule, mcp, plugin, command, hook), each in its own package directory with one kind-specific YAML entrypoint
         - Each kind has a TypeScript interface and a YAML contract that holds both the document schema and the package layout
         - Native Markdown, JSON and TOML are generated outputs, never parallel canonical definitions
         - Dependencies are typed; installing a selection installs its full transitive closure
@@ -56,9 +56,11 @@
         - Always-on instruction text is kept small: rules do not repeat their contract, agents load skills on demand unless they opt in with preloadSkills
         - A usage command reports context growth from the session transcripts of any harness whose profile describes them
     </requirements>
-    <requirements id="hooks" type="future">
-        - Hooks as a seventh canonical kind are only a proposal (docs/hooks-design.md); nothing is implemented
-        - Any implementation needs an accepted ADR first
+    <requirements id="hooks">
+        - Hooks are the seventh canonical kind (docs/adr/0012-hooks-as-seventh-kind.md): a profile `hooks` block decides how each client runs them, in config or generated-file mode
+        - One portable runner (src/runtime) is the only command a client registers; it never names a client
+        - Hook registrations in shared native config files are owned per group; a user's own hooks are never removed
+        - Hooks are guardrails: installed hooks may need user review in the client and are not claimed to be enforcement
     </requirements>
     <requirements id="documentation">
         - Every change updates the affected documents in the same change: architecture, ADRs, changelog, READMEs and definition docs

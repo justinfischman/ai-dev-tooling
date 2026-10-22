@@ -1,6 +1,6 @@
 # Hooks capability plan
 
-Status: Approved; Phase 0 started (read-only during execution)
+Status: Implemented (Phase 1 pilot landed; Phase 2 not started)
 
 ## Objective
 

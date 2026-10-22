@@ -58,4 +58,4 @@ nested JSONC connect/status/remove behavior, unmanaged collisions, malformed
 sections, V1 ownership migration, and installation/package lifecycles. Client
 startup, authentication and actual model behavior remain untested here.
 
-For the proposed seventh definition, see [hooks design](hooks-design.md).
+Hooks, the seventh definition, are not part of this audit; see [ADR-0012](adr/0012-hooks-as-seventh-kind.md).

@@ -26,4 +26,4 @@ Survey and proposal documents may use a descriptive value (for example `survey`,
 | [agents-skills-split-handoff.md](agents-skills-split-handoff.md) | Historical |
 | [docs-overhaul-survey.md](docs-overhaul-survey.md) | survey |
 
-`plans/hooks/` holds the hooks design effort and is maintained separately ([ADR-0012](../docs/adr/0012-hooks-as-seventh-kind.md)).
+`plans/hooks/` holds the hooks design effort (Status: Implemented; the plan documents are kept as the record) and is maintained separately ([ADR-0012](../docs/adr/0012-hooks-as-seventh-kind.md)).

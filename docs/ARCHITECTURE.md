@@ -104,7 +104,7 @@ sources and compares digests; `usage` reads session transcripts as described by 
    `--harness` is required (no default), help text names no harness, reserved metadata key prefixes come from
    `harnessNames()` (`src/lib/harness-names.ts`), and `tests/harness-agnostic.test.ts` forbids profile names in `src/**/*.ts`.
 2. **One canonical definition per item**, in one of seven kinds (`KINDS` in `src/types.ts`, the single source for every TypeScript kind list), with a YAML entrypoint, TypeScript interface and contract
-   ([ADR-0003](adr/0003-six-canonical-definitions.md) records the original six; `hook` is the seventh and is definition-only until its projector lands, see [ADR-0012](adr/0012-hooks-as-seventh-kind.md)).
+   ([ADR-0003](adr/0003-six-canonical-definitions.md) records the original six; `hook` is the seventh, see [ADR-0012](adr/0012-hooks-as-seventh-kind.md)).
 3. **Native output is generated** and each harness also receives the byte-identical canonical copy
    ([ADR-0006](adr/0006-native-output-is-generated.md)).
 4. **Closure install.** Selecting an item installs everything it depends on; removal prunes orphans
@@ -126,6 +126,6 @@ collection loads, required profiles load). `npm test` builds, then runs `node --
 
 - Running or configuring MCP services, authentication, project trust.
 - Native plugin runtime hooks and marketplace registration (plugins are portable bundles).
-- A codex-style warning when a target holds hooks in two native files at once (hooks file and inline config): the installer does not detect it yet ([ADR-0012](adr/0012-hooks-as-seventh-kind.md), [hooks-design.md](hooks-design.md)).
+- A codex-style warning when a target holds hooks in two native files at once (hooks file and inline config): the installer does not detect it yet ([ADR-0012](adr/0012-hooks-as-seventh-kind.md)).
 - Automatic or background update checks.
 - Migration of installation state older than schema 3.

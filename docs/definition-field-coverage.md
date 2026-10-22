@@ -1,7 +1,7 @@
 # Bundled field coverage and cross-harness preservation
 
 This audit covers every current canonical package: 17 agents, 74 skills, 38 rules,
-11 MCPs, one command, and one plugin (142 total), plus the owned Devlang UI sidecar
+11 MCPs, one command, and one plugin (counts from 2026-10-20 and not re-audited), plus the bundled hook `block-dotenv-reads` (not part of the field audit), plus the owned Devlang UI sidecar
 and the bundled actor/skill/rule generation examples. It describes the observed
 collection, not every conceivable external native plugin or harness extension.
 
