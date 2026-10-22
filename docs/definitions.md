@@ -272,7 +272,7 @@ onUnsupported: fail
   `updatedOutput` to rewrite a tool result or `additionalContext` to add context. Non-tool events (`prompt.submit`, `session.start`, `turn.end`) take only `selector: {kind: all}`;
   their effects are `prompt.submit`: `observe`, `deny`, `add-context`; `session.start`: `observe`, `add-context`; `turn.end`: `observe`, `continue-turn`
   `permission.request` takes a tool selector and the effects `observe`, `deny`; `subagent.start`: `observe`, `add-context`; `subagent.stop`: `observe`, `continue-turn`
-  (the handler returns `continueTurn: true` and a non-empty `reason`, the continuation text; without a reason the decision is invalid and `onError` applies). `envelope.continuation` is true when the client reports the turn already continued (Stop `stop_hook_active`).
+  (the handler returns `continueTurn: true` and a non-empty `reason`, the continuation text; without a reason the decision is invalid and `onError` applies). `envelope.agentType` carries the client's subagent kind on `subagent.start` and `subagent.stop` (Claude Code and Codex send `agent_type`). `envelope.continuation` is true when the client reports the turn already continued (Stop `stop_hook_active`).
 - `handler`: the only variant is `type: command`, all of `command`, `args`, `cwd` (`project|package`),
   `timeoutSeconds` (integer >= 1) and `onError` (`allow` = fail open, `deny` = fail closed) are required.
   Literal secret-like values in `command` or `args` are rejected; reference credentials by environment variable.

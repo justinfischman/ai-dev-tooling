@@ -146,6 +146,7 @@ hooks:
       input:
         sessionId: session_id
         cwd: cwd
+        agentType: agent_type
       output:
         add-context:
           exitCode: 0
@@ -160,6 +161,7 @@ hooks:
       input:
         sessionId: session_id
         cwd: cwd
+        agentType: agent_type
         continuation: stop_hook_active
       output:
         continue-turn:

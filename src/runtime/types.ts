@@ -1,7 +1,7 @@
 import type { JsonObject, JsonValue } from './json.js';
 
 /** Envelope fields a profile `input` mapping may fill from the native payload. */
-export const MAPPABLE_ENVELOPE_FIELDS = ['sessionId', 'cwd', 'prompt', 'source', 'continuation', 'tool.name', 'tool.nativeName', 'tool.input', 'tool.result', 'tool.error'] as const;
+export const MAPPABLE_ENVELOPE_FIELDS = ['sessionId', 'cwd', 'prompt', 'source', 'continuation', 'agentType', 'tool.name', 'tool.nativeName', 'tool.input', 'tool.result', 'tool.error'] as const;
 
 export type OutputAction = 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-context' | 'continue-turn' | 'allow';
 /** What one decision becomes natively. Strings and nested values may use `$reason`, `$updatedInput`, ... and `{reason}`. */
@@ -34,6 +34,8 @@ export interface Envelope {
   source?: string;
   /** True when this turn end follows an earlier continuation (the client's guard against loops). */
   continuation?: boolean;
+  /** Kind of subagent a subagent event concerns, as the client names it. */
+  agentType?: string;
   native: JsonValue;
   truncated?: true;
 }

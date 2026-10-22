@@ -34,4 +34,4 @@ fixtures `tests/fixtures/hooks/*.permission-subagent.json`). Payload field names
 `confirmed` and `unconfirmed` lists and `plans/hooks/phase0-results.md`). Confirmed: Claude Code permission deny and subagent add-context and continue-turn; Codex
 subagent add-context and continue-turn; OpenCode `evaluate` deny with message. Not confirmed: Codex `permission.request` (`codex exec` never raised an approval request),
 so its stdin and deny shape remain documentation-derived. The OpenCode #44788 retest found `ctx.event.subscribe` working, which makes observe-only
-`subagent.*` possible later; ADR-0013 keeps them unsupported until implemented. The status stays Accepted. Fail-closed behavior for `permission.request` is tested on all three clients. `agent_type` is not mapped into the envelope.
+`subagent.*` possible later; ADR-0013 keeps them unsupported until implemented. The status stays Accepted. Fail-closed behavior for `permission.request` is tested on all three clients. `agent_type` is mapped into `envelope.agentType` for the subagent events (confirmed in the live payloads).

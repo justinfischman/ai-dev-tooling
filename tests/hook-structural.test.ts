@@ -70,7 +70,7 @@ async function renderCell(t: Parameters<typeof fixture>[0], profile: string, cel
     handler: { type: 'command', command: process.execPath, args: ['{path:hooks/struct/scripts/handler.js}'], cwd: 'project', timeoutSeconds: options.timeoutSeconds ?? 10, onError: options.onError ?? 'allow' },
   });
   await mkdir(path.join(dir, 'scripts'));
-  await writeFile(path.join(dir, 'scripts/handler.js'), options.script ?? `const fs=require('node:fs');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const e=JSON.parse(s);fs.writeFileSync(${JSON.stringify(path.join(f.target, 'seen.json'))},JSON.stringify({event:e.event,tool:e.tool,continuation:e.continuation}));console.log(JSON.stringify(${HANDLER_OUTPUT[cell.effect] ?? '{}'}))});`);
+  await writeFile(path.join(dir, 'scripts/handler.js'), options.script ?? `const fs=require('node:fs');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const e=JSON.parse(s);fs.writeFileSync(${JSON.stringify(path.join(f.target, 'seen.json'))},JSON.stringify({event:e.event,tool:e.tool,continuation:e.continuation,agentType:e.agentType}));console.log(JSON.stringify(${HANDLER_OUTPUT[cell.effect] ?? '{}'}))});`);
   const projection = render(select(await loadSource(f.source), ['hook:struct']), await loadHarness(profile), f.target, createProjectorRegistry());
   for (const file of projection.files) {
     await mkdir(path.dirname(path.join(f.target, file.path)), { recursive: true });
@@ -87,7 +87,7 @@ const shell = (command: string, stdin: string, cwd: string): Promise<{ code: num
   child.stdin.end(stdin);
 });
 interface Group { matcher?: string; hooks: { command: string }[] }
-interface Seen { event: string; tool?: { name?: string }; continuation?: boolean }
+interface Seen { event: string; tool?: { name?: string }; continuation?: boolean; agentType?: string }
 
 for (const name of ['claude-code', 'codex']) test(`${name}: every supported permission and subagent cell registers the native event and answers with the fixture's output`, async t => {
   const expected = await fixtureOf(name);
@@ -107,6 +107,7 @@ for (const name of ['claude-code', 'codex']) test(`${name}: every supported perm
     assert.equal(seen.event, cell.event, label);
     if (cell.event === 'permission.request') assert.equal(seen.tool?.name, 'Bash', label);
     if (cell.event === 'subagent.stop') assert.equal(seen.continuation, true, label);
+    if (cell.event !== 'permission.request') assert.equal(seen.agentType, native.stdin.agent_type, label);
   }
 });
 
