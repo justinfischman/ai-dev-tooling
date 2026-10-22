@@ -199,7 +199,6 @@ components:
   - skill:evidence-notes
   - rule:cite-evidence
   - command:record-evidence
-  - hook:block-dotenv-reads
 ```
 
 Type: `src/definitions/plugin.ts`. Actual package:
