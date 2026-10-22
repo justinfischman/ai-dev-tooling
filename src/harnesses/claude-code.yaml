@@ -64,6 +64,9 @@ hooks:
         failure: [PostToolUseFailure]
         any: [PostToolUse, PostToolUseFailure]
       effects: [observe, rewrite-output, add-context]
+      # Live check (Claude Code 2.1.287): updatedToolOutput is honoured on PostToolUse only; PostToolUseFailure ignores it.
+      effectOutcomes:
+        rewrite-output: [success]
       matcherJoin: "|"
       selector: *toolSelector
       # Field names are from the research notes (tests/fixtures/hooks/claude-code.tool-after.json lists what is unconfirmed).

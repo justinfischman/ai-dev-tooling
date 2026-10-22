@@ -67,6 +67,9 @@ hooks:
         any: [execute.after]
       # No add-context: OpenCode's execute.after can only edit the result or error.
       effects: [observe, rewrite-output]
+      # Live check (OpenCode 2.1.0): replacing event.result works (it must keep the tool's result shape); assigning event.error breaks the tool.
+      effectOutcomes:
+        rewrite-output: [success]
       matcherJoin: "|"
       selector: *toolSelector
       input:
@@ -88,9 +91,8 @@ hooks:
           if (outcome === "success" && event.status !== "completed") return
           if (outcome === "failure" && event.status !== "error") return
           const decision = run({ tool: event.tool, args: event.input, sessionID: event.sessionID, status: event.status, result: event.result, error: event.error })
-          if (decision.updatedOutput === undefined) return
-          if (event.status === "error") event.error = decision.updatedOutput
-          else event.result = decision.updatedOutput
+          if (decision.updatedOutput === undefined || event.status !== "completed") return
+          event.result = decision.updatedOutput
         })
     prompt.submit:
       # session.hook("prompt") can edit the prompt but not reject it, and has no context field: observe only.

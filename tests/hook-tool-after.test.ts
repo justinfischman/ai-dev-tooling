@@ -18,13 +18,15 @@ const OUTCOMES: HookOutcome[] = ['success', 'failure', 'any'];
 const EFFECTS: HookEffect[] = ['observe', 'rewrite-output', 'add-context'];
 type Cell = { outcome: HookOutcome; effect: HookEffect };
 const cells = (): Cell[] => OUTCOMES.flatMap(outcome => EFFECTS.map(effect => ({ outcome, effect })));
-/** Support matrix from plans/hooks/01-capability-matrix.md; a cell is supported only when both its outcome and its effect are. */
-const unsupported: Record<string, { outcomes: HookOutcome[]; effects: HookEffect[] }> = {
-  'claude-code': { outcomes: [], effects: [] },
-  codex: { outcomes: ['failure'], effects: ['rewrite-output'] },
-  opencode: { outcomes: [], effects: ['add-context'] },
+/** Support matrix from plans/hooks/01-capability-matrix.md plus the live checks in plans/hooks/phase0-results.md: a cell is supported only when its outcome, its effect and the pair are. */
+interface Gaps { outcomes: HookOutcome[]; effects: HookEffect[]; effectOutcomes: Partial<Record<HookEffect, HookOutcome[]>> }
+const unsupported: Record<string, Gaps> = {
+  'claude-code': { outcomes: [], effects: [], effectOutcomes: { 'rewrite-output': ['success'] } },
+  codex: { outcomes: ['failure'], effects: ['rewrite-output'], effectOutcomes: {} },
+  opencode: { outcomes: [], effects: ['add-context'], effectOutcomes: { 'rewrite-output': ['success'] } },
 };
-const isSupported = (profile: string, cell: Cell): boolean => !unsupported[profile].outcomes.includes(cell.outcome) && !unsupported[profile].effects.includes(cell.effect);
+const pairAllowed = (profile: string, cell: Cell): boolean => unsupported[profile].effectOutcomes[cell.effect]?.includes(cell.outcome) ?? true;
+const isSupported = (profile: string, cell: Cell): boolean => !unsupported[profile].outcomes.includes(cell.outcome) && !unsupported[profile].effects.includes(cell.effect) && pairAllowed(profile, cell);
 const definition = (cell: Cell): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'after', description: 'After', version: '1.0.0',
   events: [{ name: 'tool.after', outcome: cell.outcome }], selector: { kind: 'tools', tools: ['client:shell'] }, effects: [cell.effect],
@@ -53,6 +55,7 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: every to
       const reason = result.status === 'unsupported' ? result.reason : '';
       if (unsupported[name].outcomes.includes(cell.outcome)) assert.match(reason, new RegExp(`outcome ${cell.outcome} is not supported on tool\\.after`));
       if (unsupported[name].effects.includes(cell.effect)) assert.match(reason, new RegExp(`effect ${cell.effect} is not supported on tool\\.after`));
+      if (!unsupported[name].effects.includes(cell.effect) && !pairAllowed(name, cell)) assert.match(reason, new RegExp(`effect ${cell.effect} is not supported with outcome ${cell.outcome} on tool\\.after`));
     }
   }
 });
@@ -113,7 +116,7 @@ for (const name of ['claude-code', 'codex']) test(`${name}: every supported tool
 });
 
 type ToolHandler = (event: ToolEvent) => Promise<void>;
-test('opencode: every supported tool.after cell filters on status and rewrites the result or the error', async t => {
+test('opencode: every supported tool.after cell filters on status and rewrites the result of completed calls and never the error', async t => {
   const expected = await fixtureOf('opencode-v2');
   for (const cell of cells().filter(candidate => isSupported('opencode', candidate))) {
     const { projection, target } = await renderCell(t, 'opencode', cell);
@@ -129,8 +132,8 @@ test('opencode: every supported tool.after cell filters on status and rewrites t
     await handler(completed);
     await handler(failed);
     const rewrites = cell.effect === 'rewrite-output';
-    assert.deepEqual(completed.result, rewrites && cell.outcome !== 'failure' ? { stdout: 'redacted' } : expected.event.result, `${cell.outcome}/${cell.effect} result`);
-    assert.deepEqual(failed.error, rewrites && cell.outcome !== 'success' ? { stdout: 'redacted' } : expected.errorEvent.error, `${cell.outcome}/${cell.effect} error`);
+    assert.deepEqual(completed.result, rewrites ? { stdout: 'redacted' } : expected.event.result, `${cell.outcome}/${cell.effect} result`);
+    assert.deepEqual(failed.error, expected.errorEvent.error, `${cell.outcome}/${cell.effect} error`);
   }
 });
 
@@ -140,6 +143,6 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: unsuppor
     const f = await fixture(t);
     await writeEntity(f.source, 'hook', 'after', { events: [{ name: 'tool.after', outcome: cell.outcome }], effects: [cell.effect], selector: { kind: 'tools', tools: ['client:shell'] } });
     const selected = select(await loadSource(f.source), ['hook:after']);
-    assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /not supported on tool\.after/, `${name} ${cell.outcome}/${cell.effect}`);
+    assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /not supported (?:on|with outcome \w+ on) tool\.after/, `${name} ${cell.outcome}/${cell.effect}`);
   }
 });

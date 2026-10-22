@@ -21,6 +21,8 @@ export class EventBinding {
   snippet(): string | undefined { return this.profile.snippet; }
   /** The outcome a hook event requests on this client: its declared one (default `any`) when the event carries outcomes, else undefined. */
   outcomeFor(event: { outcome?: HookOutcome }): HookOutcome | undefined { return this.profile.outcomes ? event.outcome ?? 'any' : undefined; }
+  /** Requested outcomes an effect is honoured with, or undefined when it works with every outcome the event supports. */
+  outcomesFor(effect: HookEffect): readonly HookOutcome[] | undefined { return this.profile.effectOutcomes?.[effect]; }
   /** Native event names for an outcome; events without outcomes use their single native name; undefined = unsupported. */
   nativesFor(outcome: HookOutcome): readonly string[] | undefined { return this.profile.outcomes ? this.profile.outcomes[outcome] : [this.profile.native]; }
 }

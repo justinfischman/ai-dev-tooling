@@ -139,6 +139,22 @@ definition:
                       items:
                         type: string
                         minLength: 1
+                effectOutcomes:
+                  type: object
+                  description: Restricts an effect to the listed requested outcomes (only for events that carry an outcome). An effect that is absent here works with every supported outcome; `any` must be listed to allow a hook that requests it.
+                  additionalProperties: false
+                  properties:
+                    observe: &outcomeList
+                      type: array
+                      minItems: 1
+                      uniqueItems: true
+                      items:
+                        enum: [success, failure, any]
+                    deny: *outcomeList
+                    rewrite-input: *outcomeList
+                    rewrite-output: *outcomeList
+                    add-context: *outcomeList
+                    continue-turn: *outcomeList
         config:
           type: object
           additionalProperties: false

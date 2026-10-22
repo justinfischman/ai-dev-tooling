@@ -28,7 +28,14 @@ export class StrictCompatibility implements CompatibilityPolicy {
       const outcome = binding.outcomeFor(event);
       if (outcome !== undefined && !binding.nativesFor(outcome)) problems.push(`outcome ${outcome} is not supported on ${event.name}`);
       for (const effect of definition.effects) {
-        if (!binding.supports(effect)) problems.push(`effect ${effect} is not supported on ${event.name} (supported: ${binding.effects().join(', ')})`);
+        if (!binding.supports(effect)) {
+          problems.push(`effect ${effect} is not supported on ${event.name} (supported: ${binding.effects().join(', ')})`);
+          continue;
+        }
+        const allowed = outcome === undefined ? undefined : binding.outcomesFor(effect);
+        if (outcome !== undefined && allowed && !allowed.includes(outcome)) {
+          problems.push(`effect ${effect} is not supported with outcome ${outcome} on ${event.name} (supported outcomes: ${allowed.join(', ')})`);
+        }
       }
       try {
         binding.selectorMapper().matcherFor(definition.selector);

@@ -74,6 +74,8 @@ export interface HookEventProfile {
   snippet?: string;
   /** Native event names per tool outcome, for events that carry an outcome; an absent outcome is unsupported. */
   outcomes?: Partial<Record<HookOutcome, string[]>>;
+  /** Requested outcomes each effect is honoured with; an effect that is absent works with every supported outcome. */
+  effectOutcomes?: Partial<Record<HookEffect, HookOutcome[]>>;
 }
 /** `mode: config`: registrations are groups merged into a native config file section. */
 export interface HookConfigTarget { path: string; format: 'json' | 'toml'; section: string; group: ConfigValueTemplate }

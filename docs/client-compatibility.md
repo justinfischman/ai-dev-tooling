@@ -85,9 +85,9 @@ yet. Phase 0 smoke results are in `plans/hooks/phase0-results.md`.
 
 | Client | Native event per outcome | Honoured effects | Unsupported (fails planning) |
 |---|---|---|---|
-| Claude Code | `success`: `PostToolUse`; `failure`: `PostToolUseFailure`; `any`: both | `observe`, `rewrite-output`, `add-context` | none |
+| Claude Code | `success`: `PostToolUse`; `failure`: `PostToolUseFailure`; `any`: both | `observe`, `rewrite-output` (outcome `success` only), `add-context` | `rewrite-output` with outcome `failure` or `any` (`PostToolUseFailure` ignores `updatedToolOutput`, checked live) |
 | Codex | `success` and `any`: `PostToolUse` | `observe`, `add-context` | outcome `failure` (no failure event); effect `rewrite-output` (`updatedMCPToolOutput` is unsupported) |
-| OpenCode | all outcomes: `execute.after`, filtered on `status` (`completed` or `error`) | `observe`, `rewrite-output` (replaces `result`, or `error` when the tool failed) | effect `add-context` (`execute.after` can only edit result or error) |
+| OpenCode | all outcomes: `execute.after`, filtered on `status` (`completed` or `error`) | `observe`, `rewrite-output` (outcome `success` only; replaces `result` and must keep the tool's result shape) | effect `add-context`; `rewrite-output` with outcome `failure` or `any` (assigning `event.error` breaks the tool, checked live) |
 
 Prompt, session and turn events (no outcomes; selector `all` only):
 

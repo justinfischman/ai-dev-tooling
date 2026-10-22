@@ -108,7 +108,8 @@ generated text file per hook (`file.path`, `template`), `mode: none` declares no
 `events` maps a canonical event name to `native`, `effects` (a subset of what the event catalog allows), and optionally
 `outcomes`, `selector`, `matcherJoin` (default `|`), `input`, `output` and `snippet`. An event that is absent is unsupported.
 `outcomes` (only for events that carry a tool outcome, i.e. `tool.after`) maps `success`, `failure` and `any` to the list of native event names
-registered for that outcome; an outcome that is absent is unsupported and fails planning. In `mode: file`, the extra tokens `{$nativeEvent}`,
+registered for that outcome; an outcome that is absent is unsupported and fails planning. `effectOutcomes` restricts an effect to the listed requested outcomes (`any` must be
+listed to allow a hook that requests `any`); an effect that is absent works with every supported outcome, and a violation fails planning with "effect X is not supported with outcome Y". In `mode: file`, the extra tokens `{$nativeEvent}`,
 `{$outcome}` (JSON literals) and `{$snippet}` (the event's profile `snippet`, filled with the same tokens and indented to the token's line) are available.
 
 ```yaml

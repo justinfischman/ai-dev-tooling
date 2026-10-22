@@ -24,6 +24,7 @@ function eventProfile(event: string, value: unknown, catalog: EventCatalog): Hoo
     ...(raw.output === undefined ? {} : { output: raw.output as NonNullable<HookEventProfile['output']> }),
     ...(raw.snippet === undefined ? {} : { snippet: raw.snippet as string }),
     ...(raw.outcomes === undefined ? {} : { outcomes: raw.outcomes as NonNullable<HookEventProfile['outcomes']> }),
+    ...(raw.effectOutcomes === undefined ? {} : { effectOutcomes: raw.effectOutcomes as NonNullable<HookEventProfile['effectOutcomes']> }),
   };
 }
 
