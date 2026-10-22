@@ -10,11 +10,11 @@
     "plans/hooks/research/opencode-v2.md (execute.after: status completed|error, result/error mutable)"
   ],
   "unconfirmed": [
-    "rewriting event.error: research quotes tool.ts re-raising afterEvent.error; not smoke-tested",
-    "rewriting event.result in a live session: not smoke-tested (execute.before rewrite and block were)"
+    "Assigning event.error (plain object or Error) breaks the tool ('undefined is not a function'), so rewrite-output is limited to outcome success"
   ],
   "unsupported": {
-    "add-context": "execute.after can only edit result or error"
+    "add-context": "execute.after can only edit result or error",
+    "rewrite-output with outcome failure or any": "assigning event.error breaks the tool in a live run"
   },
   "event": {
     "tool": "shell",
@@ -24,23 +24,46 @@
       "command": "npm test"
     },
     "result": {
-      "output": "ok"
+      "output": {
+        "exit": 0,
+        "truncated": false,
+        "output": "ok\n",
+        "status": "completed"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "ok\n"
+        }
+      ],
+      "metadata": {
+        "status": "completed",
+        "truncated": false,
+        "exit": 0
+      }
     }
   },
   "errorEvent": {
-    "tool": "shell",
+    "tool": "read",
     "status": "error",
     "sessionID": "ses_0001",
     "input": {
-      "command": "npm test"
+      "path": "/nonexistent"
     },
     "error": {
-      "message": "boom"
+      "_tag": "Tool.Error",
+      "message": "File not found: /nonexistent"
     }
   },
   "decisionOutputs": {
     "rewrite-output": {
       "mechanism": "event.result = updatedOutput (completed) or event.error = updatedOutput (error)"
     }
-  }
+  },
+  "liveChecked": "2026-10-22 against OpenCode 2.1.0 (opencode run --standalone --auto, isolated XDG dirs); handler logged the real payload and each output shape was driven through a non-interactive run",
+  "confirmed": [
+    "execute.after event: tool, args, sessionID, status completed|error, result (object with output, content, metadata) or error ({_tag: Tool.Error, message})",
+    "A failing shell command is status completed with exit 1 in result; status error arises when the tool itself fails (for example read of a missing file)",
+    "Assigning event.result an object of the tool's result shape is shown to the model; a bare string shows as undefined"
+  ]
 }

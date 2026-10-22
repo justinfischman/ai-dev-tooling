@@ -10,9 +10,7 @@
     "plans/hooks/research/opencode-v2.md section 3 (permission.hook(\"evaluate\"): mutable effect allow|ask|deny and message; skipped for configured deny)"
   ],
   "unconfirmed": [
-    "event.resources element shape",
-    "not exercised in a live session",
-    "not invoked for cd commands (#47356)"
+    "not invoked for cd commands (#47356): not exercised"
   ],
   "unsupported": {
     "permission.request": {
@@ -28,5 +26,11 @@
       "rm -rf /"
     ],
     "effect": "ask"
-  }
+  },
+  "liveChecked": "2026-10-22 against OpenCode 2.1.0 (opencode run --standalone --auto, isolated XDG dirs); handler logged the real payload and each output shape was driven through a non-interactive run",
+  "confirmed": [
+    "permission.hook(\"evaluate\") event: sessionID, action (for example shell, subagent), resources (array of strings)",
+    "setting event.effect = deny and event.message denies the call; the message reaches the model"
+  ],
+  "retest44788": "ctx.event.subscribe now delivers events: a subagent's session.created carries parentID (subagent.start observable) and session.execution.started/succeeded give per-session turn starts and ends; subagent.stop would need to track child session ids. Not implemented yet"
 }

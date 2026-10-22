@@ -14,11 +14,7 @@
     "plans/hooks/research/claude-code.md (Tool Execution and Structural events, JSON Output Schema)",
     "plans/hooks/01-capability-matrix.md sections 1 and 3"
   ],
-  "unconfirmed": [
-    "stdin field names for tool_name/tool_input on PermissionRequest and stop_hook_active on SubagentStop come from documentation, not an observed payload",
-    "hookSpecificOutput shapes for SubagentStart/SubagentStop/PermissionRequest: documented, not exercised live",
-    "runtime behaviour: not exercised in a live session"
-  ],
+  "unconfirmed": [],
   "unsupported": {
     "permission.request": {
       "allow": "no canonical allow effect yet (ADR-0013)"
@@ -84,5 +80,13 @@
         }
       }
     }
-  }
+  },
+  "liveChecked": "2026-10-22 against Claude Code 2.1.287; handler logged the real payload and each output shape was driven through a non-interactive run",
+  "confirmed": [
+    "PermissionRequest stdin: tool_name, tool_input, permission_mode",
+    "hookSpecificOutput.decision {behavior: deny, message} denies the call and the message reaches the model ('probe denied')",
+    "SubagentStart stdin: agent_id, agent_type; SubagentStop stdin: agent_id, agent_type, stop_hook_active, last_assistant_message",
+    "hookSpecificOutput.hookEventName SubagentStart + additionalContext reaches the subagent",
+    "SubagentStop {decision: block, reason} re-runs the stop with stop_hook_active true"
+  ]
 }

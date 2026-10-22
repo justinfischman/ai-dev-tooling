@@ -94,23 +94,26 @@ Prompt, session and turn events (no outcomes; selector `all` only):
 | Event | Claude Code | Codex | OpenCode |
 |---|---|---|---|
 | `prompt.submit` | `UserPromptSubmit`: `observe`, `deny` (exit 2), `add-context` | `UserPromptSubmit`: `observe`, `deny` (exit 2), `add-context` | `session.hook("prompt")`: `observe` only; `deny` and `add-context` fail planning (the hook cannot reject and has no context field) |
-| `session.start` | `SessionStart`: `observe`, `add-context` | `SessionStart`: `observe`, `add-context` | unsupported: `ctx.event.subscribe` delivered no events in the reported OpenCode bug #44788 and has not been retested |
-| `turn.end` | `Stop`: `observe`, `continue-turn` (`decision: block` + `reason`) | `Stop`: `observe`, `continue-turn` | unsupported: v2 has no blocking Stop hook |
+| `session.start` | `SessionStart`: `observe`, `add-context` | `SessionStart`: `observe`, `add-context` | unsupported: `ctx.event.subscribe` works again in 2.1.0 (#44788 retested), but a plugin never receives the root session's `session.created` |
+| `turn.end` | `Stop`: `observe`, `continue-turn` (`decision: block` + `reason`) | `Stop`: `observe`, `continue-turn` | unsupported: v2 has no blocking Stop hook; an observe-only form is now possible from `session.execution.succeeded`/`failed` events but is not implemented |
 
 Permission and subagent events (ADR-0013):
 
 | Event | Claude Code | Codex | OpenCode |
 |---|---|---|---|
 | `permission.request` | `PermissionRequest`: `observe`, `deny`; tool selector | same | `permission.hook("evaluate")`: `observe`, `deny`; `selector: all` only (tool selectors fail planning) |
-| `subagent.start` | `SubagentStart`: `observe`, `add-context` | same | unsupported (needs `ctx.event.subscribe`, #44788) |
-| `subagent.stop` | `SubagentStop`: `observe`, `continue-turn` | same | unsupported |
+| `subagent.start` | `SubagentStart`: `observe`, `add-context` | same | unsupported: observe-only is now possible from a child `session.created` with `parentID`, not implemented |
+| `subagent.stop` | `SubagentStop`: `observe`, `continue-turn` | same | unsupported: observe-only would track child session ids and `session.execution.succeeded`, not implemented |
 
 No canonical `allow` effect exists, and other handler types are not implemented ([ADR-0014](adr/0014-additional-handler-types.md)).
 
 `session.end` and `compact.*` are deferred until fixtures exist. Fixtures: `tests/fixtures/hooks/*.prompt-session-turn.json`.
 
-Field names in the Claude Code and Codex post-tool payloads are inferred from research and not yet observed live; see
-the `unconfirmed` lists in `tests/fixtures/hooks/*.tool-after.json`.
-The Claude Code and Codex rows follow the documented formats; their deny and rewrite behaviour was not observed at
-runtime in Phase 0. Selector mappings cover the client tools listed in each profile; an unmapped client tool is a
+Live verification (2026-10-22, Claude Code 2.1.287, codex-cli 0.155.1, OpenCode 2.1.0; details in `plans/hooks/phase0-results.md`): the
+payloads and output shapes of every supported event were driven through a real non-interactive run, except Codex `permission.request`
+(`codex exec` never raised an approval request, so its shape is still documentation-derived). Confirmed and remaining items are listed per fixture in
+`confirmed` and `unconfirmed` (`tests/fixtures/hooks/*.json`). Notable findings: `rewrite-output` must return the tool's own result shape (a bare string
+is ignored by Claude Code for Bash and shows as `undefined` in OpenCode); Codex `tool_response` is a plain string and Codex has no failure event; an
+OpenCode shell command that exits non-zero is outcome `success` (status `completed`), and outcome `failure` means the tool itself errored.
+Selector mappings cover the client tools listed in each profile; an unmapped client tool is a named error. Codex does not map `client:read`. Selector mappings cover the client tools listed in each profile; an unmapped client tool is a
 named error. Codex does not map `client:read`.

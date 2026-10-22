@@ -10,8 +10,7 @@
     "plans/hooks/research/opencode-v2.md section 2 (session.hook(\"prompt\"): mutable prompt, cannot reject)"
   ],
   "unconfirmed": [
-    "prompt.text field name: research lists text, files, agents, skills",
-    "not exercised in a live session"
+    "deny and add-context are unsupported by design; not exercised"
   ],
   "unsupported": {
     "prompt.submit": {
@@ -28,5 +27,10 @@
       "text": "fix the build"
     },
     "delivery": "steer"
-  }
+  },
+  "liveChecked": "2026-10-22 against OpenCode 2.1.0 (opencode run --standalone --auto, isolated XDG dirs); handler logged the real payload and each output shape was driven through a non-interactive run",
+  "confirmed": [
+    "session.hook(\"prompt\") fires once per prompt with sessionID and prompt text (opencode run wraps the message in literal double quotes)"
+  ],
+  "retest44788": "ctx.event.subscribe delivers events in OpenCode 2.1.0 (session.created for child sessions with parentID, session.execution.started/succeeded/failed, session.step.*, tool events); the root session's session.created is not delivered to a plugin, so session.start still cannot be supported"
 }

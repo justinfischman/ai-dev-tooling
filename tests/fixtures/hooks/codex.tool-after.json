@@ -10,10 +10,7 @@
     "plans/hooks/01-capability-matrix.md"
   ],
   "unconfirmed": [
-    "stdin.tool_response: field name inferred",
-    "hookSpecificOutput.additionalContext shape on PostToolUse: research names the field, not the nesting",
-    "failure coverage under PostToolUse (the `any` outcome): unverified",
-    "runtime behaviour: not exercised (no Codex auth in the smoke)"
+    "rewrite-output (updatedMCPToolOutput) is documented as unsupported; not exercised live"
   ],
   "unsupported": {
     "failure": "no failure event listed",
@@ -27,10 +24,7 @@
     "tool_input": {
       "command": "npm test"
     },
-    "tool_response": {
-      "stdout": "ok",
-      "exitCode": 0
-    }
+    "tool_response": "ok\n"
   },
   "decisionOutputs": {
     "add-context": {
@@ -41,5 +35,11 @@
         }
       }
     }
-  }
+  },
+  "liveChecked": "2026-10-22 against codex-cli 0.155.1 (gpt-5.6-luna, --dangerously-bypass-hook-trust in a temp project); handler logged the real payload and each output shape was driven through a non-interactive run",
+  "confirmed": [
+    "PostToolUse stdin: tool_name, tool_input, tool_response (a plain string, not an object), tool_use_id, turn_id, model, permission_mode",
+    "A failing shell command (exit 1) still arrives as PostToolUse with the error text as the string response: no failure event exists",
+    "hookSpecificOutput.hookEventName PostToolUse + additionalContext reaches the model"
+  ]
 }

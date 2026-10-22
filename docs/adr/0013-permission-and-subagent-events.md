@@ -30,6 +30,8 @@
 ## Consequences
 
 Every supported cell has a fixture-backed render-and-run test and every unsupported cell a failing-plan test (`tests/hook-structural.test.ts`,
-fixtures `tests/fixtures/hooks/*.permission-subagent.json`). All payload field names and native output shapes are derived from documentation and research, not observed in a live client session
-(see each fixture's `unconfirmed` list); tests prove the generated registrations and the runner, not client behavior. The status is Accepted for the
-implemented and tested mapping, and a live smoke test per client remains open. Fail-closed behavior for `permission.request` is tested on all three clients. `agent_type` is not mapped into the envelope.
+fixtures `tests/fixtures/hooks/*.permission-subagent.json`). Payload field names and native output shapes were checked live on 2026-10-22 (Claude Code 2.1.287, codex-cli 0.155.1, OpenCode 2.1.0; see each fixture's
+`confirmed` and `unconfirmed` lists and `plans/hooks/phase0-results.md`). Confirmed: Claude Code permission deny and subagent add-context and continue-turn; Codex
+subagent add-context and continue-turn; OpenCode `evaluate` deny with message. Not confirmed: Codex `permission.request` (`codex exec` never raised an approval request),
+so its stdin and deny shape remain documentation-derived. The OpenCode #44788 retest found `ctx.event.subscribe` working, which makes observe-only
+`subagent.*` possible later; ADR-0013 keeps them unsupported until implemented. The status stays Accepted. Fail-closed behavior for `permission.request` is tested on all three clients. `agent_type` is not mapped into the envelope.

@@ -15,9 +15,7 @@
     "plans/hooks/01-capability-matrix.md sections 1 and 3"
   ],
   "unconfirmed": [
-    "stdin field names for tool_name/tool_input on PermissionRequest and stop_hook_active on SubagentStop come from documentation, not an observed payload",
-    "hookSpecificOutput shapes for SubagentStart/SubagentStop/PermissionRequest: documented, not exercised live",
-    "runtime behaviour: not exercised in a live session"
+    "PermissionRequest: not testable non-interactively (codex exec never raised an approval request, even with approval_policy on-request and a read-only sandbox); stdin and the deny output shape stay documentation-derived"
   ],
   "unsupported": {
     "permission.request": {
@@ -84,5 +82,11 @@
         }
       }
     }
-  }
+  },
+  "liveChecked": "2026-10-22 against codex-cli 0.155.1 (gpt-5.6-luna, --dangerously-bypass-hook-trust in a temp project); handler logged the real payload and each output shape was driven through a non-interactive run",
+  "confirmed": [
+    "SubagentStart stdin: agent_id, agent_type; SubagentStop stdin: agent_id, agent_type, stop_hook_active, last_assistant_message",
+    "hookSpecificOutput.hookEventName SubagentStart + additionalContext reaches the subagent",
+    "SubagentStop {decision: block, reason} re-runs the stop with stop_hook_active true"
+  ]
 }

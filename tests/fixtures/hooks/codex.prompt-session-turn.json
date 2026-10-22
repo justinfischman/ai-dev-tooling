@@ -14,12 +14,7 @@
     "plans/hooks/research/codex.md sections 2-5 (UserPromptSubmit, SessionStart, Stop)",
     "plans/hooks/01-capability-matrix.md sections 1 and 3"
   ],
-  "unconfirmed": [
-    "stdin field names (prompt, source) come from documentation, not an observed payload",
-    "hookSpecificOutput.hookEventName nesting for additionalContext: documented, not exercised live",
-    "runtime behaviour: not exercised in a live session",
-    "stdin.stop_hook_active on Stop: documented for loop protection, not observed live"
-  ],
+  "unconfirmed": [],
   "events": {
     "prompt.submit": {
       "stdin": {
@@ -77,5 +72,15 @@
         }
       }
     }
-  }
+  },
+  "liveChecked": "2026-10-22 against codex-cli 0.155.1 (gpt-5.6-luna, --dangerously-bypass-hook-trust in a temp project); handler logged the real payload and each output shape was driven through a non-interactive run",
+  "confirmed": [
+    "SessionStart stdin: source (startup) and session_id",
+    "UserPromptSubmit stdin: prompt and session_id",
+    "hookSpecificOutput.hookEventName + additionalContext is injected for both UserPromptSubmit and SessionStart (the model quoted the token)",
+    "Stop with {decision: block, reason} continues the turn; the next Stop reports stop_hook_active true",
+    "Stop stdin has stop_hook_active; a second Stop with true follows a continue-turn block",
+    "SessionStart stdin source startup; UserPromptSubmit stdin prompt, turn_id",
+    "a UserPromptSubmit hook exiting 2 is reported Blocked and the turn stops"
+  ]
 }

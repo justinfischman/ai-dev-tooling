@@ -36,3 +36,22 @@ Unverified: real PreToolUse stdin, deny/rewrite behavior at runtime (no Codex au
 ### Claude Code 2.1.287 (isolated `CLAUDE_CONFIG_DIR`, not logged in)
 Verified only: a project `.claude/settings.json` with `PreToolUse` and `SessionStart` groups loads without a settings error, and the `SessionStart` command hook fired and received stdin `{session_id, transcript_path, cwd, hook_event_name, source}`.
 Unverified: `PreToolUse` firing, deny via exit 2 or `permissionDecision`, `updatedInput` rewrite, `prompt_id`/`permission_mode`/`scratchpad_dir` presence (needs an authenticated model turn, which would use real credentials; not run). Debug log showed "Found 0 total hooks in registry", which is unexplained for the configured hooks and worth re-checking in a logged-in session (not proven to be a failure).
+
+## Live verification of the implemented events (2026-10-22)
+Clients: claude 2.1.287 (real login, temp project scope), codex-cli 0.155.1 (real ChatGPT login, `-m gpt-5.6-luna`, `--dangerously-bypass-hook-trust`, temp project), opencode 2.1.0 (`run --standalone --auto`, isolated XDG/HOME). Hooks were installed with our installer into a temp project (`hook:probe-*`, one per event); the handler logged the canonical envelope (which carries the raw `native` payload) and answered per `HOOKMODE`.
+
+| Event / effect | Claude Code | Codex | OpenCode |
+|---|---|---|---|
+| tool.after success, observe | confirmed (PostToolUse, `tool_response` object) | confirmed (PostToolUse, `tool_response` string) | confirmed (`execute.after`, status completed) |
+| tool.after failure | confirmed (PostToolUseFailure, `error` string) | no failure event: a failing command is still PostToolUse | confirmed (status error, `error` object; a non-zero shell exit is status completed) |
+| tool.after add-context | confirmed | confirmed | unsupported by design |
+| tool.after rewrite-output | success confirmed with the tool's own response shape (bare string ignored); **failure ignored** | unsupported by design, not exercised | success confirmed with the result shape (bare string shows `undefined`); **assigning `event.error` breaks the tool** |
+| prompt.submit observe / add-context / deny | confirmed / confirmed / confirmed (exit 2) | confirmed / confirmed / confirmed (Blocked) | observe confirmed (prompt text arrives wrapped in literal quotes from `opencode run`) |
+| session.start observe / add-context | confirmed / confirmed | confirmed / confirmed | not offered |
+| turn.end observe / continue-turn | confirmed / confirmed (`stop_hook_active` true on the second Stop) | confirmed / confirmed | not offered |
+| permission.request observe / deny | confirmed (needs an `ask` rule to trigger in `-p`; deny message reaches the model) | **not testable**: `codex exec` never raised an approval request (tried on-request + read-only + escalation) | confirmed (`evaluate`: `action`, `resources[]`; `effect=deny` + `message` honoured) |
+| subagent.start add-context / subagent.stop continue-turn | confirmed / confirmed (`agent_id`, `agent_type`) | confirmed / confirmed | not offered |
+
+Fixes made: `effectOutcomes` profile field; `rewrite-output` limited to outcome `success` for Claude Code and OpenCode.
+
+OpenCode #44788 retest (2.1.0): `ctx.event.subscribe` delivers events (`session.created` for a subagent's child session with `parentID` and `agent`, `session.execution.started|succeeded|failed`, `session.step.*`, `session.tool.*`). The root session's `session.created` was not delivered to a plugin (the plugin loads after it), so `session.start` still cannot be supported. Observe-only `turn.end` (execution succeeded/failed) and `subagent.start`/`subagent.stop` (child `session.created`, child execution end) are now technically possible; none are implemented.

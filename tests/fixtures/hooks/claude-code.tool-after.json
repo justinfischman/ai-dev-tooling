@@ -10,10 +10,8 @@
     "plans/hooks/01-capability-matrix.md section 1 and 3"
   ],
   "unconfirmed": [
-    "stdin.tool_response: field name inferred, not observed (no authenticated model turn)",
-    "stdin.error on PostToolUseFailure: field name inferred",
-    "hookSpecificOutput.additionalContext on PostToolUse: the research lists it for UserPromptSubmit only; the matrix marks tool.after as able to inject context",
-    "PostToolUseFailure accepting updatedToolOutput: not documented"
+    "updatedToolOutput on PostToolUseFailure is ignored (live), hence rewrite-output is limited to outcome success",
+    "updatedToolOutput for tools other than Bash (for example MCP tools): not exercised"
   ],
   "stdin": {
     "session_id": "00000000-0000-4000-8000-000000000001",
@@ -25,7 +23,10 @@
     },
     "tool_response": {
       "stdout": "ok",
-      "exitCode": 0
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
     }
   },
   "decisionOutputs": {
@@ -47,5 +48,24 @@
         }
       }
     }
+  },
+  "stdinFailure": {
+    "hook_event_name": "PostToolUseFailure",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "ls /nonexistent"
+    },
+    "error": "Exit code 1\nls: /nonexistent: No such file or directory",
+    "is_interrupt": false
+  },
+  "liveChecked": "2026-10-22 against Claude Code 2.1.287; handler logged the real payload and each output shape was driven through a non-interactive run",
+  "confirmed": [
+    "PostToolUse stdin: tool_name, tool_input, tool_response (object with stdout, stderr, interrupted, isImage, noOutputExpected), tool_use_id",
+    "PostToolUseFailure fires for a non-zero Bash exit; stdin has error (string) and is_interrupt, no tool_response",
+    "hookSpecificOutput.hookEventName PostToolUse + additionalContext is injected as a system reminder",
+    "hookSpecificOutput.updatedToolOutput is honoured on PostToolUse when it has the tool's own response shape (a bare string was ignored for Bash)"
+  ],
+  "unsupported": {
+    "rewrite-output with outcome failure or any": "PostToolUseFailure ignored updatedToolOutput in a live run"
   }
 }
