@@ -1,0 +1,80 @@
+import type { JsonObject, JsonValue } from './json.js';
+
+/** Envelope fields a profile `input` mapping may fill from the native payload. */
+export const MAPPABLE_ENVELOPE_FIELDS = ['sessionId', 'cwd', 'prompt', 'source', 'tool.name', 'tool.nativeName', 'tool.input', 'tool.result', 'tool.error'] as const;
+
+export type OutputAction = 'deny' | 'rewrite-input' | 'allow';
+/** What one decision becomes natively. Strings and nested values may use `$reason`, `$updatedInput`, ... and `{reason}`. */
+export interface OutputRule { exitCode?: number; stdout?: JsonValue; stderr?: string }
+
+/** Contents of `hook.json`: pure data, emitted next to the runner from the hook definition and the profile mapping templates. */
+export interface RunnerConfig {
+  schemaVersion: 1;
+  hookId: string;
+  event: string;
+  /** Profile name, carried as inert data for `envelope.harness`. */
+  harness: string;
+  handler: { command: string; args: string[]; cwd: 'project' | 'package'; timeoutSeconds: number; onError: 'allow' | 'deny' };
+  /** Envelope field to dotted native payload path. */
+  input: Partial<Record<typeof MAPPABLE_ENVELOPE_FIELDS[number], string>>;
+  output: Partial<Record<OutputAction, OutputRule>>;
+  maxInputBytes: number;
+}
+
+export interface Envelope {
+  schemaVersion: 1;
+  hookId: string;
+  event: string;
+  harness: string;
+  sessionId?: string;
+  projectRoot: string;
+  cwd: string;
+  tool?: JsonObject;
+  prompt?: string;
+  source?: string;
+  native: JsonValue;
+  truncated?: true;
+}
+
+/** Canonical handler result; every field optional, an empty decision means "no objection". */
+export interface Decision {
+  decision?: 'allow' | 'deny';
+  reason?: string;
+  updatedInput?: JsonObject;
+  updatedOutput?: JsonValue;
+  additionalContext?: string;
+  systemMessage?: string;
+}
+
+export interface ProcessSpec {
+  command: string;
+  args: readonly string[];
+  cwd: string;
+  env: Readonly<Record<string, string | undefined>>;
+  stdin: string;
+  timeoutMs: number;
+  maxStdoutBytes: number;
+  maxStderrBytes: number;
+}
+export interface ProcessResult {
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  timedOut: boolean;
+  stdoutTruncated: boolean;
+  /** Set when the process could not be started. */
+  spawnError?: string;
+}
+
+export interface RunnerResult { exitCode: number; stdout: string; stderr: string }
+export interface RunnerEnvironment {
+  /** The runner's own working directory. */
+  cwd: string;
+  /** Directory that holds the hook's resources (the parent of the runner directory). */
+  packageRoot: string;
+  env: Readonly<Record<string, string | undefined>>;
+}
+
+export const MAX_STDOUT_BYTES = 64 * 1024;
+export const MAX_STDERR_BYTES = 8 * 1024;
+export const DEFAULT_REASON = 'blocked by hook';

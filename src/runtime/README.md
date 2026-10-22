@@ -1,0 +1,28 @@
+# src/runtime
+
+The portable hook runner. It runs in the user's client session, outside the installer, and is the only command a client
+registers for a hook. Design: `plans/hooks/02-canonical-design.md` section 6 and `04-object-design.md` section 2.7.
+
+Flow: native payload (stdin) -> `InputMapper` -> canonical `Envelope` on the handler's stdin -> handler -> `DecisionParser`
+-> `ErrorPolicy` for failures -> `OutputMapper` -> native stdout, stderr and exit code.
+
+| File | Responsibility |
+|---|---|
+| `types.ts`, `json.ts` | Value types (`RunnerConfig`, `Envelope`, `Decision`, `ProcessSpec`, `ProcessResult`) and JSON helpers; the runtime defines its own types. |
+| `runner-config.ts` | `parseRunnerConfig`: validates `hook.json` (hook id, event, profile name as inert data, handler, `input` and `output` mappings, input bound). |
+| `input-mapper.ts` | `InputMapper`: `input` maps envelope fields (`sessionId`, `cwd`, `prompt`, `source`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`, `tool.error`) to dotted native paths; the untouched payload rides as `native`. Over `maxInputBytes` (default 1 MiB) the copy is dropped, then bulky tool fields, and `truncated: true` is set. |
+| `process-host.ts` | `ProcessHost` (the test seam) and `SpawnProcessHost`: argument vector, no shell, timeout kill, stdout bound 64 KiB and stderr bound 8 KiB. |
+| `decision-parser.ts` | Exit 0 with empty stdout = no objection; exit 0 with `{schemaVersion:1, decision?, reason?, updatedInput?, updatedOutput?, additionalContext?, systemMessage?}`; exit 2 = deny with stderr; anything else (timeout, spawn failure, malformed or oversize output) is an error. |
+| `error-policy.ts` | `ErrorPolicy`: `FailOpen` (`onError: allow`, diagnostic on stderr) and `FailClosed` (`onError: deny`, becomes a deny). |
+| `output-mapper.ts` | Decision to native result. `output.deny`, `output['rewrite-input']`, `output.allow` are `{exitCode?, stdout?, stderr?}` templates using `$reason`/`$updatedInput` (whole value keeps its type) and `{reason}` (text). No deny rule: exit 2 with the reason on stderr. A decision field no template carries is dropped with a stderr diagnostic. |
+| `hook-runner.ts`, `compose.ts`, `run.ts` | The fixed pipeline, its composition root, and the entry point (`hook.json` next to `run.js`; unreadable config exits 1, a non-blocking error for every known client). |
+| `package.json` | `{"type":"module"}`; copied beside the compiled files so a copied runner directory loads as ES modules on every supported Node. |
+
+The handler runs in the project directory (the runner's cwd, or `HOOK_PROJECT_ROOT`) or the package directory (the parent of
+the runner directory) and receives `HOOK_ID` and `HOOK_PROJECT_ROOT`. The runner never evals input and logs nothing but diagnostics.
+
+## Rules for this directory
+
+- Import only sibling files (explicit `./x.js` specifiers) and `node:` builtins; no `../lib`, `../hooks`, `../models`, `../types.ts`.
+- No client names; native shapes arrive only as data in `hook.json`.
+- Step 5's emitter copies `*.js` and `package.json` from `dist/src/runtime/` into `<resourceRoot>/runner/` and writes `runner/hook.json`.

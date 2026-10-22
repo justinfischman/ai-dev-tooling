@@ -56,3 +56,13 @@ test('the hook projection seam never imports render.ts', async () => {
     assert.ok(!(await importsOf(file)).includes('lib/render.ts'), path.relative(srcRoot, file));
   }
 });
+
+test('src/runtime imports only itself and node builtins, so it can be copied as a unit', async () => {
+  const violations: string[] = [];
+  for (const file of await typeScriptFiles(path.join(srcRoot, 'runtime'))) {
+    for (const target of await importsOf(file)) if (!target.startsWith('runtime/')) violations.push(`${path.relative(srcRoot, file)} imports ${target}`);
+    const text = await readFile(file, 'utf8');
+    for (const match of text.matchAll(/(?:from|import)\s+['"]([^'".][^'"]*)['"]/g)) if (!match[1].startsWith('node:')) violations.push(`${path.relative(srcRoot, file)} imports package ${match[1]}`);
+  }
+  assert.deepEqual(violations, []);
+});

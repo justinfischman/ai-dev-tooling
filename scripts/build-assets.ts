@@ -30,6 +30,8 @@ await mkdir(destination, { recursive: true });
 for (const profile of await readdir(path.join(root, 'src/harnesses'))) {
   if (profile.endsWith('.yaml')) await copyFile(path.join(root, 'src/harnesses', profile), path.join(destination, profile));
 }
+// The hook runner is copied as a unit; its package.json marks the copied *.js files as ES modules outside this package.
+await copyFile(path.join(root, 'src/runtime/package.json'), path.join(root, 'dist/src/runtime/package.json'));
 const contracts = path.join(root, 'dist/src/contracts');
 await rm(contracts, { recursive: true, force: true });
 await mkdir(contracts, { recursive: true });

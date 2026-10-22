@@ -2,7 +2,7 @@
 
 Hook objects. Definition side (the canonical event vocabulary and the validation of a `HookDefinition`,
 `../definitions/hook.ts`, contract `../contracts/hook.yaml`) and the profile side (a read-only view of a harness's
-`hooks` block). The projection seam (compatibility, registration building, `HookProjector`) is in `projection/`; emitters and the runner come in later steps. Design: `plans/hooks/04-object-design.md`.
+`hooks` block). The projection seam (compatibility, registration building, `HookProjector`) is in `projection/`; emitters come in a later step; the runner is in `../runtime/`. Design: `plans/hooks/04-object-design.md`.
 
 | Path | Responsibility |
 |---|---|
