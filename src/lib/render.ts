@@ -95,11 +95,22 @@ export function render(selection: Selection, harness: Harness, destination: stri
     addFile: (target, bytes, options) => addFile(target, bytes, options?.executable ?? false),
     addConfig: output => {
       if (occupied.has(output.path)) throw new Error(`Harness config collision: ${output.path}`);
-      projection.configs.push(output);
+      // Group registrations from several owners of one native file and section combine per key; anything else is a collision.
+      const shared = output.merge === 'groups' ? projection.configs.find(other => other.merge === 'groups' && other.path === output.path && other.section === output.section && other.format === output.format) : undefined;
+      if (!shared) { projection.configs.push(output); return; }
+      for (const [key, groups] of Object.entries(output.entries)) {
+        const current = shared.entries[key];
+        shared.entries[key] = [...Array.isArray(current) ? current : [], ...Array.isArray(groups) ? groups : [groups]];
+      }
     },
     addNote: text => { projection.notes.push(text); },
   };
-  const projectionContext: ProjectionContext = { hookProfile: harness.hookProfile, resolvePath };
+  const outputPath = (reference: string): string => {
+    const target = paths.get(reference);
+    if (!target) throw new Error(`Unresolved installer resource: ${reference}`);
+    return target;
+  };
+  const projectionContext: ProjectionContext = { hookProfile: harness.hookProfile, harnessName: harness.name, resolvePath, outputPath };
   for (const entity of [...selection.items].sort((a, b) => a.id.localeCompare(b.id))) {
     const canonical = relativePath(harness.canonicalPath.replaceAll('{kind}', entity.definition.kind).replaceAll('{name}', entity.definition.name));
     // These derivative copies are byte-identical across harnesses; the source remains canonical.
@@ -132,7 +143,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     }
     if (entity.definition.kind === 'hook') throw new Error(`${entity.id}: no hook projector is registered`);
     if (entity.definition.kind === 'plugin') {
-      projection.notes.push(`${entity.id}: installed as a portable dependency bundle; native plugin hooks and runtime code are not executed.`);
+      projection.notes.push(`${entity.id}: installed as a portable dependency bundle; hook components are rendered; native plugin hook files are not.`);
       addFile(entryTarget(entity, harness), Buffer.from(yaml(entity.definition, { lineWidth: 0 })));
       continue;
     }

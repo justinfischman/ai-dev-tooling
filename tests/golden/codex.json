@@ -82,6 +82,18 @@
       "content": "schemaVersion: 1\nkind: command\nname: run\ndescription: run description\nversion: 1.0.0\nprompt: Run $ARGUMENTS.\nargumentHint: <what>\nagent: full\nmodel: fast-model\ndependencies:\n  - agent:full\n"
     },
     {
+      "path": ".codex/definitions/hook/audit.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: hook\nname: audit\ndescription: audit description\nversion: 1.0.0\nevents:\n  - name: tool.before\nselector:\n  kind: all\neffects:\n  - observe\nonUnsupported: fail\nhandler:\n  type: command\n  command: node\n  args:\n    - guard.js\n  cwd: project\n  timeoutSeconds: 10\n  onError: allow\n"
+    },
+    {
+      "path": ".codex/definitions/hook/guard.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: hook\nname: guard\ndescription: guard description\nversion: 1.0.0\nevents:\n  - name: tool.before\nselector:\n  kind: tools\n  tools:\n    - client:shell\neffects:\n  - observe\n  - deny\nonUnsupported: fail\nhandler:\n  type: command\n  command: node\n  args:\n    - \"{path:skills/plain/scripts/run.sh}\"\n  cwd: project\n  timeoutSeconds: 20\n  onError: deny\ndependencies:\n  - skill:plain\n"
+    },
+    {
       "path": ".codex/definitions/mcp/bash.yaml",
       "executable": false,
       "managedBlock": false,
@@ -142,6 +154,162 @@
       "content": "schemaVersion: 1\nkind: skill\nname: plain\ndescription: plain description\nversion: 1.0.0\ninstructions: Follow plain instructions.\ninputSchema:\n  type: object\nkeywords: []\n"
     },
     {
+      "path": ".codex/hook-resources/audit/runner/compose.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/decision-parser.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/error-policy.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/hook-runner.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/hook.json",
+      "executable": false,
+      "managedBlock": false,
+      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:audit\",\n  \"event\": \"tool.before\",\n  \"harness\": \"codex\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"guard.js\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 10,\n    \"onError\": \"allow\"\n  },\n  \"input\": {\n    \"sessionId\": \"session_id\",\n    \"cwd\": \"cwd\",\n    \"tool.name\": \"tool_name\",\n    \"tool.nativeName\": \"tool_name\",\n    \"tool.input\": \"tool_input\"\n  },\n  \"output\": {\n    \"deny\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"deny\",\n          \"permissionDecisionReason\": \"$reason\"\n        }\n      }\n    },\n    \"rewrite-input\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"allow\",\n          \"updatedInput\": \"$updatedInput\"\n        }\n      }\n    }\n  }\n}\n"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/input-mapper.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/json.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/output-mapper.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/package.json",
+      "executable": false,
+      "managedBlock": false,
+      "content": "{\"type\":\"module\"}\n"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/process-host.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/run.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/runner-config.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/audit/runner/types.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/compose.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/decision-parser.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/error-policy.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/hook-runner.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/hook.json",
+      "executable": false,
+      "managedBlock": false,
+      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:guard\",\n  \"event\": \"tool.before\",\n  \"harness\": \"codex\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"<target>/.agents/skills/plain/scripts/run.sh\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 20,\n    \"onError\": \"deny\"\n  },\n  \"input\": {\n    \"sessionId\": \"session_id\",\n    \"cwd\": \"cwd\",\n    \"tool.name\": \"tool_name\",\n    \"tool.nativeName\": \"tool_name\",\n    \"tool.input\": \"tool_input\"\n  },\n  \"output\": {\n    \"deny\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"deny\",\n          \"permissionDecisionReason\": \"$reason\"\n        }\n      }\n    },\n    \"rewrite-input\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"allow\",\n          \"updatedInput\": \"$updatedInput\"\n        }\n      }\n    }\n  }\n}\n"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/input-mapper.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/json.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/output-mapper.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/package.json",
+      "executable": false,
+      "managedBlock": false,
+      "content": "{\"type\":\"module\"}\n"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/process-host.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/run.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/runner-config.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/types.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
       "path": ".codex/rule-capsules/ondemand/RULE.md",
       "executable": false,
       "managedBlock": false,
@@ -155,6 +323,36 @@
     }
   ],
   "configs": [
+    {
+      "path": ".codex/hooks.json",
+      "format": "json",
+      "section": "hooks",
+      "entries": {
+        "PreToolUse": [
+          {
+            "matcher": "",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "node \"<target>/.codex/hook-resources/audit/runner/run.js\"",
+                "timeout": 10
+              }
+            ]
+          },
+          {
+            "matcher": "Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "node \"<target>/.codex/hook-resources/guard/runner/run.js\"",
+                "timeout": 20
+              }
+            ]
+          }
+        ]
+      },
+      "merge": "groups"
+    },
     {
       "path": ".codex/config.toml",
       "format": "toml",
@@ -201,8 +399,14 @@
     "command:run: argumentHint is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "command:run: agent is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "command:run: model is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "hook:audit: handler.onError is preserved in the canonical contract; this profile does not enforce it natively.",
+    "hook:audit: handler.cwd is preserved in the canonical contract; this profile does not enforce it natively.",
+    "hook:audit: Hooks stay inactive until reviewed in /hooks; updating a hook requires re-review.",
+    "hook:guard: handler.onError is preserved in the canonical contract; this profile does not enforce it natively.",
+    "hook:guard: handler.cwd is preserved in the canonical contract; this profile does not enforce it natively.",
+    "hook:guard: Hooks stay inactive until reviewed in /hooks; updating a hook requires re-review.",
     "mcp:search: disabledByDefault is preserved in the canonical contract; this profile does not enforce it natively.",
-    "plugin:kit: installed as a portable dependency bundle; native plugin hooks and runtime code are not executed.",
+    "plugin:kit: installed as a portable dependency bundle; hook components are rendered; native plugin hook files are not.",
     "skill:manual: argumentHint is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
     "skill:manual: invocation.userInvocable is preserved in the canonical contract and instructions; this profile does not enforce it natively."
   ]

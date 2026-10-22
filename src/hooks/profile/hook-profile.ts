@@ -1,5 +1,6 @@
+import type { ConfigFileValue, ConfigValueTemplate } from '../../config-types.js';
 import type { HookEventName } from '../../definitions/hook.js';
-import type { HookConfigTarget, HookFileTarget, HookProfileDefinition } from '../../types.js';
+import type { DataMap, HookConfigTarget, HookFileTarget, HookProfileDefinition } from '../../types.js';
 import type { DirectiveEvaluator } from './directive-evaluator.js';
 import { EventBinding } from './event-binding.js';
 import { SelectorMapper } from './selector-mapper.js';
@@ -10,7 +11,7 @@ const DEFAULT_JOIN = '|';
 export class HookProfile {
   private readonly bindings = new Map<string, EventBinding>();
 
-  constructor(private readonly definition: HookProfileDefinition, evaluator: DirectiveEvaluator) {
+  constructor(private readonly definition: HookProfileDefinition, private readonly evaluator: DirectiveEvaluator) {
     if (definition.mode === 'none') return;
     for (const [event, profile] of Object.entries(definition.events)) {
       this.bindings.set(event, new EventBinding(event as HookEventName, profile, new SelectorMapper(profile.selector, profile.matcherJoin ?? DEFAULT_JOIN, evaluator)));
@@ -24,6 +25,8 @@ export class HookProfile {
   /** The binding for a canonical event; undefined when the client does not support it. */
   binding(event: string): EventBinding | undefined { return this.bindings.get(event); }
   eventNames(): string[] { return [...this.bindings.keys()].sort(); }
+  /** Evaluates one of this profile's templates (for example the registration group) with the existing directive engine. */
+  evaluate(template: ConfigValueTemplate, bindings: DataMap, notes: string[] = []): ConfigFileValue { return this.evaluator.evaluate(template, bindings, notes); }
   /** Present only for `mode: config`. */
   config(): HookConfigTarget | undefined { return this.definition.mode === 'config' ? this.definition.config : undefined; }
   /** Present only for `mode: file`. */

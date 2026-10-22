@@ -126,8 +126,16 @@ hooks:
 
 A selector template sees `$hook.selector.tools[]`, each tool with `selector`, `type`, `server`, `operation` and
 `qualified` (as `$agent.TOOLS[]` does), and is evaluated by the same directive engine; the joined result is the native
-matcher. `{runner}`, `$matcher` and `$event` are placeholders reserved for the hook emitters (not yet implemented), as are
-the `input`/`output` mapping templates and the file-mode template tokens. Hook fields the block reads (for example
+matcher. In `mode: config` the `group` template is evaluated per registration with these bound objects: `$hook` (`name`,
+`effects`, `handler.command`/`args`/`cwd`/`timeoutSeconds`/`onError`), `$matcher` (the joined native matcher, empty for
+every tool), `$runner` (the command line that starts the runner) and `$event` (the native event name); the result is
+appended to `entries[<native event>]` of a `ConfigOutput` with `merge: groups`. In `mode: file` the `file.template` text
+has the tokens `{name}`, `{digest}`, `{$matcherExpression}` (a JS boolean over `event.tool`), `{$runnerArgv}`,
+`{$runnerTimeoutMs}` and `{$failClosed}` (JSON-encoded literals); other braces are left alone. `input` maps envelope
+fields (`sessionId`, `cwd`, `prompt`, `source`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`,
+`tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input` and `output.allow`
+are `{exitCode?, stdout?, stderr?}` templates in which `$reason` and `$updatedInput` (whole value) and `{reason}` (text)
+are filled by the runner. Both are copied verbatim into the hook's `runner/hook.json`. Hook fields the block reads (for example
 `$hook.handler.timeoutSeconds`) are not advisory. Hook paths follow the scope's `pathMappings` like other outputs.
 
 ## Other field templates

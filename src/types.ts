@@ -95,7 +95,8 @@ export interface HarnessDefinition {
   mcp: { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }
 export interface OutputFile { managedBlock?: boolean; path: string; bytes: Buffer; executable: boolean }
-export interface ConfigOutput { alternatePaths?: string[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
+/** `merge: 'groups'` marks entries whose values are arrays of registration groups shared with other owners. */
+export interface ConfigOutput { merge?: 'entries' | 'groups'; alternatePaths?: string[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
 export interface Projection { directories: string[]; files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

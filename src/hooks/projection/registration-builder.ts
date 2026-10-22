@@ -10,11 +10,12 @@ export class RegistrationBuilder {
   /** `notes` receives "no native equivalent" remarks from selector mapping. */
   build(definition: HookDefinition, profile: HookProfile, resourceRoot: string, notes: string[] = []): HookRegistration[] {
     const command = this.runner.commandFor(resourceRoot);
+    const argv = this.runner.argvFor(resourceRoot);
     return definition.events.map(event => {
       const binding = profile.binding(event.name);
       if (!binding) throw new Error(`hook:${definition.name}: event ${event.name} has no binding; run compatibility first`);
       const matcher = binding.selectorMapper().matcherFor(definition.selector, notes);
-      return new HookRegistration(definition.name, event.name, binding.nativeName(), matcher, definition.handler.timeoutSeconds, command);
+      return new HookRegistration(definition.name, event.name, binding.nativeName(), matcher, definition.handler.timeoutSeconds, command, argv);
     });
   }
 }

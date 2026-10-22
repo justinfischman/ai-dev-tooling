@@ -216,10 +216,10 @@ test('hooks directory is loaded and validated from a collection', async t => {
   assert.ok((await loadSource(f.source)).items.has('hook:bad'));
 });
 
-test('rendering a hook fails with a named reason until a projector exists', async t => {
+test('rendering a hook the profile cannot represent fails with the unmet requirement', async t => {
   const f = await fixture(t);
-  await writeEntity(f.source, 'hook', 'guard');
+  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['client:read'] } });
   const selected = select(await loadSource(f.source), ['hook:guard']);
   const profile = await loadHarness('codex');
-  assert.throws(() => render(selected, profile, f.target), /hook:guard: hook rendering is not implemented/);
+  assert.throws(() => render(selected, profile, f.target), /hook:guard: selector is not representable on tool\.before/);
 });

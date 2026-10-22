@@ -47,8 +47,10 @@ Plugin components have their own canonical packages and are transformed separate
 The portable plugin manifest and assets remain in the profile's bundle directory.
 Native runtime hooks bundled inside plugins, plugin modules, and marketplace registration are outside this
 portable composition contract. Installation runs none of those components. Standalone `hook` definitions are a
-separate kind: each profile's `hooks` block declares how its client would run them (see below), but nothing renders
-or installs hooks yet.
+separate kind: each profile's `hooks` block declares how its client runs them (see below). `render` produces the
+runner, `hook.json` and the client registration (config groups or a generated plugin file); merging group registrations
+into a shared native config file during `connect` is not implemented yet and a pre-existing entry for the same native
+event is reported as a conflict.
 
 Native format references used by the implementation:
 [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),

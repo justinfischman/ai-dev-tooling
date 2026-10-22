@@ -39,7 +39,7 @@ hooks:
     group:
       when: $matcher
       run:
-        - command: "{runner}"
+        - command: $runner
           limit: $hook.handler.timeoutSeconds
 transforms:
   skill:

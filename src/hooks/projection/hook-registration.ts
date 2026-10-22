@@ -10,5 +10,7 @@ export class HookRegistration {
     readonly matcher: Matcher,
     readonly timeoutSeconds: number,
     readonly command: string,
+    /** The same runner as an argument vector, for clients whose hook is code rather than a command line. */
+    readonly argv: readonly string[],
   ) {}
 }

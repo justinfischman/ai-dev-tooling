@@ -53,7 +53,7 @@ const entityFor = (definition: HookDefinition): EntityPackage => ({
   id: `hook:${definition.name}`, definition, entryPath: `hooks/${definition.name}/HOOK.yaml`, resourceBase: `hooks/${definition.name}`,
   dependencies: [], resources: [], digest: 'digest',
 });
-const contextFor = (harness: Harness): ProjectionContext => ({ hookProfile: harness.hookProfile, resolvePath: reference => `/install/${reference}` });
+const contextFor = (harness: Harness): ProjectionContext => ({ hookProfile: harness.hookProfile, harnessName: harness.name, resolvePath: reference => `/install/${reference}`, outputPath: reference => `out/${reference}` });
 
 test('StrictCompatibility accepts what the profile can honour', async () => {
   const profile = (await synthetic()).hookProfile;
@@ -145,9 +145,11 @@ test('HookProjector supported path: builds registrations and hands them to the m
   assert.equal(registrations.length, 1);
   assert.equal(registrations[0].matcher.text(), 'CmdRun,CmdRunAlt');
   assert.equal(context.resourceRoot, '/install/hooks/guard');
+  assert.equal(context.resourceDirectory, 'out/hooks/guard');
+  assert.equal(context.harness, 'synthetic');
   assert.equal(context.sink, sink);
   assert.equal(context.definition.name, 'guard');
-  assert.deepEqual(sink.notes, []);
+  assert.deepEqual(sink.notes, ['hook:guard: Synthetic clients require a manual trust step.']);
 });
 
 test('HookProjector forwards selector notes, skips with a note, throws for unsupported and for a missing emitter', async () => {
@@ -161,7 +163,7 @@ test('HookProjector forwards selector notes, skips with a note, throws for unsup
   assert.throws(() => projector.project(entityFor(hook({ effects: ['rewrite-input'] })), contextFor(harness), fakeSink()), /^Error: hook:guard: effect rewrite-input is not supported/);
   const noHooksContext = contextFor(await synthetic(noHooks));
   assert.throws(() => projector.project(entityFor(hook()), noHooksContext, fakeSink()), /hook:guard: this profile cannot run hooks/);
-  assert.throws(() => createHookProjector().project(entityFor(hook()), contextFor(harness), fakeSink()), /hook:guard: hook rendering is not implemented yet: no emitter registered for mode config/);
+  assert.throws(() => createHookProjector(new EmitterRegistry()).project(entityFor(hook()), contextFor(harness), fakeSink()), /hook:guard: hook rendering is not implemented yet: no emitter registered for mode config/);
   const wrongKind = { ...entityFor(hook()), definition: { ...hook(), kind: 'rule' } } as unknown as EntityPackage;
   assert.throws(() => projector.project(wrongKind, contextFor(harness), fakeSink()), /received a rule/);
 });
@@ -232,13 +234,13 @@ test('render reports sink collisions and a skipped hook installs no resources', 
   assert.throws(() => render(strict, configHarness, f.target, clashRegistry), /Harness config collision: c\.json/);
 });
 
-test('render without registered emitters still rejects a supported hook with a named reason', async t => {
+test('render with an empty emitter registry rejects a supported hook with a named reason', async t => {
   const f = await fixture(t);
   await writeEntity(f.source, 'hook', 'guard');
   const selected = select(await loadSource(f.source), ['hook:guard']);
   const profiles: Record<string, Harness> = {};
   for (const name of ['claude-code', 'codex', 'opencode']) profiles[name] = await loadHarness(name);
   for (const name of Object.keys(profiles)) {
-    assert.throws(() => render(selected, profiles[name], f.target), /hook:guard: hook rendering is not implemented yet: no emitter registered for mode (config|file)/, name);
+    assert.throws(() => render(selected, profiles[name], f.target, createProjectorRegistry(new EmitterRegistry())), /hook:guard: hook rendering is not implemented yet: no emitter registered for mode (config|file)/, name);
   }
 });

@@ -25,4 +25,4 @@ the runner directory) and receives `HOOK_ID` and `HOOK_PROJECT_ROOT`. The runner
 
 - Import only sibling files (explicit `./x.js` specifiers) and `node:` builtins; no `../lib`, `../hooks`, `../models`, `../types.ts`.
 - No client names; native shapes arrive only as data in `hook.json`.
-- Step 5's emitter copies `*.js` and `package.json` from `dist/src/runtime/` into `<resourceRoot>/runner/` and writes `runner/hook.json`.
+- `RunnerInstaller` (`src/hooks/projection`) copies `*.js` and `package.json` from `dist/src/runtime/` into `<resourceRoot>/runner/` and writes `runner/hook.json`.

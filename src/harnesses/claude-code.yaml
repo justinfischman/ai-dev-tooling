@@ -34,6 +34,28 @@ hooks:
           "client:websearch": [WebSearch]
         $else: "mcp__{$server}__{$operation}"
         $unique: true
+      # Native PreToolUse stdin (tests/fixtures/hooks/claude-code.tool-before.json) to canonical envelope fields.
+      input:
+        sessionId: session_id
+        cwd: cwd
+        tool.name: tool_name
+        tool.nativeName: tool_name
+        tool.input: tool_input
+      # Canonical decision to native result; `$reason` and `$updatedInput` are filled by the runner.
+      output:
+        deny:
+          exitCode: 0
+          stdout:
+            hookSpecificOutput:
+              hookEventName: PreToolUse
+              permissionDecision: deny
+              permissionDecisionReason: $reason
+        rewrite-input:
+          exitCode: 0
+          stdout:
+            hookSpecificOutput:
+              permissionDecision: allow
+              updatedInput: $updatedInput
   config:
     path: .claude/settings.json
     format: json
@@ -42,7 +64,7 @@ hooks:
       matcher: $matcher
       hooks:
         - type: command
-          command: "{runner}"
+          command: $runner
           timeout: $hook.handler.timeoutSeconds
 transforms:
   skill:

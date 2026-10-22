@@ -4,11 +4,13 @@ A **definition** is a skill, rule, MCP, plugin, command, agent, or hook. Each ha
 separate TypeScript interface, a YAML document schema, and a package layout.
 `EntityPackage<Definition>` adds source paths, resource bytes, dependencies, and a
 content digest for installation; it does not replace those seven distinct types.
-The `hook` kind is definition-only for now: it loads, validates, scaffolds and joins
-dependency closures, and every profile declares a `hooks` block, but no emitter writes native output yet. `render` projects hooks through the `HookProjector`, which checks compatibility
-first: an event, effect or selector the profile cannot represent fails with the unmet requirement (or is skipped with a
-note when the hook sets `onUnsupported: skip`); a supported hook fails with
-`hook rendering is not implemented yet: no emitter registered for mode <mode>`.
+The `hook` kind loads, validates, scaffolds, joins dependency closures and renders. `render` projects hooks through the
+`HookProjector`, which checks compatibility first: an event, effect or selector the profile cannot represent fails with
+the unmet requirement (or is skipped with a note when the hook sets `onUnsupported: skip`). A supported hook produces the
+portable runner and its `hook.json` under the profile's hook `resourcePath` (`runner/`) plus the client registration: a
+config group in the client's hook file or a generated plugin file, depending on the profile `mode`. Merging config groups
+into a shared native file during `connect` is not implemented yet (a pre-existing entry for the same native event is a
+conflict).
 
 The machine-readable contracts are in `src/contracts/<kind>.yaml`. Each contains
 `layout` (required/optional files and folders) and `definition` (a JSON Schema,

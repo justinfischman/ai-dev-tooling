@@ -2,6 +2,8 @@
 export interface RunnerLocator {
   /** `resourceRoot` is the absolute installed location of the hook's resources. */
   commandFor(resourceRoot: string): string;
+  /** The same invocation as an argument vector (no shell). */
+  argvFor(resourceRoot: string): string[];
 }
 
 const UNSAFE = /["`$%\r\n\0]/;
@@ -11,8 +13,16 @@ export class ResourceRunnerLocator implements RunnerLocator {
   constructor(private readonly runnerFile: string = 'runner/run.js') {}
 
   commandFor(resourceRoot: string): string {
+    return `node "${this.runnerPath(resourceRoot)}"`;
+  }
+
+  argvFor(resourceRoot: string): string[] {
+    return ['node', this.runnerPath(resourceRoot)];
+  }
+
+  private runnerPath(resourceRoot: string): string {
     const runner = `${resourceRoot.replace(/\/+$/, '')}/${this.runnerFile}`;
     if (UNSAFE.test(runner)) throw new Error(`runner path contains characters that cannot be quoted safely: ${runner}`);
-    return `node "${runner}"`;
+    return runner;
   }
 }

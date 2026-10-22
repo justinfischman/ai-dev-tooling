@@ -1,4 +1,4 @@
-import type { HookDefinition } from '../../definitions/hook.js';
+import type { CommandHandler, HookDefinition } from '../../definitions/hook.js';
 import type { HookProfile } from '../profile/hook-profile.js';
 import type { HookRegistration } from './hook-registration.js';
 import type { OutputSink } from './output-sink.js';
@@ -8,8 +8,16 @@ export type HookMode = ReturnType<HookProfile['mode']>;
 export interface EmitContext {
   readonly definition: HookDefinition;
   readonly profile: HookProfile;
+  /** Profile name, carried into mapping files as inert data. */
+  readonly harness: string;
+  /** Content digest of the hook package. */
+  readonly digest: string;
+  /** The handler with every `{path:}` token resolved to its installed absolute location. */
+  readonly handler: CommandHandler;
   /** Absolute installed location of the hook's resources. */
   readonly resourceRoot: string;
+  /** Relative output directory of the hook's resources (where the runner directory goes). */
+  readonly resourceDirectory: string;
   readonly sink: OutputSink;
 }
 
