@@ -43,8 +43,10 @@ test('EventSpec answers effect and selector questions; EventCatalog is a closed 
   assert.throws(() => new EventCatalog([spec, spec]), /duplicate event/);
 });
 
-test('shipped catalog is the pilot vocabulary', () => {
-  assert.deepEqual(createEventCatalog().names(), ['tool.before']);
+test('shipped catalog is the tool-event vocabulary', () => {
+  assert.deepEqual(createEventCatalog().names(), ['tool.after', 'tool.before']);
+  const after = createEventCatalog().get('tool.after')!;
+  assert.deepEqual(['observe', 'rewrite-output', 'add-context', 'deny', 'rewrite-input'].map(effect => after.allows(effect as never)), [true, true, true, false, false]);
   const spec = createEventCatalog().get('tool.before')!;
   for (const effect of ['observe', 'deny', 'rewrite-input'] as const) assert.equal(spec.allows(effect), true);
   assert.equal(spec.allows('continue-turn'), false);

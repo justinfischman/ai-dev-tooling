@@ -11,11 +11,14 @@ export class RegistrationBuilder {
   build(definition: HookDefinition, profile: HookProfile, resourceRoot: string, notes: string[] = []): HookRegistration[] {
     const command = this.runner.commandFor(resourceRoot);
     const argv = this.runner.argvFor(resourceRoot);
-    return definition.events.map(event => {
+    return definition.events.flatMap(event => {
       const binding = profile.binding(event.name);
       if (!binding) throw new Error(`hook:${definition.name}: event ${event.name} has no binding; run compatibility first`);
       const matcher = binding.selectorMapper().matcherFor(definition.selector, notes);
-      return new HookRegistration(definition.name, event.name, binding.nativeName(), matcher, definition.handler.timeoutSeconds, command, argv);
+      const outcome = binding.hasOutcomes() ? event.outcome ?? 'any' : undefined;
+      const natives = outcome === undefined ? [binding.nativeName()] : binding.nativesFor(outcome);
+      if (!natives) throw new Error(`hook:${definition.name}: outcome ${outcome} of ${event.name} has no native event; run compatibility first`);
+      return natives.map(native => new HookRegistration(definition.name, event.name, outcome, native, matcher, definition.handler.timeoutSeconds, command, argv));
     });
   }
 }

@@ -23,7 +23,10 @@ export type { HookValidator } from './validation/hook-validator.js';
 
 /** Composition root for hook objects: the only place concrete classes are named and wired. */
 export function createEventCatalog(): EventCatalog {
-  return new EventCatalog([new EventSpec('tool.before', ['observe', 'deny', 'rewrite-input'], true)]);
+  return new EventCatalog([
+    new EventSpec('tool.before', ['observe', 'deny', 'rewrite-input'], true),
+    new EventSpec('tool.after', ['observe', 'rewrite-output', 'add-context'], true),
+  ]);
 }
 
 export function createHookValidator(catalog: EventCatalog = createEventCatalog()): HookValidator {

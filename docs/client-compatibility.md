@@ -72,7 +72,7 @@ and [ADR-0012](adr/0012-hooks-as-seventh-kind.md) for hook definitions.
 
 ## Hook support declared by profiles
 
-Only `tool.before` is declared today. These are profile data (`hooks` in `src/harnesses/*.yaml`); no hook is rendered
+`tool.before` and `tool.after` are declared. These are profile data (`hooks` in `src/harnesses/*.yaml`); no hook is rendered
 yet. Phase 0 smoke results are in `plans/hooks/phase0-results.md`.
 
 | Client | `hooks.mode` | Native event | Target | Honoured effects |
@@ -81,6 +81,16 @@ yet. Phase 0 smoke results are in `plans/hooks/phase0-results.md`.
 | Codex | `config` | `PreToolUse` | `.codex/hooks.json`, section `hooks`; hooks stay inactive until reviewed in `/hooks` (profile `notes`) | `observe`, `deny`, `rewrite-input` |
 | OpenCode | `file` | `execute.before` | generated `.opencode/plugins/{name}.ts` | `observe`, `deny`, `rewrite-input` |
 
+`tool.after` (outcome `success`, `failure` or `any`):
+
+| Client | Native event per outcome | Honoured effects | Unsupported (fails planning) |
+|---|---|---|---|
+| Claude Code | `success`: `PostToolUse`; `failure`: `PostToolUseFailure`; `any`: both | `observe`, `rewrite-output`, `add-context` | none |
+| Codex | `success` and `any`: `PostToolUse` | `observe`, `add-context` | outcome `failure` (no failure event); effect `rewrite-output` (`updatedMCPToolOutput` is unsupported) |
+| OpenCode | all outcomes: `execute.after`, filtered on `status` (`completed` or `error`) | `observe`, `rewrite-output` (replaces `result`, or `error` when the tool failed) | effect `add-context` (`execute.after` can only edit result or error) |
+
+Field names in the Claude Code and Codex post-tool payloads are inferred from research and not yet observed live; see
+the `unconfirmed` lists in `tests/fixtures/hooks/*.tool-after.json`.
 The Claude Code and Codex rows follow the documented formats; their deny and rewrite behaviour was not observed at
 runtime in Phase 0. Selector mappings cover the client tools listed in each profile; an unmapped client tool is a
 named error. Codex does not map `client:read`.

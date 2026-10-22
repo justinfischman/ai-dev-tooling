@@ -1,7 +1,7 @@
 import { isObject, type JsonValue } from './json.js';
 import { MAPPABLE_ENVELOPE_FIELDS, type OutputAction, type OutputRule, type RunnerConfig } from './types.js';
 
-const ACTIONS: readonly OutputAction[] = ['deny', 'rewrite-input', 'allow'];
+const ACTIONS: readonly OutputAction[] = ['deny', 'rewrite-input', 'rewrite-output', 'add-context', 'allow'];
 const DEFAULT_MAX_INPUT_BYTES = 1024 * 1024;
 
 function text(value: unknown, label: string): string {

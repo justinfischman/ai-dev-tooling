@@ -106,7 +106,10 @@ policies. [OpenCode permissions](https://dev.opencode.ai/v2/docs/permissions/),
 registration groups into a native config file (`config.path`, `format`, `section`, `group`), `mode: file` writes one
 generated text file per hook (`file.path`, `template`), `mode: none` declares no hook support and allows nothing else.
 `events` maps a canonical event name to `native`, `effects` (a subset of what the event catalog allows), and optionally
-`selector`, `matcherJoin` (default `|`), `input`, `output` and `snippet`. An event that is absent is unsupported.
+`outcomes`, `selector`, `matcherJoin` (default `|`), `input`, `output` and `snippet`. An event that is absent is unsupported.
+`outcomes` (only for events that carry a tool outcome, i.e. `tool.after`) maps `success`, `failure` and `any` to the list of native event names
+registered for that outcome; an outcome that is absent is unsupported and fails planning. In `mode: file`, the extra tokens `{$nativeEvent}`,
+`{$outcome}` (JSON literals) and `{$snippet}` (the event's profile `snippet`, filled with the same tokens and indented to the token's line) are available.
 
 ```yaml
 hooks:
@@ -134,8 +137,8 @@ has the tokens `{name}` and `{digest}` (plain text tokens), and `{$matcherNames}
 tool), `{$runnerArgv}`, `{$runnerTimeoutMs}` and `{$failClosed}` (code literals, JSON-encoded, with the `$` marker); the
 profile template itself decides how the names are compared with the client's event, and other braces are left alone. `input` maps envelope
 fields (`sessionId`, `cwd`, `prompt`, `source`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`,
-`tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input` and `output.allow`
-are `{exitCode?, stdout?, stderr?}` templates in which `$reason` and `$updatedInput` (whole value) and `{reason}` (text)
+`tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context` and `output.allow`
+are `{exitCode?, stdout?, stderr?}` templates in which `$reason`, `$updatedInput`, `$updatedOutput` and `$additionalContext` (whole value) and `{reason}` (text)
 are filled by the runner. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
 advisory fields. Hook paths follow the scope's `pathMappings` like other outputs.
 

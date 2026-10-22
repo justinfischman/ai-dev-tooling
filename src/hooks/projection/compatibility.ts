@@ -25,6 +25,9 @@ export class StrictCompatibility implements CompatibilityPolicy {
         problems.push(`event ${event.name} is not supported (supported: ${profile.eventNames().join(', ') || 'none'})`);
         continue;
       }
+      if (binding.hasOutcomes() && !binding.nativesFor(event.outcome ?? 'any')) {
+        problems.push(`outcome ${event.outcome ?? 'any'} is not supported on ${event.name}`);
+      }
       for (const effect of definition.effects) {
         if (!binding.supports(effect)) problems.push(`effect ${effect} is not supported on ${event.name} (supported: ${binding.effects().join(', ')})`);
       }

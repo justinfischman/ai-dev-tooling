@@ -1,0 +1,44 @@
+{
+  "client": "codex",
+  "canonicalEvent": "tool.after",
+  "nativeEvents": {
+    "success": "PostToolUse",
+    "any": "PostToolUse"
+  },
+  "sources": [
+    "plans/hooks/research/codex.md section 5 (PostToolUse: additionalContext; updatedMCPToolOutput unsupported; no failure event)",
+    "plans/hooks/01-capability-matrix.md"
+  ],
+  "unconfirmed": [
+    "stdin.tool_response: field name inferred",
+    "hookSpecificOutput.additionalContext shape on PostToolUse: research names the field, not the nesting",
+    "failure coverage under PostToolUse (the `any` outcome): unverified",
+    "runtime behaviour: not exercised (no Codex auth in the smoke)"
+  ],
+  "unsupported": {
+    "failure": "no failure event listed",
+    "rewrite-output": "updatedMCPToolOutput is unsupported; decision block only replaces the result with feedback"
+  },
+  "stdin": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "cwd": "/work/project",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npm test"
+    },
+    "tool_response": {
+      "stdout": "ok",
+      "exitCode": 0
+    }
+  },
+  "decisionOutputs": {
+    "add-context": {
+      "stdout": {
+        "hookSpecificOutput": {
+          "additionalContext": "tests ran"
+        }
+      }
+    }
+  }
+}

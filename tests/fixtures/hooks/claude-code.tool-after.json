@@ -1,0 +1,49 @@
+{
+  "client": "claude-code",
+  "canonicalEvent": "tool.after",
+  "nativeEvents": {
+    "success": "PostToolUse",
+    "failure": "PostToolUseFailure"
+  },
+  "sources": [
+    "plans/hooks/research/claude-code.md (Hook Event Names, JSON Output Schema: updatedToolOutput for PostToolUse)",
+    "plans/hooks/01-capability-matrix.md section 1 and 3"
+  ],
+  "unconfirmed": [
+    "stdin.tool_response: field name inferred, not observed (no authenticated model turn)",
+    "stdin.error on PostToolUseFailure: field name inferred",
+    "hookSpecificOutput.additionalContext on PostToolUse: the research lists it for UserPromptSubmit only; the matrix marks tool.after as able to inject context",
+    "PostToolUseFailure accepting updatedToolOutput: not documented"
+  ],
+  "stdin": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "cwd": "/work/project",
+    "hook_event_name": "PostToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "npm test"
+    },
+    "tool_response": {
+      "stdout": "ok",
+      "exitCode": 0
+    }
+  },
+  "decisionOutputs": {
+    "rewrite-output": {
+      "stdout": {
+        "hookSpecificOutput": {
+          "updatedToolOutput": {
+            "stdout": "redacted"
+          }
+        }
+      }
+    },
+    "add-context": {
+      "stdout": {
+        "hookSpecificOutput": {
+          "additionalContext": "tests ran"
+        }
+      }
+    }
+  }
+}

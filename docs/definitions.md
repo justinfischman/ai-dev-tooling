@@ -259,15 +259,16 @@ onUnsupported: fail
 ```
 
 - `events`: one or more `{name, outcome?}`. Names come from the closed event catalog
-  (`src/hooks/vocabulary/event-catalog.ts`); today only `tool.before` is registered, anything
-  else fails validation with the list of known events. `outcome` (`success|failure|any`) is
-  reserved for `tool.after`.
+  (`src/hooks/vocabulary/event-catalog.ts`); `tool.before` and `tool.after` are registered, anything
+  else fails validation with the list of known events. `outcome` (`success|failure|any`, default `any`) is
+  accepted only on `tool.after`; a client that cannot tell the requested outcome apart fails planning.
 - `selector`: `{kind: all}` or `{kind: tools, tools: [...]}` with at least one `client:<operation>`
   or `mcp:<server>.<operation>` entry (the same vocabulary as agent capabilities). Tool selectors
   are accepted only on events that take one.
 - `effects`: at least one of `observe`, `deny`, `rewrite-input`, `rewrite-output`, `add-context`,
   `continue-turn`, each of which must be legal for every listed event (for `tool.before`: `observe`,
-  `deny`, `rewrite-input`).
+  `deny`, `rewrite-input`; for `tool.after`: `observe`, `rewrite-output`, `add-context`). A handler returns
+  `updatedOutput` to rewrite a tool result or `additionalContext` to add context.
 - `handler`: the only variant is `type: command`, all of `command`, `args`, `cwd` (`project|package`),
   `timeoutSeconds` (integer >= 1) and `onError` (`allow` = fail open, `deny` = fail closed) are required.
   Literal secret-like values in `command` or `args` are rejected; reference credentials by environment variable.

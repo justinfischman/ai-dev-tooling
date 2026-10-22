@@ -1,5 +1,5 @@
 import type { ConfigValueTemplate } from '../../config-types.js';
-import type { HookEffect, HookEventName } from '../../definitions/hook.js';
+import type { HookEffect, HookEventName, HookOutcome } from '../../definitions/hook.js';
 import type { HookEventProfile } from '../../types.js';
 import type { SelectorMapper } from './selector-mapper.js';
 
@@ -19,4 +19,8 @@ export class EventBinding {
   input(): Readonly<Record<string, ConfigValueTemplate>> | undefined { return this.profile.input; }
   output(): Readonly<Record<string, ConfigValueTemplate>> | undefined { return this.profile.output; }
   snippet(): string | undefined { return this.profile.snippet; }
+  /** True when the event distinguishes tool outcomes and so declares which ones the client can tell apart. */
+  hasOutcomes(): boolean { return this.profile.outcomes !== undefined; }
+  /** Native event names for an outcome; events without outcomes use their single native name; undefined = unsupported. */
+  nativesFor(outcome: HookOutcome): readonly string[] | undefined { return this.profile.outcomes ? this.profile.outcomes[outcome] : [this.profile.native]; }
 }

@@ -22,7 +22,7 @@ hooks:
       native: PreToolUse
       effects: [observe, deny, rewrite-input]
       matcherJoin: "|"
-      selector:
+      selector: &toolSelector
         $from: $hook.selector.tools[]
         $key: $selector
         $map:
@@ -53,6 +53,28 @@ hooks:
             hookSpecificOutput:
               permissionDecision: allow
               updatedInput: $updatedInput
+    tool.after:
+      # Codex has PostToolUse only: no failure event, and updatedMCPToolOutput is unsupported, so rewrite-output is not offered.
+      native: PostToolUse
+      outcomes:
+        success: [PostToolUse]
+        any: [PostToolUse]
+      effects: [observe, add-context]
+      matcherJoin: "|"
+      selector: *toolSelector
+      input:
+        sessionId: session_id
+        cwd: cwd
+        tool.name: tool_name
+        tool.nativeName: tool_name
+        tool.input: tool_input
+        tool.result: tool_response
+      output:
+        add-context:
+          exitCode: 0
+          stdout:
+            hookSpecificOutput:
+              additionalContext: $additionalContext
   config:
     path: .codex/hooks.json
     format: json

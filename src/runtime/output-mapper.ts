@@ -1,6 +1,11 @@
 import type { JsonValue } from './json.js';
 import { DEFAULT_REASON, type Decision, type OutputAction, type RunnerConfig, type RunnerResult } from './types.js';
 
+const NO_MAPPING = {
+  'rewrite-input': 'updatedInput but this client has no input-rewrite mapping',
+  'rewrite-output': 'updatedOutput but this client has no output-rewrite mapping',
+  'add-context': 'additionalContext but this client has no context mapping',
+} as const;
 const FIELDS = ['reason', 'updatedInput', 'updatedOutput', 'additionalContext', 'systemMessage'] as const;
 type Field = typeof FIELDS[number];
 
@@ -15,7 +20,7 @@ export class OutputMapper {
     const rule = this.rules[action];
     if (!rule) {
       if (action === 'deny') return { exitCode: 2, stdout: '', stderr: join([...stderr, decision.reason ?? DEFAULT_REASON]) };
-      if (action === 'rewrite-input') stderr.push('hook returned updatedInput but this client has no input-rewrite mapping; dropped');
+      if (action === 'rewrite-input' || action === 'rewrite-output' || action === 'add-context') stderr.push(`hook returned ${NO_MAPPING[action]}; dropped`);
       return { exitCode: 0, stdout: '', stderr: join(stderr) };
     }
     const used = new Set<Field>();
@@ -29,6 +34,8 @@ export class OutputMapper {
   private actionFor(decision: Decision): OutputAction | undefined {
     if (decision.decision === 'deny') return 'deny';
     if (decision.updatedInput !== undefined) return 'rewrite-input';
+    if (decision.updatedOutput !== undefined) return 'rewrite-output';
+    if (decision.additionalContext !== undefined) return 'add-context';
     return decision.decision === 'allow' && this.rules.allow ? 'allow' : undefined;
   }
 }

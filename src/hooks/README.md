@@ -11,7 +11,7 @@ Hook objects. Definition side (the canonical event vocabulary and the validation
 | `validation/rules.ts` | One class per rule: `EventKnownRule`, `EffectsAllowedForEventRule`, `SelectorMatchesEventRule`, `ToolsNonEmptyRule`, `OutcomeOnlyOnToolAfterRule`, `NoSecretLiteralRule`. |
 | `validation/hook-validator.ts` | `HookValidator` runs the injected rules; `parseDefinition` calls `assertValid`. |
 | `profile/hook-profile.ts` | `HookProfile`: `mode()`, `resourcePath()`, `notes()`, `binding(event)` (undefined when unsupported), `eventNames()`, `config()`, `file()`. Built by `Harness` from the parsed `hooks` block. |
-| `profile/event-binding.ts` | `EventBinding`: native name, `supports(effect)`, `selectorMapper()`, `input()`/`output()`/`snippet()` templates. |
+| `profile/event-binding.ts` | `EventBinding`: native name, `supports(effect)`, `selectorMapper()`, `nativesFor(outcome)`/`hasOutcomes()` (per-outcome native events), `input()`/`output()`/`snippet()` templates. |
 | `profile/selector-mapper.ts`, `profile/matcher.ts` | `SelectorMapper.matcherFor(selector)` returns a `Matcher` (`isAll()`, `text()`) by evaluating the profile's directive template; `profile/tool-ref.ts` gives templates the `$selector`/`$server`/`$operation` view of each tool. |
 | `profile/directive-evaluator.ts` | `DirectiveEvaluator`: the narrow interface to the template engine; implemented in `../models/config-file-directive-evaluator.ts` so this directory never imports `models`. |
 | `projection/kind-projector.ts` | `KindProjector` (`kind`, `resourceTemplate(profile)`, `project(entity, context, sink)`) and `ProjectorRegistry`: the Open/Closed seam `render` consults before its per-kind branches. |
@@ -22,7 +22,7 @@ Hook objects. Definition side (the canonical event vocabulary and the validation
 | `projection/runner-assets.ts`, `projection/runner-config-builder.ts`, `projection/runner-installer.ts` | `RunnerAssets` (`DirectoryRunnerAssets` reads the compiled `*.js` and `package.json` from `dist/src/runtime`), `RunnerConfigBuilder` (text of `hook.json`: handler, the profile's `input`/`output` mapping data verbatim, profile name as inert data) and `RunnerInstaller` (writes both into `<resourceDirectory>/runner/`; one event per hook). |
 | `projection/config-group-emitter.ts`, `projection/generated-file-emitter.ts`, `projection/null-emitter.ts` | The emitters: `ConfigGroupEmitter` (mode `config`, `ConfigOutput` with `merge: 'groups'`), `GeneratedFileEmitter` (mode `file`, template tokens documented in `docs/harness-transforms.md`) and `NullEmitter`. |
 | `projection/hook-projector.ts` | `HookProjector`: compatibility, then build, then emit; no other branching. |
-| `index.ts` | Composition root: `createEventCatalog()` (today only `tool.before`), `createHookValidator()`, `createHookProjector()`, `createProjectorRegistry()`, `createEmitterRegistry()`, `createRunnerAssets()`. No other file instantiates these classes. |
+| `index.ts` | Composition root: `createEventCatalog()` (`tool.before`, `tool.after`), `createHookValidator()`, `createHookProjector()`, `createProjectorRegistry()`, `createEmitterRegistry()`, `createRunnerAssets()`. No other file instantiates these classes. |
 
 ## Rules for this directory
 

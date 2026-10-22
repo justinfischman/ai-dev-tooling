@@ -1,0 +1,46 @@
+{
+  "client": "opencode-v2",
+  "canonicalEvent": "tool.after",
+  "nativeEvents": {
+    "success": "execute.after",
+    "failure": "execute.after",
+    "any": "execute.after"
+  },
+  "sources": [
+    "plans/hooks/research/opencode-v2.md (execute.after: status completed|error, result/error mutable)"
+  ],
+  "unconfirmed": [
+    "rewriting event.error: research quotes tool.ts re-raising afterEvent.error; not smoke-tested",
+    "rewriting event.result in a live session: not smoke-tested (execute.before rewrite and block were)"
+  ],
+  "unsupported": {
+    "add-context": "execute.after can only edit result or error"
+  },
+  "event": {
+    "tool": "shell",
+    "status": "completed",
+    "sessionID": "ses_0001",
+    "input": {
+      "command": "npm test"
+    },
+    "result": {
+      "output": "ok"
+    }
+  },
+  "errorEvent": {
+    "tool": "shell",
+    "status": "error",
+    "sessionID": "ses_0001",
+    "input": {
+      "command": "npm test"
+    },
+    "error": {
+      "message": "boom"
+    }
+  },
+  "decisionOutputs": {
+    "rewrite-output": {
+      "mechanism": "event.result = updatedOutput (completed) or event.error = updatedOutput (error)"
+    }
+  }
+}

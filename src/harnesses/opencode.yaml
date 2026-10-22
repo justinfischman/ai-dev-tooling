@@ -20,7 +20,7 @@ hooks:
       effects: [observe, deny, rewrite-input]
       matcherJoin: "|"
       # Tool ids as seen by event.tool in OpenCode 2.1.0: shell and read were observed; the others follow the agent permission names.
-      selector:
+      selector: &toolSelector
         $from: $hook.selector.tools[]
         $key: $selector
         $map:
@@ -51,6 +51,47 @@ hooks:
           stdout:
             decision: allow
             updatedInput: $updatedInput
+      snippet: |-
+        ctx.tool.hook({$nativeEvent}, async (event) => {
+          if (matcherNames.length && !matcherNames.includes(event.tool)) return
+          const decision = run({ tool: event.tool, args: event.input, sessionID: event.sessionID })
+          if (decision.decision === "deny") throw new Error(decision.reason ?? "blocked by hook")
+          if (decision.updatedInput) event.input = decision.updatedInput
+        })
+    tool.after:
+      # One execute.after hook covers every outcome; the generated code filters on event.status ("completed" or "error").
+      native: execute.after
+      outcomes:
+        success: [execute.after]
+        failure: [execute.after]
+        any: [execute.after]
+      # No add-context: OpenCode's execute.after can only edit the result or error.
+      effects: [observe, rewrite-output]
+      matcherJoin: "|"
+      selector: *toolSelector
+      input:
+        sessionId: sessionID
+        tool.name: tool
+        tool.nativeName: tool
+        tool.input: args
+        tool.result: result
+        tool.error: error
+      output:
+        rewrite-output:
+          stdout:
+            decision: allow
+            updatedOutput: $updatedOutput
+      snippet: |-
+        ctx.tool.hook({$nativeEvent}, async (event) => {
+          if (matcherNames.length && !matcherNames.includes(event.tool)) return
+          const outcome = {$outcome}
+          if (outcome === "success" && event.status !== "completed") return
+          if (outcome === "failure" && event.status !== "error") return
+          const decision = run({ tool: event.tool, args: event.input, sessionID: event.sessionID, status: event.status, result: event.result, error: event.error })
+          if (decision.updatedOutput === undefined) return
+          if (event.status === "error") event.error = decision.updatedOutput
+          else event.result = decision.updatedOutput
+        })
   file:
     path: .opencode/plugins/{name}.ts
     encoding: text
@@ -77,12 +118,7 @@ hooks:
       export default {
         id: "ai-dev-tooling.{name}",
         setup(ctx) {
-          ctx.tool.hook("execute.before", async (event) => {
-            if (matcherNames.length && !matcherNames.includes(event.tool)) return
-            const decision = run({ tool: event.tool, args: event.input, sessionID: event.sessionID })
-            if (decision.decision === "deny") throw new Error(decision.reason ?? "blocked by hook")
-            if (decision.updatedInput) event.input = decision.updatedInput
-          })
+          {$snippet}
         },
       }
 transforms:

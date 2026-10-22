@@ -113,6 +113,32 @@ definition:
                 snippet:
                   type: string
                   minLength: 1
+                outcomes:
+                  type: object
+                  description: Native event names per tool outcome (only for events that carry an outcome). An absent outcome is unsupported on this client.
+                  additionalProperties: false
+                  properties:
+                    success:
+                      type: array
+                      minItems: 1
+                      uniqueItems: true
+                      items:
+                        type: string
+                        minLength: 1
+                    failure:
+                      type: array
+                      minItems: 1
+                      uniqueItems: true
+                      items:
+                        type: string
+                        minLength: 1
+                    any:
+                      type: array
+                      minItems: 1
+                      uniqueItems: true
+                      items:
+                        type: string
+                        minLength: 1
         config:
           type: object
           additionalProperties: false

@@ -2,7 +2,7 @@ import type { AgenticDevItem } from './models/agentic-dev-item.js';
 import type { ConfigValueTemplate } from './config-types.js';
 export type { Harness } from './models/harness.js';
 import type { Definition } from './definitions/index.js';
-import type { HookEffect, HookEventName } from './definitions/hook.js';
+import type { HookEffect, HookEventName, HookOutcome } from './definitions/hook.js';
 export const KINDS = ['agent', 'skill', 'rule', 'command', 'plugin', 'mcp', 'hook'] as const;
 export type Kind = typeof KINDS[number];
 /** Kinds rendered through a profile's `transforms` entry; plugin, mcp and hook have their own profile blocks. */
@@ -72,6 +72,8 @@ export interface HookEventProfile {
   output?: Record<string, ConfigValueTemplate>;
   /** Per-event code fragment for generated-file mode. */
   snippet?: string;
+  /** Native event names per tool outcome, for events that carry an outcome; an absent outcome is unsupported. */
+  outcomes?: Partial<Record<HookOutcome, string[]>>;
 }
 /** `mode: config`: registrations are groups merged into a native config file section. */
 export interface HookConfigTarget { path: string; format: 'json' | 'toml'; section: string; group: ConfigValueTemplate }
