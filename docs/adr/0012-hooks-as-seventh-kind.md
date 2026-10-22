@@ -35,7 +35,7 @@ The pilot supports one event, `tool.before`, on Claude Code, Codex and OpenCode 
   Phase 0 smoke on opencode 2.1.0 confirmed loading, blocking by throwing, rewriting by assigning `event.input`, and the
   tool ids (`shell`, `read`) that the profile maps.
   End-to-end check (2026-10-22, opencode 2.1.0): the installed `block-dotenv-reads` plugin blocked a `.env` read in a
-  real project, and a `.env.example` read was not affected. A weak local model (deepseek-r1) did not call the `read` tool
+  real project (checked with gemini). A weak local model (deepseek-r1) did not call the `read` tool
   and so proved nothing; use a model that reports tool errors when testing.
 - **Smoke results** (`plans/hooks/phase0-results.md`): Codex accepts the group JSON and lists installed hooks as untrusted
   until reviewed in `/hooks` (the profile note says so); a target holding hooks in both `hooks.json` and inline config
