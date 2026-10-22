@@ -186,18 +186,20 @@ A plugin is a portable composition manifest. Its nonempty `components` array
 references canonical definitions elsewhere in the collection, without copying
 those definitions into the plugin folder. `assets/` is optional. The plugin's
 components and their dependency closure are translated for the target harness.
-The current contract does not represent native runtime hooks or marketplace code.
+The current contract does not represent native runtime hooks or marketplace code. A plugin may list a canonical `hook:<name>` component:
+it is installed with the same closure and per-harness registration as a standalone hook, so installing the plugin registers that hook.
 
 ```yaml
 schemaVersion: 1
 kind: plugin
 name: evidence-kit
-description: Evidence recording procedures, constraints, and command.
+description: Portable evidence recording procedures, constraints, and command.
 version: 1.0.0
 components:
   - skill:evidence-notes
   - rule:cite-evidence
   - command:record-evidence
+  - hook:block-dotenv-reads
 ```
 
 Type: `src/definitions/plugin.ts`. Actual package:

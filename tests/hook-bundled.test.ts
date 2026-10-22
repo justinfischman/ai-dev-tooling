@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { mkdtemp, rm, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findDotenvAccess } from '../bundled/hooks/block-dotenv-reads/scripts/guard.js';
 import { loadHarness } from '../src/lib/harness.js';
@@ -50,4 +53,19 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: the bund
   assert.match(parsed.handler.args[0], /^\/dest\/.+\/scripts\/guard\.js$/);
   assert.ok(projection.files.some(file => file.path.endsWith('/scripts/guard.js')));
   assert.ok(projection.configs.length > 0 || projection.files.some(file => file.path.includes('plugins/')));
+});
+
+test('the bundled guard still denies when it is started through a symlinked directory', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'ai-dev-tooling-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const link = path.join(root, 'linked');
+  await symlink(fileURLToPath(new URL('../../bundled/hooks/block-dotenv-reads/scripts/', import.meta.url)), link);
+  const stdout = await new Promise<string>(resolve => {
+    const child = spawn(process.execPath, [path.join(link, 'guard.js')]);
+    let out = '';
+    child.stdout.on('data', (d: Buffer) => { out += d.toString(); });
+    child.on('close', () => resolve(out));
+    child.stdin.end(JSON.stringify({ tool: { name: 'read', input: { path: '.env' } } }));
+  });
+  assert.equal((JSON.parse(stdout) as { decision: string }).decision, 'deny');
 });

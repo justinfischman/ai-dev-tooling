@@ -47,7 +47,7 @@ Plugin components have their own canonical packages and are transformed separate
 The portable plugin manifest and assets remain in the profile's bundle directory.
 Native runtime hooks bundled inside plugins, plugin modules, and marketplace registration are outside this
 portable composition contract. Installation runs none of those components. Standalone `hook` definitions are a
-separate kind: each profile's `hooks` block declares how its client runs them (see below). `render` produces the
+separate kind (a plugin may still list one as a `hook:<name>` component, which installs it like a standalone hook): each profile's `hooks` block declares how its client runs them (see below). `render` produces the
 runner, `hook.json` and the client registration (config groups or a generated plugin file); merging group registrations
 into a shared native config file during `connect` is per group (`GroupMerge`): the user's own hooks are kept and only the
 installed groups are updated or removed.

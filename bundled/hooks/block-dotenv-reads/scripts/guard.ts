@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -29,7 +29,10 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+/** Compared by real path: a symlinked install directory (for example /tmp on macOS) must not make the guard silently do nothing. */
+const isEntryPoint = (): boolean => process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+
+if (isEntryPoint()) {
   try {
     const envelope = JSON.parse(await readStdin()) as { tool?: { input?: Json } };
     const found = envelope.tool?.input === undefined ? undefined : findDotenvAccess(envelope.tool.input);

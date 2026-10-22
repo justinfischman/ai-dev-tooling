@@ -21,6 +21,13 @@ bundled/
 Which folders and files a package may contain is defined by the kind's contract in
 [../src/contracts/](../src/contracts/README.md); `ai-dev-tooling describe <kind>` prints it.
 
+## Plugins that carry hooks
+
+A plugin's `components` may include a `hook:<name>` entry. `plugins/evidence-kit` includes `hook:block-dotenv-reads`, the only bundled
+plugin, so installing it also registers a fail-closed guard that denies tool calls touching dotenv secrets files (a guardrail, not a complete
+enforcement boundary). Hooks stay inactive on Codex until reviewed in `/hooks`. `tests/hook-plugin.test.ts` installs the closure into a temporary
+root for every bundled profile.
+
 ## Counts
 
 Counts change often and are deliberately not written here. Print them with:
