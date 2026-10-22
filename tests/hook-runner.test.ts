@@ -188,6 +188,10 @@ test('SpawnProcessHost enforces timeout and output bounds without a shell', asyn
   const base = { cwd: process.cwd(), env: process.env, stdin: '', maxStdoutBytes: 100, maxStderrBytes: 100 };
   const slow = await host.run({ ...base, command: process.execPath, args: ['-e', 'setTimeout(()=>{},5000)'], timeoutMs: 200 });
   assert.equal(slow.timedOut, true);
+  const started = Date.now();
+  const orphan = await host.run({ ...base, command: 'sh', args: ['-c', 'sleep 6 & wait'], timeoutMs: 500 });
+  assert.equal(orphan.timedOut, true);
+  assert.ok(Date.now() - started < 2000, `timeout must bound the run, took ${Date.now() - started} ms`);
   const loud = await host.run({ ...base, command: process.execPath, args: ['-e', 'process.stdout.write("x".repeat(1000))'], timeoutMs: 5000 });
   assert.equal(loud.stdoutTruncated, true);
   assert.equal(loud.stdout.length, 100);

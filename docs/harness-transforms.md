@@ -130,8 +130,9 @@ matcher. In `mode: config` the `group` template is evaluated per registration wi
 `effects`, `handler.command`/`args`/`cwd`/`timeoutSeconds`/`onError`), `$matcher` (the joined native matcher, empty for
 every tool), `$runner` (the command line that starts the runner) and `$event` (the native event name); the result is
 appended to `entries[<native event>]` of a `ConfigOutput` with `merge: groups`. In `mode: file` the `file.template` text
-has the tokens `{name}`, `{digest}`, `{$matcherExpression}` (a JS boolean over `event.tool`), `{$runnerArgv}`,
-`{$runnerTimeoutMs}` and `{$failClosed}` (JSON-encoded literals); other braces are left alone. `input` maps envelope
+has the tokens `{name}` and `{digest}` (plain text tokens), and `{$matcherNames}` (JSON array of native tool names, empty for every
+tool), `{$runnerArgv}`, `{$runnerTimeoutMs}` and `{$failClosed}` (code literals, JSON-encoded, with the `$` marker); the
+profile template itself decides how the names are compared with the client's event, and other braces are left alone. `input` maps envelope
 fields (`sessionId`, `cwd`, `prompt`, `source`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`,
 `tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input` and `output.allow`
 are `{exitCode?, stdout?, stderr?}` templates in which `$reason` and `$updatedInput` (whole value) and `{reason}` (text)

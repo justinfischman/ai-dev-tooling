@@ -1,11 +1,15 @@
 import type { HookProfile } from '../profile/hook-profile.js';
 
-/** Narrow read-only view of the render run that a projector may use; deliberately not the whole render closure. */
-export interface ProjectionContext {
+/** What a projector may learn before any output path exists: the harness it renders for. */
+export interface ProjectionProfile {
   /** The harness's hook profile (a mode `none` profile means the client cannot run hooks). */
   readonly hookProfile: HookProfile;
   /** Profile name, carried into hook mapping files as inert data. */
   readonly harnessName: string;
+}
+
+/** Narrow read-only view of the render run that a projector may use; deliberately not the whole render closure. */
+export interface ProjectionContext extends ProjectionProfile {
   /** Relative output path of a canonical resource reference; throws when unresolved. */
   outputPath(reference: string): string;
   /** Installed absolute location of a canonical resource reference (`{path:}` semantics); throws when unresolved. */

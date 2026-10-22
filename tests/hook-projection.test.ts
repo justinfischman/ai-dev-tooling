@@ -179,7 +179,7 @@ test('HookProjector delegates every decision to its injected collaborators', asy
 });
 
 test('ProjectorRegistry finds a projector by kind and rejects duplicates', () => {
-  const projector: KindProjector = { kind: 'hook', project: () => undefined };
+  const projector: KindProjector = { kind: 'hook', resourceTemplate: () => undefined, project: () => undefined };
   const registry = new ProjectorRegistry([projector]);
   assert.equal(registry.find('hook'), projector);
   assert.equal(registry.find('skill'), undefined);

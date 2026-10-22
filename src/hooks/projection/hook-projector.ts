@@ -4,7 +4,7 @@ import type { CompatibilityPolicy } from './compatibility.js';
 import type { EmitterLookup } from './hook-emitter.js';
 import type { KindProjector } from './kind-projector.js';
 import type { OutputSink } from './output-sink.js';
-import type { ProjectionContext } from './projection-context.js';
+import type { ProjectionContext, ProjectionProfile } from './projection-context.js';
 import type { RegistrationBuilder } from './registration-builder.js';
 
 /** `{path:<reference>}` tokens in the handler become installed absolute locations; nothing else is interpreted. */
@@ -22,6 +22,8 @@ export class HookProjector implements KindProjector {
     private readonly builder: RegistrationBuilder,
     private readonly emitters: EmitterLookup,
   ) {}
+
+  resourceTemplate(profile: ProjectionProfile): string | undefined { return profile.hookProfile.resourcePath(); }
 
   project(entity: EntityPackage, context: ProjectionContext, sink: OutputSink): void {
     const definition = entity.definition;

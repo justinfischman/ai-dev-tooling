@@ -32,8 +32,15 @@ export class SpawnProcessHost implements ProcessHost {
         clearTimeout(timer);
         resolve({ ...result, stdout: stdout.text(), stderr: stderr.text(), timedOut, stdoutTruncated: stdout.truncated });
       };
-      const child = spawn(spec.command, [...spec.args], { cwd: spec.cwd, env: { ...spec.env }, shell: false, stdio: ['pipe', 'pipe', 'pipe'] });
-      const timer = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, spec.timeoutMs);
+      // Own process group (POSIX), so a timeout can stop the handler's children too.
+      const child = spawn(spec.command, [...spec.args], { cwd: spec.cwd, env: { ...spec.env }, shell: false, stdio: ['pipe', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+      const timer = setTimeout(() => {
+        timedOut = true;
+        try { if (process.platform !== 'win32' && child.pid !== undefined) process.kill(-child.pid, 'SIGKILL'); else child.kill('SIGKILL'); } catch { child.kill('SIGKILL'); }
+        // The timeout bounds the run even if a surviving descendant holds the pipes open.
+        child.stdout.destroy(); child.stderr.destroy(); child.stdin.destroy();
+        finish({ exitCode: null });
+      }, spec.timeoutMs);
       child.stdout.on('data', (chunk: Buffer) => stdout.push(chunk));
       child.stderr.on('data', (chunk: Buffer) => stderr.push(chunk));
       child.on('error', error => finish({ exitCode: null, spawnError: error.message }));

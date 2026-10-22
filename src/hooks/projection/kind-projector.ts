@@ -1,10 +1,12 @@
 import type { EntityPackage, Kind } from '../../types.js';
 import type { OutputSink } from './output-sink.js';
-import type { ProjectionContext } from './projection-context.js';
+import type { ProjectionContext, ProjectionProfile } from './projection-context.js';
 
 /** Open/Closed seam for `render()`: a kind with a projector is projected by it instead of by a branch in `render`. */
 export interface KindProjector {
   readonly kind: Kind;
+  /** Profile template (`{name}`) of the directory that holds the item's resources; undefined when the profile has none. */
+  resourceTemplate(profile: ProjectionProfile): string | undefined;
   project(entity: EntityPackage, context: ProjectionContext, sink: OutputSink): void;
 }
 

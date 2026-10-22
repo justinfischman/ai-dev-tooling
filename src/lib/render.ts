@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { stringify as yaml } from 'yaml';
 import { stringify as toml } from 'smol-toml';
-import { type DataMap, type Harness, type Projection, type Selection, type EntityPackage } from '../types.js';
+import { type DataMap, type FileTransform, type Harness, type Kind, type Projection, type Selection, type EntityPackage } from '../types.js';
 import { dataMap, relativePath } from './validation.js';
 import { mapMarkdownLinks } from './references.js';
 import { HarnessFile } from '../models/harness-file.js';
@@ -10,29 +10,32 @@ import { createProjectorRegistry, type OutputSink, type ProjectionContext, type 
 
 const expand = (template: string, name: string): string => relativePath(template.replaceAll('{name}', name));
 
+/** The `transforms` entry of a kind, or undefined for kinds that render through their own profile block or a projector. */
+const transformOf = (kind: Kind, harness: Harness): FileTransform | undefined => (harness.transforms as Partial<Record<Kind, FileTransform>>)[kind];
+
 function entryTarget(entity: EntityPackage, harness: Harness): string {
-  if (entity.definition.kind === 'hook') throw new Error(`${entity.id}: hooks have no entry file; they are projected through their KindProjector`);
   if (entity.definition.kind === 'mcp') return harness.mcp.path;
   if (entity.definition.kind === 'plugin') return `${expand(harness.plugin.resourcePath, entity.definition.name)}/PLUGIN.yaml`;
-  const transform = harness.transforms[entity.definition.kind];
+  const transform = transformOf(entity.definition.kind, harness);
+  if (!transform) throw new Error(`${entity.id}: profile has no transform for ${entity.definition.kind}`);
   const template = entity.definition.kind === 'rule' && entity.definition.activation.mode === 'on-demand' ? transform.onDemandPath : transform.path;
   if (!template) throw new Error(`${harness.name}: profile cannot represent on-demand rules`);
   return expand(template, entity.definition.name);
 }
 
-function resourceTarget(entity: EntityPackage, harness: Harness): string | undefined {
+function resourceTarget(entity: EntityPackage, harness: Harness, projectors: ProjectorRegistry): string | undefined {
   const kind = entity.definition.kind;
-  const template = kind === 'mcp' ? harness.mcp.resourcePath : kind === 'plugin' ? harness.plugin.resourcePath : kind === 'hook' ? harness.hookProfile.resourcePath() : harness.transforms[kind].resourcePath;
+  const projector = projectors.find(kind);
+  const template = projector ? projector.resourceTemplate({ hookProfile: harness.hookProfile, harnessName: harness.name }) : kind === 'mcp' ? harness.mcp.resourcePath : kind === 'plugin' ? harness.plugin.resourcePath : transformOf(kind, harness)?.resourcePath;
   return template ? expand(template, entity.definition.name) : undefined;
 }
 
 /** Longest matching source path relocates a file or a whole directory subtree. */
-function resourceEntryTarget(entity: EntityPackage, harness: Harness, source: string): string {
-  const kind = entity.definition.kind;
-  const mappings = kind === 'mcp' || kind === 'plugin' || kind === 'hook' ? {} : harness.transforms[kind].resourceMappings ?? {};
+function resourceEntryTarget(entity: EntityPackage, harness: Harness, projectors: ProjectorRegistry, source: string): string {
+  const mappings = transformOf(entity.definition.kind, harness)?.resourceMappings ?? {};
   const prefix = Object.keys(mappings).sort((a, b) => b.length - a.length).find(prefix => source === prefix || source.startsWith(`${prefix}/`));
   if (prefix) return relativePath(`${expand(mappings[prefix], entity.definition.name)}${source.slice(prefix.length)}`);
-  const root = resourceTarget(entity, harness);
+  const root = resourceTarget(entity, harness, projectors);
   if (!root) throw new Error(`${entity.id}: profile lacks resourcePath`);
   return relativePath(`${root}/${source}`);
 }
@@ -50,12 +53,12 @@ export function render(selection: Selection, harness: Harness, destination: stri
       if (!['mcp', 'plugin'].includes(entity.definition.kind)) entrypoints.set(entity.id, target);
       paths.set(entity.entryPath, target);
     }
-    const resourceRoot = resourceTarget(entity, harness);
+    const resourceRoot = resourceTarget(entity, harness, projectors);
     if (!resourceRoot && projected) continue;
     if (resourceRoot) {
       paths.set(entity.resourceBase, resourceRoot);
       for (const directory of entity.directories) {
-        const target = resourceEntryTarget(entity, harness, directory);
+        const target = resourceEntryTarget(entity, harness, projectors, directory);
         paths.set(`${entity.resourceBase}/${directory}`, target);
         projection.directories.push(target);
       }
@@ -63,7 +66,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     for (const resource of entity.resources) {
       if (!resourceRoot) throw new Error(`${entity.id}: profile lacks resourcePath`);
       const sourcePath = `${entity.resourceBase}/${resource.path}`;
-      const outputPath = resourceEntryTarget(entity, harness, resource.path);
+      const outputPath = resourceEntryTarget(entity, harness, projectors, resource.path);
       paths.set(sourcePath, outputPath);
       let sourceDirectory = path.posix.dirname(sourcePath);
       let outputDirectory = path.posix.dirname(outputPath);
@@ -119,9 +122,9 @@ export function render(selection: Selection, harness: Harness, destination: stri
     const context = (body: string): HarnessFile => harness.forItem(itemFile, { BODY: body });
     const options = { install: { path: resolvePath }, notes: projection.notes };
     for (const reference of harness.advisoryFields[entity.definition.kind]) {
-      if (itemFile.deriveValue(`$${entity.definition.kind}.${reference}`) !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${['mcp', 'plugin', 'hook'].includes(entity.definition.kind) ? '' : ' and instructions'}; this profile does not enforce it natively.`);
+      if (itemFile.deriveValue(`$${entity.definition.kind}.${reference}`) !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${transformOf(entity.definition.kind, harness) ? ' and instructions' : ''}; this profile does not enforce it natively.`);
     }
-    const resourceRoot = resourceTarget(entity, harness);
+    const resourceRoot = resourceTarget(entity, harness, projectors);
     const rewrite = (body: string, sourceFile: string, targetFile: string): string => mapMarkdownLinks(body, reference => {
       if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(reference)) return reference;
       const suffix = /[?#].*$/.exec(reference)?.[0] ?? '';
@@ -134,14 +137,13 @@ export function render(selection: Selection, harness: Harness, destination: stri
     const projector = projectors.find(entity.definition.kind);
     for (const resource of resourceRoot || !projector ? entity.resources : []) {
       if (!resourceRoot) throw new Error(`${entity.id}: missing resource path`);
-      const target = resourceEntryTarget(entity, harness, resource.path);
+      const target = resourceEntryTarget(entity, harness, projectors, resource.path);
       addFile(target, resource.path.endsWith('.md') ? Buffer.from(rewrite(resource.bytes.toString('utf8'), `${entity.resourceBase}/${resource.path}`, target)) : resource.bytes, resource.executable);
     }
     if (projector) {
       projector.project(entity, projectionContext, sink);
       continue;
     }
-    if (entity.definition.kind === 'hook') throw new Error(`${entity.id}: no hook projector is registered`);
     if (entity.definition.kind === 'plugin') {
       projection.notes.push(`${entity.id}: installed as a portable dependency bundle; hook components are rendered; native plugin hook files are not.`);
       addFile(entryTarget(entity, harness), Buffer.from(yaml(entity.definition, { lineWidth: 0 })));
@@ -153,7 +155,8 @@ export function render(selection: Selection, harness: Harness, destination: stri
       servers[entity.definition.name] = context('').deriveFields(configuration.fields, {}, { ...options, actions: harness.mcp.actions ?? {} });
       continue;
     }
-    const transform = harness.transforms[entity.definition.kind];
+    const transform = transformOf(entity.definition.kind, harness);
+    if (!transform) throw new Error(`${entity.id}: ${entity.definition.kind} has neither a profile transform nor a registered projector`);
     const target = entryTarget(entity, harness);
     const sourceEntry = entity.entryPath;
     let body = rewrite(instructionsFor(entity.definition).trim(), sourceEntry, target);
