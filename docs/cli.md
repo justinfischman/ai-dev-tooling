@@ -13,7 +13,6 @@ ai-dev-tooling create ./collection skill:inspect --description 'Inspect changes'
 ai-dev-tooling validate ./collection
 ai-dev-tooling list --bundled
 ai-dev-tooling harnesses
-# evidence-kit includes hook:block-dotenv-reads, so this also installs a dotenv-read guard hook
 ai-dev-tooling plan --bundled plugin:evidence-kit --harness codex --home ./artifacts
 ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts
 ai-dev-tooling connect --home ./artifacts --target ./project --dry-run --harness codex

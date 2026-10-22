@@ -23,10 +23,9 @@ Which folders and files a package may contain is defined by the kind's contract 
 
 ## Plugins that carry hooks
 
-A plugin's `components` may include a `hook:<name>` entry. `plugins/evidence-kit` includes `hook:block-dotenv-reads`, currently the only bundled
-plugin, so installing it also registers a fail-closed guard that denies tool calls touching dotenv secrets files (a guardrail, not a complete
-enforcement boundary). Hooks stay inactive on Codex until reviewed in `/hooks`. `tests/hook-plugin.test.ts` installs the closure into a temporary
-root for every bundled profile.
+A plugin's `components` may include a `hook:<name>` entry; installing the plugin then registers that hook like a standalone one. No bundled
+plugin carries a hook (`block-dotenv-reads` is installed on its own as `hook:block-dotenv-reads`). `tests/hook-plugin.test.ts` builds a temporary
+collection with a plugin that lists the bundled hook and installs its closure into a temporary root for every bundled profile.
 
 ## Counts
 
