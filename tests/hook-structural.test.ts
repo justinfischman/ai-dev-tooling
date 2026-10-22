@@ -1,0 +1,130 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { HookDefinition, HookEffect, HookSelector } from '../src/definitions/index.js';
+import { createProjectorRegistry } from '../src/hooks/index.js';
+import { StrictCompatibility } from '../src/hooks/projection/compatibility.js';
+import { loadHarness } from '../src/lib/harness.js';
+import { render } from '../src/lib/render.js';
+import { select } from '../src/lib/selection.js';
+import { loadSource } from '../src/lib/source.js';
+import type { DataMap } from '../src/types.js';
+import { fixture, writeEntity } from './helpers.js';
+
+type StructuralEvent = 'permission.request' | 'subagent.start' | 'subagent.stop';
+interface Cell { event: StructuralEvent; effect: HookEffect }
+const ALLOWED: Record<StructuralEvent, HookEffect[]> = { 'permission.request': ['observe', 'deny'], 'subagent.start': ['observe', 'add-context'], 'subagent.stop': ['observe', 'continue-turn'] };
+const cells = (): Cell[] => (Object.keys(ALLOWED) as StructuralEvent[]).flatMap(event => ALLOWED[event].map(effect => ({ event, effect })));
+/** OpenCode offers only permission.hook("evaluate") (observe, deny); subagents need ctx.event.subscribe, which is unverified (#44788). */
+const isSupported = (client: string, cell: Cell): boolean => client !== 'opencode' || cell.event === 'permission.request';
+const NATIVE: Record<StructuralEvent, string> = { 'permission.request': 'PermissionRequest', 'subagent.start': 'SubagentStart', 'subagent.stop': 'SubagentStop' };
+const HANDLER_OUTPUT: Partial<Record<HookEffect, string>> = {
+  observe: `{schemaVersion:1}`,
+  deny: `{schemaVersion:1,decision:'deny',reason:'blocked by policy'}`,
+  'add-context': `{schemaVersion:1,additionalContext:'remember the style guide'}`,
+  'continue-turn': `{schemaVersion:1,continueTurn:true,reason:'tests still failing'}`,
+};
+interface NativeEvent { stdin: DataMap; decisionOutputs: Record<string, { stdout?: unknown }> }
+interface StructuralFixture { events: Record<StructuralEvent, NativeEvent>; event: { sessionID: string; action: string; resources: string[]; effect: string } }
+const fixtureOf = async (name: string): Promise<StructuralFixture> => JSON.parse(await readFile(new URL(`../../tests/fixtures/hooks/${name}.permission-subagent.json`, import.meta.url), 'utf8')) as StructuralFixture;
+const selectorFor = (event: StructuralEvent): HookSelector => event === 'permission.request' ? { kind: 'tools', tools: ['client:shell'] } : { kind: 'all' };
+const reasonFor = (cell: Cell): string => `event ${cell.event} is not supported (supported: permission.request, prompt.submit, tool.after, tool.before)`;
+const definition = (cell: Cell, selector: HookSelector): HookDefinition => ({
+  schemaVersion: 1, kind: 'hook', name: 'struct', description: 'Struct', version: '1.0.0',
+  events: [{ name: cell.event }], selector, effects: [cell.effect],
+  handler: { type: 'command', command: 'node', args: ['x.js'], cwd: 'project', timeoutSeconds: 5, onError: 'allow' }, onUnsupported: 'fail',
+});
+
+for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: every permission and subagent cell is supported or a failing plan with the exact reason`, async () => {
+  const profile = (await loadHarness(name)).hookProfile;
+  for (const cell of cells()) {
+    const result = new StrictCompatibility().check(definition(cell, name === 'opencode' ? { kind: 'all' } : selectorFor(cell.event)), profile);
+    if (isSupported(name, cell)) assert.deepEqual(result, { status: 'supported' }, `${name} ${cell.event}/${cell.effect}`);
+    else assert.deepEqual(result, { status: 'unsupported', reason: reasonFor(cell) }, `${name} ${cell.event}/${cell.effect}`);
+  }
+});
+
+test('opencode: permission.request with a tool selector fails planning because permission actions are not tool names', async () => {
+  const result = new StrictCompatibility().check(definition({ event: 'permission.request', effect: 'deny' }, selectorFor('permission.request')), (await loadHarness('opencode')).hookProfile);
+  assert.deepEqual(result, { status: 'unsupported', reason: 'selector is not representable on permission.request: profile declares no selector mapping for tool selectors' });
+});
+
+for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: unsupported permission and subagent cells fail planning through render`, async t => {
+  const harness = await loadHarness(name);
+  for (const cell of cells().filter(candidate => !isSupported(name, candidate))) {
+    const f = await fixture(t);
+    await writeEntity(f.source, 'hook', 'struct', { events: [{ name: cell.event }], effects: [cell.effect], selector: { kind: 'all' } });
+    const selected = select(await loadSource(f.source), ['hook:struct']);
+    assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), (error: unknown) => error instanceof Error && error.message.includes(reasonFor(cell)), `${name} ${cell.event}/${cell.effect}`);
+  }
+});
+
+async function renderCell(t: Parameters<typeof fixture>[0], profile: string, cell: Cell, selector: HookSelector): Promise<{ configs: DataMap[]; target: string }> {
+  const f = await fixture(t);
+  const dir = await writeEntity(f.source, 'hook', 'struct', {
+    events: [{ name: cell.event }], selector, effects: [cell.effect],
+    handler: { type: 'command', command: process.execPath, args: ['{path:hooks/struct/scripts/handler.js}'], cwd: 'project', timeoutSeconds: 10, onError: 'allow' },
+  });
+  await mkdir(path.join(dir, 'scripts'));
+  await writeFile(path.join(dir, 'scripts/handler.js'), `const fs=require('node:fs');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const e=JSON.parse(s);fs.writeFileSync(${JSON.stringify(path.join(f.target, 'seen.json'))},JSON.stringify({event:e.event,tool:e.tool,continuation:e.continuation}));console.log(JSON.stringify(${HANDLER_OUTPUT[cell.effect] ?? '{}'}))});`);
+  const projection = render(select(await loadSource(f.source), ['hook:struct']), await loadHarness(profile), f.target, createProjectorRegistry());
+  for (const file of projection.files) {
+    await mkdir(path.dirname(path.join(f.target, file.path)), { recursive: true });
+    await writeFile(path.join(f.target, file.path), file.bytes);
+  }
+  return { configs: projection.configs.map(config => config.entries), target: f.target };
+}
+
+const shell = (command: string, stdin: string, cwd: string): Promise<{ code: number | null; stdout: string }> => new Promise(resolve => {
+  const child = spawn(command, { shell: true, cwd });
+  let stdout = '';
+  child.stdout.on('data', (d: Buffer) => { stdout += d.toString(); });
+  child.on('close', code => resolve({ code, stdout }));
+  child.stdin.end(stdin);
+});
+interface Group { matcher?: string; hooks: { command: string }[] }
+interface Seen { event: string; tool?: { name?: string }; continuation?: boolean }
+
+for (const name of ['claude-code', 'codex']) test(`${name}: every supported permission and subagent cell registers the native event and answers with the fixture's output`, async t => {
+  const expected = await fixtureOf(name);
+  for (const cell of cells()) {
+    const { configs, target } = await renderCell(t, name, cell, selectorFor(cell.event));
+    const entries = configs[0] as unknown as Record<string, Group[]>;
+    const label = `${name} ${cell.event}/${cell.effect}`;
+    assert.deepEqual(Object.keys(entries), [NATIVE[cell.event]], label);
+    const group = entries[NATIVE[cell.event]][0];
+    assert.equal(group.matcher, cell.event === 'permission.request' ? 'Bash' : '', label);
+    const native = expected.events[cell.event];
+    const result = await shell(group.hooks[0].command, JSON.stringify({ ...native.stdin, cwd: target }), target);
+    assert.equal(result.code, 0, label);
+    if (cell.effect === 'observe') assert.equal(result.stdout.trim(), '', label);
+    else assert.deepEqual(JSON.parse(result.stdout), native.decisionOutputs[cell.effect].stdout, label);
+    const seen = JSON.parse(await readFile(path.join(target, 'seen.json'), 'utf8')) as Seen;
+    assert.equal(seen.event, cell.event, label);
+    if (cell.event === 'permission.request') assert.equal(seen.tool?.name, 'Bash', label);
+    if (cell.event === 'subagent.stop') assert.equal(seen.continuation, true, label);
+  }
+});
+
+interface PermissionEvent { sessionID: string; action: string; resources: string[]; effect: string; message?: string }
+type PermissionHandler = (event: PermissionEvent) => Promise<void>;
+test('opencode: the generated plugin evaluates permissions through the runner and sets effect and message only on deny', async t => {
+  const expected = await fixtureOf('opencode-v2');
+  for (const effect of ['observe', 'deny'] as const) {
+    const { target } = await renderCell(t, 'opencode', { event: 'permission.request', effect }, { kind: 'all' });
+    const module = path.join(target, '.opencode/plugins/struct.mjs');
+    await writeFile(module, await readFile(path.join(target, '.opencode/plugins/struct.ts'), 'utf8'));
+    const plugin = (await import(`${pathToFileURL(module).href}?${effect}`) as { default: { setup(ctx: { permission: { hook(name: string, fn: PermissionHandler): void } }): void } }).default;
+    let handler: PermissionHandler | undefined;
+    plugin.setup({ permission: { hook: (hookName, fn) => { assert.equal(hookName, 'evaluate'); handler = fn; } } });
+    assert.ok(handler);
+    const event: PermissionEvent = structuredClone(expected.event);
+    await handler(event);
+    assert.deepEqual({ effect: event.effect, message: event.message }, effect === 'deny' ? { effect: 'deny', message: 'blocked by policy' } : { effect: expected.event.effect, message: undefined }, effect);
+    const seen = JSON.parse(await readFile(path.join(target, 'seen.json'), 'utf8')) as Seen;
+    assert.deepEqual({ event: seen.event, tool: seen.tool?.name }, { event: 'permission.request', tool: expected.event.action });
+  }
+});

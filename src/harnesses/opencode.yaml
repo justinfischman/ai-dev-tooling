@@ -103,6 +103,28 @@ hooks:
         ctx.session.hook({$nativeEvent}, async (event) => {
           run({ sessionID: event.sessionID, prompt: event.prompt.text })
         })
+    permission.request:
+      # No selector mapping: OpenCode permission actions are not tool names, so only `selector: all` is representable.
+      # The evaluate hook is skipped for configured deny rules and can set effect allow, ask or deny (research opencode-v2.md section 3).
+      native: evaluate
+      effects: [observe, deny]
+      input:
+        sessionId: sessionID
+        tool.name: action
+        tool.nativeName: action
+        tool.input: resources
+      output:
+        deny:
+          stdout:
+            decision: deny
+            reason: $reason
+      snippet: |-
+        ctx.permission.hook({$nativeEvent}, async (event) => {
+          const decision = run({ sessionID: event.sessionID, action: event.action, resources: event.resources })
+          if (decision.decision !== "deny") return
+          event.effect = "deny"
+          event.message = decision.reason ?? "blocked by hook"
+        })
   file:
     path: .opencode/plugins/{name}.ts
     encoding: text

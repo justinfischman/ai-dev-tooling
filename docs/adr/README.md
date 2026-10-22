@@ -17,6 +17,8 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0010](0010-token-reduction.md) | Token reduction: on-demand skills, contract-free always-on rules, usage report | Accepted |
 | [0011](0011-golden-output-and-isolated-tests.md) | Golden output per profile; tests use temporary roots and fixtures | Accepted |
 | [0012](0012-hooks-as-seventh-kind.md) | Hooks as a seventh canonical kind | Accepted |
+| [0013](0013-permission-and-subagent-events.md) | Permission and subagent hook events | Accepted |
+| [0014](0014-additional-handler-types.md) | Additional hook handler types | Proposed |
 
 Statuses: Proposed, Accepted, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR
 supersedes it. ADRs 0002 to 0011 were recorded retroactively on 2026-10-20 from `AGENTS.md`, the source and git history.

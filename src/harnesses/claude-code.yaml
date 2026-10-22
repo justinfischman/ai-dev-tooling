@@ -131,6 +131,54 @@ hooks:
           stdout:
             decision: block
             reason: $reason
+    permission.request:
+      # Only deny is offered: allowing a permission automatically has no canonical effect yet (see ADR-0013).
+      native: PermissionRequest
+      effects: [observe, deny]
+      matcherJoin: "|"
+      selector: *toolSelector
+      input:
+        sessionId: session_id
+        cwd: cwd
+        tool.name: tool_name
+        tool.nativeName: tool_name
+        tool.input: tool_input
+      output:
+        deny:
+          exitCode: 0
+          stdout:
+            hookSpecificOutput:
+              hookEventName: PermissionRequest
+              decision:
+                behavior: deny
+                message: $reason
+    subagent.start:
+      native: SubagentStart
+      effects: [observe, add-context]
+      input:
+        sessionId: session_id
+        cwd: cwd
+      output:
+        add-context:
+          exitCode: 0
+          stdout:
+            hookSpecificOutput:
+              hookEventName: SubagentStart
+              additionalContext: $additionalContext
+    subagent.stop:
+      # Like Stop, `decision: block` continues the subagent with the reason as its next prompt.
+      native: SubagentStop
+      effects: [observe, continue-turn]
+      input:
+        sessionId: session_id
+        cwd: cwd
+        continuation: stop_hook_active
+      output:
+        continue-turn:
+          exitCode: 0
+          stdout:
+            decision: block
+            reason: $reason
   config:
     path: .claude/settings.json
     format: json

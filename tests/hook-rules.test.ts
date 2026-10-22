@@ -44,7 +44,7 @@ test('EventSpec answers effect and selector questions; EventCatalog is a closed 
 });
 
 test('shipped catalog is the tool, prompt, session and turn vocabulary', () => {
-  assert.deepEqual(createEventCatalog().names(), ['prompt.submit', 'session.start', 'tool.after', 'tool.before', 'turn.end']);
+  assert.deepEqual(createEventCatalog().names(), ['permission.request', 'prompt.submit', 'session.start', 'subagent.start', 'subagent.stop', 'tool.after', 'tool.before', 'turn.end']);
   assert.equal(createEventCatalog().get('turn.end')!.allows('continue-turn'), true);
   assert.equal(createEventCatalog().get('prompt.submit')!.allows('deny'), true);
   const after = createEventCatalog().get('tool.after')!;

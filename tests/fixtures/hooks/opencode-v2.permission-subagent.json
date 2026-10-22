@@ -1,0 +1,32 @@
+{
+  "client": "opencode-v2",
+  "canonicalEvents": [
+    "permission.request"
+  ],
+  "nativeEvents": {
+    "permission.request": "evaluate"
+  },
+  "sources": [
+    "plans/hooks/research/opencode-v2.md section 3 (permission.hook(\"evaluate\"): mutable effect allow|ask|deny and message; skipped for configured deny)"
+  ],
+  "unconfirmed": [
+    "event.resources element shape",
+    "not exercised in a live session",
+    "not invoked for cd commands (#47356)"
+  ],
+  "unsupported": {
+    "permission.request": {
+      "tool selectors": "permission actions are not tool names; only selector all"
+    },
+    "subagent.start": "a tool named subagent plus child session.created needs ctx.event.subscribe (#44788, unretested)",
+    "subagent.stop": "same"
+  },
+  "event": {
+    "sessionID": "ses_0001",
+    "action": "bash",
+    "resources": [
+      "rm -rf /"
+    ],
+    "effect": "ask"
+  }
+}

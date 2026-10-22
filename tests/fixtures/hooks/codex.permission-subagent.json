@@ -1,0 +1,88 @@
+{
+  "client": "codex",
+  "canonicalEvents": [
+    "permission.request",
+    "subagent.start",
+    "subagent.stop"
+  ],
+  "nativeEvents": {
+    "permission.request": "PermissionRequest",
+    "subagent.start": "SubagentStart",
+    "subagent.stop": "SubagentStop"
+  },
+  "sources": [
+    "plans/hooks/research/codex.md sections 2-5 (PermissionRequest decision.behavior, SubagentStart/SubagentStop)",
+    "plans/hooks/01-capability-matrix.md sections 1 and 3"
+  ],
+  "unconfirmed": [
+    "stdin field names for tool_name/tool_input on PermissionRequest and stop_hook_active on SubagentStop come from documentation, not an observed payload",
+    "hookSpecificOutput shapes for SubagentStart/SubagentStop/PermissionRequest: documented, not exercised live",
+    "runtime behaviour: not exercised in a live session"
+  ],
+  "unsupported": {
+    "permission.request": {
+      "allow": "no canonical allow effect yet (ADR-0013)"
+    }
+  },
+  "events": {
+    "permission.request": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "PermissionRequest",
+        "tool_name": "Bash",
+        "tool_input": {
+          "command": "rm -rf /"
+        }
+      },
+      "decisionOutputs": {
+        "deny": {
+          "stdout": {
+            "hookSpecificOutput": {
+              "hookEventName": "PermissionRequest",
+              "decision": {
+                "behavior": "deny",
+                "message": "blocked by policy"
+              }
+            }
+          }
+        }
+      }
+    },
+    "subagent.start": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "SubagentStart",
+        "agent_type": "Explore"
+      },
+      "decisionOutputs": {
+        "add-context": {
+          "stdout": {
+            "hookSpecificOutput": {
+              "hookEventName": "SubagentStart",
+              "additionalContext": "remember the style guide"
+            }
+          }
+        }
+      }
+    },
+    "subagent.stop": {
+      "stdin": {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "cwd": "/work/project",
+        "hook_event_name": "SubagentStop",
+        "agent_type": "Explore",
+        "stop_hook_active": true
+      },
+      "decisionOutputs": {
+        "continue-turn": {
+          "stdout": {
+            "decision": "block",
+            "reason": "tests still failing"
+          }
+        }
+      }
+    }
+  }
+}

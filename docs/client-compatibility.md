@@ -97,6 +97,16 @@ Prompt, session and turn events (no outcomes; selector `all` only):
 | `session.start` | `SessionStart`: `observe`, `add-context` | `SessionStart`: `observe`, `add-context` | unsupported: `ctx.event.subscribe` delivered no events in the reported OpenCode bug #44788 and has not been retested |
 | `turn.end` | `Stop`: `observe`, `continue-turn` (`decision: block` + `reason`) | `Stop`: `observe`, `continue-turn` | unsupported: v2 has no blocking Stop hook |
 
+Permission and subagent events (ADR-0013):
+
+| Event | Claude Code | Codex | OpenCode |
+|---|---|---|---|
+| `permission.request` | `PermissionRequest`: `observe`, `deny`; tool selector | same | `permission.hook("evaluate")`: `observe`, `deny`; `selector: all` only (tool selectors fail planning) |
+| `subagent.start` | `SubagentStart`: `observe`, `add-context` | same | unsupported (needs `ctx.event.subscribe`, #44788) |
+| `subagent.stop` | `SubagentStop`: `observe`, `continue-turn` | same | unsupported |
+
+No canonical `allow` effect exists, and other handler types are not implemented ([ADR-0014](adr/0014-additional-handler-types.md)).
+
 `session.end` and `compact.*` are deferred until fixtures exist. Fixtures: `tests/fixtures/hooks/*.prompt-session-turn.json`.
 
 Field names in the Claude Code and Codex post-tool payloads are inferred from research and not yet observed live; see

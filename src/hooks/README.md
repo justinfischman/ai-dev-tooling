@@ -22,7 +22,7 @@ Hook objects. Definition side (the canonical event vocabulary and the validation
 | `projection/runner-assets.ts`, `projection/runner-config-builder.ts`, `projection/runner-installer.ts` | `RunnerAssets` (`DirectoryRunnerAssets` reads the compiled `*.js` and `package.json` from `dist/src/runtime`), `RunnerConfigBuilder` (text of `hook.json`: handler, the profile's `input`/`output` mapping data verbatim, profile name as inert data) and `RunnerInstaller` (writes both into `<resourceDirectory>/runner/`; one event per hook). |
 | `projection/config-group-emitter.ts`, `projection/generated-file-emitter.ts`, `projection/null-emitter.ts` | The emitters: `ConfigGroupEmitter` (mode `config`, `ConfigOutput` with `merge: 'groups'`), `GeneratedFileEmitter` (mode `file`, template tokens documented in `docs/harness-transforms.md`) and `NullEmitter`. |
 | `projection/hook-projector.ts` | `HookProjector`: compatibility, then build, then emit; no other branching. |
-| `index.ts` | Composition root: `createEventCatalog()` (`tool.before`, `tool.after`), `createHookValidator()`, `createHookProjector()`, `createProjectorRegistry()`, `createEmitterRegistry()`, `createRunnerAssets()`. No other file instantiates these classes. |
+| `index.ts` | Composition root: `createEventCatalog()` (`tool.before`, `tool.after`, `prompt.submit`, `session.start`, `turn.end`, `permission.request`, `subagent.start`, `subagent.stop`), `createHookValidator()`, `createHookProjector()`, `createProjectorRegistry()`, `createEmitterRegistry()`, `createRunnerAssets()`. No other file instantiates these classes. |
 
 ## Rules for this directory
 
