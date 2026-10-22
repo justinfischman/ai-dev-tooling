@@ -2,7 +2,7 @@
 
 Hook objects. Definition side (the canonical event vocabulary and the validation of a `HookDefinition`,
 `../definitions/hook.ts`, contract `../contracts/hook.yaml`) and the profile side (a read-only view of a harness's
-`hooks` block). Projection, emitters and the runner come in later steps. Design: `plans/hooks/04-object-design.md`.
+`hooks` block). The projection seam (compatibility, registration building, `HookProjector`) is in `projection/`; emitters and the runner come in later steps. Design: `plans/hooks/04-object-design.md`.
 
 | Path | Responsibility |
 |---|---|
@@ -14,7 +14,13 @@ Hook objects. Definition side (the canonical event vocabulary and the validation
 | `profile/event-binding.ts` | `EventBinding`: native name, `supports(effect)`, `selectorMapper()`, `input()`/`output()`/`snippet()` templates. |
 | `profile/selector-mapper.ts`, `profile/matcher.ts` | `SelectorMapper.matcherFor(selector)` returns a `Matcher` (`isAll()`, `text()`) by evaluating the profile's directive template; `profile/tool-ref.ts` gives templates the `$selector`/`$server`/`$operation` view of each tool. |
 | `profile/directive-evaluator.ts` | `DirectiveEvaluator`: the narrow interface to the template engine; implemented in `../models/config-file-directive-evaluator.ts` so this directory never imports `models`. |
-| `index.ts` | Composition root: `createEventCatalog()` (today only `tool.before`), `createHookValidator()`. No other file instantiates these classes. |
+| `projection/kind-projector.ts` | `KindProjector` (`kind`, `project(entity, context, sink)`) and `ProjectorRegistry`: the Open/Closed seam `render` consults before its per-kind branches. |
+| `projection/output-sink.ts`, `projection/projection-context.ts` | `OutputSink` (`addFile`, `addConfig`, `addNote`) and `ProjectionContext` (`hookProfile`, `resolvePath`): what `render` implements, so nothing here imports `render.ts`. |
+| `projection/compatibility.ts` | `CompatibilityPolicy`; `StrictCompatibility` (mode, event, effect and selector representability, with every unmet requirement named); `SkipAwareCompatibility` turns `unsupported` into `skipped` for `onUnsupported: skip`. |
+| `projection/hook-registration.ts`, `projection/registration-builder.ts`, `projection/runner-locator.ts` | `HookRegistration` (native event, `Matcher`, timeout, command line), `RegistrationBuilder` (one per declared event; selectors resolve through the profile's tool-id mapping) and `RunnerLocator` (`ResourceRunnerLocator`: `node "<resourceRoot>/runner/run.js"`, refusing paths it cannot quote). |
+| `projection/hook-emitter.ts` | `HookEmitter` (writes registrations only through the sink), `EmitterLookup` and `EmitterRegistry` (profile `mode` to emitter). No emitter is registered yet. |
+| `projection/hook-projector.ts` | `HookProjector`: compatibility, then build, then emit; no other branching. |
+| `index.ts` | Composition root: `createEventCatalog()` (today only `tool.before`), `createHookValidator()`, `createHookProjector()`, `createProjectorRegistry()`. No other file instantiates these classes. |
 
 ## Rules for this directory
 

@@ -15,6 +15,8 @@ Node's built-in test runner over the compiled output. `npm test` runs `npm run b
 |---|---|
 | `harness-agnostic.test.ts` | `src/**/*.ts` never names a harness profile (names come from `src/harnesses/`; empty allowlist). |
 | `hook-profile.test.ts` | The profile `hooks` block: schema and mode rules with named errors, bundled profiles, `HookProfile`, `EventBinding`, `SelectorMapper`, `Matcher`, scope path remapping and advisory fields, using the invented-client fixture `fixtures/profiles/synthetic.yaml` (config mode; file mode derived in the test). |
+| `hook-projection.test.ts` | The hook projection seam: compatibility policies (supported, unsupported event/effect/selector/mode, skip), `RegistrationBuilder` with the invented-client profile and the bundled profiles' tool ids, `HookProjector` with a fake `OutputSink` and emitters, `ProjectorRegistry`, and `render` routing hooks through an injected registry. |
+| `architecture.test.ts` | `src/hooks` imports only `definitions`, shared type files and itself, has no import cycles, and the projection seam never imports `render.ts`. |
 | `hook-rules.test.ts` | The `hook` kind: event catalog, one test per validation rule and every illegal effect/event/selector combination, contract shapes, scaffold, `{path:}` closure, kind lists derived from `KINDS`, render rejection. Flat file because `npm test` globs `dist/tests/*.test.js`. |
 | `contracts.test.ts` | Kind contracts: named entrypoints, kind-specific fields, resource layout policy, rule activation and MCP transport shapes, optional agent capabilities. |
 | `definition-preservation.test.ts` | Canonical definitions are preserved identically by every harness; one harness schema; capability, input-schema and icon validation. |
