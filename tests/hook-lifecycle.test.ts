@@ -42,6 +42,13 @@ const definition = (cell: Cell): HookDefinition => ({
   handler: { type: 'command', command: 'node', args: ['x.js'], cwd: 'project', timeoutSeconds: 5, onError: 'allow' }, onUnsupported: 'fail',
 });
 
+/** The exact planning reason for an unsupported OpenCode cell (the only client with any). */
+const expectedReason = (client: string, cell: Cell): string => {
+  assert.equal(client, 'opencode');
+  if (cell.event === 'prompt.submit') return `effect ${cell.effect} is not supported on prompt.submit (supported: observe)`;
+  return `event ${cell.event} is not supported (supported: prompt.submit, tool.after, tool.before)`;
+};
+
 for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: every prompt, session and turn cell is supported or a failing plan with a named reason`, async () => {
   const profile = (await loadHarness(name)).hookProfile;
   for (const cell of cells()) {
@@ -50,7 +57,7 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: every pr
     else {
       assert.equal(result.status, 'unsupported', `${name} ${cell.event}/${cell.effect}`);
       const reason = result.status === 'unsupported' ? result.reason : '';
-      assert.match(reason, profile.binding(cell.event) ? new RegExp(`effect ${cell.effect} is not supported on ${cell.event.replace('.', '\\.')}`) : new RegExp(`event ${cell.event.replace('.', '\\.')} is not supported`));
+      assert.equal(reason, expectedReason(name, cell), `${name} ${cell.event}/${cell.effect}`);
     }
   }
 });
@@ -61,7 +68,7 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: unsuppor
     const f = await fixture(t);
     await writeEntity(f.source, 'hook', 'life', { events: [{ name: cell.event }], effects: [cell.effect], selector: { kind: 'all' } });
     const selected = select(await loadSource(f.source), ['hook:life']);
-    assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /not supported/, `${name} ${cell.event}/${cell.effect}`);
+    assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), (error: unknown) => error instanceof Error && error.message.includes(expectedReason(name, cell)), `${name} ${cell.event}/${cell.effect}`);
   }
 });
 
@@ -72,7 +79,7 @@ async function renderCell(t: Parameters<typeof fixture>[0], profile: string, cel
     handler: { type: 'command', command: process.execPath, args: ['{path:hooks/life/scripts/handler.js}'], cwd: 'project', timeoutSeconds: 10, onError: 'allow' },
   });
   await mkdir(path.join(dir, 'scripts'));
-  await writeFile(path.join(dir, 'scripts/handler.js'), `const fs=require('node:fs');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const e=JSON.parse(s);fs.writeFileSync(process.env.LIFECYCLE_SEEN,JSON.stringify({event:e.event,prompt:e.prompt,source:e.source,sessionId:e.sessionId}));console.log(JSON.stringify(${HANDLER_OUTPUT[cell.effect]}))});`);
+  await writeFile(path.join(dir, 'scripts/handler.js'), `const fs=require('node:fs');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const e=JSON.parse(s);fs.writeFileSync(${JSON.stringify(path.join(f.target, 'seen.json'))},JSON.stringify({event:e.event,prompt:e.prompt,source:e.source,sessionId:e.sessionId,continuation:e.continuation}));console.log(JSON.stringify(${HANDLER_OUTPUT[cell.effect]}))});`);
   const projection = render(select(await loadSource(f.source), ['hook:life']), await loadHarness(profile), f.target, createProjectorRegistry());
   for (const file of projection.files) {
     await mkdir(path.dirname(path.join(f.target, file.path)), { recursive: true });
@@ -97,7 +104,6 @@ for (const name of ['claude-code', 'codex']) test(`${name}: every supported prom
   for (const cell of cells().filter(candidate => isSupported(name, candidate))) {
     const { configs, target } = await renderCell(t, name, cell);
     const seen = path.join(target, 'seen.json');
-    process.env.LIFECYCLE_SEEN = seen;
     const entries = configs[0] as unknown as Record<string, Group[]>;
     assert.deepEqual(Object.keys(entries), [NATIVE[cell.event]], `${name} ${cell.event}`);
     const group = entries[NATIVE[cell.event]][0];
@@ -109,11 +115,12 @@ for (const name of ['claude-code', 'codex']) test(`${name}: every supported prom
     if (cell.effect === 'observe') { assert.equal(result.code, 0, label); assert.equal(result.stdout.trim(), '', label); }
     else if (cell.effect === 'deny') { assert.equal(result.code, outputs.exitCode, label); assert.match(result.stderr, new RegExp(outputs.stderr ?? ''), label); }
     else assert.deepEqual(JSON.parse(result.stdout), outputs.stdout, label);
-    const envelope = JSON.parse(await readFile(seen, 'utf8')) as { event: string; prompt?: string; source?: string; sessionId?: string };
+    const envelope = JSON.parse(await readFile(seen, 'utf8')) as { event: string; prompt?: string; source?: string; sessionId?: string; continuation?: boolean };
     assert.equal(envelope.event, cell.event, label);
     assert.equal(envelope.sessionId, native.stdin.session_id, label);
     if (cell.event === 'prompt.submit') assert.equal(envelope.prompt, native.stdin.prompt, label);
     if (cell.event === 'session.start') assert.equal(envelope.source, native.stdin.source, label);
+    if (cell.event === 'turn.end') assert.equal(envelope.continuation, native.stdin.stop_hook_active, label);
   }
 });
 
@@ -122,7 +129,6 @@ test('opencode: the generated plugin registers session.hook("prompt") and hands 
   const expected = await fixtureOf('opencode-v2');
   const cell: Cell = { event: 'prompt.submit', effect: 'observe' };
   const { target } = await renderCell(t, 'opencode', cell);
-  process.env.LIFECYCLE_SEEN = path.join(target, 'seen.json');
   const module = path.join(target, '.opencode/plugins/life.mjs');
   await writeFile(module, await readFile(path.join(target, '.opencode/plugins/life.ts'), 'utf8'));
   const plugin = (await import(pathToFileURL(module).href) as { default: { setup(ctx: { session: { hook(name: string, fn: PromptHandler): void } }): void } }).default;

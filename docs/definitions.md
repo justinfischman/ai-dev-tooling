@@ -270,7 +270,7 @@ onUnsupported: fail
   `deny`, `rewrite-input`; for `tool.after`: `observe`, `rewrite-output`, `add-context`). A handler returns
   `updatedOutput` to rewrite a tool result or `additionalContext` to add context. Non-tool events (`prompt.submit`, `session.start`, `turn.end`) take only `selector: {kind: all}`;
   their effects are `prompt.submit`: `observe`, `deny`, `add-context`; `session.start`: `observe`, `add-context`; `turn.end`: `observe`, `continue-turn`
-  (the handler returns `continueTurn: true` and `reason`, the continuation text).
+  (the handler returns `continueTurn: true` and a non-empty `reason`, the continuation text; without a reason the decision is invalid and `onError` applies). `envelope.continuation` is true when the client reports the turn already continued (Stop `stop_hook_active`).
 - `handler`: the only variant is `type: command`, all of `command`, `args`, `cwd` (`project|package`),
   `timeoutSeconds` (integer >= 1) and `onError` (`allow` = fail open, `deny` = fail closed) are required.
   Literal secret-like values in `command` or `args` are rejected; reference credentials by environment variable.

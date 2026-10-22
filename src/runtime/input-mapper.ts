@@ -22,6 +22,7 @@ export class InputMapper {
     if (typeof mapped.sessionId === 'string') envelope.sessionId = mapped.sessionId;
     if (typeof mapped.prompt === 'string') envelope.prompt = mapped.prompt;
     if (typeof mapped.source === 'string') envelope.source = mapped.source;
+    if (typeof mapped.continuation === 'boolean') envelope.continuation = mapped.continuation;
     if (isObject(mapped.tool)) envelope.tool = mapped.tool;
     return this.bounded(envelope);
   }

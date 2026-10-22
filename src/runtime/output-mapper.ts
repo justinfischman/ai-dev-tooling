@@ -1,12 +1,12 @@
 import type { JsonValue } from './json.js';
 import { DEFAULT_REASON, type Decision, type OutputAction, type RunnerConfig, type RunnerResult } from './types.js';
 
-const NO_MAPPING = {
+const NO_MAPPING: Partial<Record<OutputAction, string>> = {
   'rewrite-input': 'updatedInput but this client has no input-rewrite mapping',
   'rewrite-output': 'updatedOutput but this client has no output-rewrite mapping',
   'add-context': 'additionalContext but this client has no context mapping',
   'continue-turn': 'continueTurn but this client has no turn-continuation mapping',
-} as const;
+};
 const FIELDS = ['reason', 'updatedInput', 'updatedOutput', 'additionalContext', 'systemMessage'] as const;
 type Field = typeof FIELDS[number];
 
@@ -21,7 +21,8 @@ export class OutputMapper {
     const rule = this.rules[action];
     if (!rule) {
       if (action === 'deny') return { exitCode: 2, stdout: '', stderr: join([...stderr, decision.reason ?? DEFAULT_REASON]) };
-      if (action === 'rewrite-input' || action === 'rewrite-output' || action === 'add-context' || action === 'continue-turn') stderr.push(`hook returned ${NO_MAPPING[action]}; dropped`);
+      const missing = NO_MAPPING[action];
+      if (missing !== undefined) stderr.push(`hook returned ${missing}; dropped`);
       return { exitCode: 0, stdout: '', stderr: join(stderr) };
     }
     const used = new Set<Field>();

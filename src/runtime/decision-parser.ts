@@ -41,6 +41,7 @@ export class DecisionParser {
     if (raw.continueTurn !== undefined) {
       if (typeof raw.continueTurn !== 'boolean') return { kind: 'error', message: 'continueTurn must be a boolean' };
       decision.continueTurn = raw.continueTurn;
+      if (raw.continueTurn && !decision.reason?.trim()) return { kind: 'error', message: 'continueTurn needs a non-empty reason (the continuation text)' };
     }
     if (raw.updatedOutput !== undefined) decision.updatedOutput = raw.updatedOutput;
     return { kind: 'decision', decision };

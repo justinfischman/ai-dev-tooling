@@ -150,6 +150,8 @@ test('DecisionParser maps exit codes and canonical JSON', () => {
   assert.deepEqual(parser.parse(ok({ exitCode: 2, stderr: '' })), { kind: 'decision', decision: { decision: 'deny', reason: 'blocked by hook' } });
   assert.deepEqual(parser.parse(ok({ stdout: json({ decision: 'allow', systemMessage: 'm', updatedOutput: [1] }) })), { kind: 'decision', decision: { decision: 'allow', systemMessage: 'm', updatedOutput: [1] } });
   assert.deepEqual(parser.parse(ok({ stdout: json({ continueTurn: true, reason: 'go on' }) })), { kind: 'decision', decision: { continueTurn: true, reason: 'go on' } });
+  for (const body of [{ continueTurn: true }, { continueTurn: true, reason: '  ' }]) assert.deepEqual(parser.parse(ok({ stdout: json(body) })), { kind: 'error', message: 'continueTurn needs a non-empty reason (the continuation text)' });
+  assert.deepEqual(parser.parse(ok({ stdout: json({ continueTurn: false }) })), { kind: 'decision', decision: { continueTurn: false } });
   assert.deepEqual(parser.parse(ok({ stdout: json({ continueTurn: 'yes' }) })), { kind: 'error', message: 'continueTurn must be a boolean' });
 });
 
