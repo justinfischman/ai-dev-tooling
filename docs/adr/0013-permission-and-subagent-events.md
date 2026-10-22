@@ -15,7 +15,7 @@
 ## Decision
 
 - Register `permission.request` (effects `observe`, `deny`; takes a tool selector), `subagent.start` (`observe`, `add-context`) and
-  `subagent.stop` (`observe`, `continue-turn`) as `EventSpec`s. Subagent events take `selector: all` only. All client knowledge stays in profile YAML.
+  `subagent.stop` (`observe`, `continue-turn`) as `EventSpec`s. Subagent events take `selector: all` only. All client knowledge stays in profile YAML. (Update: `permission.request` later gained `allow`, see [ADR-0015](0015-permission-allow-effect.md).)
 - Claude Code and Codex map them to `PermissionRequest` (`hookSpecificOutput.decision.behavior: deny` with `message`),
   `SubagentStart` (`additionalContext`) and `SubagentStop` (`decision: block` + `reason`, with `stop_hook_active` as `envelope.continuation`).
 - OpenCode supports `permission.request` through `permission.hook("evaluate")` (sets `effect: deny` and `message`), with `selector: all` only:
@@ -35,4 +35,4 @@ fixtures `tests/fixtures/hooks/*.permission-subagent.json`). Payload field names
 `confirmed` and `unconfirmed` lists and `plans/hooks/phase0-results.md`). Confirmed: Claude Code permission deny and subagent add-context and continue-turn; Codex
 subagent add-context and continue-turn; OpenCode `evaluate` deny with message. Not confirmed: Codex `permission.request` (`codex exec` never raised an approval request),
 so its stdin and deny shape remain documentation-derived. The OpenCode #44788 retest found `ctx.event.subscribe` working, which makes observe-only
-`subagent.*` possible later; ADR-0013 keeps them unsupported until implemented. The status stays Accepted. Fail-closed behavior for `permission.request` is tested on all three clients. `agent_type` is mapped into `envelope.agentType` for the subagent events (confirmed in the live payloads).
+`subagent.*` possible later; They were implemented afterwards (see the Update bullet above). The status stays Accepted. Fail-closed behavior for `permission.request` is tested on all three clients. `agent_type` is mapped into `envelope.agentType` for the subagent events (confirmed in the live payloads).

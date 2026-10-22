@@ -270,8 +270,8 @@ onUnsupported: fail
   `continue-turn`, `allow` (only on `permission.request`, never implied, see [ADR-0015](adr/0015-permission-allow-effect.md)), each of which must be legal for every listed event (for `tool.before`: `observe`,
   `deny`, `rewrite-input`; for `tool.after`: `observe`, `rewrite-output`, `add-context`). A handler returns
   `updatedOutput` to rewrite a tool result or `additionalContext` to add context. Non-tool events (`prompt.submit`, `session.start`, `turn.end`) take only `selector: {kind: all}`;
-  their effects are `prompt.submit`: `observe`, `deny`, `add-context`; `session.start`: `observe`, `add-context`; `turn.end`: `observe`, `continue-turn`
-  `permission.request` takes a tool selector and the effects `observe`, `deny`, `allow`; `subagent.start`: `observe`, `add-context`; `subagent.stop`: `observe`, `continue-turn`
+  their effects are `prompt.submit`: `observe`, `deny`, `add-context`; `session.start`: `observe`, `add-context`; `turn.end`: `observe`, `continue-turn`;
+  `permission.request` takes a tool selector and the effects `observe`, `deny`, `allow` (the generated `hook.json` carries the declared `effects`; `HookProjector.checkSelection` refuses an allow hook next to a deny hook on this event where the profile lacks `denyPrecedence`); `subagent.start`: `observe`, `add-context`; `subagent.stop`: `observe`, `continue-turn`
   (the handler returns `continueTurn: true` and a non-empty `reason`, the continuation text; without a reason the decision is invalid and `onError` applies). `envelope.agentType` carries the client's subagent kind on `subagent.start` and `subagent.stop` (Claude Code and Codex send `agent_type`). `envelope.reason` is the exit reason of `session.end` and the trigger (`manual` or `auto`) of `compact.before` and `compact.after`; those three events are observe-only. `envelope.continuation` is true when the client reports the turn already continued (Stop `stop_hook_active`).
 - `handler`: the only variant is `type: command`, all of `command`, `args`, `cwd` (`project|package`),
   `timeoutSeconds` (integer >= 1) and `onError` (`allow` = fail open, `deny` = fail closed) are required.
@@ -341,7 +341,7 @@ The flow is: **package layout validation → definition schema validation → ty
 package → dependency closure → harness profile → managed native files**.
 Every file in `src/harnesses/` conforms to the same `HarnessDefinition` and
 `src/contracts/harness.yaml` schema. It owns target paths, field mappings, object/property templates and reusable conversions,
-resource locations, companion files, the `hooks` block (how the client would run hooks; see
+resource locations, companion files, the `hooks` block (how the client runs hooks; see
 [harness-transforms.md](harness-transforms.md)), and explicit advisory-field declarations.
 `describe harness` exposes that shared schema. A profile changes representation;
 it does not define another version of the skill, rule, MCP, plugin, command, or agent.

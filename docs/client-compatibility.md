@@ -72,8 +72,9 @@ and [ADR-0012](adr/0012-hooks-as-seventh-kind.md) for hook definitions.
 
 ## Hook support declared by profiles
 
-`tool.before`, `tool.after`, `prompt.submit`, `session.start` and `turn.end` are declared. These are profile data (`hooks` in `src/harnesses/*.yaml`); no hook is rendered
-yet. Phase 0 smoke results are in `plans/hooks/phase0-results.md`.
+All eleven canonical events are declared where the client supports them (`tool.before`, `tool.after`, `prompt.submit`, `session.start`, `session.end`, `compact.before`, `compact.after`, `turn.end`, `permission.request`, `subagent.start`, `subagent.stop`). These are profile data (`hooks` in `src/harnesses/*.yaml`); `render` emits the runner, `hook.json` and the registrations. Live results are in `plans/hooks/phase0-results.md`.
+
+`tool.before`:
 
 | Client | `hooks.mode` | Native event | Target | Honoured effects |
 |---|---|---|---|---|
@@ -107,7 +108,7 @@ Permission and subagent events (ADR-0013):
 | `subagent.start` | `SubagentStart`: `observe`, `add-context` | same | `observe` only, from a child `session.created` (with `parentID` and `agent`); other effects fail planning |
 | `subagent.stop` | `SubagentStop`: `observe`, `continue-turn` | same | `observe` only, from the end of a child session's execution; other effects fail planning |
 
-`allow` ([ADR-0015](adr/0015-permission-allow-effect.md)) must be declared by the hook and is valid only on `permission.request`. Claude Code does not make a deny hook beat an allow hook (checked live), so planning refuses an allow hook next to a deny hook on that event there; OpenCode never lets an allow overwrite a deny. The plan lists every hook that can auto-approve. Other handler types are not implemented ([ADR-0014](adr/0014-additional-handler-types.md)).
+`allow` ([ADR-0015](adr/0015-permission-allow-effect.md), Claude Code and OpenCode only; the Codex profile declares none) must be declared by the hook and is valid only on `permission.request`. Claude Code does not make a deny hook beat an allow hook (checked live), so planning refuses an allow hook next to a deny hook on that event there; OpenCode never lets an allow overwrite a deny. The plan lists every hook that can auto-approve. Other handler types are not implemented ([ADR-0014](adr/0014-additional-handler-types.md)).
 
 Session end and compaction events (observe only; `envelope.reason` carries the exit reason or the compaction trigger):
 
@@ -127,5 +128,4 @@ payloads and output shapes of every supported event were driven through a real n
 `confirmed` and `unconfirmed` (`tests/fixtures/hooks/*.json`). Notable findings: `rewrite-output` must return the tool's own result shape (a bare string
 is ignored by Claude Code for Bash and shows as `undefined` in OpenCode); Codex `tool_response` is a plain string and Codex has no failure event; an
 OpenCode shell command that exits non-zero is outcome `success` (status `completed`), and outcome `failure` means the tool itself errored.
-Selector mappings cover the client tools listed in each profile; an unmapped client tool is a named error. Codex does not map `client:read`. Selector mappings cover the client tools listed in each profile; an unmapped client tool is a
-named error. Codex does not map `client:read`.
+Selector mappings cover the client tools listed in each profile; an unmapped client tool is a named error. Codex does not map `client:read`.

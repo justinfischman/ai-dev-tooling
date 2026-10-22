@@ -17,7 +17,7 @@ supported by every target client, so "observe-only" was not the right first scop
 
 Add `hook` as a first-class canonical kind (`hooks/<name>/HOOK.yaml`) with the same identity, versioning, dependency
 closure, source snapshots and ownership as the other six kinds. A hook declares canonical events, a tool selector, the
-effects it may have (`observe`, `deny`, `rewrite-input` in the pilot; `rewrite-output` and `add-context` added in Phase 2, `continue-turn` in Phase 3), a `command` handler and `onUnsupported`.
+effects it may have (`observe`, `deny`, `rewrite-input` in the pilot; `rewrite-output` and `add-context` added in Phase 2, `continue-turn` in Phase 3; `allow` later, on `permission.request` only, see ADR-0015; events `session.end`, `compact.*` and ADR-0013's are implemented too), a `command` handler and `onUnsupported`.
 The pilot supported one event, `tool.before`, on Claude Code, Codex and OpenCode (v2 plugin API), through profile YAML only.
 Phase 3 added `prompt.submit`, `session.start` and `turn.end` (OpenCode supports only `prompt.submit` observe). Phase 2 (2026-10-22) added `tool.after` with per-outcome mapping; unsupported cells (Codex `failure` and `rewrite-output`, OpenCode `add-context`) fail planning. See `docs/client-compatibility.md`.
 

@@ -1,14 +1,14 @@
 # Hooks capability plan
 
-Status: Implemented (Phase 1 pilot landed; Phase 2 not started)
+Status: Implemented (Phases 0-5 landed; ADR-0012, ADR-0013 and ADR-0015 Accepted; ADR-0014 Proposed)
 
 ## Objective
 
 Add a harness-agnostic `hook` capability to ai-dev-tooling: one canonical `HOOK.yaml`
 package renders to each client's native hook mechanism through profile YAML only
 (Claude Code and Codex: config registrations; OpenCode: a generated plugin file).
-No harness-named branches in `src/`. The pilot is one event (`tool.before`, the
-PreToolUse equivalent) on all three clients.
+No harness-named branches in `src/`. The pilot was one event (`tool.before`, the
+PreToolUse equivalent) on all three clients; all eleven events are now implemented where the clients support them.
 
 ## Index
 
