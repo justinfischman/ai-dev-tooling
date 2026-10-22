@@ -120,7 +120,17 @@ hooks:
             reason: $reason
       snippet: |-
         ctx.permission.hook({$nativeEvent}, async (event) => {
-          const decision = run({ sessionID: event.sessionID, action: event.action, resources: event.resources })
+          let decision
+          try {
+            decision = run({ sessionID: event.sessionID, action: event.action, resources: event.resources })
+          } catch (error) {
+            // Fail closed explicitly: this hook has no documented throw semantics, so a runner failure sets the deny effect itself.
+            if ({$failClosed}) {
+              event.effect = "deny"
+              event.message = error instanceof Error ? error.message : "hook runner failed"
+            }
+            return
+          }
           if (decision.decision !== "deny") return
           event.effect = "deny"
           event.message = decision.reason ?? "blocked by hook"
