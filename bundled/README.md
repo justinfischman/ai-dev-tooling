@@ -44,7 +44,7 @@ prints every loaded definition. Tests never assert these numbers ([ADR-0011](../
 ```sh
 ai-dev-tooling describe skill
 ai-dev-tooling create ./bundled skill:my-skill --description 'What it does'
-ai-dev-tooling validate --bundled
+ai-dev-tooling list --bundled
 ```
 
 - Keep one canonical definition per item; declare every cross-definition dependency in the YAML `dependencies` list (plugins list `components`).
