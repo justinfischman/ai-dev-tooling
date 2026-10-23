@@ -1,6 +1,6 @@
 # Hooks capability plan
 
-Status: Implemented (Phases 0-5 landed; ADR-0012, ADR-0013 and ADR-0015 Accepted; ADR-0014 Proposed)
+Status: Implemented (Phases 0-5 landed; ADR-0012, ADR-0013 and ADR-0015 Accepted; ADR-0014 Deferred: hooks stay command-only)
 
 ## Objective
 

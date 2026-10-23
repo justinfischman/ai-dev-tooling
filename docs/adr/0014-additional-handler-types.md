@@ -1,6 +1,6 @@
 # ADR-0014: Additional hook handler types
 
-- **Status:** Proposed
+- **Status:** Deferred
 - **Date:** 2026-10-22
 - **Authors:** Justin Fischman
 
@@ -23,7 +23,9 @@ Nothing is implemented. Findings per type:
 `mcp_tool` is blocked because the research records only that it takes `server`, `tool` and a `${dotted.field}` input template. It does not record
 how a tool result becomes a decision (the canonical `Decision` is produced by the runner from handler stdout), how the config entry is shaped in
 each client's file, or how `onError`, timeouts and `cwd` would be enforced without the runner. Accepting it needs new research and a `HandlerAdapter`
-registry per ADR; this ADR stays Proposed until then.
+registry per ADR; this ADR is Deferred.
+
+**Decision (2026-10-23):** hooks stay `command`-only. A command handler can call an HTTP endpoint or an MCP server itself. No other handler type is planned; reopen this ADR (and move it to Proposed) only if a client-neutral need appears.
 
 ## Consequences
 
