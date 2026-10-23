@@ -183,7 +183,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     if (entity.definition.kind === 'rule' && transform.supportedActivations && !transform.supportedActivations.includes(entity.definition.activation.mode)) throw new Error('Profile cannot preserve path-scoped rules');
     if (transform.aggregate && !(entity.definition.kind === 'rule' && entity.definition.activation.mode === 'on-demand')) {
       const blocks = aggregated.get(target) ?? [];
-      blocks.push({ name: entity.definition.name, text: `## ${entity.definition.name}\n\n${body}\n` });
+      blocks.push({ name: entity.definition.name, source: entity.digest, text: `## ${entity.definition.name}\n\n${body}\n` });
       aggregated.set(target, blocks);
     } else {
       const front = context(body).deriveFields(transform.fields, transform.defaults, options);

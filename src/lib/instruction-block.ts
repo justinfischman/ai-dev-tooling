@@ -8,7 +8,8 @@ const SECTION_DELIMITER = '<!--adt-->\n';
 const DELIMITER_PREFIX = '<!--adt';
 
 /** One rule rendered for an aggregated instruction file. */
-export interface RuleSection { name: string; text: string }
+/** `source` is the digest of the canonical definition the text was rendered from; it ignores harness-specific rewriting. */
+export interface RuleSection { name: string; text: string; source?: string }
 /** The digest of a section's text as it stands on disk when the owning state last wrote or joined it. */
 export interface BlockSection { name: string; digest: string }
 /** `content` is set only for a schema 3 state that recorded the whole block; the next write replaces it with `sections`. */
@@ -45,9 +46,9 @@ export function parseSections(content: string): Map<string, string> | null {
 }
 
 /** Another state that lists sections of the same block; `rendered` re-renders its rules for the shared-section refresh. */
-export interface BlockContributor { harness: string; ownership: BlockOwnership; rendered: () => Promise<readonly RuleSection[]> }
+export interface BlockContributor { harness: string; ownership: BlockOwnership; sources: ReadonlyMap<string, string>; rendered: () => Promise<readonly RuleSection[]> }
 export type ComposedBlock =
-  | { conflict: string }
+  | { conflict: string; detail: string }
   | { content: string | null; sections: BlockSection[]; rebased: Map<string, BlockSection[]>; notes: string[] };
 
 /**
@@ -59,23 +60,29 @@ export type ComposedBlock =
  */
 export async function composeBlock(input: { harness: string; text: string; mine?: BlockOwnership; others: readonly BlockContributor[]; desired: readonly RuleSection[] }): Promise<ComposedBlock> {
   const { mine, others, desired } = input;
-  const conflict: ComposedBlock = { conflict: 'Modified or unmanaged instruction block' };
+  const conflict = (detail: string): ComposedBlock => ({ conflict: 'Modified or unmanaged instruction block', detail });
+  const fix = 'restore the section text or delete the section from the block, then retry';
   const current = locateBlock(input.text);
   const owners = mine ? [mine, ...others.map(other => other.ownership)] : others.map(other => other.ownership);
   let disk = new Map<string, string>();
   if (mine?.content !== undefined) {
-    if (current?.content !== mine.content) return conflict;
+    if (current?.content !== mine.content) return conflict(`the block no longer matches what ${input.harness} wrote; ${fix}`);
   } else {
-    if (current && !owners.length) return conflict;
+    if (current && !owners.length) return conflict('no installed harness owns this block; remove it or move your text outside the markers');
     if (current) {
       const parsed = parseSections(current.content);
-      if (!parsed) return conflict;
+      if (!parsed) return conflict(`the block holds text that is not a rule section (each section starts with a ${SECTION_DELIMITER.trim()} line); ${fix}`);
       disk = parsed;
     }
     const recorded = new Map<string, Set<string>>();
     for (const owner of owners) for (const section of owner.sections) recorded.set(section.name, (recorded.get(section.name) ?? new Set()).add(section.digest));
-    for (const [name, text] of disk) if (!recorded.get(name)?.has(digest(text))) return conflict;
-    for (const name of recorded.keys()) if (!disk.has(name)) return conflict;
+    const listedBy = (name: string): string => [...(mine?.sections.some(section => section.name === name) ? [input.harness] : []), ...others.filter(other => other.ownership.sections.some(section => section.name === name)).map(other => other.harness)].sort().join(', ');
+    const edited = [...disk].filter(([name, text]) => !recorded.get(name)?.has(digest(text))).map(([name]) => name);
+    const missing = [...recorded.keys()].filter(name => !disk.has(name));
+    if (edited.length || missing.length) {
+      const parts = [...edited.map(name => `section ${name} was edited (listed by ${listedBy(name) || 'no harness'})`), ...missing.map(name => `section ${name} is missing (listed by ${listedBy(name)})`)];
+      return conflict(`${parts.join('; ')}; ${fix}`);
+    }
   }
   const holders = (name: string): BlockContributor[] => others.filter(other => other.ownership.sections.some(section => section.name === name));
   const fresher = new Map<string, Map<string, string>>();
@@ -97,7 +104,7 @@ export async function composeBlock(input: { harness: string; text: string; mine?
       if (text !== existing) rebase(rule.name, text);
     } else {
       final.set(rule.name, existing);
-      if (text !== existing) notes.push(`rule ${rule.name} is shared; update --harness ${primary} to refresh it`);
+      if (text !== existing && rule.source !== undefined && sharing.find(other => other.harness === primary)?.sources.get(rule.name) !== rule.source) notes.push(`rule ${rule.name} is shared; update --harness ${primary} to refresh it`);
     }
   }
   const own = [...final.keys()].sort().map(name => ({ name, digest: digest(final.get(name)!) }));

@@ -197,7 +197,8 @@ test('an edited section is a conflict for every harness that lists it', async t 
   const instructions = path.join(f.home, 'AGENTS.md');
   await writeFile(instructions, (await instructionsOf(f.home)).replace('Verify observable behavior.', 'Personal changed rule.'));
   for (const harness of ['codex', 'opencode']) {
-    assert.ok((await planRemove(f.home, [], true, harness)).conflicts.includes('Modified or unmanaged instruction block: AGENTS.md'));
+    const [message] = (await planRemove(f.home, [], true, harness)).conflicts;
+    assert.equal(message, 'Modified or unmanaged instruction block: AGENTS.md (section quality was edited (listed by codex, opencode); restore the section text or delete the section from the block, then retry)');
     assert.deepEqual((await installationStatus(f.home, harness)).drift, ['AGENTS.md']);
   }
 });
@@ -286,6 +287,7 @@ test('the primary contributor (first harness by name) refreshes a shared section
   assert.match(block, /\.agents\/skills\/inspect\/SKILL\.md/);
   assert.deepEqual((await installationStatuses(reversed)).map(status => status.drift), [[], []]);
 
+  assert.deepEqual((await planUpdate(f.home, 'opencode')).notes.filter(note => note.includes('is shared')), [], 'only rewritten links differ, so no note');
   await writeEntity(f.source, 'rule', 'linked', { dependencies: ['skill:inspect'], instructions: 'Changed shared text.' });
   const secondary = await planUpdate(f.home, 'opencode');
   assert.ok(secondary.notes.includes('rule linked is shared; update --harness codex to refresh it'), secondary.notes.join('\n'));
@@ -324,4 +326,14 @@ test('stray or misnamed files in the state directory are reported by name with a
   await rm(path.join(states, 'broken.yaml'));
   await rename(path.join(states, 'codex.yaml'), path.join(states, 'misnamed.yaml'));
   await assert.rejects(listInstallations(f.home), /state\/misnamed\.yaml.*rename it to \.ai-dev-tooling\/state\/codex\.yaml/);
+});
+
+test('a missing or foreign section is named in the conflict', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await install(f.source, f.home, 'codex');
+  const text = await instructionsOf(f.home);
+  await writeFile(path.join(f.home, 'AGENTS.md'), text.replace('<!--adt-->\n## quality', 'my own heading\n<!--adt-->\n## quality'));
+  assert.match((await planRemove(f.home, [], true, 'codex')).conflicts[0], /AGENTS\.md \(the block holds text that is not a rule section.*then retry\)$/);
+  await writeFile(path.join(f.home, 'AGENTS.md'), text.replace(/<!--adt-->\n## quality[\s\S]*<!-- ai-dev-tooling:end -->/, '<!--adt-->\n## other\nx\n<!-- ai-dev-tooling:end -->'));
+  assert.match((await planRemove(f.home, [], true, 'codex')).conflicts[0], /section other was edited \(listed by no harness\); section quality is missing \(listed by codex\); restore/);
 });

@@ -364,10 +364,12 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     if (file?.managedBlock || owned?.kind === 'block') {
       const text = existing?.bytes.toString('utf8') ?? '';
       const contributors: BlockContributor[] = (foreign.get(target) ?? []).flatMap(entry => entry.ownership.kind === 'block' ? [{
-        harness: entry.harness, ownership: entry.ownership, rendered: () => renderSections(root, others.get(entry.harness)!, target),
+        harness: entry.harness, ownership: entry.ownership,
+        sources: new Map([...others.get(entry.harness)!.items].filter(([id]) => id.startsWith('rule:')).map(([id, installed]) => [id.slice(5), installed.entity.digest])),
+        rendered: () => renderSections(root, others.get(entry.harness)!, target),
       }] : []);
       const composed = await composeBlock({ harness: next.harness, text, ...(owned?.kind === 'block' ? { mine: owned } : {}), others: contributors, desired: file?.sections ?? [] });
-      if ('conflict' in composed) { plan.conflicts.push(`${composed.conflict}: ${target}`); continue; }
+      if ('conflict' in composed) { plan.conflicts.push(`${composed.conflict}: ${target} (${composed.detail})`); continue; }
       plan.notes.push(...composed.notes);
       for (const [harness, sections] of composed.rebased) {
         const state = rebased.get(harness) ?? others.get(harness)!;
