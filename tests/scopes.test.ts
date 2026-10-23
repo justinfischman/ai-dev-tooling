@@ -84,7 +84,7 @@ test('CLI supports direct scope installs, target overrides, dry runs and existin
   const f = await fixture(t); await completeCollection(f.source);
   const cli = async (...args: string[]) => JSON.parse((await run(process.execPath, [executable, ...args], { cwd: f.source })).stdout) as Record<string, unknown>;
   const args = ['--harness', 'opencode', '--scope', 'global', '--target', f.target];
-  const preview = await cli('plan', f.source, 'skill:inspect', ...args);
+  const preview = await cli('install', f.source, 'skill:inspect', ...args, '--dry-run');
   assert.equal(preview.root, f.target); assert.equal(preview.scope, 'global');
   await assert.rejects(lstat(f.target), { code: 'ENOENT' });
   await cli('install', f.source, 'skill:inspect', ...args);
@@ -98,7 +98,7 @@ test('CLI supports direct scope installs, target overrides, dry runs and existin
   const connectionTarget = path.join(f.root, 'connected');
   await cli('connect', '--home', f.home, '--harness', 'opencode', '--scope', 'global', '--target', connectionTarget);
   assert.ok((await lstat(path.join(connectionTarget, 'skills/inspect/SKILL.md'))).isFile());
-  await cli('disconnect', '--harness', 'opencode', '--scope', 'global', '--target', connectionTarget);
+  await cli('remove', '--all', '--harness', 'opencode', '--scope', 'global', '--target', connectionTarget);
   await assert.rejects(run(process.execPath, [executable, 'install', f.source, 'skill:inspect', '--scope', 'invalid', '--target', f.target]));
   await assert.rejects(run(process.execPath, [executable, 'install', f.source, 'skill:inspect', '--scope', 'global', '--home', f.home]));
 });

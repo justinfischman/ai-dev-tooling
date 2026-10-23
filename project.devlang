@@ -51,6 +51,8 @@
         - Update tracking: recorded sources and content digests are compared on request (status --check-updates); no background watcher
         - Writes are transactional with a rollback journal and explicit recovery
         - Installation never runs MCP services, package installers or plugin code, and never changes authentication or project trust
+        - Several harnesses can be installed side by side in one directory, each with its own state, and added, updated or removed independently
+        - Instruction text shared by harnesses (the AGENTS.md block) is composed once from all installed harnesses, deduplicated and kept small
     </requirements>
     <requirements id="token-usage">
         - Always-on instruction text is kept small: rules do not repeat their contract, agents load skills on demand unless they opt in with preloadSkills
@@ -88,7 +90,7 @@
         - Canonical definitions: bundled/ in this repository, or any collection root with the same package folders
         - Document schemas and layouts: src/contracts/*.yaml (one per kind, plus harness.yaml and common.yaml)
         - Harness profiles: src/harnesses/*.yaml, validated against src/contracts/harness.yaml
-        - Installation state: .ai-dev-tooling/state.yaml inside each managed directory (schema version 3): validated definitions, resource snapshots, sources, revisions, profile digest and output ownership
+        - Installation state: .ai-dev-tooling/state/<harness>.yaml inside each managed directory, one per installed harness (schema version 4): validated definitions, resource snapshots, sources, revisions, profile digest and output ownership
         - Golden render output: tests/golden/*.json
         - Collections cannot supply harness profiles or contracts
     </data>

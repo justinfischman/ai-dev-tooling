@@ -360,14 +360,14 @@ manifest and assets while their components are rendered individually.
 `create <collection> kind:name --description ...` writes that kind's named YAML
 entrypoint and validates it before writing. Optional directories are created by the
 author when needed. `describe <kind>` prints the exact layout and definition schema.
-`validate <collection>` checks all packages and references.
+`list <collection>` checks all packages and references.
 
 The previous generic `tool.yaml`, Markdown source entrypoints, and MCP JSON source
 records are no longer accepted. All existing bundled instructions were migrated
 into YAML; resource bytes are retained except necessary path rewrites and removal
 of duplicate MCP declarations. Generated harness output still uses native formats.
-Installed snapshots use state schema 3; earlier installation state requires a fresh
-artifact directory rather than implicit adoption.
+Installed snapshots use per-harness state schema 4; schema 3 state is migrated on the next write of the same harness,
+and older state requires a fresh artifact directory rather than implicit adoption.
 
 
 ## Field coverage

@@ -97,5 +97,5 @@ fixtures, shared profile validation, native invocation/UI mappings, annotation
 rejection, recursive input schemas, and every bundled definition's outcome against
 every harness. Unsupported outcomes must match a known explicit incompatibility.
 Package tests verify that these schemas ship and remain inspectable outside the
-checkout. Updated installation state uses schema 3; use a fresh artifact root for
+checkout. Updated installation state uses schema 4 (per harness; schema 3 is migrated); use a fresh artifact root for
 older snapshots rather than implicitly adopting their incomplete contracts.

@@ -35,16 +35,16 @@ are JSON Schema contracts preserved in generated procedure instructions and cano
 ai-dev-tooling describe skill
 ai-dev-tooling create ./collection skill:inspect --description 'Inspect changes'
 # Edit collection/skills/inspect/SKILL.yaml and add optional owned resources.
-ai-dev-tooling validate ./collection
+ai-dev-tooling list ./collection
 ai-dev-tooling harnesses
-ai-dev-tooling plan ./collection skill:inspect --harness codex --home ./artifacts
+ai-dev-tooling install ./collection skill:inspect --harness codex --home ./artifacts --dry-run
 ai-dev-tooling install ./collection skill:inspect --harness codex --home ./artifacts
 ai-dev-tooling connect --home ./artifacts --target ./my-project --dry-run --harness codex
 ai-dev-tooling connect --home ./artifacts --target ./my-project --harness codex
 ai-dev-tooling status --home ./artifacts --check-updates
 ai-dev-tooling update --home ./artifacts
 ai-dev-tooling connect --home ./artifacts --target ./my-project --update --harness codex
-ai-dev-tooling disconnect --target ./my-project --harness codex
+ai-dev-tooling remove --all --target ./my-project --harness codex
 ai-dev-tooling remove --all --home ./artifacts
 ```
 
@@ -111,15 +111,17 @@ All results are JSON. Use `kind:name`, quoted typed wildcards, or `--all`.
 when versions are unchanged. `update` refreshes explicit roots and prunes orphan
 dependencies while preserving shared selections. Connections are independent
 snapshots; re-run `connect --update` to refresh a project, or explicitly `update
---home <connected-project>`. Disconnect removes managed output and keeps the ledger.
+--home <connected-project>`. `remove --all --target` disconnects a project: it removes the managed output and, once nothing is left, that harness's state file.
 
-`.ai-dev-tooling/state.yaml` uses schema version 3, storing each validated typed
+`.ai-dev-tooling/state/<harness>.yaml` (one per harness; lock and journal stay per root) uses schema version 4, storing each validated typed
 definition and its owned resource snapshot, provenance, explicit roots, profile
-hash, and output ownership. Previous installer state is rejected; use a fresh
-artifact directory. Unmanaged files are never adopted implicitly.
+hash, and output ownership. A legacy `.ai-dev-tooling/state.yaml` (schema 3) is read and migrated on the next write of the same harness; a
+different harness is refused naming the legacy one. Other versions are rejected. An emptied state file is deleted. Unmanaged files are never adopted implicitly.
 
-Ownership is per generated file, managed instruction block, or MCP configuration
-entry. Personal surrounding instructions and unrelated config settings remain.
+Ownership is per generated file, managed instruction block section, or MCP configuration
+entry. The `AGENTS.md` block is composed (`src/lib/instruction-block.ts`): one begin/end marker pair, rule sections each
+introduced by a `<!--adt-->` line and sorted by rule name; a rule several harnesses install appears once, and state records
+per-rule `{name, digest}`. An edited section is a conflict for every harness that lists it. Personal surrounding instructions and unrelated config settings remain.
 Actual config edits may normalize formatting; semantic no-ops retain exact bytes.
 Edited managed files, modes, blocks, or config entries block overwrite and removal.
 

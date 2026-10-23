@@ -27,7 +27,7 @@ harness. It is a CLI and library (`package.json` `bin` = `dist/src/cli.js`; `exp
                                                        applyPlan: lock, preconditions, journal, atomic writes
                                                                      |
                                        artifact dir | connected project | direct project/global root
-                                                           (each with .ai-dev-tooling/state.yaml)
+                                                           (each with .ai-dev-tooling/state/<harness>.yaml)
 ```
 
 External inputs: a collection (never supplies profiles or contracts), the package-owned harness profiles and
@@ -93,8 +93,10 @@ conflicts. The CLI (`finish` in `src/cli.ts`) sets exit code 2 on conflicts, oth
 ### Modes and scope
 
 `Installation.mode` is `artifact`, `connected` or `direct`; `scope` is `project` or `global`. The scope selects
-the profile's root and `pathMappings` (`Harness.installationRoot`). State lives in `.ai-dev-tooling/state.yaml`
-with `schemaVersion: 3`; other versions are rejected. `connect` copies an artifact snapshot into a target
+the profile's root and `pathMappings` (`Harness.installationRoot`). State is per harness in `.ai-dev-tooling/state/<harness>.yaml`
+with `schemaVersion: 4` ([ADR-0016](adr/0016-per-harness-install-state.md)); lock and journal stay per root. A legacy `state.yaml` (schema 3)
+is migrated on the next write of the same harness; other versions are rejected. The shared `AGENTS.md` block is composed from every
+state's rule sections (`src/lib/instruction-block.ts`). `connect` copies an artifact snapshot into a target
 (it refuses when the artifact directory has local modifications); `status --check-updates` re-reads recorded
 sources and compares digests; `usage` reads session transcripts as described by the profile's `usage` block.
 
@@ -127,4 +129,4 @@ collection loads, required profiles load). `npm test` builds, then runs `node --
 - Running or configuring MCP services, authentication, project trust.
 - Native plugin runtime hooks and marketplace registration (plugins are portable bundles).
 - Automatic or background update checks.
-- Migration of installation state older than schema 3.
+- Migration of installation state older than schema 3 (schema 3 migrates to per-harness schema 4).

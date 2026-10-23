@@ -1,6 +1,6 @@
 # ADR-0007: Project and global installation scopes; artifact-then-connect workflow
 
-- **Status:** Accepted
+- **Status:** Accepted (superseded in part by [ADR-0016](0016-per-harness-install-state.md): state is now per harness, schema 4, `.ai-dev-tooling/state/<harness>.yaml`; the install modes and ownership rules stand)
 - **Date:** 2026-10-20
 - **Authors:** Justin Fischman
 

@@ -102,7 +102,8 @@ export interface HarnessDefinition {
   hooks: HookProfileDefinition;
   mcp: { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }
-export interface OutputFile { managedBlock?: boolean; path: string; bytes: Buffer; executable: boolean }
+/** `sections` lists the rules of an aggregated managed block; `bytes` is their joined text. */
+export interface OutputFile { managedBlock?: boolean; sections?: { name: string; text: string; source?: string }[]; path: string; bytes: Buffer; executable: boolean }
 /** `merge: 'groups'` marks entries whose values are arrays of registration groups shared with other owners. */
 export interface ConfigOutput { merge?: 'entries' | 'groups'; alternatePaths?: string[]; otherSources?: ConfigOtherSource[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
 export interface Projection { directories: string[]; files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }
