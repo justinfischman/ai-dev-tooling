@@ -111,7 +111,7 @@ All results are JSON. Use `kind:name`, quoted typed wildcards, or `--all`.
 when versions are unchanged. `update` refreshes explicit roots and prunes orphan
 dependencies while preserving shared selections. Connections are independent
 snapshots; re-run `connect --update` to refresh a project, or explicitly `update
---home <connected-project>`. `remove --all --target` (the deprecated `disconnect`) removes managed output and keeps the ledger.
+--home <connected-project>`. `remove --all --target` disconnects a project: it removes the managed output and, once nothing is left, that harness's state file.
 
 `.ai-dev-tooling/state/<harness>.yaml` (one per harness; lock and journal stay per root) uses schema version 4, storing each validated typed
 definition and its owned resource snapshot, provenance, explicit roots, profile

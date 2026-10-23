@@ -21,14 +21,11 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
   describe <${[...KINDS, 'harness'].join('|')}>
   create <source-root> <kind:name> --description <text> [--body-file <file>]
   list <source> [--source-root <subdirectory>] [--ref <git-ref>]
-  validate <source> ...                          deprecated: use list
   install <source> <kind:name...> --harness <name> [--all] [--dry-run]
-  plan <source> <kind:name...> ...               deprecated: use install --dry-run
   status [--harness <name>] [--check-updates]
   update [--harness <name>] [--dry-run]
   remove [--harness <name>] <kind:name...> [--all] [--dry-run]
   connect --target <project-directory> [--update] [--dry-run]
-  disconnect --target <project-directory> [--dry-run]   deprecated: use remove --all --target <project-directory>
   recover
   usage [--harness <name>] [--target <root>] [--top <n>]
 
@@ -51,15 +48,13 @@ Authoring contract and lifecycle guide: ${fileURLToPath(new URL('./README.md', i
 
 interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[] }
 const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top'];
-const deprecations: Record<string, string> = { plan: 'install --dry-run', validate: 'list', disconnect: 'remove --all' };
 const flagOptions = ['json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
 const allowed: Record<string, string[]> = {
   harnesses: [], describe: [], create: ['description', 'body-file', 'dependency', 'version'],
-  validate: ['bundled', 'source-root', 'ref'], list: ['bundled', 'source-root', 'ref'],
-  plan: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
+  list: ['bundled', 'source-root', 'ref'],
   install: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
   status: ['home', 'scope', 'target', 'harness', 'check-updates'], update: ['home', 'scope', 'target', 'harness', 'dry-run'], remove: ['home', 'scope', 'target', 'harness', 'all', 'dry-run'],
-  connect: ['home', 'scope', 'harness', 'target', 'update', 'dry-run'], disconnect: ['home', 'scope', 'harness', 'target', 'dry-run'], recover: ['home', 'scope', 'target', 'harness'], usage: ['harness', 'target', 'top'],
+  connect: ['home', 'scope', 'harness', 'target', 'update', 'dry-run'], recover: ['home', 'scope', 'target', 'harness'], usage: ['harness', 'target', 'top'],
 };
 
 function parse(args: string[]): Arguments {
@@ -111,18 +106,12 @@ export async function main(argv: string[]): Promise<void> {
   }
   const args = parse(argv);
   if (args.command === 'help' || args.flags.has('help')) { console.log(HELP); return; }
-  const replacement = deprecations[args.command];
-  if (replacement) {
-    process.stderr.write(`${args.command} is deprecated; use ${replacement}\n`);
-    if (args.command === 'plan') { args.command = 'install'; args.flags.add('dry-run'); }
-    else if (args.command === 'validate') args.command = 'list';
-  }
   let harnessOption = args.values.get('harness');
-  if (harnessOption === undefined && ['connect', 'disconnect'].includes(args.command) && args.values.has('home')) {
+  if (harnessOption === undefined && args.command === 'connect' && args.values.has('home')) {
     const installed = await listInstallations(path.resolve(args.values.get('home')!));
     if (installed.length === 1) harnessOption = installed[0].harness;
   }
-  const harnessFree = ['harnesses', 'describe', 'create', 'list', 'validate'].includes(args.command);
+  const harnessFree = ['harnesses', 'describe', 'create', 'list'].includes(args.command);
   const needsHarness = !harnessFree && (harnessOption !== undefined || !args.values.has('home') || ['install', 'usage'].includes(args.command)
     || args.values.has('scope') || args.values.has('target'));
   if (needsHarness && harnessOption === undefined) throw new Error('--harness <name> is required (see the harnesses command)');
@@ -132,9 +121,9 @@ export async function main(argv: string[]): Promise<void> {
   if (scopeValue !== undefined && scopeValue !== 'project' && scopeValue !== 'global') throw new Error('--scope must be project or global');
   const scope: InstallationScope = scopeValue ?? 'project';
   const direct = scopeValue !== undefined || args.values.has('target');
-  if (args.values.has('home') && direct && !['connect', 'disconnect'].includes(args.command)) throw new Error('--home cannot be combined with a direct installation target or scope');
+  if (args.values.has('home') && direct && args.command !== 'connect') throw new Error('--home cannot be combined with a direct installation target or scope');
   const scopedTarget = direct ? (await loadHarness(harness)).installationRoot(scope, args.values.get('target')) : undefined;
-  const home = ['connect', 'disconnect'].includes(args.command) ? artifactHome : scopedTarget ?? artifactHome;
+  const home = args.command === 'connect' ? artifactHome : scopedTarget ?? artifactHome;
   const dryRun = args.flags.has('dry-run');
   let result: unknown;
   switch (args.command) {
@@ -187,16 +176,10 @@ export async function main(argv: string[]): Promise<void> {
     }
     case 'update': noArguments(args); result = await finish(await planUpdate(home, harnessOption), dryRun); break;
     case 'remove': result = await finish(await planRemove(home, args.positionals, args.flags.has('all'), harnessOption), dryRun); break;
-    case 'connect': case 'disconnect': {
+    case 'connect': {
       noArguments(args);
-      const target = scopedTarget;
-      if (!target) throw new Error(`${args.command} requires --target or --scope`);
-      if (args.command === 'disconnect') {
-        const status = await installationStatus(path.resolve(target), harnessOption);
-        if (!status.installed || status.mode !== 'connected') throw new Error('Target is not a managed connection');
-      }
-      result = await finish(args.command === 'connect' ? await planConnect(home, path.resolve(target), args.flags.has('update'), scopeValue, harnessOption) :
-        await planRemove(path.resolve(target), [], true, harnessOption), dryRun);
+      if (!scopedTarget) throw new Error('connect requires --target or --scope');
+      result = await finish(await planConnect(home, path.resolve(scopedTarget), args.flags.has('update'), scopeValue, harnessOption), dryRun);
       break;
     }
     case 'usage': {

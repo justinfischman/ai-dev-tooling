@@ -40,13 +40,12 @@ harnesses can share one install root; each keeps its own state
 (`.ai-dev-tooling/state/<harness>.yaml`). Default homes are
 `~/.local/share/ai-dev-tooling/<harness>`. There is no default harness: `--harness <name>` is required
 whenever a harness applies (install, usage, connect, and any command without `--home`); run `harnesses`
-to list the available profiles. `status`, `update`, `remove`, `connect` and `disconnect` infer the harness when
+to list the available profiles. `status`, `update`, `remove` and `connect` infer the harness when
 exactly one state exists in the `--home` directory; with `--target` or `--scope` pass `--harness`. `status`
 with several states lists them all (`installations`). `--home` is rejected by `harnesses`, `describe`,
-`create`, `list`, `validate` and `usage`.
+`create`, `list` and `usage`.
 
-`plan`, `validate` and `disconnect` are deprecated aliases of `install --dry-run`, `list` and `remove --all`
-(one stderr warning each; `disconnect` keeps its connected-mode guard).
+`plan`, `validate` and `disconnect` were removed in 0.3.0; use `install --dry-run`, `list` and `remove --all`.
 
 `status` reads local provenance and drift; `--check-updates` also reads upstream
 sources. `update` compares content hashes, refreshes roots, and prunes orphan
@@ -65,5 +64,5 @@ It is read-only and fails for a harness whose profile has no `usage` section.
 
 Structured results are JSON (`--json` is accepted). Exit 0 means success, exit 1
 an invalid request or runtime error, and exit 2 reported mutation conflicts.
-`install --dry-run` (and the deprecated `plan`) produce no destination writes. No services, native plugin
+`install --dry-run` produces no destination writes. No services, native plugin
 code, or package dependencies are launched during definition installation.

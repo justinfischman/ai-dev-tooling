@@ -143,3 +143,4 @@ Report only, do not edit: `plans/hooks/*` (historical references to the state pa
 - 2026-10-23: Phase 2 done. `plan`, `validate`, `disconnect` are deprecated aliases (one stderr warning each; `disconnect` keeps its connected-mode guard). `--home` is rejected by harnesses, describe, create, list, validate, usage (behaviour change, to be marked in the CHANGELOG). connect/disconnect infer `--harness` from one state in `--home`. Coordinator re-ran gates: 298 pass, no golden changes.
 - 2026-10-23: The user approved updating `project.devlang` line 91 to `state/<harness>.yaml`, schema version 4. Done.
 - 2026-10-23: Phase 3 done. Docs updated by the documentation maintainer; coordinator re-ran build, check, test (298 pass). ADR-0016 Accepted. Plan Complete. Not committed.
+- 2026-10-23: The user approved removing `plan`, `validate` and `disconnect` outright (no deprecation period) and bumping to 0.3.0.

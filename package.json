@@ -1,6 +1,6 @@
 {
   "name": "@justinfischman/ai-dev-tooling",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "bin": {
     "ai-dev-tooling": "dist/src/cli.js"

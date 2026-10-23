@@ -24,9 +24,9 @@ rewritten link, so they are not byte-identical. Opencode with all 34 bundled rul
 - **Composed `AGENTS.md` block.** One begin/end marker pair stays. Inside it each rule is a section introduced by the one-line delimiter `<!--adt-->` (about 11 bytes per rule), keyed by rule name, sorted by name, with the full body. A rule that two harnesses install appears once;
   the primary contributor (first harness by sorted name) renders and refreshes a shared section, so install order does not change the output, and a non-primary update keeps the text on disk and gets a note. Each state records per-rule `{name, digest}` it contributes instead of the whole block text. Removing a harness removes only the rule
   sections no remaining state lists. An edited section is a conflict for every harness that lists it. The block is rebuilt from the union of states, so it does not grow when a second harness is added.
-- **Harness inference.** `status`, `update`, `remove`, `connect` and `disconnect` infer the harness when exactly one state exists, only with `--home`; with `--target` or `--scope` `--harness` is required. `status` with several states lists all of them (`installations`).
+- **Harness inference.** `status`, `update`, `remove` and `connect` infer the harness when exactly one state exists, only with `--home`; with `--target` or `--scope` `--harness` is required. `status` with several states lists all of them (`installations`).
 - **Empty state.** A state file whose items are all removed is deleted.
-- **CLI.** `plan`, `validate` and `disconnect` become deprecated aliases of `install --dry-run`, `list` and `remove --all`; `--home` is rejected by commands that do not use an install root.
+- **CLI.** `plan`, `validate` and `disconnect` were removed on 2026-10-23 (use `install --dry-run`, `list` and `remove --all`); `--home` is rejected by commands that do not use an install root.
 - **Migration.** A legacy `state.yaml` is moved to `state/<harness>.yaml` in the transaction that writes the new state. If the legacy harness differs from the one being installed, the install refuses with a message
   that names the legacy harness.
 

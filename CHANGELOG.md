@@ -7,19 +7,20 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
-`package.json` is at 0.2.0 and the repository has no release tags, so everything below is unreleased.
-The entries were backfilled on 2026-10-20 from `git log` starting at `47197ce` (2026-10-16); the earlier nine
+## [0.3.0] - 2026-10-23
+
+`package.json` moved from 0.2.0 to 0.3.0; the repository has no release tags. The entries were backfilled on 2026-10-20 from `git log` starting at `47197ce` (2026-10-16); the earlier nine
 commits predate the TypeScript rebuild and are not listed. Short hashes refer to commits. Items marked
 **BREAKING** carry `!` in the commit subject and a `BREAKING CHANGE` footer.
 
 ### Changed
 
-- **BREAKING** Installation state is per harness: `.ai-dev-tooling/state/<harness>.yaml`, schemaVersion 4 (ADR-0016, Proposed). Lock and journal stay per root. Several harnesses can share one install root and the `Directory is managed for <harness>` error is gone. A legacy `.ai-dev-tooling/state.yaml` (schema 3) is migrated on the next write of the same harness; a different harness is refused with a message naming the legacy one. An emptied state file is deleted. Older binaries do not read `state/`.
+- **BREAKING** Installation state is per harness: `.ai-dev-tooling/state/<harness>.yaml`, schemaVersion 4 (ADR-0016). Lock and journal stay per root. Several harnesses can share one install root and the `Directory is managed for <harness>` error is gone. A legacy `.ai-dev-tooling/state.yaml` (schema 3) is migrated on the next write of the same harness; a different harness is refused with a message naming the legacy one. An emptied state file is deleted. Older binaries do not read `state/`.
 - **BREAKING** `--home` is rejected by `harnesses`, `describe`, `create`, `list`, `validate` and `usage` (it was silently accepted). `connect` without a target now reads `connect requires --target or --scope`.
-- `status`, `update`, `remove`, `connect` and `disconnect` infer the harness when `--home` holds exactly one state (with `--target` or `--scope`, `--harness` is required); `status` with several states lists all of them as `installations`.
+- `status`, `update`, `remove` and `connect` infer the harness when `--home` holds exactly one state (with `--target` or `--scope`, `--harness` is required); `status` with several states lists all of them as `installations`.
 - The managed `AGENTS.md` block is composed from every state: one begin/end marker pair, rule sections introduced by a `<!--adt-->` line and sorted by rule name, a shared rule appearing once, refreshed by the primary contributor (first harness by sorted name). State records per-rule `{name, digest}`; removal drops only sections no remaining state lists; an edited section conflicts for every harness that lists it. New module `src/lib/instruction-block.ts`.
 - The composed block's conflict message now names the edited, missing or foreign section and the harnesses that list it, with how to fix it. A non-primary `update` notes a shared rule only when the rule's source changed, not when only rewritten link paths differ.
-- `plan`, `validate` and `disconnect` are deprecated aliases of `install --dry-run`, `list` and `remove --all` (one stderr warning each; `disconnect` keeps its connected-mode guard). Docs use the replacements.
+- **BREAKING** Removed `plan`, `validate` and `disconnect` (they fail with `Unknown command`). Use `install --dry-run`, `list` and `remove --all`; `remove --all --target` has no connected-mode guard, but only removes output the installer owns and unmodified.
 - **BREAKING** The five identical `rule-global-{claude,cursor,copilot,gemini,windsurf}` packages (about 20 KB of byte-identical references each) are replaced by one `rule-global` (v2.0.0, about 2.5 KB, `always`). Its `references/` are gone: design, Python, TypeScript and security sections already exist as path-scoped rules, and the never-break-tests, never-relax, command-discovery, input-sanitization and delegation sections duplicated always-on rules. Kept the unique parts: object-first design, file size, pilots, degradation stop, post-change audit report, Git conventions, protected-path and DEVLANG notes. Reinstalling leaves stale `rule-global-*` files in client directories; delete them there.
 - The hook contract lists no `nativeFields`: the runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so rendered hooks no longer carry the "not enforced natively" notes (golden files updated).
 - Documentation: `docs/definition-field-coverage.md` counts corrected (since then re-checked: 34 rules, 139 packages plus the hook); `docs/client-compatibility.md`, `docs/harness-transforms.md` and `src/harnesses/README.md` describe the `hooks` profile block.

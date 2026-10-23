@@ -360,7 +360,7 @@ manifest and assets while their components are rendered individually.
 `create <collection> kind:name --description ...` writes that kind's named YAML
 entrypoint and validates it before writing. Optional directories are created by the
 author when needed. `describe <kind>` prints the exact layout and definition schema.
-`list <collection>` (and the deprecated `validate`) checks all packages and references.
+`list <collection>` checks all packages and references.
 
 The previous generic `tool.yaml`, Markdown source entrypoints, and MCP JSON source
 records are no longer accepted. All existing bundled instructions were migrated
