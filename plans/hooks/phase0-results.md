@@ -67,3 +67,10 @@ Follow-up (same day): OpenCode `turn.end`, `subagent.start` and `subagent.stop` 
 - Claude Code 2.1.287, `claude -p` with `permissions.ask: ["Bash(echo *)"]` in a temp project: no hooks: the Bash call is blocked; allow hook: it runs; deny hook alone: denied with the hook's message; allow + deny hooks (registered in that order): it **ran**. Deny does not beat allow natively, so Claude Code declares no `denyPrecedence`.
 - OpenCode 2.1.0 (isolated XDG/HOME, `opencode run` without `--auto`): with `{"permission": {"*": "ask"}}`: no hooks: the call is rejected; allow hook: it runs; allow + deny plugins: denied (`permission.rejected`, message from the deny hook). Without the ask rule the call runs anyway (default policy allows `echo`), so that run proves nothing.
 - Codex: not attempted beyond the earlier finding that `PermissionRequest` is never raised by `codex exec`.
+
+## Live verification of the bundled hook and retries (2026-10-23)
+- `block-dotenv-reads` installed with `ai-dev-tooling install --bundled hook:block-dotenv-reads --harness <h> --scope project` into temp projects. The rendered Claude Code and Codex registrations, run with a native PreToolUse payload, deny `cat .env` and allow `cat .env.example`; the generated OpenCode plugin does the same through `execute.before`.
+- Live, with a real `.env`: Claude Code (`claude -p`, haiku) reported BLOCKED with the hook's reason; OpenCode (`opencode run`) failed the shell call with `Blocked: .env may hold secrets...`.
+- Codex 0.155.1: `codex exec` could not run at all: the account rejects the configured default model and `gpt-5.5` and `gpt-5-codex` ("not supported when using Codex with a ChatGPT account"). Codex hook behaviour (bundled hook, `session.end`, `compact.*`, `allow`) stays unconfirmed live; it needs an account or model Codex accepts.
+- Not retried: OpenCode `session.compaction.ended` (needs a forced compaction) and Claude Code `allow` with a tool-specific selector.
+
