@@ -3,6 +3,7 @@ import { stringify as yaml } from 'yaml';
 import { stringify as toml } from 'smol-toml';
 import { type DataMap, type FileTransform, type Harness, type Kind, type Projection, type Selection, type EntityPackage } from '../types.js';
 import { dataMap, relativePath } from './validation.js';
+import type { RuleSection } from './instruction-block.js';
 import { mapMarkdownLinks } from './references.js';
 import { HarnessFile } from '../models/harness-file.js';
 import { instructionsFor } from '../definitions/index.js';
@@ -85,14 +86,14 @@ export function render(selection: Selection, harness: Harness, destination: stri
     return path.resolve(destination, target);
   };
   const occupied = new Set<string>();
-  const aggregated = new Map<string, string[]>();
+  const aggregated = new Map<string, RuleSection[]>();
   const servers: DataMap = {};
-  const addFile = (target: string, bytes: Buffer, executable = false, managedBlock = false): void => {
+  const addFile = (target: string, bytes: Buffer, executable = false, sections?: RuleSection[]): void => {
     relativePath(target);
     if (target.startsWith('.ai-dev-tooling/')) throw new Error('Harness output overlaps installer metadata');
     if (occupied.has(target)) throw new Error(`Harness output collision: ${target}`);
     occupied.add(target);
-    projection.files.push({ path: target, bytes, executable, ...(managedBlock ? { managedBlock: true } : {}) });
+    projection.files.push({ path: target, bytes, executable, ...(sections ? { managedBlock: true, sections } : {}) });
   };
   const sink: OutputSink = {
     addFile: (target, bytes, options) => addFile(target, bytes, options?.executable ?? false),
@@ -182,7 +183,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     if (entity.definition.kind === 'rule' && transform.supportedActivations && !transform.supportedActivations.includes(entity.definition.activation.mode)) throw new Error('Profile cannot preserve path-scoped rules');
     if (transform.aggregate && !(entity.definition.kind === 'rule' && entity.definition.activation.mode === 'on-demand')) {
       const blocks = aggregated.get(target) ?? [];
-      blocks.push(`## ${entity.definition.name}\n\n${body}\n`);
+      blocks.push({ name: entity.definition.name, text: `## ${entity.definition.name}\n\n${body}\n` });
       aggregated.set(target, blocks);
     } else {
       const front = context(body).deriveFields(transform.fields, transform.defaults, options);
@@ -195,7 +196,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
       if (Object.keys(content).length) addFile(expand(companion.path, entity.definition.name), Buffer.from(yaml(content, { lineWidth: 0 })));
     }
   }
-  for (const [target, blocks] of aggregated) addFile(target, Buffer.from(blocks.join('\n')), false, true);
+  for (const [target, blocks] of aggregated) addFile(target, Buffer.from(blocks.map(block => block.text).join('\n')), false, blocks);
   if (Object.keys(servers).length) {
     if (occupied.has(harness.mcp.path)) throw new Error(`Harness config collision: ${harness.mcp.path}`);
     projection.configs.push({ path: harness.mcp.path, alternatePaths: harness.mcp.alternatePaths, previousSections: harness.mcp.previousSections, format: harness.mcp.format, section: harness.mcp.section, entries: servers });

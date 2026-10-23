@@ -22,7 +22,7 @@ test('CLI performs a complete create, install, connect, update and remove lifecy
   const listing = await cli('list', f.source);
   assert.equal((listing.items as unknown[]).length, 1);
   const args = ['--home', f.home, '--harness', 'codex'];
-  const plan = await cli('plan', f.source, 'skill:example', ...args);
+  const plan = await cli('install', f.source, 'skill:example', ...args, '--dry-run');
   assert.equal(plan.applied, false); await assert.rejects(lstat(f.home), { code: 'ENOENT' });
   const installed = await cli('install', f.source, 'skill:example', ...args);
   assert.equal(installed.applied, true);
@@ -35,7 +35,7 @@ test('CLI performs a complete create, install, connect, update and remove lifecy
   await cli('update', '--home', f.home);
   await cli('connect', '--home', f.home, '--target', f.target, '--harness', 'codex', '--update');
   assert.match(await readFile(path.join(f.target, '.agents/skills/example/SKILL.md'), 'utf8'), /Updated task/);
-  await cli('disconnect', '--home', f.home, '--target', f.target, '--harness', 'codex');
+  await cli('remove', '--all', '--target', f.target, '--harness', 'codex');
   await assert.rejects(lstat(path.join(f.target, '.agents/skills/example/SKILL.md')), { code: 'ENOENT' });
   await cli('remove', '--all', '--home', f.home);
   assert.deepEqual((await cli('status', '--home', f.home)).items, []);
@@ -66,4 +66,61 @@ test('CLI lists profiles and reads version from package', async () => {
   assert.ok(help.stdout.includes(`Kinds: ${KINDS.join(', ')}.`), 'help lists every kind from KINDS');
   assert.ok(help.stdout.includes(`describe <${[...KINDS, 'harness'].join('|')}>`));
   assert.equal((await cli('describe', 'hook')).kind, 'hook');
+});
+
+const runWithStderr = async (...args: string[]) => {
+  const result = await run(process.execPath, [executable, ...args]);
+  return { json: JSON.parse(result.stdout) as Record<string, unknown>, stderr: result.stderr };
+};
+const failure = async (...args: string[]): Promise<string> => {
+  try { await run(process.execPath, [executable, ...args]); } catch (error) { return (error as { stderr: string }).stderr; }
+  throw new Error('expected the command to fail');
+};
+
+test('deprecated aliases give their canonical result and one stderr warning', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  const args = ['--home', f.home, '--harness', 'codex'];
+  const plan = await runWithStderr('plan', f.source, 'plugin:review-kit', ...args);
+  const dry = await runWithStderr('install', f.source, 'plugin:review-kit', ...args, '--dry-run');
+  assert.deepEqual(plan.json, dry.json); assert.equal(dry.stderr, '');
+  assert.equal(plan.stderr, 'plan is deprecated; use install --dry-run\n');
+  const validate = await runWithStderr('validate', f.source);
+  assert.deepEqual(validate.json, (await runWithStderr('list', f.source)).json);
+  assert.equal(validate.stderr, 'validate is deprecated; use list\n');
+  await cli('install', f.source, 'plugin:review-kit', ...args);
+  const connection = ['--home', f.home, '--target', f.target];
+  await cli('connect', ...connection);
+  const preview = await runWithStderr('disconnect', ...connection, '--dry-run');
+  assert.equal(preview.stderr, 'disconnect is deprecated; use remove --all\n');
+  const canonical = await runWithStderr('remove', '--all', '--target', f.target, '--harness', 'codex', '--dry-run');
+  assert.deepEqual(preview.json, canonical.json);
+  assert.equal((await runWithStderr('disconnect', ...connection)).json.applied, true);
+  assert.match(await failure('disconnect', ...connection), /Target is not a managed connection|No managed installation/);
+  assert.match((await run(process.execPath, [executable, '--help'])).stdout, /validate .*deprecated: use list[\s\S]*plan .*deprecated: use install --dry-run[\s\S]*disconnect .*deprecated/);
+});
+
+test('--home is rejected by commands that have no artifact directory and accepted by the rest', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  for (const args of [['harnesses'], ['describe', 'hook'], ['list', f.source], ['usage', '--harness', 'codex'], ['create', f.source, 'skill:x', '--description', 'd']]) {
+    assert.match(await failure(...args, '--home', f.home), /--home is not supported by/);
+  }
+  await cli('install', f.source, 'plugin:review-kit', '--home', f.home, '--harness', 'codex');
+  for (const args of [['status'], ['update', '--dry-run'], ['remove', '--all', '--dry-run'], ['recover']]) await cli(...args, '--home', f.home);
+});
+
+test('connect and disconnect infer the harness from the one state in --home', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await cli('install', f.source, 'plugin:review-kit', '--home', f.home, '--harness', 'codex');
+  const connected = await cli('connect', '--home', f.home, '--target', f.target);
+  assert.equal(connected.harness, 'codex'); assert.equal(connected.applied, true);
+  assert.equal((await runWithStderr('disconnect', '--home', f.home, '--target', f.target)).json.applied, true);
+  await cli('install', f.source, 'plugin:review-kit', '--home', f.home, '--harness', 'opencode');
+  assert.match(await failure('connect', '--home', f.home, '--target', f.target), /--harness <name> is required/);
+  assert.match(await failure('connect', '--target', f.target), /--harness <name> is required/);
+});
+
+test('connect without a destination names both options', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await cli('install', f.source, 'plugin:review-kit', '--home', f.home, '--harness', 'codex');
+  assert.match(await failure('connect', '--home', f.home, '--harness', 'codex'), /connect requires --target or --scope/);
 });

@@ -10,7 +10,7 @@ import { loadContract, loadHarnessSchema } from './lib/contracts.js';
 import { KINDS, type Kind, type InstallationScope } from './types.js';
 import { createEntity } from './lib/authoring.js';
 import { entityId } from './lib/validation.js';
-import { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planUpdate, summarizePlan, type Plan } from './lib/installation.js';
+import { applyPlan, checkUpdates, installationStatus, installationStatuses, listInstallations, planConnect, planInstall, planRemove, planUpdate, summarizePlan, type Plan } from './lib/installation.js';
 import { recoverInstallation } from './lib/storage.js';
 import { reportUsage } from './lib/usage.js';
 import type { SourceSpec } from './types.js';
@@ -20,19 +20,22 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
   harnesses
   describe <${[...KINDS, 'harness'].join('|')}>
   create <source-root> <kind:name> --description <text> [--body-file <file>]
-  validate|list <source> [--source-root <subdirectory>] [--ref <git-ref>]
-  plan|install <source> <kind:name...> --harness <name> [--all]
-  status [--check-updates]
-  update [--dry-run]
-  remove <kind:name...> [--all] [--dry-run]
+  list <source> [--source-root <subdirectory>] [--ref <git-ref>]
+  validate <source> ...                          deprecated: use list
+  install <source> <kind:name...> --harness <name> [--all] [--dry-run]
+  plan <source> <kind:name...> ...               deprecated: use install --dry-run
+  status [--harness <name>] [--check-updates]
+  update [--harness <name>] [--dry-run]
+  remove [--harness <name>] <kind:name...> [--all] [--dry-run]
   connect --target <project-directory> [--update] [--dry-run]
-  disconnect --target <project-directory> [--dry-run]
+  disconnect --target <project-directory> [--dry-run]   deprecated: use remove --all --target <project-directory>
   recover
   usage [--harness <name>] [--target <root>] [--top <n>]
 
 Kinds: ${KINDS.join(', ')}. Quote wildcards: 'skill:*'.
 Harnesses: one per profile (list them with the harnesses command); each has project and global layouts.
 --harness <name> is required wherever a harness applies; there is no default.
+A directory can hold several harnesses, each with its own state. With --home alone, status, update and remove infer the harness when exactly one is installed there; with several, status lists them all and update and remove need --harness. Without --home, or with --target or --scope, --harness is always required.
 Sources: local collection root, https://, ssh:// or file:// Git repository.
 --bundled uses the packaged collection instead of a source argument.
 --home <directory> selects the managed artifact directory.
@@ -48,14 +51,15 @@ Authoring contract and lifecycle guide: ${fileURLToPath(new URL('./README.md', i
 
 interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[] }
 const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top'];
+const deprecations: Record<string, string> = { plan: 'install --dry-run', validate: 'list', disconnect: 'remove --all' };
 const flagOptions = ['json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
 const allowed: Record<string, string[]> = {
   harnesses: [], describe: [], create: ['description', 'body-file', 'dependency', 'version'],
   validate: ['bundled', 'source-root', 'ref'], list: ['bundled', 'source-root', 'ref'],
-  plan: ['scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
-  install: ['scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
-  status: ['scope', 'target', 'harness', 'check-updates'], update: ['scope', 'target', 'harness', 'dry-run'], remove: ['scope', 'target', 'harness', 'all', 'dry-run'],
-  connect: ['scope', 'harness', 'target', 'update', 'dry-run'], disconnect: ['scope', 'harness', 'target', 'dry-run'], recover: ['scope', 'target', 'harness'], usage: ['harness', 'target', 'top'],
+  plan: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
+  install: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
+  status: ['home', 'scope', 'target', 'harness', 'check-updates'], update: ['home', 'scope', 'target', 'harness', 'dry-run'], remove: ['home', 'scope', 'target', 'harness', 'all', 'dry-run'],
+  connect: ['home', 'scope', 'harness', 'target', 'update', 'dry-run'], disconnect: ['home', 'scope', 'harness', 'target', 'dry-run'], recover: ['home', 'scope', 'target', 'harness'], usage: ['harness', 'target', 'top'],
 };
 
 function parse(args: string[]): Arguments {
@@ -79,7 +83,7 @@ function parse(args: string[]): Arguments {
   const command = positionals.shift() ?? 'help';
   if (command !== 'help' && !allowed[command]) throw new Error(`Unknown command: ${command}`);
   if (command !== 'help') for (const option of [...values.keys(), ...flags, ...(dependencies.length ? ['dependency'] : [])]) {
-    if (!['home', 'json', 'help'].includes(option) && !allowed[command].includes(option)) throw new Error(`--${option} is not supported by ${command}`);
+    if (!['json', 'help'].includes(option) && !allowed[command].includes(option)) throw new Error(`--${option} is not supported by ${command}`);
   }
   return { command, positionals, values, flags, dependencies };
 }
@@ -107,9 +111,19 @@ export async function main(argv: string[]): Promise<void> {
   }
   const args = parse(argv);
   if (args.command === 'help' || args.flags.has('help')) { console.log(HELP); return; }
-  const harnessOption = args.values.get('harness');
+  const replacement = deprecations[args.command];
+  if (replacement) {
+    process.stderr.write(`${args.command} is deprecated; use ${replacement}\n`);
+    if (args.command === 'plan') { args.command = 'install'; args.flags.add('dry-run'); }
+    else if (args.command === 'validate') args.command = 'list';
+  }
+  let harnessOption = args.values.get('harness');
+  if (harnessOption === undefined && ['connect', 'disconnect'].includes(args.command) && args.values.has('home')) {
+    const installed = await listInstallations(path.resolve(args.values.get('home')!));
+    if (installed.length === 1) harnessOption = installed[0].harness;
+  }
   const harnessFree = ['harnesses', 'describe', 'create', 'list', 'validate'].includes(args.command);
-  const needsHarness = !harnessFree && (harnessOption !== undefined || !args.values.has('home') || ['plan', 'install', 'usage'].includes(args.command)
+  const needsHarness = !harnessFree && (harnessOption !== undefined || !args.values.has('home') || ['install', 'usage'].includes(args.command)
     || args.values.has('scope') || args.values.has('target'));
   if (needsHarness && harnessOption === undefined) throw new Error('--harness <name> is required (see the harnesses command)');
   const harness = harnessOption ?? '';
@@ -148,7 +162,7 @@ export async function main(argv: string[]): Promise<void> {
       }) };
       break;
     }
-    case 'list': case 'validate': {
+    case 'list': {
       const spec = sourceArgument(args);
       noArguments(args);
       result = await withSource(spec, async collection => ({
@@ -157,26 +171,32 @@ export async function main(argv: string[]): Promise<void> {
       }));
       break;
     }
-    case 'plan': case 'install': {
+    case 'install': {
       const spec = sourceArgument(args);
       result = await withSource(spec, async collection => finish(await planInstall(collection, args.positionals, {
         root: home, harness, ...(direct ? { scope, mode: 'direct' as const } : {}), all: args.flags.has('all'), update: args.flags.has('update'), replace: args.flags.has('replace'),
-      }), dryRun || args.command === 'plan'));
+      }), dryRun));
       break;
     }
-    case 'status': noArguments(args); result = await (args.flags.has('check-updates') ? checkUpdates(home) : installationStatus(home)); break;
-    case 'update': noArguments(args); result = await finish(await planUpdate(home), dryRun); break;
-    case 'remove': result = await finish(await planRemove(home, args.positionals, args.flags.has('all')), dryRun); break;
+    case 'status': {
+      noArguments(args);
+      if (args.flags.has('check-updates')) { result = await checkUpdates(home, harnessOption); break; }
+      const all = harnessOption === undefined ? await installationStatuses(home) : [];
+      result = all.length > 1 ? { root: home, installed: true, installations: all } : await installationStatus(home, harnessOption);
+      break;
+    }
+    case 'update': noArguments(args); result = await finish(await planUpdate(home, harnessOption), dryRun); break;
+    case 'remove': result = await finish(await planRemove(home, args.positionals, args.flags.has('all'), harnessOption), dryRun); break;
     case 'connect': case 'disconnect': {
       noArguments(args);
       const target = scopedTarget;
-      if (!target) throw new Error(`${args.command} requires --target`);
+      if (!target) throw new Error(`${args.command} requires --target or --scope`);
       if (args.command === 'disconnect') {
-        const status = await installationStatus(path.resolve(target));
+        const status = await installationStatus(path.resolve(target), harnessOption);
         if (!status.installed || status.mode !== 'connected') throw new Error('Target is not a managed connection');
       }
-      result = await finish(args.command === 'connect' ? await planConnect(home, path.resolve(target), args.flags.has('update'), scopeValue) :
-        await planRemove(path.resolve(target), [], true), dryRun);
+      result = await finish(args.command === 'connect' ? await planConnect(home, path.resolve(target), args.flags.has('update'), scopeValue, harnessOption) :
+        await planRemove(path.resolve(target), [], true, harnessOption), dryRun);
       break;
     }
     case 'usage': {

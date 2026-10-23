@@ -37,7 +37,7 @@ for (const harness of ['claude-code', 'codex', 'opencode']) test(`${harness}: in
   if (harness === 'opencode') assert.ok(outputs.includes('.opencode/plugins/block-dotenv-reads.ts'));
   assert.deepEqual((await installationStatus(f.home)).drift, []);
   await applyPlan(await planRemove(f.home, [], true));
-  assert.deepEqual((await readInstallation(f.home))?.outputs, []);
+  assert.equal(await readInstallation(f.home), null, 'a fully removed installation leaves no state file');
 });
 
 for (const harness of Object.keys(NATIVE)) test(`${harness}: the installed guarded-kit hook registration denies a dotenv read through the runner`, async t => {

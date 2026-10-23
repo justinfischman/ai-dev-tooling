@@ -104,7 +104,9 @@ test('updates preserve explicitly selected dependencies and require source repla
   assert.ok((await readInstallation(f.home))?.items.has('agent:reviewer'));
   const other = path.join(f.root, 'other'); await mkdir(other); await completeCollection(other);
   await assert.rejects(planInstall(await loadSource(other), ['plugin:review-kit'], { root: f.home, harness: 'codex' }), /different source/);
-  await assert.rejects(planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'opencode' }), /separate directory/);
+  const second = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'opencode' });
+  assert.deepEqual(second.conflicts, [], 'a second harness may share the root');
+  assert.equal(second.next.harness, 'opencode');
 });
 
 test('multiple independent collection sources install and update together', async t => {
@@ -180,10 +182,10 @@ test('exclusive locks reject concurrent operations and recover refuses a live lo
 
 test('state survives rollback after its own replacement', async t => {
   const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
-  const state = await readFile(path.join(f.home, '.ai-dev-tooling/state.yaml'));
+  const state = await readFile(path.join(f.home, '.ai-dev-tooling/state/codex.yaml'));
   const plan = await planRemove(f.home, [], true);
   await assert.rejects(applyPlan(plan, { failAfter: plan.changes.length }), /Injected/);
-  assert.deepEqual(await readFile(path.join(f.home, '.ai-dev-tooling/state.yaml')), state);
+  assert.deepEqual(await readFile(path.join(f.home, '.ai-dev-tooling/state/codex.yaml')), state);
   assert.deepEqual((await installationStatus(f.home)).drift, []);
 });
 
@@ -363,9 +365,7 @@ for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: an
   assert.equal(restored.deriveValue('$agent.name'), 'minimal');
   assert.equal((await planUpdate(f.home)).changes.length, 0);
   await applyPlan(await planRemove(f.home, [], true));
-  const removed = (await readInstallation(f.home))!;
-  assert.equal(removed.items.size, 0);
-  assert.deepEqual(removed.outputs, []);
+  assert.equal(await readInstallation(f.home), null, 'a fully removed installation leaves no state file');
   const nativePath = (await loadHarness(harness)).transforms.agent.path.replace('{name}', 'minimal');
   await assert.rejects(lstat(path.join(f.home, nativePath)), { code: 'ENOENT' });
 });

@@ -16,7 +16,8 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. Consults a `ProjectorRegistry` (default `createProjectorRegistry()`) once per item before its per-kind branches and implements `OutputSink`/`ProjectionContext` for it; `hook` items are projected by `HookProjector`, which emits the runner, `hook.json` and the client registration (or fails with the unmet requirement); config outputs with `merge: 'groups'` from several hooks are combined per native file and section. |
 | `actions.ts` | `{name:arg}` runtime actions in canonical strings: normalize legacy spellings, render per profile. |
 | `references.ts` | Rewrite Markdown link destinations, leaving fenced code alone. |
-| `installation.ts` | Installation state (schema 3), ownership, plans for install, remove, connect and update, status and update checks, applying a plan. |
+| `instruction-block.ts` | Composed managed instruction block: marker pair, `<!--adt-->` rule sections sorted by name, section parsing, `composeBlock` (primary contributor, digests, conflicts, rebased digests). |
+| `installation.ts` | Per-harness installation state (schema 4, `state/<harness>.yaml`; legacy schema 3 migrated), ownership, plans for install, remove, connect and update, status and update checks, applying a plan. |
 | `storage.ts` | Safe paths, exclusive lock, atomic replacement, rollback journal, recovery. |
 | `authoring.ts` | `createEntity`: scaffold a validated package for `create`. |
 | `usage.ts` | Read-only session transcript reader driven by a profile's `usage` block. |
