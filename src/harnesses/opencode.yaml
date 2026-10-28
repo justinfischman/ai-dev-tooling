@@ -19,13 +19,13 @@ hooks:
       native: execute.before
       effects: [observe, deny, rewrite-input]
       matcherJoin: "|"
-      # Tool ids as seen by event.tool in OpenCode 2.1.0: shell and read were observed; the others follow the agent permission names.
+      # Tool ids as seen by event.tool in OpenCode 2.1.0: read, write, edit, shell, glob and grep were all observed (write and edit are separate tools).
       selector: &toolSelector
         $from: $hook.selector.tools[]
         $key: $selector
         $map:
           "client:read": [read]
-          "client:write": [edit]
+          "client:write": [write, edit]
           "client:edit": [edit]
           "client:bash": [shell]
           "client:shell": [shell]
@@ -38,6 +38,10 @@ hooks:
       # The generated plugin builds this payload from the tool event and runs the runner with it on stdin.
       input:
         sessionId: sessionID
+        cwd: cwd
+        agent: agent
+        tool.callId: id
+        tool.wrapper: wrapper
         tool.name: tool
         tool.nativeName: tool
         tool.input: args
@@ -51,10 +55,19 @@ hooks:
           stdout:
             decision: allow
             updatedInput: $updatedInput
+      # Code mode (live, OpenCode 2.1.0): a call through the `execute` wrapper fires the hook twice with the SAME call id, once for `execute`
+      # and once for the inner tool. The first hook remembers wrapper call ids so the inner event carries tool.wrapper: "execute".
       snippet: |-
+        const wrapperCalls = new Set()
+        ctx.tool.hook({$nativeEvent}, async (event) => {
+          if (event.tool !== "execute") return
+          wrapperCalls.add(event.id)
+          if (wrapperCalls.size > 1000) wrapperCalls.delete(wrapperCalls.values().next().value)
+        })
         ctx.tool.hook({$nativeEvent}, async (event) => {
           if (matcherNames.length && !matcherNames.includes(event.tool)) return
-          const decision = run({ tool: event.tool, args: event.input, sessionID: event.sessionID })
+          const wrapper = event.tool !== "execute" && wrapperCalls.has(event.id) ? "execute" : undefined
+          const decision = run({ tool: event.tool, args: event.input, sessionID: event.sessionID, agent: event.agent, id: event.id, wrapper })
           if (decision.decision === "deny") throw new Error(decision.reason ?? "blocked by hook")
           if (decision.updatedInput) event.input = decision.updatedInput
         })
@@ -74,6 +87,10 @@ hooks:
       selector: *toolSelector
       input:
         sessionId: sessionID
+        cwd: cwd
+        agent: agent
+        tool.callId: id
+        tool.wrapper: wrapper
         tool.name: tool
         tool.nativeName: tool
         tool.input: args
@@ -84,15 +101,46 @@ hooks:
           stdout:
             decision: allow
             updatedOutput: $updatedOutput
+      # The wrapper call ids are learned from execute.before: the inner tool's after event fires before the wrapper's own.
       snippet: |-
+        const wrapperCalls = new Set()
+        ctx.tool.hook("execute.before", async (event) => {
+          if (event.tool !== "execute") return
+          wrapperCalls.add(event.id)
+          if (wrapperCalls.size > 1000) wrapperCalls.delete(wrapperCalls.values().next().value)
+        })
         ctx.tool.hook({$nativeEvent}, async (event) => {
           if (matcherNames.length && !matcherNames.includes(event.tool)) return
           const outcome = {$outcome}
           if (outcome === "success" && event.status !== "completed") return
           if (outcome === "failure" && event.status !== "error") return
-          const decision = run({ tool: event.tool, args: event.input, sessionID: event.sessionID, status: event.status, result: event.result, error: event.error })
+          const wrapper = event.tool !== "execute" && wrapperCalls.has(event.id) ? "execute" : undefined
+          const decision = run({ tool: event.tool, args: event.input, sessionID: event.sessionID, agent: event.agent, id: event.id, wrapper, status: event.status, result: event.result, error: event.error })
           if (decision.updatedOutput === undefined || event.status !== "completed") return
           event.result = decision.updatedOutput
+        })
+    session.start:
+      # OpenCode has no session-start event, so this is an emulation: the generated plugin fires the hook once per session id, on that session's FIRST
+      # prompt, through session.hook("prompt") and appends additionalContext to prompt.text (verified live, OpenCode 2.1.0). The context therefore
+      # arrives with the first prompt (visible in it) rather than before it, and a session started before the plugin loaded fires on its next prompt.
+      native: prompt
+      effects: [observe, add-context]
+      input:
+        sessionId: sessionID
+        cwd: cwd
+      output:
+        add-context:
+          stdout:
+            additionalContext: $additionalContext
+      snippet: |-
+        const started = new Set()
+        ctx.session.hook({$nativeEvent}, async (event) => {
+          if (started.has(event.sessionID)) return
+          const decision = run({ sessionID: event.sessionID })
+          started.add(event.sessionID)
+          if (started.size > 1000) started.delete(started.values().next().value)
+          if (typeof decision.additionalContext !== "string" || !decision.additionalContext || !event.prompt) return
+          event.prompt.text = event.prompt.text + "\n\n" + decision.additionalContext
         })
     prompt.submit:
       # session.hook("prompt") can edit the prompt but not reject it, and has no context field: observe only.
@@ -100,6 +148,7 @@ hooks:
       effects: [observe]
       input:
         sessionId: sessionID
+        cwd: cwd
         prompt: prompt
       snippet: |-
         ctx.session.hook({$nativeEvent}, async (event) => {
@@ -112,6 +161,7 @@ hooks:
       effects: [observe]
       input:
         sessionId: sessionID
+        cwd: cwd
       snippet: |-
         const children = new Map()
         ;(async () => {
@@ -129,6 +179,7 @@ hooks:
       effects: [observe]
       input:
         sessionId: sessionID
+        cwd: cwd
         agentType: agent
       snippet: |-
         ;(async () => {
@@ -145,6 +196,7 @@ hooks:
       effects: [observe]
       input:
         sessionId: sessionID
+        cwd: cwd
         agentType: agent
       snippet: |-
         const children = new Map()
@@ -163,6 +215,7 @@ hooks:
       effects: [observe]
       input:
         sessionId: sessionID
+        cwd: cwd
         reason: reason
       snippet: |-
         ;(async () => {
@@ -179,6 +232,7 @@ hooks:
       effects: [observe]
       input:
         sessionId: sessionID
+        cwd: cwd
       snippet: |-
         ;(async () => {
           try {
@@ -197,6 +251,7 @@ hooks:
       denyPrecedence: true
       input:
         sessionId: sessionID
+        cwd: cwd
         tool.name: action
         tool.nativeName: action
         tool.input: resources
@@ -240,22 +295,33 @@ hooks:
       import { spawnSync } from "node:child_process"
       const runnerArgv = {$runnerArgv}
       const matcherNames = {$matcherNames}
+      // The project directory OpenCode reports for this plugin; sent as cwd so the runner does not fall back to the plugin process's own directory.
+      let projectDirectory
+      // Diagnostics (a handler error that onError: allow tolerates, runner stderr) go to stderr instead of vanishing.
+      function warn(message) {
+        process.stderr.write("[ai-dev-tooling {name}] " + String(message).trim() + "\n")
+      }
       function run(payload) {
-        const result = spawnSync(runnerArgv[0], runnerArgv.slice(1), { input: JSON.stringify(payload), encoding: "utf8", timeout: {$runnerTimeoutMs} })
+        const result = spawnSync(runnerArgv[0], runnerArgv.slice(1), { input: JSON.stringify({ cwd: projectDirectory, ...payload }), encoding: "utf8", timeout: {$runnerTimeoutMs} })
         if (result.error || result.status !== 0) {
-          if ({$failClosed}) throw new Error("hook runner failed: " + (result.error ? result.error.message : "exit " + result.status))
+          const failure = "hook runner failed: " + (result.error ? result.error.message : "exit " + result.status)
+          if ({$failClosed}) throw new Error(failure)
+          warn(failure + " (allowed)")
           return {}
         }
+        if (result.stderr) warn(result.stderr)
         try {
           return result.stdout.trim() ? JSON.parse(result.stdout) : {}
         } catch {
           if ({$failClosed}) throw new Error("hook runner returned malformed output")
+          warn("hook runner returned malformed output (allowed)")
           return {}
         }
       }
       export default {
         id: "ai-dev-tooling.{name}",
         setup(ctx) {
+          projectDirectory = ctx.location?.directory
           {$snippet}
         },
       }
