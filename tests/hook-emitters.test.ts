@@ -188,7 +188,7 @@ for (const [name, fixtureName] of [['claude-code', 'claude-code'], ['codex', 'co
   assert.equal(denied.code, 0);
   assert.deepEqual(JSON.parse(denied.stdout), expected.decisionOutputs.deny.stdout);
   const rewritten = await shell(command.command, payload('npm test'), target);
-  assert.deepEqual(JSON.parse(rewritten.stdout), { hookSpecificOutput: { permissionDecision: 'allow', updatedInput: { command: 'npm test --silent' } } });
+  assert.deepEqual(JSON.parse(rewritten.stdout), expected.decisionOutputs['rewrite-input'].stdout);
 });
 
 test('opencode: the generated plugin loads without imports of the plugin package, blocks and rewrites through the runner', async t => {

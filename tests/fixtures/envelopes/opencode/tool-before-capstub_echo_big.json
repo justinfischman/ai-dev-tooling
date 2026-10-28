@@ -1,0 +1,10 @@
+{
+  "tool": "capstub_echo_big",
+  "sessionID": "<SESSION>",
+  "agent": "build",
+  "messageID": "<MESSAGE>",
+  "id": "<CALL_ID>",
+  "input": {
+    "label": "hello"
+  }
+}

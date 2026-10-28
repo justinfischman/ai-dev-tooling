@@ -47,7 +47,7 @@
       "unconfirmed": ["hookEventName key inside hookSpecificOutput is not listed in the research; exit 2 + stderr is the documented alternative"]
     },
     "rewrite-input": {
-      "stdout": { "hookSpecificOutput": { "permissionDecision": "allow", "updatedInput": { "command": "npm test --silent" } } },
+      "stdout": { "hookSpecificOutput": { "hookEventName": "PreToolUse", "permissionDecision": "allow", "updatedInput": { "command": "npm test --silent" } } },
       "unconfirmed": ["whether permissionDecision allow is required alongside updatedInput on Claude Code"]
     },
     "alternateDenyExit": { "exitCode": 2, "stderr": "blocked by policy" }

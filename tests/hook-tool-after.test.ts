@@ -126,7 +126,7 @@ test('opencode: every supported tool.after cell filters on status and rewrites t
     await writeFile(module, await readFile(path.join(target, '.opencode/plugins/after.ts'), 'utf8'));
     const plugin = (await import(`${pathToFileURL(module).href}?${cell.outcome}-${cell.effect}`) as { default: { setup(ctx: { tool: { hook(name: string, fn: ToolHandler): void } }): void } }).default;
     let handler: ToolHandler | undefined;
-    plugin.setup({ tool: { hook: (name, fn) => { assert.equal(name, 'execute.after'); handler = fn; } } });
+    plugin.setup({ tool: { hook: (name, fn) => { if (name === 'execute.before') return; /* wrapper-call tracker, covered in hook-opencode-gaps.test.ts */ assert.equal(name, 'execute.after'); handler = fn; } } });
     assert.ok(handler);
     const completed = structuredClone(expected.event);
     const failed = structuredClone(expected.errorEvent);
