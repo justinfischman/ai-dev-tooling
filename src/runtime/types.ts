@@ -23,6 +23,27 @@ export interface RunnerConfig {
   maxInputBytes: number;
 }
 
+/**
+ * Tool call data of a tool event. Every field is optional and absent when the client cannot supply it or the
+ * harness profile does not map it. `callId` and `wrapper` are harness-neutral: present only when the profile maps them.
+ */
+export interface EnvelopeTool {
+  /** Canonical tool name, absent when the client does not name the tool. */
+  name?: string;
+  /** The client's own tool name, absent when the client cannot supply it. */
+  nativeName?: string;
+  /** The client's tool call id, shared by the before and after event of one call; absent when the client cannot supply it. */
+  callId?: string;
+  /** Name of a wrapper tool the call was made through; absent when the call was direct or the client cannot supply it. */
+  wrapper?: string;
+  /** Tool input, absent when the client cannot supply it. */
+  input?: JsonValue;
+  /** Tool result, absent on before events or when the client cannot supply it. */
+  result?: JsonValue;
+  /** Tool error, absent when the call did not fail or the client cannot supply it. */
+  error?: JsonValue;
+}
+
 export interface Envelope {
   schemaVersion: 1;
   hookId: string;
@@ -31,14 +52,15 @@ export interface Envelope {
   sessionId?: string;
   projectRoot: string;
   cwd: string;
-  tool?: JsonObject;
+  /** Absent on events without a tool call. */
+  tool?: EnvelopeTool;
   prompt?: string;
   source?: string;
   /** True when this turn end follows an earlier continuation (the client's guard against loops). */
   continuation?: boolean;
   /** Kind of subagent a subagent event concerns, as the client names it. */
   agentType?: string;
-  /** Name of the agent the event happened in (some clients send it on tool events), so a hook can tell a subagent from the main agent. */
+  /** Harness-neutral and optional: present only when the harness profile maps it, absent when the client cannot supply it. Name of the agent the event happened in, so a hook can tell a subagent from the main agent. */
   agent?: string;
   /** Why the event happened: the exit reason of `session.end`, the trigger (manual or auto) of the `compact.*` events. */
   reason?: string;

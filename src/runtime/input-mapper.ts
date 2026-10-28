@@ -1,5 +1,18 @@
 import { isObject, readPath, writePath, type JsonObject, type JsonValue } from './json.js';
-import type { Envelope, RunnerConfig, RunnerEnvironment } from './types.js';
+import type { Envelope, EnvelopeTool, RunnerConfig, RunnerEnvironment } from './types.js';
+
+/** Keep string identity fields and pass input, result and error through; anything else mapped under `tool` is not part of the envelope. */
+function toEnvelopeTool(mapped: JsonObject): EnvelopeTool {
+  const tool: EnvelopeTool = {};
+  if (typeof mapped.name === 'string') tool.name = mapped.name;
+  if (typeof mapped.nativeName === 'string') tool.nativeName = mapped.nativeName;
+  if (typeof mapped.callId === 'string') tool.callId = mapped.callId;
+  if (typeof mapped.wrapper === 'string') tool.wrapper = mapped.wrapper;
+  if (mapped.input !== undefined) tool.input = mapped.input;
+  if (mapped.result !== undefined) tool.result = mapped.result;
+  if (mapped.error !== undefined) tool.error = mapped.error;
+  return tool;
+}
 
 /** Native stdin payload to canonical `Envelope`, driven only by the `input` mapping data. */
 export class InputMapper {
@@ -26,7 +39,7 @@ export class InputMapper {
     if (typeof mapped.agentType === 'string') envelope.agentType = mapped.agentType;
     if (typeof mapped.agent === 'string') envelope.agent = mapped.agent;
     if (typeof mapped.reason === 'string') envelope.reason = mapped.reason;
-    if (isObject(mapped.tool)) envelope.tool = mapped.tool;
+    if (isObject(mapped.tool)) envelope.tool = toEnvelopeTool(mapped.tool);
     return this.bounded(envelope);
   }
 
@@ -38,7 +51,7 @@ export class InputMapper {
     let slim: Envelope = { ...withoutNative, native: null, truncated: true };
     if (fits(slim)) return slim;
     const { tool, prompt: _prompt, ...rest } = slim;
-    slim = { ...rest, native: null, truncated: true, ...(tool ? { tool: { ...(typeof tool.name === 'string' ? { name: tool.name } : {}), ...(typeof tool.nativeName === 'string' ? { nativeName: tool.nativeName } : {}), ...(typeof tool.callId === 'string' ? { callId: tool.callId } : {}), ...(typeof tool.wrapper === 'string' ? { wrapper: tool.wrapper } : {}) } } : {}) };
+    slim = { ...rest, native: null, truncated: true, ...(tool ? { tool: { ...(tool.name !== undefined ? { name: tool.name } : {}), ...(tool.nativeName !== undefined ? { nativeName: tool.nativeName } : {}), ...(tool.callId !== undefined ? { callId: tool.callId } : {}), ...(tool.wrapper !== undefined ? { wrapper: tool.wrapper } : {}) } } : {}) };
     return slim;
   }
 }
