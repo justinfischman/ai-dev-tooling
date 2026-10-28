@@ -24,6 +24,7 @@ export class InputMapper {
     if (typeof mapped.source === 'string') envelope.source = mapped.source;
     if (typeof mapped.continuation === 'boolean') envelope.continuation = mapped.continuation;
     if (typeof mapped.agentType === 'string') envelope.agentType = mapped.agentType;
+    if (typeof mapped.agent === 'string') envelope.agent = mapped.agent;
     if (typeof mapped.reason === 'string') envelope.reason = mapped.reason;
     if (isObject(mapped.tool)) envelope.tool = mapped.tool;
     return this.bounded(envelope);
@@ -37,7 +38,7 @@ export class InputMapper {
     let slim: Envelope = { ...withoutNative, native: null, truncated: true };
     if (fits(slim)) return slim;
     const { tool, prompt: _prompt, ...rest } = slim;
-    slim = { ...rest, native: null, truncated: true, ...(tool ? { tool: { ...(typeof tool.name === 'string' ? { name: tool.name } : {}), ...(typeof tool.nativeName === 'string' ? { nativeName: tool.nativeName } : {}) } } : {}) };
+    slim = { ...rest, native: null, truncated: true, ...(tool ? { tool: { ...(typeof tool.name === 'string' ? { name: tool.name } : {}), ...(typeof tool.nativeName === 'string' ? { nativeName: tool.nativeName } : {}), ...(typeof tool.callId === 'string' ? { callId: tool.callId } : {}), ...(typeof tool.wrapper === 'string' ? { wrapper: tool.wrapper } : {}) } } : {}) };
     return slim;
   }
 }

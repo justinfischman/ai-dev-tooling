@@ -1,7 +1,7 @@
 import type { JsonObject, JsonValue } from './json.js';
 
 /** Envelope fields a profile `input` mapping may fill from the native payload. */
-export const MAPPABLE_ENVELOPE_FIELDS = ['sessionId', 'cwd', 'prompt', 'source', 'continuation', 'agentType', 'reason', 'tool.name', 'tool.nativeName', 'tool.input', 'tool.result', 'tool.error'] as const;
+export const MAPPABLE_ENVELOPE_FIELDS = ['sessionId', 'cwd', 'prompt', 'source', 'continuation', 'agentType', 'agent', 'reason', 'tool.callId', 'tool.wrapper', 'tool.name', 'tool.nativeName', 'tool.input', 'tool.result', 'tool.error'] as const;
 
 export type OutputAction = 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-context' | 'continue-turn' | 'allow';
 /** What one decision becomes natively. Strings and nested values may use `$reason`, `$updatedInput`, ... and `{reason}`. */
@@ -38,6 +38,8 @@ export interface Envelope {
   continuation?: boolean;
   /** Kind of subagent a subagent event concerns, as the client names it. */
   agentType?: string;
+  /** Name of the agent the event happened in (some clients send it on tool events), so a hook can tell a subagent from the main agent. */
+  agent?: string;
   /** Why the event happened: the exit reason of `session.end`, the trigger (manual or auto) of the `compact.*` events. */
   reason?: string;
   native: JsonValue;
