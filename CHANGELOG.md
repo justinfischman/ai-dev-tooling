@@ -7,6 +7,20 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+### Added
+
+- OpenCode `session.start` (effects `observe`, `add-context`), emulated on the first prompt of each session through `session.hook("prompt")`: the generated plugin fires the hook once per session id and appends `additionalContext` to `prompt.text`. `install` no longer rejects it. The context arrives with the first prompt, not before it (see `docs/client-compatibility.md`).
+- Envelope fields `agent`, `tool.callId` and `tool.wrapper` (profile `input` keys `agent`, `tool.callId`, `tool.wrapper`). The OpenCode profile maps the native call `id` and `agent`, and marks the inner call of a code-mode `execute` wrapper with `tool.wrapper: "execute"` (the client fires the hook twice with the same call id; both calls are delivered).
+- Guard tests: `tests/hook-effect-templates.test.ts` renders every effect output template of every profile and checks the payload is carried and `hookSpecificOutput` has a matching `hookEventName` (the missing key on Claude Code's `tool.before` `rewrite-input`); `tests/hook-opencode-gaps.test.ts` covers the OpenCode fixes below with captured OpenCode 2.1.0 payloads (`tests/fixtures/envelopes/opencode/`).
+
+### Fixed
+
+- OpenCode: `client:write` selected only `edit`; it now selects `write` and `edit`.
+- OpenCode: `cwd` and `projectRoot` fell back to the plugin process's directory (the user's home), so `handler.cwd: project` ran in the wrong place; the plugin now sends `ctx.location.directory`.
+- OpenCode: the generated plugin dropped runner diagnostics, so a handler result without `schemaVersion` under `onError: allow` vanished silently; diagnostics now go to stderr as `[ai-dev-tooling <hook>] ...` (allow/deny behavior is unchanged).
+- Claude Code: the `tool.before` `rewrite-input` output now carries `hookEventName: PreToolUse` next to `permissionDecision: allow` and `updatedInput` (commit `399fecc`). Note that `allow` also skips the client's permission prompt for the rewritten call.
+- Tests: the Claude Code golden file and the `tool.before` rewrite-input fixture lacked that `hookEventName`; both updated. Known gap, not changed: Codex's `tool.before` templates carry no `hookEventName` (its fixture marks them unconfirmed).
+
 ## [0.3.0] - 2026-10-23
 
 `package.json` moved from 0.2.0 to 0.3.0; the repository has no release tags. The entries were backfilled on 2026-10-20 from `git log` starting at `47197ce` (2026-10-16); the earlier nine

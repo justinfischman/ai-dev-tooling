@@ -137,7 +137,7 @@ appended to `entries[<native event>]` of a `ConfigOutput` with `merge: groups`. 
 has the tokens `{name}` and `{digest}` (plain text tokens), and `{$matcherNames}` (JSON array of native tool names, empty for every
 tool), `{$runnerArgv}`, `{$runnerTimeoutMs}` and `{$failClosed}` (code literals, JSON-encoded, with the `$` marker); the
 profile template itself decides how the names are compared with the client's event, and other braces are left alone. `input` maps envelope
-fields (`sessionId`, `cwd`, `prompt`, `source`, `continuation`, `agentType`, `reason`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`,
+fields (`sessionId`, `cwd`, `prompt`, `source`, `continuation`, `agentType`, `agent`, `reason`, `tool.callId`, `tool.wrapper`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`,
 `tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context`, `output.continue-turn` and `output.allow`
 are `{exitCode?, stdout?, stderr?}` templates in which `$reason`, `$updatedInput`, `$updatedOutput` and `$additionalContext` (whole value) and `{reason}` (text)
 are filled by the runner. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no

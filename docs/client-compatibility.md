@@ -82,6 +82,8 @@ All eleven canonical events are declared where the client supports them (`tool.b
 | Codex | `config` | `PreToolUse` | `.codex/hooks.json`, section `hooks`; hooks stay inactive until reviewed in `/hooks` (profile `notes`) | `observe`, `deny`, `rewrite-input` |
 | OpenCode | `file` | `execute.before` | generated `.opencode/plugins/{name}.ts` | `observe`, `deny`, `rewrite-input` |
 
+OpenCode details (captured on 2.1.0): `client:write` selects the `write` and `edit` tools; the envelope carries the native call id (`tool.callId`, identical on the before and after event of one call), `agent` (the agent name, `build` for the main agent) and the project directory (`cwd` and `projectRoot` come from `ctx.location.directory`, so `handler.cwd: project` runs in the project, not in the plugin process's directory). When the model calls a tool through the code-mode `execute` wrapper, the client fires the hook twice with the SAME call id, once for `execute` and once for the inner tool; both reach the handler and the inner one carries `tool.wrapper: "execute"`. A cache key must therefore combine `tool.name` and `tool.callId` (or skip events with `tool.wrapper`). The plugin writes runner diagnostics, including a handler result without `schemaVersion` that `onError: allow` tolerates, to stderr as `[ai-dev-tooling <hook>] ...`.
+
 `tool.after` (outcome `success`, `failure` or `any`):
 
 | Client | Native event per outcome | Honoured effects | Unsupported (fails planning) |
@@ -95,7 +97,7 @@ Prompt, session and turn events (no outcomes; selector `all` only):
 | Event | Claude Code | Codex | OpenCode |
 |---|---|---|---|
 | `prompt.submit` | `UserPromptSubmit`: `observe`, `deny` (exit 2), `add-context` | `UserPromptSubmit`: `observe`, `deny` (exit 2), `add-context` | `session.hook("prompt")`: `observe` only; `deny` and `add-context` fail planning (the hook cannot reject and has no context field) |
-| `session.start` | `SessionStart`: `observe`, `add-context` | `SessionStart`: `observe`, `add-context` | unsupported: `ctx.event.subscribe` works again in 2.1.0 (#44788 retested), but a plugin never receives the root session's `session.created` |
+| `session.start` | `SessionStart`: `observe`, `add-context` | `SessionStart`: `observe`, `add-context` | emulated, `observe` and `add-context`: OpenCode has no session-start event (a plugin never receives the root session's `session.created`), so the generated plugin fires the hook once per session id, on that session's first prompt, through `session.hook("prompt")` and appends `additionalContext` to `prompt.text` (live-verified, OpenCode 2.1.0). Difference: the context arrives with the first prompt and shows in it, not before it; a session that began before the plugin loaded fires on its next prompt; the once-per-session memory is in the plugin process, so a restarted OpenCode fires again for a resumed session |
 | `turn.end` | `Stop`: `observe`, `continue-turn` (`decision: block` + `reason`) | `Stop`: `observe`, `continue-turn` | `observe` only, from `session.execution.succeeded`/`failed` on `ctx.event.subscribe` (root sessions; no blocking Stop hook in v2), `continue-turn` fails planning |
 
 Codex also loads inline `[[hooks.<Event>]]` tables from `.codex/config.toml` next to `.codex/hooks.json`; when that file already holds hook entries, planning adds a note that both files are loaded (profile field `hooks.config.otherSources`).
