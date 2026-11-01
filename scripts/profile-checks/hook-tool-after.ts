@@ -11,6 +11,8 @@ import { loadHarness } from '../../src/lib/harness.js';
 import { render } from '../../src/lib/render.js';
 import { select } from '../../src/lib/selection.js';
 import { loadSource } from '../../src/lib/source.js';
+import { ToolTranslator } from '../../src/runtime/tool-io.js';
+import type { JsonValue } from '../../src/runtime/json.js';
 import type { DataMap, Projection } from '../../src/types.js';
 import { fixture, writeEntity } from '../../tests/helpers.js';
 
@@ -154,4 +156,17 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: unsuppor
     const selected = select(await loadSource(f.source), ['hook:after']);
     assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /not supported (?:on|with outcome \w+ on) tool\.after/, `${name} ${cell.outcome}/${cell.effect}`);
   }
+});
+
+
+test('opencode: captured read translates raw file text and rewrites every display copy while preserving metadata', async () => {
+  const capture = JSON.parse(await readFile(new URL('../../../plans/results/opencode-2.2.5-read-rewrite.json', import.meta.url), 'utf8')) as {
+    before: JsonValue; canonical: JsonValue; after: JsonValue; modelReply: string;
+  };
+  const translator = new ToolTranslator((await loadHarness('opencode')).toolCatalog.nativeNames());
+  assert.deepEqual(translator.result('read', capture.before), capture.canonical);
+  assert.equal(translator.canRewrite('read'), true);
+  const rewritten = translator.nativeResult('read', { text: capture.modelReply }, capture.before);
+  assert.deepEqual(rewritten, capture.after);
+  assert.deepEqual(translator.result('read', rewritten), { text: capture.modelReply });
 });

@@ -56,7 +56,8 @@ tools:
         exitCode: [output.exit, metadata.exit]
     read:
       input: { path: path }
-      unmapped: [result]
+      # Live OpenCode 2.2.5: raw file text plus model-visible display text; keep both copies consistent.
+      result: { text: [output.content, "content[*].text"] }
   mcp:
     native: "{server}_{operation}"
 hooks:

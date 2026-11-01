@@ -56,7 +56,7 @@ MCP tools: `{server}_{operation}`
 
 | Canonical tool | Native names | Input fields ← native path | Result fields ← native path | Note |
 | --- | --- | --- | --- | --- |
-| `$tools.read` | `read` | path ← `path` | not exposed |  |
+| `$tools.read` | `read` | path ← `path` | text ← `output.content`, `content[*].text` |  |
 | `$tools.write` | `write`, `edit` |  |  |  |
 | `$tools.edit` | `edit` |  |  |  |
 | `$tools.shell` | `shell` | command ← `command` | output ← `output.output`, `content.0.text`<br>exitCode ← `output.exit`, `metadata.exit` |  |

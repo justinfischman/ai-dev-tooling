@@ -91,3 +91,7 @@ User-requested stopping point: all implementation changes and this progress reco
 Continuation availability check: default and explicitly selected free-model OpenCode captures both returned HTTP 429 with zero payloads. Claude Code 2.1.309 was available, but its previously reported 23:10 UTC reset had not arrived. The capture-status record now contains an operation-by-operation acceptance checklist. `read.result.text` already exists; phase 5 must map it from live evidence rather than add a duplicate schema.
 
 Configured-provider breakthrough: OpenCode 2.2.5 with `myprovider/auto` successfully captured Read/Grep after explicitly supplying both the temporary plugin directory and normal provider config. Sanitized evidence is in `results/opencode-2.2.5-read-grep.json`. Read has raw and formatted text copies; Grep has structured matches plus formatted text. Rewrite validation and remaining operations/clients are still pending; phase 5 remains open.
+
+OpenCode Read mapping is now enabled after a successful model-visible rewrite through the generic translator (both `output.content` and `content[*].text`). Capture and rewrite evidence are retained under `results/`, with a native CLI regression. Phase 5 remains partial: other clients and Grep/delegation/MCP still need evidence and mappings.
+
+Read-mapping checkpoint validation: `npm run build`, `npm run check` (70 recorded native/profile regressions), `npm test` (288 passed), and `git diff --check` all passed. Generated tool-name documentation is current; no golden diff.

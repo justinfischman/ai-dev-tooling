@@ -31,6 +31,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Added
 
+- OpenCode Read result mapping, verified live on 2.2.5 with both raw/display text rewritten and model-visible replacement confirmed; preserved capture and CLI regression.
+
 - Sanitized live OpenCode 2.2.5 Read/Grep payload evidence using the configured `myprovider/auto` model, including structured and display result copies.
 
 - Typed `ProfileProvider` injection for CLI and installation operations defaults to package profiles and lets generic lifecycle/usage tests supply named synthetic profiles without loading client YAML.

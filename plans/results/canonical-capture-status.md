@@ -66,3 +66,10 @@ The combined explicit-config attempt completed with exit 0 and **two successful 
 - Grep input: `path`, `pattern`. Result: structured match objects in `output[]` (including submatches), formatted display string at `content[0].text`, match count and truncation metadata.
 - This evidence unblocks investigation of the Read mapping, but does not yet prove model-visible rewrite. Grep has a redundant structured array; mapping only its display text would leave original matches intact. No Grep mapping is enabled from this capture alone.
 - The default-provider quota errors remain historical facts, not current blockers for `myprovider/auto`. Delegation, no-match and MCP captures are still pending.
+
+
+### Model-visible Read rewrite verified
+
+[opencode-2.2.5-read-rewrite.json](opencode-2.2.5-read-rewrite.json) records the original result, canonical raw text and rewritten native result. A temporary observer used the repository's compiled `ToolTranslator.result`/`nativeResult` with paths `output.content` and `content[*].text`, assigned the rewritten result to `event.result`, and the model's final reply was exactly `ADT_CANONICAL_REWRITE_OK`. That marker was supplied only by the observer, not in the user prompt or fixture file. Both raw and display copies changed; URI/name/encoding/MIME/truncation metadata stayed intact. Client exit was 0.
+
+The OpenCode profile now maps `read.result.text` using those paths. A default-package CLI regression validates translation and round-trip rewrite against the sanitized capture. This verifies the translator/native event seam; the existing synthetic install-to-runner test separately covers installation and runner wiring. Grep, delegation and MCP mappings, plus the remaining clients' captures, are still open.

@@ -157,3 +157,5 @@ CLI module entrypoint detection treats a non-file host argument as an import, so
 `source-neutrality.ts` is a pure scanner over caller-supplied patterns and justified exceptions. Actual native constraints belong to CLI profile checks; unit tests use invented patterns. Profile-name guards enumerate filenames only and do not open real profiles. Packed tests verify every compiled source module has a source file, preventing stale modules from shipping.
 
 A declared io side for a catalog or profile-defined tool must map every required canonical field; optional fields may be omitted, and an unsupported side stays explicitly unmapped/opaque. Generic MCP mappings are checked against each operation at translation/rewrite planning time.
+
+The OpenCode Read result mapping is live-verified on 2.2.5: canonical `text` reads raw file content, while rewrites update both raw content and formatted display text. Sanitized payload/rewrite evidence lives in `plans/results/` and is exercised by a default-package CLI regression. Grep and generic MCP mappings remain gated on complete duplicate-result handling.
