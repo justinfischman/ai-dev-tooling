@@ -7,7 +7,8 @@ Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the us
 1. Replace the per-client goldens with one golden for the fake profile (see `test-fake-profile-migration-plan.md`).
 2. The profile validator must accept a profile **file path** (or a named profile), because profiles are meant to be written outside ai-dev-tooling.
 3. Extend the catalog with canonical `read` result, `grep` and MCP shapes, so `agent-tool-caching` can drop native shapes.
-4. **Whoever makes a tool carries its definition and canonical shape.** Profiles must not list tools from every MCP server; that does not scale.
+4. **Whoever makes a tool carries its definition and canonical shape.** That includes the client: a tool the client itself provides is defined by its profile (decision 5).
+5. **Clients define the tools they provide** (user, 2026-11-01), beyond the shared catalog. Profiles must not list tools from every MCP server; that does not scale.
 
 ## Interpretation
 
@@ -16,11 +17,13 @@ Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the us
 | Built-in catalog (`src/contracts/tools.yaml`) | Add canonical `read` result, `grep` input/result, `delegate_agent` input/result; each needs captured payloads from every profile that maps the tool | `read` result is `unmapped` in all profiles today (`src/harnesses/*.yaml`); only `shell`, `read` input have shapes |
 | MCP definitions (`bundled/mcp/*/MCP.yaml`, contract `src/contracts/mcp.yaml`) | Add an optional `tools` list: operation name, description and canonical `input`/`result` field schemas (same schema as the catalog) | MCP.yaml has no tool list today (`transport` only) |
 | Profile `tools.mcp` | One generic mapping for **all** MCP tools: native name template (exists) plus `mcp.io` mapping the MCP protocol shapes (arguments, content blocks) to native paths. No per-server or per-tool entries | MCP results follow the MCP protocol, so one mapping per client suffices; today `tools.mcp.overrides` exists for names only |
+| Client-provided tools (`src/harnesses/*.yaml`, profiles outside the package) | A profile may define tools the shared catalog lacks (`tools.defined`): id, description, native names (with contexts), canonical `input`/`result` fields and `io` paths, in one block, using the same descriptor schema as the catalog and MCP | Today a client-only tool has no home: `tools.operations` accepts only catalog ids (`src/lib/tool-catalog.ts` `parseToolsProfile` rejects others) |
 | Other tool makers (plugins bundling MCPs, future kinds) | Contribute through the same `ToolSource` interface: a source returns tool descriptors (id, fields); the planner merges them | Plugins reference components, so MCP tools reach them through the closure |
 | Profile validator | `tools --profile <file>` and `--harness <name>` both work; `check-package` and `tools --check` take either | `loadHarness(name)` reads only `src/harnesses/` (`src/lib/harness.ts:124`) |
 
 ## Design
 
+- **Client-defined tools.** `tools.defined.<id>` in a profile: `{description, native, contexts?, input?, result?, io?}`. The id is `<name>` in a namespace owned by the defining profile and referenced as `$tools.<id>`; it must not collide with a catalog id. A definition or hook that uses it works only where a profile defines it; elsewhere planning reports the usual unmapped note, so nothing branches on the client. If a second profile defines the same id, the descriptors (fields) must be identical, else planning fails; when several clients converge, promote the tool to `tools.yaml` and delete the profile definitions (one canonical definition per item). `ToolRegistry` merges catalog, profile-defined and MCP-defined descriptors, so resolution, `tool.name`, `tool.input`/`result`, `tools --check`, `docs/tool-names.md` and the coverage check treat all three the same. The generated typed `Tools` covers the catalog only; client-defined ids are typed through `ToolReference` strings.
 - **`ToolDescriptor`** (already in `src/definitions/tools.ts`) is the one shape for a tool definition. The catalog, MCP definitions and any later source produce descriptors. A `ToolRegistry` merges the catalog with the descriptors of the installed/selected closure; ids are `mcp.<server>.<operation>` for MCP tools.
 - **MCP.yaml `tools`** (optional): `{<operation>: {description, input: {field: {type, optional?, description}}, result: {...}}}`. Without it the tool is opaque (raw value in `tool.native`), as now. The contract in `src/contracts/mcp.yaml` and the typed `McpDefinition` get the field; the field schema reuses the `toolIoSide`/field defs from `common.yaml` (one definition).
 - **Generic MCP mapping in the profile**: `tools.mcp.io: {input: [<path>], result: {text: [<path>...]}}` using the same path syntax. The runner applies it to any `mcp.*` name, so no profile ever lists an MCP tool. The canonical MCP result is `{text}` (joined text blocks) first; richer MCP content (images, structured) stays in `tool.native` until a payload is captured.
@@ -31,8 +34,8 @@ Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the us
 ## Phases
 
 - [ ] 1. **Profile file support.** `loadHarnessFile(path)` beside `loadHarness(name)`; `tools --profile <file> [--check]` (done); document in `docs/cli.md`. Tests use inline YAML in a temp dir. Gate: build, check, test.
-- [ ] 2. **Contract and types.** `tools` field in `src/contracts/mcp.yaml` and `McpDefinition`; `tools.mcp.io` in `src/contracts/harness.yaml` and `ToolsProfile`; parse and validate with fake-profile tests. Gate: build, check, test.
-- [ ] 3. **Registry and runner.** `ToolRegistry` merging catalog and closure descriptors; plan emits MCP descriptors into `hook.json` `tools`; `ToolTranslator` applies `mcp.io` to `mcp.*` names; `rewrite-output` planning check uses the registry. Gate: build, check, test; golden diff to review.
+- [ ] 2. **Contract and types.** `tools` field in `src/contracts/mcp.yaml` and `McpDefinition`; `tools.defined` in `src/contracts/harness.yaml` and `ToolsProfile`; `tools.mcp.io` in `src/contracts/harness.yaml` and `ToolsProfile`; parse and validate with fake-profile tests. Gate: build, check, test.
+- [ ] 3. **Registry and runner.** `ToolRegistry` merging catalog, profile-defined and closure descriptors (identical duplicate definitions accepted, conflicting ones rejected); plan emits MCP descriptors into `hook.json` `tools`; `ToolTranslator` applies `mcp.io` to `mcp.*` names; `rewrite-output` planning check uses the registry. Gate: build, check, test; golden diff to review.
 - [ ] 4. **Bundled MCP definitions** declare `tools` for the operations hooks or agents need (start with `bash`, `filesystem` read, `github`), shape sourced from the server's published schema, not guessed.
 - [ ] 5. **Catalog extension** (`read` result, `grep`, `delegate_agent`): capture real payloads per client (live), add the fields to `tools.yaml`, map them under each profile's `io`, remove `unmapped` where mapped, regenerate `tools-catalog.ts` and `docs/tool-names.md`. Blocked on captures; record each capture in `plans/results/`.
 - [ ] 6. Docs: ADR 0018 (tools are defined by their owners; supersedes the catalog-only part of ADR-0017, which is not rewritten), `project.devlang` `canonical-contracts`, `composition.devlang` (mcp object gains `tools`), `docs/definitions.md`, `docs/harness-transforms.md`, `docs/tool-names.md`, CHANGELOG (additive; `!` only if an existing contract changes).
@@ -40,6 +43,7 @@ Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the us
 
 ## Risks
 
+- Two clients defining the same tool id differently is a planning error by design; the fix is promotion to the catalog, not coexistence.
 - Canonical `grep` and MCP shapes are a commitment; only fields every supported client exposes belong in them, the rest optional.
 - `hook.json` size grows with MCP descriptors; include only servers in the install closure, and only the operations a definition declares.
 - Phase 5 needs live captures from every supported client; without them `read`/`grep` results stay opaque.
