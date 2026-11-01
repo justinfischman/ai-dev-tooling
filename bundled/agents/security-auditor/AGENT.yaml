@@ -20,34 +20,34 @@ dependencies:
   - skill:veracode-compliance
 capabilities:
   - tools:
-      - client:skill
-      - client:discover_tools
-      - client:read_resource
-      - mcp:filesystem.list_allowed_directories
-      - mcp:filesystem.read_text_file
+      - $tools.skill
+      - $tools.discover_tools
+      - $tools.read_resource
+      - $tools.mcp.filesystem.list_allowed_directories
+      - $tools.mcp.filesystem.read_text_file
   - when: Repository enumeration, batched reads or filename discovery.
     limits: Read-only assigned scope; search_files matches paths, not content.
     tools:
-      - mcp:filesystem.read_multiple_files
-      - mcp:filesystem.list_directory
-      - mcp:filesystem.directory_tree
-      - mcp:filesystem.search_files
-      - mcp:filesystem.get_file_info
+      - $tools.mcp.filesystem.read_multiple_files
+      - $tools.mcp.filesystem.list_directory
+      - $tools.mcp.filesystem.directory_tree
+      - $tools.mcp.filesystem.search_files
+      - $tools.mcp.filesystem.get_file_info
   - when: Content search, read-only git inspection or authorized role-specific checks.
     limits: The permissions.execute scope and shared command controls apply.
     tools:
-      - mcp:bash.run
+      - $tools.mcp.bash.run
   - when: An authorized check needs background execution.
     limits: Task-owned processes only; retain identity and inspect completion.
     tools:
-      - mcp:bash.run_background
-      - mcp:bash.list_background
-      - mcp:bash.kill_background
+      - $tools.mcp.bash.run_background
+      - $tools.mcp.bash.list_background
+      - $tools.mcp.bash.kill_background
   - when: An uncertain versioned API, migration or advisory needs library-documentation.
     limits: Read-only library resolution/documentation queries.
     tools:
-      - mcp:context7.resolve-library-id
-      - mcp:context7.query-docs
+      - $tools.mcp.context7.resolve-library-id
+      - $tools.mcp.context7.query-docs
 inputs:
   - Scoped source/dependencies, trust boundaries and applicable security/compliance requirements.
 outputs:

@@ -12,7 +12,7 @@ const TRUST_ONLY = '[hooks.state."/x/hooks.json:pre_tool_use:0:0"]\ntrusted_hash
 
 async function notesFor(t: Parameters<typeof fixture>[0], harness: string, toml: string | undefined): Promise<string[]> {
   const f = await fixture(t);
-  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['client:shell'] }, effects: ['deny'] });
+  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.shell'] }, effects: ['deny'] });
   if (toml !== undefined) {
     await mkdir(path.join(f.target, '.codex'), { recursive: true });
     await writeFile(path.join(f.target, '.codex/config.toml'), toml);

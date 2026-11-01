@@ -13,7 +13,7 @@ description: "Role purpose and when to choose this actor."
 version: 1.0.0
 dependencies: [skill:mcp-tool-discovery, rule:agent-collaboration]
 capabilities:
-  - tools: [client:skill, client:discover_tools, client:read_resource]
+  - tools: [$tools.skill, $tools.discover_tools, $tools.read_resource]
 inputs: [Precise task inputs]
 outputs: [Concrete deliverables and actual verification evidence]
 resourceRequirements: [Imported installed skills/rules and applicable references]

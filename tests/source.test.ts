@@ -27,7 +27,7 @@ test('six canonical types share one model and transitive closure', async t => {
 
 test('typed dependencies and qualified capabilities resolve dependencies; cycles terminate', async t => {
   const f = await fixture(t);
-  await writeEntity(f.source, 'agent', 'a', { dependencies: ['agent:b', 'skill:s', 'rule:r'], capabilities: [{ tools: ['mcp:server.search'] }] });
+  await writeEntity(f.source, 'agent', 'a', { dependencies: ['agent:b', 'skill:s', 'rule:r'], capabilities: [{ tools: ['$tools.mcp.server.search'] }] });
   await writeEntity(f.source, 'agent', 'b', { dependencies: ['agent:a'] });
   await writeEntity(f.source, 'skill', 's'); await writeEntity(f.source, 'rule', 'r');
   await writeEntity(f.source, 'mcp', 'server', { transport: { type: 'http', url: 'https://example.com/mcp' } });

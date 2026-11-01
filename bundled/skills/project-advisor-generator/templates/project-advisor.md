@@ -21,12 +21,12 @@ dependencies:
   - rule:agent-collaboration
 capabilities:
   - tools:
-      - client:skill
-      - client:discover_tools
-      - client:read_resource
-      - mcp:filesystem.list_allowed_directories
-      - mcp:filesystem.read_text_file
-  - tools: [mcp:filesystem.list_directory, mcp:filesystem.search_files, mcp:bash.run]
+      - $tools.skill
+      - $tools.discover_tools
+      - $tools.read_resource
+      - $tools.mcp.filesystem.list_allowed_directories
+      - $tools.mcp.filesystem.read_text_file
+  - tools: [$tools.mcp.filesystem.list_directory, $tools.mcp.filesystem.search_files, $tools.mcp.bash.run]
     when: Scoped enumeration, filename/content search, or read-only git inspection is needed.
     limits: Explicit root and bounded read-only commands; no mutations or services.
 inputs: [Requested behavior, architecture question, and optional source paths]

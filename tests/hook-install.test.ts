@@ -13,7 +13,7 @@ const personal = (extra: object = {}): string => `{\n\t"theme": "personal",\n\t"
 
 for (const harness of ['claude-code', 'codex'] as const) test(`${harness}: hook groups install, update, conflict and remove without touching the user's own hooks`, async t => {
   const f = await fixture(t);
-  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['client:shell'] }, effects: ['deny'] });
+  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.shell'] }, effects: ['deny'] });
   await writeEntity(f.source, 'hook', 'audit');
   const install = async (): Promise<void> => applyPlan(await planInstall(await loadSource(f.source), ['hook:guard', 'hook:audit'], { root: f.home, harness, update: true }));
   await install();
@@ -36,7 +36,7 @@ for (const harness of ['claude-code', 'codex'] as const) test(`${harness}: hook 
   assert.equal((await planConnect(f.home, f.target)).changes.length, 0);
 
   // Update: a changed hook replaces only its own group.
-  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['client:edit'] }, effects: ['deny'], version: '1.1.0' });
+  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.edit'] }, effects: ['deny'], version: '1.1.0' });
   await install();
   const update = await planConnect(f.home, f.target, true);
   assert.deepEqual(update.conflicts, []);

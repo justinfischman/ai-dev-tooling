@@ -83,8 +83,8 @@ test('opencode: session.start installs, adds context once per session on its fir
   assert.deepEqual(calls.map(call => [call.event, call.sessionId]), [['session.start', fixtureEvent.sessionID], ['session.start', 'other-session']]);
 });
 
-test('opencode: client:write selects the write tool as well as edit', async t => {
-  const { plugin, project, seen } = await install(t, 'tool.before', ['observe'], '{"schemaVersion":1}', { kind: 'tools', tools: ['client:write'] });
+test('opencode: $tools.write selects the write tool as well as edit', async t => {
+  const { plugin, project, seen } = await install(t, 'tool.before', ['observe'], '{"schemaVersion":1}', { kind: 'tools', tools: ['$tools.write'] });
   const source = await readFile(path.join(project, '.opencode/plugins/gap.ts'), 'utf8');
   assert.match(source, /const matcherNames = \["write","edit"\]/);
   const { ctx, tools } = context(project);

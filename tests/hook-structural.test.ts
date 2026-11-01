@@ -30,7 +30,7 @@ const HANDLER_OUTPUT: Partial<Record<HookEffect, string>> = {
 interface NativeEvent { stdin: DataMap; decisionOutputs: Record<string, { stdout?: unknown }> }
 interface StructuralFixture { events: Record<StructuralEvent, NativeEvent>; event: { sessionID: string; action: string; resources: string[]; effect: string } }
 const fixtureOf = async (name: string): Promise<StructuralFixture> => JSON.parse(await readFile(new URL(`../../tests/fixtures/hooks/${name}.permission-subagent.json`, import.meta.url), 'utf8')) as StructuralFixture;
-const selectorFor = (event: StructuralEvent): HookSelector => event === 'permission.request' ? { kind: 'tools', tools: ['client:shell'] } : { kind: 'all' };
+const selectorFor = (event: StructuralEvent): HookSelector => event === 'permission.request' ? { kind: 'tools', tools: ['$tools.shell'] } : { kind: 'all' };
 const reasonFor = (cell: Cell): string => `effect ${cell.effect} is not supported on ${cell.event} (supported: observe)`;
 const definition = (cell: Cell, selector: HookSelector): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'struct', description: 'Struct', version: '1.0.0',

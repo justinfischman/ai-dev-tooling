@@ -233,7 +233,7 @@ $defs:
           minItems: 1
           items:
             type: string
-            pattern: ^(mcp:[a-z0-9][a-z0-9-]*\.[^\s.][^\s]*|client:[^\s:.]+)$
+            pattern: ^\$tools\.(?:mcp\.[a-z0-9][a-z0-9-]*\.[^\s.][^\s]*|[a-z][a-z0-9_]*)$
         when:
           $ref: common.yaml#/$defs/text
         limits:

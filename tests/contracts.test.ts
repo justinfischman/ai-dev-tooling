@@ -125,5 +125,5 @@ test('agent capabilities are optional in authoring, validation and every harness
     await assert.rejects(parseDefinition({ ...definition, capabilities: invalid }, 'agent'), /expected/);
   }
   await parseDefinition({ ...definition, capabilities: [] }, 'agent');
-  await parseDefinition({ ...definition, capabilities: [{ tools: ['client:read'] }, { when: 'Searching', tools: ['mcp:search.query'] }] }, 'agent');
+  await parseDefinition({ ...definition, capabilities: [{ tools: ['$tools.read'] }, { when: 'Searching', tools: ['$tools.mcp.search.query'] }] }, 'agent');
 });

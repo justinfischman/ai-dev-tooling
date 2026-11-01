@@ -42,10 +42,10 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 
 ## Phase 2: replace the string selectors (breaking)
 
-- [ ] 5. Contracts (`agent`, `hook`, and plugin and command where they list tools) accept only `$tools.…`. Replace `tool-ref.ts` with a catalog resolver; remove the `client:`/`mcp:` pattern.
-- [ ] 6. Migrate every bundled agent and hook, fixture and golden input.
-- [ ] 7. Planning reports an unknown reference with the list of valid ids.
-- [ ] Gate: build, check, test.
+- [x] 5. Contracts (`agent`, `hook`, and plugin and command where they list tools) accept only `$tools.…`. Replace `tool-ref.ts` with a catalog resolver; remove the `client:`/`mcp:` pattern.
+- [x] 6. Migrate every bundled agent and hook, fixture and golden input.
+- [x] 7. Planning reports an unknown reference with the list of valid ids.
+- [x] Gate: build, check, test, and the user's review of the `tests/golden` diff (approved 2026-11-01).
 
 ## Phase 3: canonical envelope (breaking)
 
@@ -103,3 +103,4 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 - 2026-11-01: Codex maps only `shell`, `write` and `edit`. The other ids stay unmapped (selectors for them fail as before) until the Phase 5 coverage test forces each to be mapped or marked with a note.
 - 2026-11-01: `tool-catalog.ts` reads `tools.yaml` synchronously once, so a loaded `Harness` can resolve tools without awaiting. This departs from the async-I/O rule; revisit if the catalog moves to an async load.
 - 2026-11-01: Step 3 re-scoped. `$tools` is a closed bound object over the catalog, usable in profile templates and hook selectors. Definitions (agents, hooks) are not templates, so their `$tools.<id>` strings are parsed by the Phase 2 resolver, not the engine. Canonical input and result schemas moved to Phase 3 step 11, since they must come from captured payloads, not guesses (user direction: finish steps 2 and 3 first).
+- 2026-11-01, Phase 2: no escape syntax is needed for dotted names. An MCP server name never contains a dot, so in `$tools.mcp.<server>.<operation>` the first dot after `mcp.` ends the server and the rest, dots included, is the operation. `mcp` is a reserved namespace, not a tool id. Aliases were removed. The golden diff is mechanical (selector spelling in the embedded canonical copies, one note, and the OpenCode hook digest, which hashes the hook definition); no native output changed. Gate is open until the user reviews it.

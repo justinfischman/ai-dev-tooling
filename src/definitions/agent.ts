@@ -1,7 +1,7 @@
 import type { DefinitionBase } from './base.js';
 
 /**
- * Tools an agent may use, as prefixed selectors: `mcp:<server>.<operation>` or `client:<operation>`.
+ * Tools an agent may use, as catalog references: `$tools.<id>` or `$tools.mcp.<server>.<operation>`.
  * A group without `when` is required; a group with `when` is used only in that situation, within `limits`.
  */
 export interface CapabilityGroup { tools: string[]; when?: string; limits?: string }

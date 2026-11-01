@@ -9,7 +9,7 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `contracts.ts` | Load kind contracts, validate data against them (`validateContractData`), `parseDefinition`, `validateLayout`, `definitionDependencies` (async; resolves `{path:}` folders from contracts), `packageDefinition` (async), `loadHarnessSchema`. Delegates hook cross-field checks to `src/hooks`. |
 | `selection.ts` | Expand selectors (`kind:name`, quoted wildcards, `--all`) and compute the transitive dependency closure. |
 | `tool-catalog.ts` | The canonical tool catalog (`../contracts/tools.yaml`), validation of a profile's `tools` block, and `ToolCatalog`, which resolves a tool selector to its canonical id and `native.<context>` names, and builds the closed `$tools` object for templates. |
-| `capabilities.ts` | Parse agent tool selectors (`mcp:<server>.<operation>`, `client:<operation>`) and validate capability groups. |
+| `capabilities.ts` | Parse agent tool references (`$tools.<id>`, `$tools.mcp.<server>.<operation>`) and validate capability groups. |
 | `harness-names.ts` | `profileDirectory` and `harnessNames()`: the single source of truth for which harnesses exist (the `*.yaml` files in `src/harnesses/`). Also used to derive reserved `annotations.metadata` key prefixes in `contracts.ts`. |
 | `harness.ts` | Load harness profiles (package-owned only; re-exports `harnessNames`), validate them (`parseHarnessDefinition`), derive advisory fields from contracts. |
 | `harness-hooks.ts` | `parseHookProfile`: builds the typed `hooks` block of a profile, enforces what each `mode` requires or forbids and validates events and effects against the `EventCatalog`. |

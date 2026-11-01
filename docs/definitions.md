@@ -247,7 +247,7 @@ events:
   - name: tool.before
 selector:
   kind: tools
-  tools: ["client:read", "mcp:filesystem.read_text_file"]
+  tools: ["$tools.read", "$tools.mcp.filesystem.read_text_file"]
 effects: [deny]
 handler:
   type: command
@@ -263,8 +263,8 @@ onUnsupported: fail
   (`src/hooks/vocabulary/event-catalog.ts`); `tool.before`, `tool.after`, `prompt.submit`, `session.start`, `session.end`, `compact.before`, `compact.after` and `turn.end` are registered, plus `permission.request`, `subagent.start` and `subagent.stop`, anything
   else fails validation with the list of known events. `outcome` (`success|failure|any`, default `any`) is
   accepted only on `tool.after`; a client that cannot tell the requested outcome apart fails planning.
-- `selector`: `{kind: all}` or `{kind: tools, tools: [...]}` with at least one `client:<operation>`
-  or `mcp:<server>.<operation>` entry (the same vocabulary as agent capabilities). Tool selectors
+- `selector`: `{kind: all}` or `{kind: tools, tools: [...]}` with at least one tool reference,
+  `$tools.<id>` or `$tools.mcp.<server>.<operation>` (the same vocabulary as agent capabilities). Tool selectors
   are accepted only on events that take one.
 - `effects`: at least one of `observe`, `deny`, `rewrite-input`, `rewrite-output`, `add-context`,
   `continue-turn`, `allow` (only on `permission.request`, never implied, see [ADR-0015](adr/0015-permission-allow-effect.md)), each of which must be legal for every listed event (for `tool.before`: `observe`,
@@ -291,9 +291,10 @@ onUnsupported: fail
 An agent owns actor instructions and optional `capabilities` groups. Instructions state its
 motivation, scope, behavior, and expected output. Imported skills/rules/agents are
 explicit typed dependencies. Each group is `{tools, when?, limits?}`; a group without
-`when` is required. A tool is a prefixed string: `mcp:<server>.<operation>` (imports that
-MCP server) or `client:<operation>` (an operation the harness itself provides, such as
-`client:skill`). Omitting capabilities adds no native grants or inferred MCP dependencies.
+`when` is required. A tool is a catalog reference: `$tools.mcp.<server>.<operation>` (imports that
+MCP server; the first dot after `mcp.` ends the server, so the operation may contain dots) or `$tools.<id>` (a canonical
+operation the harness provides, such as `$tools.skill`; the ids are in `src/contracts/tools.yaml`). The old `client:<operation>`
+and `mcp:<server>.<operation>` strings are rejected with the reference to write instead. Omitting capabilities adds no native grants or inferred MCP dependencies.
 Profiles read the flattened list as `$agent.TOOLS[]` (see harness transforms).
 Skill dependencies load on demand: the rendered instructions list each one with a link
 and tell the agent to open a procedure only when it applies. An optional `preloadSkills`
@@ -315,8 +316,8 @@ description: Review a scoped change and report source-backed findings.
 version: 1.0.0
 dependencies: [skill:code-review, rule:cite-evidence]
 capabilities:
-  - tools: [client:skill, client:read_resource]
-  - tools: [mcp:filesystem.read_text_file]
+  - tools: [$tools.skill, $tools.read_resource]
+  - tools: [$tools.mcp.filesystem.read_text_file]
     when: Assigned source inspection is needed.
     limits: Read only the assigned project scope.
 inputs: [Scoped diff and acceptance criteria]

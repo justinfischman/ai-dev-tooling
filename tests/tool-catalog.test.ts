@@ -6,17 +6,24 @@ import { parseHarnessDefinition } from '../src/lib/harness.js';
 import { harnessNames } from '../src/lib/harness-names.js';
 import { yamlMap } from '../src/lib/validation.js';
 import type { DataMap } from '../src/types.js';
+import { parseTool } from '../src/lib/capabilities.js';
 import { TOOL_IDS } from '../src/definitions/tools.js';
 import { ConfigFileDirectiveEvaluator } from '../src/models/config-file-directive-evaluator.js';
 
 const profile = (operations: DataMap, mcp: DataMap = { native: 'm__{server}__{operation}' }): DataMap => ({ operations, mcp });
 
-test('canonical ids resolve, and deprecated aliases resolve to their id', () => {
+test('canonical ids resolve; the removed aliases and unknown names do not', () => {
   const tools = canonicalTools();
-  assert.equal(tools.canonicalId('shell'), 'shell');
-  assert.equal(tools.canonicalId('bash'), 'shell');
-  assert.equal(tools.canonicalId('subagent'), 'delegate_agent');
-  assert.equal(tools.canonicalId('nothing'), undefined);
+  assert.ok(tools.has('shell'));
+  assert.ok(!tools.has('bash'));
+  assert.ok(!tools.has('subagent'));
+});
+
+test('removed client:/mcp: selectors name their replacement', () => {
+  assert.throws(() => parseTool('client:read'), /write \$tools\.read/);
+  assert.throws(() => parseTool('mcp:fs.read_text_file'), /write \$tools\.mcp\.fs\.read_text_file/);
+  assert.throws(() => parseTool('$tools.mcp'), /Invalid tool reference/);
+  assert.deepEqual(parseTool('$tools.mcp.fs.a.b'), { selector: '$tools.mcp.fs.a.b', type: 'mcp', server: 'fs', operation: 'a.b', qualified: 'fs.a.b' });
 });
 
 test('a profile maps only canonical ids, never aliases', () => {
@@ -31,24 +38,24 @@ test('a profile maps only canonical ids, never aliases', () => {
 test('contexts override native names by name; other contexts fall back to the default', () => {
   const parsed = parseToolsProfile(profile({ write: { native: ['write', 'edit'], contexts: { permission: ['edit'] } }, read: { native: ['read'] } }), canonicalTools());
   const catalog = new ToolCatalog(parsed);
-  assert.deepEqual(catalog.resolve('client:write').native, { default: ['write', 'edit'], permission: ['edit'] });
-  assert.deepEqual(catalog.resolve('client:read').native, { default: ['read'], permission: ['read'] });
+  assert.deepEqual(catalog.resolve('$tools.write').native, { default: ['write', 'edit'], permission: ['edit'] });
+  assert.deepEqual(catalog.resolve('$tools.read').native, { default: ['read'], permission: ['read'] });
 });
 
-test('an alias selector resolves to the canonical id; unknown and unmapped tools fail loudly', () => {
+test('unknown and unmapped tools fail loudly; a note marks a tool the client cannot express', () => {
   const catalog = new ToolCatalog(parseToolsProfile(profile({ shell: { native: ['Bash'] }, question: { note: 'No such tool.' } }), canonicalTools()));
-  assert.equal(catalog.resolve('client:bash').id, 'shell');
-  assert.throws(() => catalog.resolve('client:nonsense'), /Unknown tool client:nonsense/);
-  assert.throws(() => catalog.resolve('client:read'), /Unmapped value: client:read/);
-  assert.equal(catalog.resolve('client:question').native, undefined);
-  assert.equal(catalog.unmappedNote('client:question'), 'client:question: no native equivalent; remains an operation requirement.');
-  assert.equal(catalog.unmappedNote('client:shell'), undefined);
+  assert.equal(catalog.resolve('$tools.shell').id, 'shell');
+  assert.throws(() => catalog.resolve('$tools.nonsense'), /Unknown tool \$tools\.nonsense/);
+  assert.throws(() => catalog.resolve('$tools.read'), /Unmapped value: \$tools\.read/);
+  assert.equal(catalog.resolve('$tools.question').native, undefined);
+  assert.equal(catalog.unmappedNote('$tools.question'), '$tools.question: no native equivalent; remains an operation requirement.');
+  assert.equal(catalog.unmappedNote('$tools.shell'), undefined);
 });
 
 test('MCP tools use the profile template unless an override names them', () => {
   const catalog = new ToolCatalog(parseToolsProfile(profile({}, { native: 'm__{server}__{operation}', overrides: { 'fs.read': { contexts: { allow: ['m__fs__read', 'Read'] } } } }), canonicalTools()));
-  assert.deepEqual(catalog.resolve('mcp:docs.search').native, { default: ['m__docs__search'], allow: ['m__docs__search'] });
-  assert.deepEqual(catalog.resolve('mcp:fs.read').native, { default: ['m__fs__read'], allow: ['m__fs__read', 'Read'] });
+  assert.deepEqual(catalog.resolve('$tools.mcp.docs.search').native, { default: ['m__docs__search'], allow: ['m__docs__search'] });
+  assert.deepEqual(catalog.resolve('$tools.mcp.fs.read').native, { default: ['m__fs__read'], allow: ['m__fs__read', 'Read'] });
 });
 
 test('every shipped profile maps only canonical ids', async () => {
@@ -63,7 +70,7 @@ test('the typed TOOL_IDS list matches tools.yaml', () => {
   assert.deepEqual([...TOOL_IDS].sort(), canonicalTools().ids().sort());
 });
 
-test('$tools.<id> resolves in profile templates; an unknown id or alias fails planning', () => {
+test('$tools.<id> resolves in profile templates; an unknown id or removed alias fails planning', () => {
   const catalog = new ToolCatalog(parseToolsProfile(profile({ shell: { native: ['Bash'], contexts: { allow: ['Bash', 'Sh'] } }, question: { note: 'none' } }), canonicalTools()));
   const evaluator = new ConfigFileDirectiveEvaluator({ tools: catalog.reference() });
   const run = (from: string): unknown => evaluator.evaluate({ $from: from }, {}, []);

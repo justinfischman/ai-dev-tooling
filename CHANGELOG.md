@@ -7,6 +7,10 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+### Changed
+
+- **BREAKING:** tool references in agents and hooks are now `$tools.<id>` and `$tools.mcp.<server>.<operation>`; the `client:<operation>` and `mcp:<server>.<operation>` strings are rejected, naming the reference to write instead. The `bash` and `subagent` aliases are gone (`$tools.shell`, `$tools.delegate_agent`). Bundled agents are migrated; rendered native output is unchanged, but the embedded canonical copies and notes in `tests/golden` use the new spelling. Phase 2 of `plans/canonical-tool-references-plan.md`.
+
 ### Added
 
 - `$tools` bound object in profile templates (`$tools.<id>.native.<context>`, `.id`, `.description`) and typed `ToolId`/`TOOL_IDS` in `src/definitions/tools.ts`. `$tools` is closed: an unknown id or deprecated alias fails planning with the known ids. Steps 2 (ids) and 3 (profile templates) of `plans/canonical-tool-references-plan.md`; `$tools.<id>` in agent and hook definitions arrives with Phase 2.

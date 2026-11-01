@@ -76,7 +76,7 @@ test('EffectsAllowedForEventRule rejects every illegal effect/event combination'
 
 test('SelectorMatchesEventRule allows tool selectors only on events that accept them', () => {
   const rule = new SelectorMatchesEventRule(wide);
-  const tools: HookSelector = { kind: 'tools', tools: ['client:read'] };
+  const tools: HookSelector = { kind: 'tools', tools: ['$tools.read'] };
   assert.deepEqual(rule.check(hook({ selector: tools })), []);
   assert.deepEqual(rule.check(hook({ events: [{ name: 'session.start' }], selector: { kind: 'all' } })), []);
   assert.match(rule.check(hook({ events: [{ name: 'session.start' }], selector: tools }))[0], /selector.*"session.start".*does not accept/);
@@ -84,10 +84,10 @@ test('SelectorMatchesEventRule allows tool selectors only on events that accept 
 
 test('ToolsNonEmptyRule rejects empty and blank tool lists', () => {
   const rule = new ToolsNonEmptyRule();
-  assert.deepEqual(rule.check(hook({ selector: { kind: 'tools', tools: ['client:read'] } })), []);
+  assert.deepEqual(rule.check(hook({ selector: { kind: 'tools', tools: ['$tools.read'] } })), []);
   assert.deepEqual(rule.check(hook()), []);
   assert.match(rule.check(hook({ selector: { kind: 'tools', tools: [] } }))[0], /selector.tools.*at least one/);
-  assert.match(rule.check(hook({ selector: { kind: 'tools', tools: ['client:read', ' '] } }))[0], /selector.tools\[1\].*blank/);
+  assert.match(rule.check(hook({ selector: { kind: 'tools', tools: ['$tools.read', ' '] } }))[0], /selector.tools\[1\].*blank/);
 });
 
 test('OutcomeOnlyOnToolAfterRule rejects outcome on any other event', () => {
@@ -139,7 +139,7 @@ test('hook contract rejects malformed shapes before the rules run', async () => 
     ['empty effects', { ...valid, effects: [] }, /insufficient entries/],
     ['empty tools', { ...valid, selector: { kind: 'tools', tools: [] } }, /permitted shape/],
     ['bad tool selector', { ...valid, selector: { kind: 'tools', tools: ['read'] } }, /permitted shape/],
-    ['selector extras', { ...valid, selector: { kind: 'all', tools: ['client:read'] } }, /permitted shape/],
+    ['selector extras', { ...valid, selector: { kind: 'all', tools: ['$tools.read'] } }, /permitted shape/],
     ['unknown handler type', { ...valid, handler: { ...hook().handler, type: 'http' } }, /expected "command"/],
     ['handler missing onError', { ...valid, handler: { type: 'command', command: 'node', args: [], cwd: 'project', timeoutSeconds: 1 } }, /onError: required/],
     ['zero timeout', { ...valid, handler: { ...hook().handler, timeoutSeconds: 0 } }, /below minimum/],
@@ -222,7 +222,7 @@ test('hooks directory is loaded and validated from a collection', async t => {
 
 test('rendering a hook the profile cannot represent fails with the unmet requirement', async t => {
   const f = await fixture(t);
-  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['client:read'] } });
+  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.read'] } });
   const selected = select(await loadSource(f.source), ['hook:guard']);
   const profile = await loadHarness('codex');
   assert.throws(() => render(selected, profile, f.target), /hook:guard: selector is not representable on tool\.before/);

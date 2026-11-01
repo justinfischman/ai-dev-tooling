@@ -26,9 +26,9 @@ async function collection(source: string, sse: boolean, scoped: boolean): Promis
   await writeEntity(source, 'agent', 'full', {
     dependencies: ['skill:plain', 'skill:listed', 'rule:always', 'mcp:search'], preloadSkills: ['plain'], model: 'fast-model',
     capabilities: [
-      { tools: ['client:skill', 'client:read_resource', 'client:discover_tools'] },
-      { when: 'Searching.', limits: 'Read only.', tools: ['mcp:search.query', 'client:glob', 'mcp:filesystem.read_text_file', 'client:wait_agent_result'] },
-      { when: 'Editing.', limits: 'Assigned files only.', tools: ['mcp:filesystem.edit_file', 'mcp:bash.run'] },
+      { tools: ['$tools.skill', '$tools.read_resource', '$tools.discover_tools'] },
+      { when: 'Searching.', limits: 'Read only.', tools: ['$tools.mcp.search.query', '$tools.glob', '$tools.mcp.filesystem.read_text_file', '$tools.wait_agent_result'] },
+      { when: 'Editing.', limits: 'Assigned files only.', tools: ['$tools.mcp.filesystem.edit_file', '$tools.mcp.bash.run'] },
     ],
     inputs: ['a request'], outputs: ['a report'], permissions: { read: 'src', write: 'none' },
   });
@@ -39,7 +39,7 @@ async function collection(source: string, sse: boolean, scoped: boolean): Promis
   await writeEntity(source, 'mcp', 'bash', { transport: { type: 'stdio', command: 'bash-mcp' } });
   await writeEntity(source, 'mcp', 'remote', { transport: { type: 'http', url: 'https://example.test/mcp', headers: { Authorization: '${API_TOKEN}', 'X-Static': 'one', 'X-Key': '${KEY}' } } });
   if (sse) await writeEntity(source, 'mcp', 'stream', { transport: { type: 'sse', url: 'https://example.test/sse', headers: { 'X-Key': '${KEY}' } } });
-  await writeEntity(source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['client:shell'] }, effects: ['observe', 'deny'], handler: { type: 'command', command: 'node', args: ['{path:skills/plain/scripts/run.sh}'], cwd: 'project', timeoutSeconds: 20, onError: 'deny' }, dependencies: ['skill:plain'] });
+  await writeEntity(source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.shell'] }, effects: ['observe', 'deny'], handler: { type: 'command', command: 'node', args: ['{path:skills/plain/scripts/run.sh}'], cwd: 'project', timeoutSeconds: 20, onError: 'deny' }, dependencies: ['skill:plain'] });
   await writeEntity(source, 'hook', 'audit');
   await writeEntity(source, 'plugin', 'kit', { components: ['command:run', 'skill:manual', ...scoped ? ['rule:scoped'] : [], 'rule:ondemand', 'mcp:remote', ...sse ? ['mcp:stream'] : []] });
 }

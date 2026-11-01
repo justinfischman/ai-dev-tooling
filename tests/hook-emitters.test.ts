@@ -28,7 +28,7 @@ import { fixture, writeEntity } from './helpers.js';
 
 const hook = (changes: Partial<HookDefinition> = {}): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'guard', description: 'Guard', version: '1.0.0',
-  events: [{ name: 'tool.before' }], selector: { kind: 'tools', tools: ['client:shell', 'client:read'] }, effects: ['observe', 'deny'],
+  events: [{ name: 'tool.before' }], selector: { kind: 'tools', tools: ['$tools.shell', '$tools.read'] }, effects: ['observe', 'deny'],
   handler: { type: 'command', command: 'node', args: ['{path:hooks/guard/scripts/guard.js}'], cwd: 'project', timeoutSeconds: 12, onError: 'deny' },
   onUnsupported: 'fail', ...changes,
 });
@@ -151,7 +151,7 @@ test('DirectoryRunnerAssets reads the compiled runtime and refuses an unbuilt di
 
 async function renderCollection(t: Parameters<typeof fixture>[0], name: string): Promise<{ projection: Projection; target: string }> {
   const f = await fixture(t);
-  const directory = await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['client:shell'] }, effects: ['deny'], handler: { type: 'command', command: process.execPath, args: ['{path:hooks/guard/scripts/guard.js}'], cwd: 'project', timeoutSeconds: 10, onError: 'deny' } });
+  const directory = await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.shell'] }, effects: ['deny'], handler: { type: 'command', command: process.execPath, args: ['{path:hooks/guard/scripts/guard.js}'], cwd: 'project', timeoutSeconds: 10, onError: 'deny' } });
   await mkdir(path.join(directory, 'scripts'));
   await writeFile(path.join(directory, 'scripts/guard.js'), `let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const e=JSON.parse(s);console.log(JSON.stringify(e.tool.input.command==='rm'?{schemaVersion:1,decision:'deny',reason:'blocked by policy'}:{schemaVersion:1,decision:'allow',updatedInput:{command:e.tool.input.command+' --silent'}}))});`);
   await writeEntity(f.source, 'hook', 'audit');

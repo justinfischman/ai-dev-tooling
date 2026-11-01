@@ -19,12 +19,12 @@ dependencies:
   - skill:orchestrate-change
 capabilities:
   - tools:
-      - client:skill
-      - client:discover_tools
-      - client:read_resource
-      - client:delegate_agent
-      - client:send_agent_message
-      - client:wait_agent_result
+      - $tools.skill
+      - $tools.discover_tools
+      - $tools.read_resource
+      - $tools.delegate_agent
+      - $tools.send_agent_message
+      - $tools.wait_agent_result
 inputs:
   - Validated inline plan or delegated plan-file result, repository root, acceptance criteria and ownership.
 outputs:

@@ -123,30 +123,30 @@ test('SelectorMapper maps selectors through the profile table', async () => {
   const mapper = (await synthetic()).hookProfile.binding('tool.before')!.selectorMapper();
   assert.equal(mapper.matcherFor({ kind: 'all' }).isAll(), true);
   assert.equal(mapper.matcherFor({ kind: 'all' }).text(), '');
-  assert.equal(mapper.matcherFor(tools('client:read')).text(), 'FileFetch');
-  assert.equal(mapper.matcherFor(tools('client:read', 'client:shell')).text(), 'FileFetch,CmdRun,CmdRunAlt');
-  assert.equal(mapper.matcherFor(tools('mcp:docs.search', 'client:read', 'client:read')).text(), 'ext::docs::search,FileFetch');
+  assert.equal(mapper.matcherFor(tools('$tools.read')).text(), 'FileFetch');
+  assert.equal(mapper.matcherFor(tools('$tools.read', '$tools.shell')).text(), 'FileFetch,CmdRun,CmdRunAlt');
+  assert.equal(mapper.matcherFor(tools('$tools.mcp.docs.search', '$tools.read', '$tools.read')).text(), 'ext::docs::search,FileFetch');
   const notes: string[] = [];
-  assert.equal(mapper.matcherFor(tools('client:question', 'client:read'), notes).text(), 'FileFetch');
-  assert.deepEqual(notes, ['client:question: no native equivalent; remains an operation requirement.']);
-  assert.throws(() => mapper.matcherFor(tools('client:question')), /selector maps to no native tool: client:question/);
-  assert.throws(() => mapper.matcherFor(tools('nonsense')), /Invalid capability selector/);
+  assert.equal(mapper.matcherFor(tools('$tools.question', '$tools.read'), notes).text(), 'FileFetch');
+  assert.deepEqual(notes, ['$tools.question: no native equivalent; remains an operation requirement.']);
+  assert.throws(() => mapper.matcherFor(tools('$tools.question')), /selector maps to no native tool: \$tools\.question/);
+  assert.throws(() => mapper.matcherFor(tools('nonsense')), /Invalid tool reference/);
 });
 
 test('SelectorMapper without a mapping rejects tool selectors but accepts all', () => {
   const never: DirectiveEvaluator = { evaluate: () => { throw new Error('unexpected'); } };
   const mapper = new SelectorMapper(undefined, '|', never);
   assert.equal(mapper.matcherFor({ kind: 'all' }).isAll(), true);
-  assert.throws(() => mapper.matcherFor(tools('client:read')), /no selector mapping/);
+  assert.throws(() => mapper.matcherFor(tools('$tools.read')), /no selector mapping/);
 });
 
 test('SelectorMapper only trusts string results from its evaluator and passes bindings through', () => {
   const seen: DataMap[] = [];
   const evaluator: DirectiveEvaluator = { evaluate: (_template: ConfigValueTemplate, bindings) => { seen.push(bindings); return [1]; } };
-  assert.throws(() => new SelectorMapper('x', '|', evaluator).matcherFor(tools('client:read')), /native tool names/);
-  assert.deepEqual(seen[0], { hook: { selector: { kind: 'tools', tools: [{ selector: 'client:read', type: 'client', operation: 'read', qualified: 'read' }] } } });
+  assert.throws(() => new SelectorMapper('x', '|', evaluator).matcherFor(tools('$tools.read')), /native tool names/);
+  assert.deepEqual(seen[0], { hook: { selector: { kind: 'tools', tools: [{ selector: '$tools.read', type: 'client', operation: 'read', qualified: 'read' }] } } });
   const single: DirectiveEvaluator = { evaluate: () => 'Only' };
-  assert.equal(new SelectorMapper('x', '|', single).matcherFor(tools('client:read')).text(), 'Only');
+  assert.equal(new SelectorMapper('x', '|', single).matcherFor(tools('$tools.read')).text(), 'Only');
 });
 
 test('Matcher and EventBinding are plain value objects', () => {
@@ -165,7 +165,7 @@ test('real profiles map selectors to their own native names', async () => {
   const expected: Record<string, string> = { 'claude-code': 'Bash|Edit', codex: 'Bash|apply_patch', opencode: 'shell|edit' };
   for (const name of await harnessNames()) {
     const mapper = (await loadHarness(name)).hookProfile.binding('tool.before')?.selectorMapper();
-    assert.equal(mapper?.matcherFor(tools('client:shell', 'client:edit')).text(), expected[name], name);
-    assert.ok(mapper?.matcherFor(tools('mcp:docs.search')).text().includes('search'), name);
+    assert.equal(mapper?.matcherFor(tools('$tools.shell', '$tools.edit')).text(), expected[name], name);
+    assert.ok(mapper?.matcherFor(tools('$tools.mcp.docs.search')).text().includes('search'), name);
   }
 });

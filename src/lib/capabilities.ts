@@ -1,22 +1,7 @@
 import type { AgentDefinition } from '../definitions/agent.js';
+import { parseTool, type Tool } from '../definitions/tools.js';
 
-/** One tool an agent may use, parsed from `mcp:<server>.<operation>` or `client:<operation>`. */
-export interface Tool {
-  selector: string;
-  type: 'mcp' | 'client';
-  server?: string;
-  operation: string;
-  /** The selector without its prefix: `server.operation` or `operation`. */
-  qualified: string;
-}
-
-export function parseTool(selector: string): Tool {
-  const mcp = /^mcp:([a-z0-9][a-z0-9-]*)\.([^\s.][^\s]*)$/.exec(selector);
-  if (mcp) return { selector, type: 'mcp', server: mcp[1], operation: mcp[2], qualified: `${mcp[1]}.${mcp[2]}` };
-  const client = /^client:([^\s:.]+)$/.exec(selector);
-  if (client) return { selector, type: 'client', operation: client[1], qualified: client[1] };
-  throw new Error(`Invalid capability selector (expected mcp:<server>.<operation> or client:<operation>): ${selector}`);
-}
+export { parseTool, type Tool };
 
 /** Every declared tool once, in declaration order. Required and conditional groups are both included. */
 export function agentTools(definition: AgentDefinition): Tool[] {

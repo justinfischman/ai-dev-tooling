@@ -122,8 +122,8 @@ tools:
 - A selector that names no canonical id fails with the list of known ids; a canonical id the profile does not map fails
   with `Unmapped value`.
 
-`ai-dev-tooling describe harness` shows the schema. Definitions still refer to tools as `client:<operation>` and
-`mcp:<server>.<operation>`; `plans/canonical-tool-references-plan.md` replaces those with `$tools.<id>` references.
+`ai-dev-tooling describe harness` shows the schema. Agents and hooks refer to tools as `$tools.<id>` and
+`$tools.mcp.<server>.<operation>` and never by native name.
 
 An omitted capabilities property omits the native field; an empty array produces an
 empty array. This mapping grants the declared actions for all resources. It does not

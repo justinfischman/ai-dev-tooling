@@ -59,7 +59,7 @@ test('StrictCompatibility accepts what the profile can honour', async () => {
   const profile = (await synthetic()).hookProfile;
   const strict = new StrictCompatibility();
   assert.deepEqual(strict.check(hook(), profile), { status: 'supported' });
-  assert.deepEqual(strict.check(hook({ effects: ['observe', 'deny'], selector: tools('client:shell') }), profile), { status: 'supported' });
+  assert.deepEqual(strict.check(hook({ effects: ['observe', 'deny'], selector: tools('$tools.shell') }), profile), { status: 'supported' });
 });
 
 test('StrictCompatibility names every unsupported event, effect, selector and mode', async () => {
@@ -70,7 +70,7 @@ test('StrictCompatibility names every unsupported event, effect, selector and mo
   assert.match(event.status === 'unsupported' ? event.reason : '', /event session\.start is not supported \(supported: tool\.before\)/);
   const effect = strict.check(hook({ effects: ['rewrite-input'] }), profile);
   assert.match(effect.status === 'unsupported' ? effect.reason : '', /effect rewrite-input is not supported on tool\.before \(supported: observe, deny\)/);
-  const selector = strict.check(hook({ selector: tools('client:question') }), profile);
+  const selector = strict.check(hook({ selector: tools('$tools.question') }), profile);
   assert.match(selector.status === 'unsupported' ? selector.reason : '', /selector is not representable on tool\.before: selector maps to no native tool/);
   const none = strict.check(hook(), (await synthetic(noHooks)).hookProfile);
   assert.deepEqual(none, { status: 'unsupported', reason: 'this profile cannot run hooks (No hook support.)' });
@@ -94,7 +94,7 @@ test('RegistrationBuilder resolves native event, matcher, timeout and runner com
   const profile = (await synthetic()).hookProfile;
   const builder = new RegistrationBuilder(new ResourceRunnerLocator());
   const notes: string[] = [];
-  const [registration, ...rest] = builder.build(hook({ selector: tools('client:read', 'client:shell', 'mcp:docs.search') }), profile, '/install/res/', notes);
+  const [registration, ...rest] = builder.build(hook({ selector: tools('$tools.read', '$tools.shell', '$tools.mcp.docs.search') }), profile, '/install/res/', notes);
   assert.deepEqual(rest, []);
   assert.equal(registration.hookName, 'guard');
   assert.equal(registration.canonicalEvent, 'tool.before');
@@ -111,7 +111,7 @@ test('RegistrationBuilder uses the profile-driven tool ids of each bundled profi
   const expected: Record<string, string> = { 'claude-code': 'Bash|Edit', codex: 'Bash|apply_patch', opencode: 'shell|edit' };
   for (const [name, text] of Object.entries(expected)) {
     const profile = (await loadHarness(name)).hookProfile;
-    const [registration] = builder.build(hook({ selector: tools('client:shell', 'client:edit'), effects: ['deny'] }), profile, '/r');
+    const [registration] = builder.build(hook({ selector: tools('$tools.shell', '$tools.edit'), effects: ['deny'] }), profile, '/r');
     assert.equal(registration.matcher.text(), text, name);
     assert.equal(registration.nativeEvent, profile.binding('tool.before')?.nativeName(), name);
   }
@@ -119,11 +119,11 @@ test('RegistrationBuilder uses the profile-driven tool ids of each bundled profi
 
 test('OpenCode ids come from the profile (shell, read) and a tool a profile cannot name fails compatibility', async () => {
   const opencode = (await loadHarness('opencode')).hookProfile;
-  const [registration] = new RegistrationBuilder(new ResourceRunnerLocator()).build(hook({ selector: tools('client:shell', 'client:read') }), opencode, '/r');
+  const [registration] = new RegistrationBuilder(new ResourceRunnerLocator()).build(hook({ selector: tools('$tools.shell', '$tools.read') }), opencode, '/r');
   assert.equal(registration.matcher.text(), 'shell|read');
   const codex = (await loadHarness('codex')).hookProfile;
-  const result = new StrictCompatibility().check(hook({ selector: tools('client:read') }), codex);
-  assert.match(result.status === 'unsupported' ? result.reason : '', /selector is not representable on tool\.before: .*Unmapped value: client:read/);
+  const result = new StrictCompatibility().check(hook({ selector: tools('$tools.read') }), codex);
+  assert.match(result.status === 'unsupported' ? result.reason : '', /selector is not representable on tool\.before: .*Unmapped value: \$tools\.read/);
 });
 
 test('RegistrationBuilder requires compatibility to have passed; the runner locator refuses unquotable paths', async () => {
@@ -139,7 +139,7 @@ test('HookProjector supported path: builds registrations and hands them to the m
   const emitter = new RecordingEmitter();
   const projector = createHookProjector(new EmitterRegistry(new Map<HookMode, HookEmitter>([['config', emitter]])));
   const sink = fakeSink();
-  projector.project(entityFor(hook({ selector: tools('client:shell') })), contextFor(harness), sink);
+  projector.project(entityFor(hook({ selector: tools('$tools.shell') })), contextFor(harness), sink);
   assert.equal(emitter.calls.length, 1);
   const [{ registrations, context }] = emitter.calls;
   assert.equal(registrations.length, 1);
@@ -190,7 +190,7 @@ test('ProjectorRegistry finds a projector by kind and rejects duplicates', () =>
 
 test('render routes hook items through the registry, relocating resources and writing through the sink', async t => {
   const f = await fixture(t);
-  const directory = await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['client:shell'] } });
+  const directory = await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.shell'] } });
   await mkdir(path.join(directory, 'scripts'));
   await writeFile(path.join(directory, 'scripts/guard.js'), 'console.log(1);\n');
   const selected = select(await loadSource(f.source), ['hook:guard']);

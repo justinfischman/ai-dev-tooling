@@ -15,32 +15,32 @@ dependencies:
   - skill:shell-execution
 capabilities:
   - tools:
-      - client:skill
-      - client:discover_tools
-      - client:read_resource
-      - mcp:filesystem.list_allowed_directories
-      - mcp:filesystem.read_text_file
-      - mcp:codebase-memory-mcp.search_graph
-      - mcp:codebase-memory-mcp.trace_path
-      - mcp:codebase-memory-mcp.get_code_snippet
-      - mcp:codebase-memory-mcp.check_index_coverage
+      - $tools.skill
+      - $tools.discover_tools
+      - $tools.read_resource
+      - $tools.mcp.filesystem.list_allowed_directories
+      - $tools.mcp.filesystem.read_text_file
+      - $tools.mcp.codebase-memory-mcp.search_graph
+      - $tools.mcp.codebase-memory-mcp.trace_path
+      - $tools.mcp.codebase-memory-mcp.get_code_snippet
+      - $tools.mcp.codebase-memory-mcp.check_index_coverage
   - when: Repository enumeration, batched reads or filename discovery.
     limits: Read-only assigned scope; search_files matches paths, not content.
     tools:
-      - mcp:filesystem.read_multiple_files
-      - mcp:filesystem.list_directory
-      - mcp:filesystem.directory_tree
-      - mcp:filesystem.search_files
-      - mcp:filesystem.get_file_info
+      - $tools.mcp.filesystem.read_multiple_files
+      - $tools.mcp.filesystem.list_directory
+      - $tools.mcp.filesystem.directory_tree
+      - $tools.mcp.filesystem.search_files
+      - $tools.mcp.filesystem.get_file_info
   - when: Content search, read-only git inspection or authorized role-specific checks.
     limits: The permissions.execute scope and shared command controls apply.
     tools:
-      - mcp:bash.run
+      - $tools.mcp.bash.run
   - when: The scoped structural claim requires broader relationships or architecture context.
     limits: Read-only graph queries only; no index mutation. A graph miss is not proof of absence.
     tools:
-      - mcp:codebase-memory-mcp.query_graph
-      - mcp:codebase-memory-mcp.get_architecture
+      - $tools.mcp.codebase-memory-mcp.query_graph
+      - $tools.mcp.codebase-memory-mcp.get_architecture
 inputs:
   - Exact indexed project, bounded audit scope and requested relationship directions.
 outputs:

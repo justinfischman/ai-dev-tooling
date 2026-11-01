@@ -29,7 +29,7 @@ const pairAllowed = (profile: string, cell: Cell): boolean => unsupported[profil
 const isSupported = (profile: string, cell: Cell): boolean => !unsupported[profile].outcomes.includes(cell.outcome) && !unsupported[profile].effects.includes(cell.effect) && pairAllowed(profile, cell);
 const definition = (cell: Cell): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'after', description: 'After', version: '1.0.0',
-  events: [{ name: 'tool.after', outcome: cell.outcome }], selector: { kind: 'tools', tools: ['client:shell'] }, effects: [cell.effect],
+  events: [{ name: 'tool.after', outcome: cell.outcome }], selector: { kind: 'tools', tools: ['$tools.shell'] }, effects: [cell.effect],
   handler: { type: 'command', command: 'node', args: ['x.js'], cwd: 'project', timeoutSeconds: 5, onError: 'allow' }, onUnsupported: 'fail',
 });
 interface AfterFixture { stdin: DataMap; event: ToolEvent; errorEvent: ToolEvent; decisionOutputs: Record<string, { stdout: unknown }> }
@@ -72,7 +72,7 @@ const HANDLERS: Record<HookEffect, string> = {
 async function renderCell(t: Parameters<typeof fixture>[0], profile: string, cell: Cell): Promise<{ projection: Projection; target: string }> {
   const f = await fixture(t);
   const dir = await writeEntity(f.source, 'hook', 'after', {
-    events: [{ name: 'tool.after', outcome: cell.outcome }], selector: { kind: 'tools', tools: ['client:shell'] }, effects: [cell.effect],
+    events: [{ name: 'tool.after', outcome: cell.outcome }], selector: { kind: 'tools', tools: ['$tools.shell'] }, effects: [cell.effect],
     handler: { type: 'command', command: process.execPath, args: ['{path:hooks/after/scripts/handler.js}'], cwd: 'project', timeoutSeconds: 10, onError: 'allow' },
   });
   await mkdir(path.join(dir, 'scripts'));
@@ -142,7 +142,7 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: unsuppor
   const harness = await loadHarness(name);
   for (const cell of cells().filter(candidate => !isSupported(name, candidate))) {
     const f = await fixture(t);
-    await writeEntity(f.source, 'hook', 'after', { events: [{ name: 'tool.after', outcome: cell.outcome }], effects: [cell.effect], selector: { kind: 'tools', tools: ['client:shell'] } });
+    await writeEntity(f.source, 'hook', 'after', { events: [{ name: 'tool.after', outcome: cell.outcome }], effects: [cell.effect], selector: { kind: 'tools', tools: ['$tools.shell'] } });
     const selected = select(await loadSource(f.source), ['hook:after']);
     assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /not supported (?:on|with outcome \w+ on) tool\.after/, `${name} ${cell.outcome}/${cell.effect}`);
   }

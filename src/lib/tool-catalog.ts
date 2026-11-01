@@ -13,7 +13,6 @@ export type CanonicalTool = ToolDescriptor;
 /** The canonical tool ids (`src/contracts/tools.yaml`): the only list of tools definitions may refer to. */
 export class CanonicalTools {
   private readonly byId = new Map<string, CanonicalTool>();
-  private readonly byAlias = new Map<string, string>();
 
   constructor(document: DataMap) {
     if (document.schemaVersion !== 1 || document.kind !== 'tools') throw new Error('Invalid tool catalog');
@@ -21,22 +20,13 @@ export class CanonicalTools {
       if (!ID.test(id) || !isToolId(id)) throw new Error(`tools.${id}: invalid tool id (add it to TOOL_IDS in src/definitions/tools.ts)`);
       const entry = dataMap(raw, `tools.${id}`);
       if (typeof entry.description !== 'string' || !entry.description) throw new Error(`tools.${id}: description is required`);
-      const aliases = (entry.aliases ?? []) as string[];
-      if (!Array.isArray(aliases) || aliases.some(alias => typeof alias !== 'string' || !ID.test(alias))) throw new Error(`tools.${id}: invalid aliases`);
-      this.byId.set(id, { id, description: entry.description, aliases });
-    }
-    for (const tool of this.byId.values()) {
-      for (const alias of tool.aliases) {
-        if (this.byId.has(alias) || this.byAlias.has(alias)) throw new Error(`tools.${tool.id}: alias ${alias} is not unique`);
-        this.byAlias.set(alias, tool.id);
-      }
+      for (const key of Object.keys(entry)) if (key !== 'description') throw new Error(`tools.${id}: unknown field ${key}`);
+      this.byId.set(id, { id, description: entry.description });
     }
   }
   ids(): string[] { return [...this.byId.keys()]; }
   describe(id: string): string { return this.byId.get(id)?.description ?? ''; }
   has(id: string): boolean { return this.byId.has(id); }
-  /** The canonical id for an id or a deprecated alias; undefined when the catalog has neither. */
-  canonicalId(name: string): string | undefined { return this.byId.has(name) ? name : this.byAlias.get(name); }
 }
 
 let loaded: CanonicalTools | undefined;
@@ -107,7 +97,7 @@ export class ToolCatalog {
       entry = this.profile.mcp.overrides?.[tool.qualified] ?? {};
       base = entry.native ?? [this.profile.mcp.native.replaceAll('{server}', tool.server!).replaceAll('{operation}', tool.operation)];
     } else {
-      const id = this.canonical.canonicalId(tool.operation);
+      const id = this.canonical.has(tool.operation) ? tool.operation : undefined;
       if (id === undefined) throw new Error(`Unknown tool ${selector} (known: ${this.canonical.ids().join(', ')})`);
       const mapped = this.profile.operations[id];
       if (mapped === undefined) throw new Error(`Unmapped value: ${selector}`);
