@@ -74,6 +74,17 @@ definition:
           type: object
           additionalProperties:
             $ref: common.yaml#/$defs/toolOperation
+        io:
+          type: object
+          description: Where the client keeps each canonical field of a tool's input and result (fields in src/contracts/tools.yaml). Keys are canonical tool ids; field names are checked when the profile is loaded. A path is relative to the native tool input or result value (dotted, numeric segments index arrays); `$` is the whole value. A list is kept consistent on rewrite; the first path is read.
+          additionalProperties:
+            type: object
+            additionalProperties: false
+            properties:
+              input:
+                $ref: common.yaml#/$defs/toolIoSide
+              result:
+                $ref: common.yaml#/$defs/toolIoSide
         mcp:
           type: object
           additionalProperties: false

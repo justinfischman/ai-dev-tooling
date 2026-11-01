@@ -107,6 +107,12 @@ tools:
         permission: [edit]             # a named context where this client needs different identifiers
     wait_agent_result:
       note: No tool waits for a subagent's result.   # no native equivalent: noted, not granted
+  io:                                  # where the client keeps each canonical field (fields: src/contracts/tools.yaml)
+    shell:
+      input: { command: command }      # canonical field: native path, relative to the native tool input
+      result:
+        output: [output.output, content.0.text]   # a list is kept consistent when a hook rewrites the result; the first is read
+        exitCode: output.exit
   mcp:
     native: "{server}_{operation}"     # every MCP tool, unless overridden
     overrides:
@@ -119,6 +125,11 @@ tools:
 - An entry has `native` (and optional `contexts`) or a `note`, never both. A context name is any lowercase identifier; a
   context an entry does not override falls back to its `native` names.
 - `$agent.TOOLS[].native.<context>` and `$hook.selector.tools[].native.<context>` expose the result; `default` always exists.
+- `io` is keyed by canonical tool id and names only fields the catalog declares (today `shell` and `read`, the tools with
+  captured payloads). A path is dotted, a numeric segment indexes an array, and `$` is the whole native value. A tool
+  without `io` is opaque: the envelope has `tool.native` and no canonical `tool.input`/`tool.result`. A hook that
+  rewrites a tool's result (`rewrite-output`) can only select tools whose `io.<id>.result` the profile declares; planning
+  rejects the rest.
 - A selector that names no canonical id fails with the list of known ids; a canonical id the profile does not map fails
   with `Unmapped value`.
 
@@ -179,9 +190,9 @@ has the tokens `{name}` and `{digest}` (plain text tokens), and `{$matcherNames}
 tool), `{$runnerArgv}`, `{$runnerTimeoutMs}` and `{$failClosed}` (code literals, JSON-encoded, with the `$` marker); the
 profile template itself decides how the names are compared with the client's event, and other braces are left alone. `input` maps envelope
 fields (`sessionId`, `cwd`, `prompt`, `source`, `continuation`, `agentType`, `agent`, `reason`, `tool.callId`, `tool.wrapper`, `tool.nativeName`, `tool.input`, `tool.result`,
-`tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context`, `output.continue-turn` and `output.allow`
+`tool.error`) to dotted paths in the client's native payload (these read the client's raw values; the runner turns them into canonical ones with `tools.io`, see above); `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context`, `output.continue-turn` and `output.allow`
 are `{exitCode?, stdout?, stderr?}` templates in which `$reason`, `$updatedInput`, `$updatedOutput` and `$additionalContext` (whole value) and `{reason}` (text)
-are filled by the runner. `tool.name` is not mapped: the runner derives it from `tool.nativeName` with the `tools` table in `hook.json` (generated from the profile's `tools` block: native name to catalog id, plus the MCP template), giving a catalog id such as `shell`, `mcp.<server>.<operation>` for an MCP tool, or no name for a tool the profile does not know. A native name that two ids share equally (Codex `apply_patch` serves `write` and `edit`) is left out, so that tool is opaque. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
+are filled by the runner. For `rewrite-output` the hook returns the canonical result (for example `{output}` for `shell`) and the runner rebuilds the client's own result from the original one before `$updatedOutput` is filled; a result that cannot be rebuilt is dropped with a diagnostic. `tool.name` is not mapped: the runner derives it from `tool.nativeName` with the `tools` table in `hook.json` (generated from the profile's `tools` block: native name to catalog id, plus the MCP template), giving a catalog id such as `shell`, `mcp.<server>.<operation>` for an MCP tool, or no name for a tool the profile does not know. A native name that two ids share equally (Codex `apply_patch` serves `write` and `edit`) is left out, so that tool is opaque. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
 advisory fields. `hooks.config.otherSources` (optional list of `{path, format, section, ignoreKeys?}`) names other native files the client also loads hooks from; planning and connect add a note when such a file already holds entries in that section (apart from `ignoreKeys`, for example trust state), because the client then loads both files. Hook paths, including `otherSources` paths, follow the scope's `pathMappings` like other outputs.
 
 ## Other field templates

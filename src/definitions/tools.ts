@@ -9,11 +9,20 @@ export const TOOL_IDS = [
 
 export type ToolId = typeof TOOL_IDS[number];
 
-/** One catalog entry: the id and what the tool does. */
-export interface ToolDescriptor { id: ToolId; description: string }
+/** One canonical field of a tool's input or result. Fields a client may not supply are `optional`. */
+export interface ToolField { type: 'string' | 'integer' | 'boolean'; description: string; optional?: true }
+export type ToolFields = Record<string, ToolField>;
 
-/** Native tool name to canonical id for one client, plus the client's MCP name template (`{server}` and `{operation}`). */
-export interface ToolNameTable { names: Record<string, string>; mcp: string }
+/** One catalog entry: the id, what the tool does, and its canonical input and result fields (absent while the tool is opaque). */
+export interface ToolDescriptor { id: ToolId; description: string; input?: ToolFields; result?: ToolFields }
+
+/** Where a client keeps one canonical field: native paths into its payload (the first is read; all are kept consistent on rewrite). */
+export interface ToolIoField { paths: string[]; required: boolean }
+/** Per tool, per side: canonical field to native location. A path of `$` is the whole native value. */
+export type ToolIoTable = Record<string, { input?: Record<string, ToolIoField>; result?: Record<string, ToolIoField> }>;
+
+/** Native tool name to canonical id for one client, the client's MCP name template (`{server}` and `{operation}`), and its field mappings. */
+export interface ToolNameTable { names: Record<string, string>; mcp: string; io: ToolIoTable }
 
 export function isToolId(value: string): value is ToolId {
   return (TOOL_IDS as readonly string[]).includes(value);

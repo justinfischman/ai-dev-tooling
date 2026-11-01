@@ -8,7 +8,11 @@ export type OutputAction = 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-co
 export interface OutputRule { exitCode?: number; stdout?: JsonValue; stderr?: string }
 
 /** The profile's tool names as data: `names` maps a native name to a catalog id; `mcp` is a template with `{server}` and `{operation}`. */
-export interface ToolNames { names: Record<string, string>; mcp: string }
+export interface ToolNames { names: Record<string, string>; mcp: string; io?: ToolIo }
+/** Where a client keeps one canonical field: native paths (the first is read, all are kept consistent on rewrite); `$` is the whole value. */
+export interface ToolIoField { paths: string[]; required: boolean }
+/** Per canonical tool id: canonical input and result field to native location. A tool absent here is opaque. */
+export type ToolIo = Record<string, { input?: Record<string, ToolIoField>; result?: Record<string, ToolIoField> }>
 
 /** Contents of `hook.json`: pure data, emitted next to the runner from the hook definition and the profile mapping templates. */
 export interface RunnerConfig {
@@ -41,16 +45,18 @@ export interface EnvelopeTool {
   callId?: string;
   /** Name of a wrapper tool the call was made through; absent when the call was direct or the client cannot supply it. */
   wrapper?: string;
-  /** Tool input, absent when the client cannot supply it. */
-  input?: JsonValue;
-  /** Tool result, absent on before events or when the client cannot supply it. */
-  result?: JsonValue;
-  /** Tool error, absent when the call did not fail or the client cannot supply it. */
-  error?: JsonValue;
+  /** Canonical tool input (fields from `src/contracts/tools.yaml`); absent when the tool is opaque or the client cannot supply it. */
+  input?: JsonObject;
+  /** Canonical tool result; absent on before events, for an opaque tool, or when the client cannot supply it. */
+  result?: JsonObject;
+  /** The error as text; absent when the call did not fail or the client cannot supply it. */
+  error?: string;
+  /** The client's own input, result and error values, untouched. The only view of an opaque tool. Kept for one version. */
+  native?: { input?: JsonValue; result?: JsonValue; error?: JsonValue };
 }
 
 export interface Envelope {
-  schemaVersion: 1;
+  schemaVersion: 2;
   hookId: string;
   event: string;
   harness: string;

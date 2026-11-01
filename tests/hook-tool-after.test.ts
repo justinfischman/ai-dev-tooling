@@ -62,7 +62,7 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: every to
 
 const HANDLERS: Record<HookEffect, string> = {
   observe: `{schemaVersion:1}`,
-  'rewrite-output': `{schemaVersion:1,updatedOutput:{stdout:'redacted'}}`,
+  'rewrite-output': `{schemaVersion:1,updatedOutput:{output:'redacted'}}`,
   'add-context': `{schemaVersion:1,additionalContext:'tests ran'}`,
   deny: `{schemaVersion:1}`,
   'rewrite-input': `{schemaVersion:1}`,
@@ -111,7 +111,12 @@ for (const name of ['claude-code', 'codex']) test(`${name}: every supported tool
       assert.equal(result.code, 0);
       const outputs = expected.decisionOutputs;
       if (cell.effect === 'observe') assert.equal(result.stdout.trim(), '');
-      else assert.deepEqual(JSON.parse(result.stdout), outputs[cell.effect].stdout, `${name} ${cell.outcome}/${cell.effect}`);
+      else {
+        // The hook answers canonically ({output}); the runner rebuilds the client's own result from the original one.
+        const wanted = structuredClone(outputs[cell.effect].stdout) as { hookSpecificOutput: { updatedToolOutput?: unknown } };
+        if (cell.effect === 'rewrite-output') wanted.hookSpecificOutput.updatedToolOutput = { ...(stdin.tool_response as object), stdout: 'redacted' };
+        assert.deepEqual(JSON.parse(result.stdout), wanted, `${name} ${cell.outcome}/${cell.effect}`);
+      }
     }
   }
 });
@@ -133,7 +138,10 @@ test('opencode: every supported tool.after cell filters on status and rewrites t
     await handler(completed);
     await handler(failed);
     const rewrites = cell.effect === 'rewrite-output';
-    assert.deepEqual(completed.result, rewrites ? { stdout: 'redacted' } : expected.event.result, `${cell.outcome}/${cell.effect} result`);
+    const redacted = structuredClone(expected.event.result) as { output: { output: string }; content: { text: string }[] };
+    redacted.output.output = 'redacted';
+    redacted.content[0].text = 'redacted';
+    assert.deepEqual(completed.result, rewrites ? redacted : expected.event.result, `${cell.outcome}/${cell.effect} result`);
     assert.deepEqual(failed.error, expected.errorEvent.error, `${cell.outcome}/${cell.effect} error`);
   }
 });
@@ -146,4 +154,12 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: unsuppor
     const selected = select(await loadSource(f.source), ['hook:after']);
     assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /not supported (?:on|with outcome \w+ on) tool\.after/, `${name} ${cell.outcome}/${cell.effect}`);
   }
+});
+
+for (const name of ['claude-code', 'opencode']) test(`${name}: rewrite-output on a tool whose result the profile cannot rebuild fails planning`, async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'hook', 'after', { events: [{ name: 'tool.after', outcome: 'success' }], effects: ['rewrite-output'], selector: { kind: 'tools', tools: ['$tools.shell', '$tools.read'] } });
+  const selected = select(await loadSource(f.source), ['hook:after']);
+  const harness = await loadHarness(name);
+  assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /rewrite-output on tool\.after needs a result mapping for \$tools\.read/);
 });

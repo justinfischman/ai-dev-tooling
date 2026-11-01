@@ -2,6 +2,7 @@ import { DecisionParser } from './decision-parser.js';
 import type { ErrorPolicy } from './error-policy.js';
 import type { InputMapper } from './input-mapper.js';
 import type { OutputMapper } from './output-mapper.js';
+import { ToolTranslator } from './tool-io.js';
 import type { ProcessHost } from './process-host.js';
 import { MAX_STDERR_BYTES, MAX_STDOUT_BYTES, type Decision, type Envelope, type RunnerConfig, type RunnerEnvironment, type RunnerResult } from './types.js';
 
@@ -21,13 +22,32 @@ export class HookRunner {
     const diagnostics: string[] = [];
     let decision: Decision;
     try {
-      decision = await this.decide(this.input.map(stdin), diagnostics);
+      const envelope = this.input.map(stdin);
+      decision = this.native(await this.decide(envelope, diagnostics), envelope, diagnostics);
     } catch (error) {
       const resolution = this.policy.resolve(error instanceof Error ? error.message : String(error));
       decision = resolution.decision;
       if (resolution.diagnostic) diagnostics.push(resolution.diagnostic);
     }
     return this.output.map(decision, diagnostics);
+  }
+
+  /** A canonical `updatedOutput` becomes the client's native result; one that cannot be rebuilt is dropped with a diagnostic. */
+  private native(decision: Decision, envelope: Envelope, diagnostics: string[]): Decision {
+    if (decision.updatedOutput === undefined) return decision;
+    const { updatedOutput, ...rest } = decision;
+    const translator = new ToolTranslator(this.config.tools?.io);
+    const name = envelope.tool?.name;
+    if (name === undefined || !translator.canRewrite(name)) {
+      diagnostics.push(`hook returned updatedOutput but the ${name ?? envelope.tool?.nativeName ?? 'event'} result cannot be rewritten canonically; dropped`);
+      return rest;
+    }
+    try {
+      return { ...rest, updatedOutput: translator.nativeResult(name, updatedOutput, envelope.tool?.native?.result) };
+    } catch (error) {
+      diagnostics.push(`${error instanceof Error ? error.message : String(error)}; updatedOutput dropped`);
+      return rest;
+    }
   }
 
   /** An `allow` is never implied: a permission.request hook must declare the effect to auto-approve. (Elsewhere `allow` only accompanies a rewrite and approves nothing by itself.) */

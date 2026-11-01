@@ -10,6 +10,7 @@ import { toolRef } from './tool-ref.js';
 export interface ToolResolver {
   resolve(selector: string): DataMap;
   nativeNames(): ToolNameTable;
+  rewritesResult(selector: string): boolean;
 }
 
 /**

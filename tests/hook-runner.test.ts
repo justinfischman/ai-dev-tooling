@@ -20,7 +20,13 @@ const config = (change: Partial<RunnerConfig> = {}): RunnerConfig => ({
     deny: { exitCode: 0, stdout: { verdict: 'no', why: '$reason' } },
     'rewrite-input': { stdout: { verdict: 'edit', args: '$updatedInput' } },
   },
-  tools: { names: { CmdRun: 'shell' }, mcp: 'ext::{server}::{operation}' },
+  tools: {
+    names: { CmdRun: 'shell' }, mcp: 'ext::{server}::{operation}',
+    io: { shell: {
+      input: { command: { paths: ['command'], required: true } },
+      result: { output: { paths: ['out.text', 'copy.0'], required: true }, exitCode: { paths: ['out.exit'], required: false } },
+    } },
+  },
   effects: [], maxInputBytes: 1024 * 1024, ...change,
 });
 const environment: RunnerEnvironment = { cwd: '/work', packageRoot: '/res', env: { PATH: '/bin' } };
@@ -40,12 +46,13 @@ const json = (value: unknown): string => JSON.stringify({ schemaVersion: 1, ...(
 
 test('InputMapper builds the canonical envelope from mapping data and keeps the native payload', () => {
   const envelope = new InputMapper(config(), environment).map(native);
+  assert.equal(envelope.schemaVersion, 2);
   assert.equal(envelope.hookId, 'hook:guard');
   assert.equal(envelope.harness, 'synthetic');
   assert.equal(envelope.sessionId, 's1');
   assert.equal(envelope.cwd, '/work/sub');
   assert.equal(envelope.projectRoot, '/work/sub');
-  assert.deepEqual(envelope.tool, { name: 'shell', nativeName: 'CmdRun', input: { command: 'ls' } });
+  assert.deepEqual(envelope.tool, { name: 'shell', nativeName: 'CmdRun', input: { command: 'ls' }, native: { input: { command: 'ls' } } });
   assert.deepEqual(envelope.native, JSON.parse(native));
   assert.equal(envelope.truncated, undefined);
   assert.equal('prompt' in envelope, false);
@@ -56,15 +63,16 @@ test('InputMapper builds the canonical envelope from mapping data and keeps the 
 });
 
 test('InputMapper truncates oversize input and flags it', () => {
-  const big = JSON.stringify({ sess: 's', tool: { id: 'T', args: { blob: 'x'.repeat(4000) } } });
+  const big = JSON.stringify({ sess: 's', tool: { id: 'CmdRun', args: { command: 'x'.repeat(4000) } } });
   const mapper = new InputMapper(config({ maxInputBytes: 2048 }), environment);
   const slim: Envelope = mapper.map(big);
   assert.equal(slim.truncated, true);
   assert.equal(slim.native, null);
-  assert.deepEqual(slim.tool, { nativeName: 'T' });
+  assert.deepEqual(slim.tool, { name: 'shell', nativeName: 'CmdRun' });
   const mid = new InputMapper(config({ maxInputBytes: 5000 }), environment).map(big);
   assert.equal(mid.truncated, true);
-  assert.deepEqual((mid.tool as { input?: unknown }).input, { blob: 'x'.repeat(4000) });
+  assert.deepEqual(mid.tool?.input, { command: 'x'.repeat(4000) });
+  assert.equal(mid.tool?.native, undefined);
 });
 
 test('runner passes the envelope on stdin, sets env and cwd, and allows with no output on an empty result', async () => {
@@ -78,7 +86,7 @@ test('runner passes the envelope on stdin, sets env and cwd, and allows with no 
   assert.equal(spec.env.HOOK_PROJECT_ROOT, '/work/sub');
   assert.equal(spec.env.PATH, '/bin');
   assert.equal(spec.timeoutMs, 5000);
-  assert.equal((JSON.parse(spec.stdin) as Envelope).schemaVersion, 1);
+  assert.equal((JSON.parse(spec.stdin) as Envelope).schemaVersion, 2);
   const pkg = await run(config({ handler: { ...config().handler, cwd: 'package' } }), ok());
   assert.equal(pkg.host.specs[0].cwd, '/res');
 });
@@ -247,4 +255,34 @@ test('InputMapper names tools canonically: catalog id, MCP form, or opaque with 
   assert.equal(name('ext::docs::search.v2'), 'mcp.docs.search.v2');
   assert.equal(name('Unlisted'), undefined);
   assert.equal(new InputMapper(config({ tools: undefined }), environment).map(JSON.stringify({ sess: 's', tool: { id: 'CmdRun' } })).tool?.name, undefined);
+});
+
+test('tool input, result and error are canonical; the client values stay in tool.native; an opaque tool has only native', () => {
+  const after = JSON.stringify({ tool: { id: 'CmdRun', args: { command: 'ls' }, res: { out: { text: 'ok', exit: 0 }, copy: ['ok'] }, err: { message: 'bad' } } });
+  const mapper = new InputMapper(config({ input: { 'tool.nativeName': 'tool.id', 'tool.input': 'tool.args', 'tool.result': 'tool.res', 'tool.error': 'tool.err' } }), environment);
+  const tool = mapper.map(after).tool;
+  assert.deepEqual(tool?.input, { command: 'ls' });
+  assert.deepEqual(tool?.result, { output: 'ok', exitCode: 0 });
+  assert.equal(tool?.error, 'bad');
+  assert.deepEqual(tool?.native?.result, { out: { text: 'ok', exit: 0 }, copy: ['ok'] });
+  const opaque = mapper.map(JSON.stringify({ tool: { id: 'Other', args: { q: 1 }, res: 'x' } })).tool;
+  assert.deepEqual(opaque, { nativeName: 'Other', native: { input: { q: 1 }, result: 'x' } });
+  const missing = mapper.map(JSON.stringify({ tool: { id: 'CmdRun', args: {}, res: { out: {} } } })).tool;
+  assert.equal(missing?.input, undefined);
+  assert.equal(missing?.result, undefined);
+});
+
+test('a canonical updatedOutput is rebuilt in the client shape, keeping redundant copies consistent', async () => {
+  const cfg = config({
+    input: { 'tool.nativeName': 'tool.id', 'tool.input': 'tool.args', 'tool.result': 'tool.res' },
+    output: { 'rewrite-output': { stdout: { replace: '$updatedOutput' } } },
+  });
+  const stdin = JSON.stringify({ tool: { id: 'CmdRun', args: { command: 'ls' }, res: { out: { text: 'ok', exit: 0 }, copy: ['ok'], keep: true } } });
+  const { output } = await run(cfg, ok({ stdout: json({ updatedOutput: { output: 'redacted' } }) }), stdin);
+  assert.deepEqual(JSON.parse(output.stdout), { replace: { out: { text: 'redacted', exit: 0 }, copy: ['redacted'], keep: true } });
+  const opaque = await run(cfg, ok({ stdout: json({ updatedOutput: { output: 'x' } }) }), JSON.stringify({ tool: { id: 'Other' } }));
+  assert.equal(opaque.output.stdout, '');
+  assert.match(opaque.output.stderr, /cannot be rewritten canonically; dropped/);
+  const bad = await run(cfg, ok({ stdout: json({ updatedOutput: { nope: 'x' } }) }), stdin);
+  assert.match(bad.output.stderr, /updatedOutput\.nope: not a shell result field/);
 });

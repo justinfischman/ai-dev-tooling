@@ -93,7 +93,9 @@ export type HookProfileDefinition =
 /** How one canonical tool is named natively: `native` for every context unless `contexts` overrides it; `note` when the client has no equivalent. */
 export interface ToolOperationProfile { native?: string[]; contexts?: Record<string, string[]>; note?: string }
 /** `operations` is keyed by canonical tool id; `mcp.native` is the template for `<server>`/`<operation>` tools, `mcp.overrides` is keyed by `<server>.<operation>`. */
-export interface ToolsProfile { operations: Record<string, ToolOperationProfile>; mcp: { native: string; overrides?: Record<string, ToolOperationProfile> } }
+export interface ToolIoProfile { input?: Record<string, string[]>; result?: Record<string, string[]> }
+/** `io` is keyed by canonical tool id: canonical field to native paths, relative to the native tool input or result value (`$` is the whole value). */
+export interface ToolsProfile { operations: Record<string, ToolOperationProfile>; io?: Record<string, ToolIoProfile>; mcp: { native: string; overrides?: Record<string, ToolOperationProfile> } }
 export interface HarnessDefinition {
   scopes: Record<InstallationScope, ScopeLayout>;
   schemaVersion: 1;

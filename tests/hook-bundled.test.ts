@@ -40,6 +40,8 @@ test('the bundled guard script denies through the canonical handler protocol', a
   assert.equal((JSON.parse(denied.stdout) as { decision: string }).decision, 'deny');
   assert.deepEqual(await run({ tool: { name: 'read', input: { path: 'README.md' } } }), { code: 0, stdout: '' });
   assert.deepEqual(await run({}), { code: 0, stdout: '' });
+  const opaque = await run({ tool: { nativeName: 'FancySearch', native: { input: { query: 'cat .env' } } } });
+  assert.equal((JSON.parse(opaque.stdout) as { decision: string }).decision, 'deny');
 });
 
 for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: the bundled hook renders with its runner, a resolved handler path and a registration`, async () => {

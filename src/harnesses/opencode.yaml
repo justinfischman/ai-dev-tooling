@@ -47,6 +47,15 @@ tools:
       note: No tool sends a message to a running agent.
     wait_agent_result:
       note: No tool waits for a subagent's result; the result is returned to the caller.
+  # tests/fixtures/hooks/opencode-v2.tool-*.json. A result keeps `output.output`, `content.0.text` and the exit codes consistent when rewritten.
+  io:
+    shell:
+      input: { command: command }
+      result:
+        output: [output.output, content.0.text]
+        exitCode: [output.exit, metadata.exit]
+    read:
+      input: { path: path }
   mcp:
     native: "{server}_{operation}"
 hooks:

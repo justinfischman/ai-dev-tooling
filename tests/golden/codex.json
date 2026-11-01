@@ -181,7 +181,7 @@
       "path": ".codex/hook-resources/audit/runner/hook.json",
       "executable": false,
       "managedBlock": false,
-      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:audit\",\n  \"event\": \"tool.before\",\n  \"harness\": \"codex\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"guard.js\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 10,\n    \"onError\": \"allow\"\n  },\n  \"effects\": [\n    \"observe\"\n  ],\n  \"input\": {\n    \"sessionId\": \"session_id\",\n    \"cwd\": \"cwd\",\n    \"tool.nativeName\": \"tool_name\",\n    \"tool.input\": \"tool_input\"\n  },\n  \"output\": {\n    \"deny\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"deny\",\n          \"permissionDecisionReason\": \"$reason\"\n        }\n      }\n    },\n    \"rewrite-input\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"allow\",\n          \"updatedInput\": \"$updatedInput\"\n        }\n      }\n    }\n  },\n  \"tools\": {\n    \"names\": {\n      \"Bash\": \"shell\"\n    },\n    \"mcp\": \"mcp__{server}__{operation}\"\n  }\n}\n"
+      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:audit\",\n  \"event\": \"tool.before\",\n  \"harness\": \"codex\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"guard.js\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 10,\n    \"onError\": \"allow\"\n  },\n  \"effects\": [\n    \"observe\"\n  ],\n  \"input\": {\n    \"sessionId\": \"session_id\",\n    \"cwd\": \"cwd\",\n    \"tool.nativeName\": \"tool_name\",\n    \"tool.input\": \"tool_input\"\n  },\n  \"output\": {\n    \"deny\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"deny\",\n          \"permissionDecisionReason\": \"$reason\"\n        }\n      }\n    },\n    \"rewrite-input\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"allow\",\n          \"updatedInput\": \"$updatedInput\"\n        }\n      }\n    }\n  },\n  \"tools\": {\n    \"names\": {\n      \"Bash\": \"shell\"\n    },\n    \"mcp\": \"mcp__{server}__{operation}\",\n    \"io\": {\n      \"shell\": {\n        \"input\": {\n          \"command\": {\n            \"paths\": [\n              \"command\"\n            ],\n            \"required\": true\n          }\n        },\n        \"result\": {\n          \"output\": {\n            \"paths\": [\n              \"$\"\n            ],\n            \"required\": true\n          }\n        }\n      }\n    }\n  }\n}\n"
     },
     {
       "path": ".codex/hook-resources/audit/runner/input-mapper.js",
@@ -226,6 +226,12 @@
       "content": "<compiled runner file>"
     },
     {
+      "path": ".codex/hook-resources/audit/runner/tool-io.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
       "path": ".codex/hook-resources/audit/runner/types.js",
       "executable": false,
       "managedBlock": false,
@@ -259,7 +265,7 @@
       "path": ".codex/hook-resources/guard/runner/hook.json",
       "executable": false,
       "managedBlock": false,
-      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:guard\",\n  \"event\": \"tool.before\",\n  \"harness\": \"codex\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"<target>/.agents/skills/plain/scripts/run.sh\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 20,\n    \"onError\": \"deny\"\n  },\n  \"effects\": [\n    \"observe\",\n    \"deny\"\n  ],\n  \"input\": {\n    \"sessionId\": \"session_id\",\n    \"cwd\": \"cwd\",\n    \"tool.nativeName\": \"tool_name\",\n    \"tool.input\": \"tool_input\"\n  },\n  \"output\": {\n    \"deny\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"deny\",\n          \"permissionDecisionReason\": \"$reason\"\n        }\n      }\n    },\n    \"rewrite-input\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"allow\",\n          \"updatedInput\": \"$updatedInput\"\n        }\n      }\n    }\n  },\n  \"tools\": {\n    \"names\": {\n      \"Bash\": \"shell\"\n    },\n    \"mcp\": \"mcp__{server}__{operation}\"\n  }\n}\n"
+      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:guard\",\n  \"event\": \"tool.before\",\n  \"harness\": \"codex\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"<target>/.agents/skills/plain/scripts/run.sh\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 20,\n    \"onError\": \"deny\"\n  },\n  \"effects\": [\n    \"observe\",\n    \"deny\"\n  ],\n  \"input\": {\n    \"sessionId\": \"session_id\",\n    \"cwd\": \"cwd\",\n    \"tool.nativeName\": \"tool_name\",\n    \"tool.input\": \"tool_input\"\n  },\n  \"output\": {\n    \"deny\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"deny\",\n          \"permissionDecisionReason\": \"$reason\"\n        }\n      }\n    },\n    \"rewrite-input\": {\n      \"exitCode\": 0,\n      \"stdout\": {\n        \"hookSpecificOutput\": {\n          \"permissionDecision\": \"allow\",\n          \"updatedInput\": \"$updatedInput\"\n        }\n      }\n    }\n  },\n  \"tools\": {\n    \"names\": {\n      \"Bash\": \"shell\"\n    },\n    \"mcp\": \"mcp__{server}__{operation}\",\n    \"io\": {\n      \"shell\": {\n        \"input\": {\n          \"command\": {\n            \"paths\": [\n              \"command\"\n            ],\n            \"required\": true\n          }\n        },\n        \"result\": {\n          \"output\": {\n            \"paths\": [\n              \"$\"\n            ],\n            \"required\": true\n          }\n        }\n      }\n    }\n  }\n}\n"
     },
     {
       "path": ".codex/hook-resources/guard/runner/input-mapper.js",
@@ -299,6 +305,12 @@
     },
     {
       "path": ".codex/hook-resources/guard/runner/runner-config.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/tool-io.js",
       "executable": false,
       "managedBlock": false,
       "content": "<compiled runner file>"

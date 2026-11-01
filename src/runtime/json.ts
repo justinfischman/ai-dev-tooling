@@ -4,12 +4,13 @@ export interface JsonObject { [key: string]: JsonValue }
 
 export const isObject = (value: unknown): value is JsonObject => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Reads a dotted path (`a.b.c`); undefined when any segment is absent. */
+/** Reads a dotted path (`a.b.c`; a numeric segment indexes an array); undefined when any segment is absent. */
 export function readPath(root: JsonValue, dotted: string): JsonValue | undefined {
   let current: JsonValue | undefined = root;
   for (const key of dotted.split('.')) {
-    if (!isObject(current) || !Object.hasOwn(current, key)) return undefined;
-    current = current[key];
+    if (Array.isArray(current) && /^\d+$/.test(key)) current = current[Number(key)];
+    else if (isObject(current) && Object.hasOwn(current, key)) current = current[key];
+    else return undefined;
   }
   return current;
 }
@@ -20,11 +21,16 @@ const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 export function writePath(root: JsonObject, dotted: string, value: JsonValue): void {
   const keys = dotted.split('.');
   if (keys.some(key => UNSAFE_KEYS.has(key))) throw new Error(`unsafe path: ${dotted}`);
-  let current = root;
+  let current: JsonObject | JsonValue[] = root;
+  const set = (container: JsonObject | JsonValue[], key: string, entry: JsonValue): void => {
+    if (Array.isArray(container)) container[Number(key)] = entry;
+    else container[key] = entry;
+  };
+  const get = (container: JsonObject | JsonValue[], key: string): JsonValue | undefined => Array.isArray(container) ? container[Number(key)] : container[key];
   for (const key of keys.slice(0, -1)) {
-    const next = current[key];
-    if (isObject(next)) current = next;
-    else { const created: JsonObject = {}; current[key] = created; current = created; }
+    const next = get(current, key);
+    if (isObject(next) || Array.isArray(next)) current = next;
+    else { const created: JsonObject = {}; set(current, key, created); current = created; }
   }
-  current[keys[keys.length - 1]] = value;
+  set(current, keys[keys.length - 1], value);
 }

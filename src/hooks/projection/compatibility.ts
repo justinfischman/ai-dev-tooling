@@ -37,6 +37,11 @@ export class StrictCompatibility implements CompatibilityPolicy {
           problems.push(`effect ${effect} is not supported with outcome ${outcome} on ${event.name} (supported outcomes: ${allowed.join(', ')})`);
         }
       }
+      if (definition.effects.includes('rewrite-output') && definition.selector.kind === 'tools') {
+        for (const tool of definition.selector.tools) {
+          if (!profile.rewritesResult(tool)) problems.push(`effect rewrite-output on ${event.name} needs a result mapping for ${tool}, which this profile does not declare under tools.io`);
+        }
+      }
       try {
         binding.selectorMapper().matcherFor(definition.selector);
       } catch (error) {

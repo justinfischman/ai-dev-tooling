@@ -1,5 +1,5 @@
 import { isObject, type JsonValue } from './json.js';
-import { MAPPABLE_ENVELOPE_FIELDS, type OutputAction, type OutputRule, type RunnerConfig } from './types.js';
+import { MAPPABLE_ENVELOPE_FIELDS, type OutputAction, type OutputRule, type RunnerConfig, type ToolIo, type ToolIoField } from './types.js';
 
 const ACTIONS: readonly OutputAction[] = ['deny', 'rewrite-input', 'rewrite-output', 'add-context', 'continue-turn', 'allow'];
 const DEFAULT_MAX_INPUT_BYTES = 1024 * 1024;
@@ -23,6 +23,30 @@ function outputRule(value: JsonValue | undefined, action: string): OutputRule {
     } else throw new Error(`hook.json: output.${action}.${key}: unknown field`);
   }
   return rule;
+}
+
+function ioSide(value: JsonValue | undefined, label: string): Record<string, ToolIoField> | undefined {
+  if (value === undefined) return undefined;
+  if (!isObject(value)) throw new Error(`hook.json: ${label} must be an object`);
+  const side: Record<string, ToolIoField> = {};
+  for (const [name, field] of Object.entries(value)) {
+    if (!isObject(field) || typeof field.required !== 'boolean' || !Array.isArray(field.paths) || !field.paths.length || !field.paths.every((path): path is string => typeof path === 'string' && path.length > 0)) throw new Error(`hook.json: ${label}.${name} must be {paths, required}`);
+    side[name] = { paths: field.paths, required: field.required };
+  }
+  return side;
+}
+
+function toolIo(value: JsonValue | undefined): ToolIo {
+  if (value === undefined) return {};
+  if (!isObject(value)) throw new Error('hook.json: tools.io must be an object');
+  const io: ToolIo = {};
+  for (const [id, entry] of Object.entries(value)) {
+    if (!isObject(entry)) throw new Error(`hook.json: tools.io.${id} must be an object`);
+    const input = ioSide(entry.input, `tools.io.${id}.input`);
+    const result = ioSide(entry.result, `tools.io.${id}.result`);
+    io[id] = { ...input ? { input } : {}, ...result ? { result } : {} };
+  }
+  return io;
 }
 
 /** Validates the mapping file; the runner never trusts its shape. */
@@ -57,7 +81,7 @@ export function parseRunnerConfig(source: string): RunnerConfig {
     if (!isObject(table) || !isObject(table.names) || typeof table.mcp !== 'string' || !table.mcp.includes('{server}') || !table.mcp.includes('{operation}')) throw new Error('hook.json: tools must be {names, mcp}');
     const names: Record<string, string> = {};
     for (const [native, id] of Object.entries(table.names)) names[native] = text(id, `tools.names.${native}`);
-    tools = { names, mcp: table.mcp };
+    tools = { names, mcp: table.mcp, io: toolIo(table.io) };
   }
   const maxInput = raw.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
   if (typeof maxInput !== 'number' || !Number.isInteger(maxInput) || maxInput < 1024) throw new Error('hook.json: maxInputBytes must be an integer of at least 1024');
