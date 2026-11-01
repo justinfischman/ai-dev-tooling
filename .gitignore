@@ -6,3 +6,4 @@ bundled/skills/git-commit-detailed/scripts/check-staged-files.js
 bundled/skills/review-python-file/scripts/run-static-checks.js
 bundled/skills/review-react-component/scripts/run-static-checks.js
 bundled/hooks/block-dotenv-reads/scripts/guard.js
+__pycache__/

@@ -1,6 +1,6 @@
 # Documentation
 
-Entry point for all project documentation. Requirements source of truth: [`project.devlang`](../project.devlang).
+Entry point for all project documentation. Requirements source of truth: [`project.devlang`](../project.devlang); the definition kinds and how they compose: [`composition.devlang`](../composition.devlang).
 Repository authoring policy for agents and contributors: [`AGENTS.md`](../AGENTS.md).
 
 ## Status values
@@ -46,7 +46,7 @@ Every change updates the affected documents in the same change:
 - `CHANGELOG.md` under `[Unreleased]`, marking breaking changes;
 - the READMEs and `docs/` pages of the directories and commands touched;
 - this index when a document is added, removed or changes status;
-- `project.devlang` when requirements change.
+- `project.devlang` when requirements change, and `composition.devlang` when the definition kinds or their composition change.
 
 Documentation follows the repository's harness-agnostic rule: outside profile documentation, do not describe harness-specific logic in `src/`
 or hard-wire one harness in examples. Do not state counts of the bundled collection in prose; link to [../bundled/README.md](../bundled/README.md).

@@ -1,7 +1,7 @@
 # Architecture
 
 Status: current. Verified against `src/` on 2026-10-22. Decisions behind this design are in
-[adr/](adr/README.md); requirements are in [`project.devlang`](../project.devlang). Field-level formats are in
+[adr/](adr/README.md); requirements are in [`project.devlang`](../project.devlang) and the definition kinds in [`composition.devlang`](../composition.devlang). Field-level formats are in
 [definitions.md](definitions.md), command behavior in [cli.md](cli.md), lifecycle details in
 [`src/README.md`](../src/README.md).
 

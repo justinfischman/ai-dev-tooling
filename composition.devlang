@@ -1,0 +1,136 @@
+<project>
+    <context>
+        What each installable kind is made of and which kinds may contain or depend on which. The kinds are listed once here; other Devlang files refer to this file instead of repeating them. Field-level schemas are in src/contracts/&lt;kind&gt;.yaml and docs/definitions.md.
+    </context>
+
+    <object name="definition" id="obj__definition" type="system">
+        <has>
+            - A kind, a name (lowercase slug equal to its package folder), a description, a version and schemaVersion 1.
+            - Optional typed dependencies, each written kind:name, and optional opaque annotations that never override typed fields.
+            - One package directory with a single kind-specific YAML entrypoint. Optional README.md and LICENSE.
+        </has>
+        <can>
+            - Depend on other definitions. Installing a definition installs its full transitive closure.
+            - Be rendered by a harness profile into that harness's native Markdown, JSON or TOML. Native output is generated, never a parallel definition.
+        </can>
+        <detail name="kinds">
+            Exactly seven kinds: <ref id="obj__skill" />, <ref id="obj__rule" />, <ref id="obj__mcp" />, <ref id="obj__command" />, <ref id="obj__agent" />, <ref id="obj__hook" /> and <ref id="obj__plugin" />. A <ref id="obj__tool" /> is not a kind.
+        </detail>
+    </object>
+
+    <object name="skill" id="obj__skill" type="definition kind">
+        <has>
+            - Entrypoint skills/&lt;name&gt;/SKILL.yaml with instructions, an inputSchema and keywords.
+            - The whole package directory: every file and subdirectory beside the entrypoint is carried, including empty directories and executable flags.
+        </has>
+        <can>
+            - Describe a procedure that is neutral about who runs it; it is loaded on demand.
+            - Depend on rules, mcp servers and other skills.
+        </can>
+    </object>
+
+    <object name="rule" id="obj__rule" type="definition kind">
+        <has>
+            - Entrypoint rules/&lt;name&gt;/RULE.yaml with instructions and an activation of always, on-demand, or paths with a non-empty glob list.
+            - Optional keywords and optional references, templates, scripts and assets folders. No input schema.
+        </has>
+        <can>
+            - Own a constraint. Always-on rules stay short and do not repeat their contract.
+        </can>
+    </object>
+
+    <object name="mcp" id="obj__mcp" type="definition kind">
+        <has>
+            - Entrypoint mcp/&lt;name&gt;/MCP.yaml with exactly one transport: stdio (command, args, env) or remote http or sse (url, headers). The two shapes are never mixed.
+            - Optional scope categories, optional disabledByDefault, and optional scripts and assets folders.
+        </has>
+        <can>
+            - Provide <ref id="obj__tool" /> operations to an agent as mcp:&lt;server&gt;.&lt;operation&gt;.
+        </can>
+        <detail name="rule">
+            Installation never starts the server, never expands secrets and never changes authentication.
+        </detail>
+    </object>
+
+    <object name="command" id="obj__command" type="definition kind">
+        <has>
+            - Entrypoint commands/&lt;name&gt;/COMMAND.yaml with an invocable prompt.
+            - Optional arguments (slug name, description, required), argumentHint, model and a named agent, which also becomes a dependency.
+            - Optional references, templates, scripts and assets folders.
+        </has>
+        <can>
+            - Be invoked by a user with arguments.
+            - Run as a given <ref id="obj__agent" />.
+        </can>
+    </object>
+
+    <object name="agent" id="obj__agent" type="definition kind">
+        <has>
+            - Entrypoint agents/&lt;name&gt;/AGENT.yaml with instructions stating its motivation, scope, behavior and expected output.
+            - Optional capabilities: groups of {tools, when, limits}. A group without when is required. Each tool is a prefixed <ref id="obj__tool" /> name.
+            - Optional preloadSkills (each also a declared skill dependency), inputs, outputs, resourceRequirements, descriptive permissions (read, write, execute, delegate) and model.
+            - Optional references and assets folders.
+        </has>
+        <can>
+            - Depend on skills, rules, mcp servers and other agents. Skills load on demand unless named in preloadSkills.
+        </can>
+        <detail name="rule">
+            Omitting capabilities adds no native grants and no inferred mcp dependencies.
+        </detail>
+    </object>
+
+    <object name="hook" id="obj__hook" type="definition kind">
+        <has>
+            - Entrypoint hooks/&lt;name&gt;/HOOK.yaml with one or more <ref id="obj__event" /> entries, a selector, effects, a command handler and onUnsupported (fail or skip).
+            - Optional scripts, references, templates and assets folders.
+        </has>
+        <can>
+            - Be triggered when one of its events occurs and, for tool events, when its selector matches: all tools, or a list of client:&lt;operation&gt; names.
+            - Produce only the effects it declares: observe, deny, rewrite-input, rewrite-output, add-context, continue-turn or allow.
+            - Pull another object into its closure with a {path:&lt;folder&gt;/&lt;name&gt;/...} token in its handler.
+        </can>
+        <detail name="rule">
+            A profile that cannot represent an event, effect or selector fails the hook, or skips it with a note when onUnsupported is skip. One portable runner is the only command a client registers. Hooks are guardrails, not enforcement.
+        </detail>
+    </object>
+
+    <object name="event" id="obj__event" type="event">
+        <has>
+            - A canonical name from the closed event catalog: tool.before, tool.after, prompt.submit, session.start, session.end, compact.before, compact.after, turn.end, permission.request, subagent.start, subagent.stop.
+            - An optional outcome filter.
+        </has>
+        <can>
+            - Trigger any number of <ref id="obj__hook" /> definitions.
+        </can>
+    </object>
+
+    <object name="plugin" id="obj__plugin" type="definition kind">
+        <has>
+            - Entrypoint plugins/&lt;name&gt;/PLUGIN.yaml with a non-empty components list that references other definitions by kind:name. Optional assets folder.
+        </has>
+        <can>
+            - Compose any of the other six kinds, including a hook, without copying them into the plugin folder. Installing the plugin installs the components and their closure.
+        </can>
+        <detail name="rule">
+            A plugin carries no runtime code or marketplace code of its own.
+        </detail>
+    </object>
+
+    <object name="tool" id="obj__tool" type="name, not a definition kind">
+        <has>
+            - A prefixed name: mcp:&lt;server&gt;.&lt;operation&gt; for an operation of an mcp server (which adds that server as a dependency), or client:&lt;operation&gt; for an operation the harness itself provides.
+        </has>
+        <can>
+            - Be granted to an <ref id="obj__agent" /> through its capabilities.
+            - Be matched by the selector of a <ref id="obj__hook" /> (client names only).
+        </can>
+        <detail name="rule">
+            Harness profiles map each client name to the harness's native tool names. Core code never names a harness.
+        </detail>
+    </object>
+
+    <world>
+        - Every kind accepts the same optional dependencies list, written kind:name. A plugin's components, an agent's mcp tools, a command's agent and a hook's path tokens add further edges to the closure.
+        - Every collection must contain each definition it references. A collection cannot supply harness profiles or contracts.
+    </world>
+</project>

@@ -2,7 +2,7 @@ schemaVersion: 1
 kind: skill
 name: devlang
 description: Read and write lightweight Devlang requests; look up only unclear tags and properties from the current XSD.
-version: 1.1.0
+version: 1.2.0
 dependencies:
   - mcp:devlang
   - rule:skill-execution
@@ -42,7 +42,8 @@ instructions: |
   4. Use properties for short, generic facts about an item or its relationships. `with` names the other participant, such as `<integrations with="Stripe">Accept payments.</integrations>`. Put technical choices such as frameworks, runtimes, and versions in the body rather than introducing dedicated properties.
   5. Use optional `id` labels only when a reference helps. An empty `<ref id="backend"/>` inside a topic points to an item labeled `id="backend"` in the same document. IDs must be unique simple XML names without spaces. References may point forward or backward; they never copy content, inherit properties, or resolve from hidden state or another file. Clarify missing or ambiguous targets. `with` and `name` are plain text, not references.
   6. Keep a maximum of three element levels: root → topic → detail. An inline `ref` or text-only `example` is level three and cannot contain child elements. Use ordinary prose to refer to an item within a text-only detail. Use `<example name="Response">...</example>` inside a topic for illustrative input, output, or code; escape literal markup or use CDATA. “Snippet” means an optional VS Code completion template, not a language tag; never emit a `<snippet>` element.
-  7. Interpret or author the request using the returned definitions. Unknown tags are custom labels but fail editor validation; use `<detail name="custom-label">...</detail>` inside a topic for valid XML. Custom properties are allowed. Report lookup failures without inventing definitions.
+  7. To describe the world a project is about, use `<object name="…" type="…">` for each kind of thing, with `has` (what it contains), `can` (what it can do or what can be done to it), and `rule` (what always holds) as its details, and `<world>` for how objects fit together and for rules that span several. `when` states the condition, so `<has when="X">Y</has>` means "when X, it also has Y" and `<can when="X">Y</can>` means "given X, it can Y". Read the condition as written; do not add fields, states, or behavior the text does not state. Each of those details may hold prose or several Markdown bullets, which each apply under the same `when`. Point to another object with an inline `<ref id="…"/>` (empty, in the sentence or bullet); it adds no level. Objects do not nest; use `has` plus a `ref` for "part of".
+  8. Interpret or author the request using the returned definitions. Unknown tags are custom labels but fail editor validation; use `<detail name="custom-label">...</detail>` inside a topic for valid XML. Custom properties are allowed. Report lookup failures without inventing definitions.
 
   ## Output
 

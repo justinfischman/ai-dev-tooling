@@ -17,14 +17,7 @@
         - All available harnesses (Claude OpenCode, Codex, etc.) have specifically formatted configurations that tell the solution how to transform the object to its harness to enable it without extra configuration.
         - Users are able to install objects of these tool types from local or remote folders/repositories so long as the right root is specified and the configurations are in the correct folder. Note - only this repo should have harness configuration files, others should ONLY have objects in them
 
-        <dependencies type="tool-types">
-            - agents
-            - skills
-            - plugins
-            - mcp
-            - rules
-            - commands
-        </dependencies>
+        <dependencies type="tool-types">The tool-types (definition kinds) and how they compose are defined in composition.devlang.</dependencies>
         <dependencies type="harnesses">
             First harnesses to include:
             - OpenCode
@@ -39,11 +32,9 @@
         - Documentation follows the same rule: examples outside profile documentation do not hard-wire one harness
     </requirements>
     <requirements id="canonical-definitions">
-        - Seven canonical kinds (agent, skill, rule, mcp, plugin, command, hook), each in its own package directory with one kind-specific YAML entrypoint
+        - The canonical kinds, their package layout, dependencies and tool names are defined in composition.devlang; do not restate them here
         - Each kind has a TypeScript interface and a YAML contract that holds both the document schema and the package layout
         - Native Markdown, JSON and TOML are generated outputs, never parallel canonical definitions
-        - Dependencies are typed; installing a selection installs its full transitive closure
-        - Agents declare capability groups of prefixed tools (mcp:server.operation or client:operation)
     </requirements>
     <requirements id="installation-scopes">
         - Install either into an isolated artifact directory, then explicitly connect it to a project, or directly to a harness's project or global scope
@@ -59,7 +50,7 @@
         - A usage command reports context growth from the session transcripts of any harness whose profile describes them
     </requirements>
     <requirements id="hooks">
-        - Hooks are the seventh canonical kind (docs/adr/0012-hooks-as-seventh-kind.md): a profile `hooks` block decides how each client runs them, in config or generated-file mode
+        - Hooks and events are defined in composition.devlang (see also docs/adr/0012-hooks-as-seventh-kind.md); a profile `hooks` block decides how each client runs them, in config or generated-file mode
         - One portable runner (src/runtime) is the only command a client registers; it never names a client
         - Hook registrations in shared native config files are owned per group; a user's own hooks are never removed
         - Hooks are guardrails: installed hooks may need user review in the client and are not claimed to be enforcement
@@ -90,7 +81,7 @@
         - Canonical definitions: bundled/ in this repository, or any collection root with the same package folders
         - Document schemas and layouts: src/contracts/*.yaml (one per kind, plus harness.yaml and common.yaml)
         - Harness profiles: src/harnesses/*.yaml, validated against src/contracts/harness.yaml
-        - Installation state: .ai-dev-tooling/state/<harness>.yaml inside each managed directory, one per installed harness (schema version 4): validated definitions, resource snapshots, sources, revisions, profile digest and output ownership
+        - Installation state: .ai-dev-tooling/state/&lt;harness&gt;.yaml inside each managed directory, one per installed harness (schema version 4): validated definitions, resource snapshots, sources, revisions, profile digest and output ownership
         - Golden render output: tests/golden/*.json
         - Collections cannot supply harness profiles or contracts
     </data>
