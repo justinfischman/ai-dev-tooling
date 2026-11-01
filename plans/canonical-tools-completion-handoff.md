@@ -2,7 +2,7 @@
 
 Status: In progress
 
-Checkpoint: 2026-11-01. The user supplied working OpenCode model `myprovider/auto`; previous HTTP 429 failures applied to the default provider. OpenCode 2.2.5 Read/Grep fixture payloads are captured and sanitized under `plans/results/`; Read and Grep model-visible rewrites are verified and both profile mappings are enabled; successful OpenCode delegation capture/rewrite evidence is now saved; its mapping and native regression are implemented; other clients and MCP captures remain pending. Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
+Checkpoint: design change approved by the user after `43d4f77`. Stop universal payload capture/mapping work. Follow [canonical-tool-identity-native-payloads-plan.md](canonical-tool-identity-native-payloads-plan.md): retain canonical identities and installer/profile improvements; remove shared payload normalization in a forward change from this tip. Runtime is still schemaVersion 2; no simplification code has landed. Last passing baseline: build/check, 290 tests and 73 native regressions. The historical resume sequence below is superseded. No revert/reset/new branch or consumer edit has been executed.
 
 ## Goal
 
@@ -49,7 +49,7 @@ Final implementation validation at `bc1f91a`:
 
 Latest Grep checkpoint: build/check/test passed on 2026-11-01; 290 unit tests and 72 native-profile/source checks passed. OpenCode Read/Grep mappings are enabled; no synthetic golden changed.
 
-## Resume in this order
+## Historical resume sequence — superseded
 
 1. Read `plans/tool-definitions-extension-plan.md`, `plans/results/canonical-capture-status.md` and `plans/results/tool-schema-sources.md`.
 2. Recheck client quota/availability. The user identified Claude Code and OpenCode as the available authenticated clients. Do not infer payloads from documentation or error responses.
@@ -90,3 +90,5 @@ Latest Grep checkpoint: build/check/test passed on 2026-11-01; 290 unit tests an
 Latest delegation checkpoint: OpenCode successful capture, model-visible rewrite, canonical fields, profile mapping and native CLI regression implemented. Next payload work: MCP argument/multi-text/non-text coverage and remaining clients.
 
 Delegation checkpoint validation: `npm run build`, `npm run check` (73 recorded native regressions), `npm test` (290 passed), and `git diff --check` passed. Generated artifacts are current; no golden changed. MCP captures and remaining client mappings are next.
+
+Identity/native-payload planning checkpoint: replacement plan and commit-history assessment written; old unfinished gates marked historical. Build/check/test passed (290 tests, 73 native checks), no golden diff. Next action is replacement plan step 1, then coordinated runtime/config/schema removal; do not resume payload capture.

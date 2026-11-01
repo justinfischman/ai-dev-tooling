@@ -1,6 +1,8 @@
 # Tool definitions carried by their owners, and external profiles
 
-Status: In progress
+Status: Historical
+
+Superseded by [canonical-tool-identity-native-payloads-plan.md](canonical-tool-identity-native-payloads-plan.md). Canonical identity work is retained; unfinished universal shape/capture and consumer-removal gates are cancelled. Existing implementation is still present pending the replacement plan. The record below is historical.
 
 Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the user on 2026-11-01:
 

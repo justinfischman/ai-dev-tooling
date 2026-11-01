@@ -1,6 +1,8 @@
 # Canonical tool references at contract boundaries
 
-Status: In progress
+Status: Historical
+
+Superseded by [canonical-tool-identity-native-payloads-plan.md](canonical-tool-identity-native-payloads-plan.md). Canonical identity work is retained; unfinished universal shape/capture and consumer-removal gates are cancelled. Existing implementation is still present pending the replacement plan. The record below is historical.
 
 Goal: every object has one canonical tool name, and anything that implements a contract (agent, hook, plugin, runner consumer) refers to tools only through a catalog, `$tools.<id>…`, and receives and returns canonical names and shapes. The runner translates to and from native names and shapes using profile data. Client-specific parsing exists only in `src/harnesses/*.yaml`.
 

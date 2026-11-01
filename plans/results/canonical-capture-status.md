@@ -1,5 +1,7 @@
 # Canonical payload capture status — 2026-11-01
 
+Historical evidence: further universal payload captures are cancelled by the identity/native-payload decision. See [replacement plan](../canonical-tool-identity-native-payloads-plan.md). These successful captures remain valid records; their former mapping gates are superseded.
+
 The initial attempts below record blockers; later continuation sections contain successful payload and rewrite evidence. No canonical shape or shipped mapping was inferred from an error response.
 
 | Client | Isolated attempt | Outcome |
