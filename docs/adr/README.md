@@ -27,3 +27,5 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 
 Statuses: Proposed, Accepted, Deferred, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR
 supersedes it. ADRs 0002 to 0011 were recorded retroactively on 2026-10-20 from `AGENTS.md`, the source and git history.
+
+- [ADR-0020: Canonical tool identity and provider-owned payloads](0020-canonical-identity-native-payloads.md) — Accepted; supersedes shared payload normalization.

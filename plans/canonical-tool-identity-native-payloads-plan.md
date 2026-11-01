@@ -1,6 +1,6 @@
 # Canonical tool identity with native payloads
 
-Status: Planned
+Status: In progress
 
 Decision: the user agreed to stop universal input/output normalization and requested this implementation plan and a rollback assessment. This plan supersedes the unfinished shape-extension/capture work; it does not claim the simplification is implemented.
 
@@ -31,8 +31,8 @@ No reset, revert, branch checkout, merge, push or consumer edit was executed for
 
 ### 1. Record the revised architecture decision
 
-- [ ] Add ADR-0020 (verify next available number), superseding the payload-shape portions of ADR-0017/0018 while retaining canonical identity and owner identity definitions. Preserve accepted ADR text as history; update the ADR index.
-- [ ] Update `project.devlang` canonical-contract requirements and `composition.devlang` MCP/profile tool descriptions to distinguish identity from provider-owned schemas. State native payload handling as an explicit exception to the old consumer prohibition on native shapes.
+- [x] Add ADR-0020 (verify next available number), superseding the payload-shape portions of ADR-0017/0018 while retaining canonical identity and owner identity definitions. Preserve accepted ADR text as history; update the ADR index.
+- [x] Update `project.devlang` canonical-contract requirements and `composition.devlang` MCP/profile tool descriptions to distinguish identity from provider-owned schemas. State native payload handling as an explicit exception to the old consumer prohibition on native shapes.
 - [ ] Add a breaking CHANGELOG entry covering envelope version 3, raw fields/errors, native `updatedOutput`, removed schema exports and removed definition/profile fields. Update architecture intent while labeling implementation still pending.
 - [ ] Commit the decision/docs slice; no new live capture work.
 

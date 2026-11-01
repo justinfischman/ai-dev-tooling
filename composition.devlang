@@ -43,7 +43,7 @@
         <has>
             - Entrypoint mcp/&lt;name&gt;/MCP.yaml with exactly one transport: stdio (command, args, env) or remote http or sse (url, headers). The two shapes are never mixed.
             - Optional scope categories, optional disabledByDefault, and optional scripts and assets folders.
-            - Optional tools: per operation a description and the canonical input and result fields (type, optional) hooks and agents may rely on. Without it an operation is opaque.
+            - Tool argument and result schemas belong to the provider, not to duplicated installer definitions.
         </has>
         <can>
             - Provide <ref id="obj__tool" /> operations to an agent as $tools.mcp.&lt;server&gt;.&lt;operation&gt;.
@@ -126,7 +126,7 @@
             - Be matched by the selector of a <ref id="obj__hook" /> (catalog ids only).
         </can>
         <detail name="rule">
-            Harness profiles map each catalog id to the harness's native tool names and canonical input and result fields to native paths. Contract implementers never write a native name, input shape or result shape and never branch on the client. Core code never names a harness.
+            Harness profiles map canonical identities to native names and native event fields to the envelope. Consumer boundary adapters own payload interpretation and rebuilding; installer core never names a harness (ADR-0020).
         </detail>
     </object>
 

@@ -30,12 +30,12 @@
         - Harness knowledge (paths, frontmatter keys, transcript field paths) lives only in the harness profile YAML
         - New behavior is either a canonical typed field that each profile may map or ignore, or a profile field read generically
         - Documentation follows the same rule: examples outside profile documentation do not hard-wire one harness
-        - Contract implementers (agents, hooks, plugins, runner consumers) never branch on the client and never write native tool names, input shapes or result shapes; they use only $tools.&lt;id&gt; or $tools.mcp.&lt;server&gt;.&lt;operation&gt; and the generated typed Tools catalog
+        - Definitions use only $tools.&lt;id&gt; or $tools.mcp.&lt;server&gt;.&lt;operation&gt;; consumer policy uses canonical tool identity. Consumer boundary adapters may interpret native payloads; installer core remains harness-agnostic
     </requirements>
     <requirements id="canonical-contracts">
-        - Tool descriptors belong to their owners: shared built-ins in src/contracts/tools.yaml, client-provided tools in profile tools.defined, and MCP operations in MCP.yaml tools. ToolRegistry merges them; code imports the generated Tools catalog for shared built-ins
+        - Tool identities belong to the shared catalog or client profile tools.defined; MCP references are resolved by server and operation. Providers own payload schemas; the installer does not mirror them
         - Definitions and hooks reference tools only as $tools.&lt;id&gt; or $tools.mcp.&lt;server&gt;.&lt;operation&gt;; the client: and mcp: strings do not exist
-        - Hook handlers read the canonical tool.name, tool.input, tool.result and tool.error; raw client values are tool.native
+        - Target contract (ADR-0020): canonical tool.name with native JSON input, result and error; native updatedOutput is transported without payload normalization
         - npm run check fails on an unmapped tool, a stale generated file, or a native tool name quoted in src or bundled code
     </requirements>
     <requirements id="canonical-definitions">
