@@ -149,3 +149,5 @@ Golden rendering uses one invented profile (`tests/golden/synthetic.json`); addi
 Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0018-tool-shapes-belong-to-their-owners.md), which supersedes the catalog-only ownership part of ADR-0017.
 
 Contract-preservation and hook-profile suites now use explicit synthetic format, activation and selector variants. `assertCanonicalAnnotations` accepts profile names as data so its reserved-prefix behavior is tested without naming a shipped profile.
+
+CLI `main` and installation planning/status operations accept an optional `ProfileProvider` (`list`, `load`), defaulting to `packageProfiles`. The same provider flows through connect, updates, status and cross-profile rule rendering; tests inject `fakeProfiles` so discovery and lifecycle behavior can be checked without client YAML. This is an API seam, not a new CLI installation flag.

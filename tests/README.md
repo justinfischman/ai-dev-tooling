@@ -11,7 +11,7 @@ Node's built-in test runner over the compiled output. `npm test` runs `npm run b
 
 ## Invented profiles
 
-`fakeHarness(overrides)` in `helpers.ts` starts from `fixtures/profiles/synthetic.yaml`, completes its tool coverage and deeply merges overrides. Arrays replace defaults; use names such as `alpha` and `beta` for multi-profile behavior. Each call creates an independent `Harness` with a digest of its data. Tests cover generic behavior and contracts with these fixtures, never real profiles.
+`fakeHarness(overrides)` in `helpers.ts` starts from `fixtures/profiles/synthetic.yaml`, completes its tool coverage and deeply merges overrides. Arrays replace defaults; use names such as `alpha` and `beta` for multi-profile behavior. Each call creates an independent `Harness` with a digest of its data. `fakeProfiles({alpha: overrides, beta: overrides})` supplies those names to CLI and installer operations through `ProfileProvider`. Tests cover generic behavior and contracts with these fixtures, never real profiles.
 
 Real-profile validation belongs in `npm run check` and `npm run check:profiles -- --profile /path/to/profile.yaml` (or `--harness <name>`), which perform isolated install, idempotence and removal checks. Existing real-profile tests and per-client goldens below are being migrated under `plans/test-fake-profile-migration-plan.md`; their presence does not authorize adding new ones.
 

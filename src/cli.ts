@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { withSource } from './lib/source.js';
-import { harnessNames, loadHarness, loadHarnessFile } from './lib/harness.js';
+import { packageProfiles, type ProfileProvider, loadHarnessFile } from './lib/harness.js';
 import { loadContract, loadHarnessSchema } from './lib/contracts.js';
 import { KINDS, type Kind, type InstallationScope } from './types.js';
 import { createEntity } from './lib/authoring.js';
@@ -101,7 +101,7 @@ async function finish(plan: Plan, dryRun: boolean) {
   return { ...summarizePlan(plan), applied: !dryRun && !plan.conflicts.length };
 }
 
-export async function main(argv: string[]): Promise<void> {
+export async function main(argv: string[], profiles: ProfileProvider = packageProfiles): Promise<void> {
   if (argv.length === 1 && argv[0] === '--version') {
     const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
     console.log(pkg.version); return;
@@ -124,15 +124,15 @@ export async function main(argv: string[]): Promise<void> {
   const scope: InstallationScope = scopeValue ?? 'project';
   const direct = scopeValue !== undefined || args.values.has('target');
   if (args.values.has('home') && direct && args.command !== 'connect') throw new Error('--home cannot be combined with a direct installation target or scope');
-  const scopedTarget = direct ? (await loadHarness(harness)).installationRoot(scope, args.values.get('target')) : undefined;
+  const scopedTarget = direct ? (await profiles.load(harness)).installationRoot(scope, args.values.get('target')) : undefined;
   const home = args.command === 'connect' ? artifactHome : scopedTarget ?? artifactHome;
   const dryRun = args.flags.has('dry-run');
   let result: unknown;
   switch (args.command) {
     case 'harnesses': {
       noArguments(args);
-      result = { harnesses: await Promise.all((await harnessNames()).map(async name => {
-        const profile = await loadHarness(name);
+      result = { harnesses: await Promise.all((await profiles.list()).map(async name => {
+        const profile = await profiles.load(name);
         return profile;
       })) };
       break;
@@ -147,7 +147,7 @@ export async function main(argv: string[]): Promise<void> {
     case 'tools': {
       const file = args.values.get('profile');
       if (file !== undefined && harnessOption !== undefined) throw new Error('tools: use --harness or --profile, not both');
-      const profile = file === undefined ? await loadHarness(harness) : await loadHarnessFile(path.resolve(file));
+      const profile = file === undefined ? await profiles.load(harness) : await loadHarnessFile(path.resolve(file));
       const reverse = args.values.get('reverse');
       if (args.flags.has('check')) {
         const problems = toolCoverageProblems(profile.name, profile.tools);
@@ -181,27 +181,27 @@ export async function main(argv: string[]): Promise<void> {
       const spec = sourceArgument(args);
       result = await withSource(spec, async collection => finish(await planInstall(collection, args.positionals, {
         root: home, harness, ...(direct ? { scope, mode: 'direct' as const } : {}), all: args.flags.has('all'), update: args.flags.has('update'), replace: args.flags.has('replace'),
-      }), dryRun));
+      }, profiles), dryRun));
       break;
     }
     case 'status': {
       noArguments(args);
-      if (args.flags.has('check-updates')) { result = await checkUpdates(home, harnessOption); break; }
-      const all = harnessOption === undefined ? await installationStatuses(home) : [];
-      result = all.length > 1 ? { root: home, installed: true, installations: all } : await installationStatus(home, harnessOption);
+      if (args.flags.has('check-updates')) { result = await checkUpdates(home, harnessOption, profiles); break; }
+      const all = harnessOption === undefined ? await installationStatuses(home, profiles) : [];
+      result = all.length > 1 ? { root: home, installed: true, installations: all } : await installationStatus(home, harnessOption, profiles);
       break;
     }
-    case 'update': noArguments(args); result = await finish(await planUpdate(home, harnessOption), dryRun); break;
-    case 'remove': result = await finish(await planRemove(home, args.positionals, args.flags.has('all'), harnessOption), dryRun); break;
+    case 'update': noArguments(args); result = await finish(await planUpdate(home, harnessOption, profiles), dryRun); break;
+    case 'remove': result = await finish(await planRemove(home, args.positionals, args.flags.has('all'), harnessOption, profiles), dryRun); break;
     case 'connect': {
       noArguments(args);
       if (!scopedTarget) throw new Error('connect requires --target or --scope');
-      result = await finish(await planConnect(home, path.resolve(scopedTarget), args.flags.has('update'), scopeValue, harnessOption), dryRun);
+      result = await finish(await planConnect(home, path.resolve(scopedTarget), args.flags.has('update'), scopeValue, harnessOption, profiles), dryRun);
       break;
     }
     case 'usage': {
       noArguments(args);
-      const profile = await loadHarness(harness);
+      const profile = await profiles.load(harness);
       if (!profile.usage) throw new Error(`Harness ${harness} does not describe its session transcripts`);
       const top = Number(args.values.get('top') ?? 10);
       if (!Number.isInteger(top) || top < 1) throw new Error('--top must be a positive integer');

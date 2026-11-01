@@ -157,3 +157,11 @@ export async function loadHarnessFile(file: string): Promise<Harness> {
 }
 
 export { harnessNames };
+
+
+/** Profile discovery/loading supplied to CLI and installation operations; the package implementation remains the default. */
+export interface ProfileProvider {
+  list(): Promise<string[]>;
+  load(name: string): Promise<Harness>;
+}
+export const packageProfiles: ProfileProvider = { list: harnessNames, load: loadHarness };

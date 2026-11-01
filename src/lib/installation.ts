@@ -6,7 +6,7 @@ import { parse as parseJsonc, modify, applyEdits, type ParseError } from 'jsonc-
 import { stringify as yaml } from 'yaml';
 import { isErrno, isRecord, type Collection, type DataMap, type Harness, type EntityId, type SourceSpec, type InstallationScope } from '../types.js';
 import { dataMap, digest, entityId, relativePath, slug, yamlMap } from './validation.js';
-import { loadHarness } from './harness.js';
+import { packageProfiles, type ProfileProvider } from './harness.js';
 import { expandSelectors, select } from './selection.js';
 import { render } from './render.js';
 import { change, commit, directoryChange, directoryTree, optionalDirectory, fileDigest, optionalFile, safePath, type Change } from './storage.js';
@@ -210,8 +210,8 @@ function configSection(document: DataMap, section: string, create = false): Data
 
 
 /** The rule sections another state's profile renders for an aggregated file, used to refresh a section it alone still lists. */
-async function renderSections(root: string, state: Installation, target: string): Promise<readonly { name: string; text: string }[]> {
-  const profile = await loadHarness(state.harness);
+async function renderSections(root: string, state: Installation, target: string, profiles: ProfileProvider): Promise<readonly { name: string; text: string }[]> {
+  const profile = await profiles.load(state.harness);
   const projection = render(selectionFor(state), profile.forScope(state.scope ?? 'project'), root);
   return projection.files.find(file => file.path === target && file.managedBlock)?.sections ?? [];
 }
@@ -233,7 +233,7 @@ function foreignOwnership(owners: { harness: string; ownership: Ownership }[], t
   return null;
 }
 
-export async function planSnapshot(root: string, next: Installation, previous: Installation | null, harness: Harness): Promise<Plan> {
+export async function planSnapshot(root: string, next: Installation, previous: Installation | null, harness: Harness, profiles: ProfileProvider = packageProfiles): Promise<Plan> {
   root = path.resolve(root);
   const stateFile = statePath(next.harness);
   const legacy = await readLegacy(root);
@@ -366,7 +366,7 @@ export async function planSnapshot(root: string, next: Installation, previous: I
       const contributors: BlockContributor[] = (foreign.get(target) ?? []).flatMap(entry => entry.ownership.kind === 'block' ? [{
         harness: entry.harness, ownership: entry.ownership,
         sources: new Map([...others.get(entry.harness)!.items].filter(([id]) => id.startsWith('rule:')).map(([id, installed]) => [id.slice(5), installed.entity.digest])),
-        rendered: () => renderSections(root, others.get(entry.harness)!, target),
+        rendered: () => renderSections(root, others.get(entry.harness)!, target, profiles),
       }] : []);
       const composed = await composeBlock({ harness: next.harness, text, ...(owned?.kind === 'block' ? { mine: owned } : {}), others: contributors, desired: file?.sections ?? [] });
       if ('conflict' in composed) { plan.conflicts.push(`${composed.conflict}: ${target} (${composed.detail})`); continue; }
@@ -418,13 +418,13 @@ export async function planSnapshot(root: string, next: Installation, previous: I
 
 export async function planInstall(collection: Collection, selectors: readonly string[], options: {
   root: string; harness: string; scope?: InstallationScope; mode?: 'artifact' | 'direct'; all?: boolean; update?: boolean; replace?: boolean;
-}): Promise<Plan> {
+}, profiles: ProfileProvider = packageProfiles): Promise<Plan> {
   const previous = await readInstallation(options.root, options.harness);
   if (previous?.mode === 'connected') throw new Error('install targets an artifact directory; use connect or update for a connected directory');
   const mode = options.mode ?? 'artifact';
   if (previous && previous.mode !== mode) throw new Error('Target belongs to a different installation mode');
   const scope = options.scope ?? previous?.scope ?? 'project';
-  const harness = await loadHarness(options.harness);
+  const harness = await profiles.load(options.harness);
   const selected = select(collection, selectors, options.all);
   const items = new Map(previous?.items ?? []);
   for (const entity of selected.items) {
@@ -439,10 +439,10 @@ export async function planInstall(collection: Collection, selectors: readonly st
   const reachable = select({ ...collection, items: new Map([...items].map(([id, entry]) => [id, entry.entity])) }, roots);
   const kept = new Map(reachable.items.map(entity => [entity.id, items.get(entity.id)!]));
   const next: Installation = { schemaVersion: 4, mode, scope, harness: harness.name, profileDigest: harness.digest, roots, items: kept, outputs: [] };
-  return planSnapshot(options.root, next, previous, harness);
+  return planSnapshot(options.root, next, previous, harness, profiles);
 }
 
-export async function planRemove(root: string, selectors: readonly string[], all = false, harness?: string): Promise<Plan> {
+export async function planRemove(root: string, selectors: readonly string[], all = false, harness?: string, profiles: ProfileProvider = packageProfiles): Promise<Plan> {
   const previous = await readInstallation(root, harness);
   if (!previous) throw new Error('No managed installation');
   const catalog: Collection = { source: { location: 'snapshot' }, items: new Map([...previous.items].map(([id, entry]) => [id, entry.entity])) };
@@ -451,14 +451,14 @@ export async function planRemove(root: string, selectors: readonly string[], all
   const roots = previous.roots.filter(id => !removed.includes(id));
   const reachable = roots.length ? select(catalog, roots).items : [];
   const items = new Map(reachable.map(entity => [entity.id, previous.items.get(entity.id)!]));
-  return planSnapshot(root, { ...previous, roots, items }, previous, await loadHarness(previous.harness));
+  return planSnapshot(root, { ...previous, roots, items }, previous, await profiles.load(previous.harness), profiles);
 }
 
-export async function planConnect(home: string, target: string, update = false, scope?: InstallationScope, harness?: string): Promise<Plan> {
+export async function planConnect(home: string, target: string, update = false, scope?: InstallationScope, harness?: string, profiles: ProfileProvider = packageProfiles): Promise<Plan> {
   if (path.resolve(home) === path.resolve(target)) throw new Error('Connection target must differ from artifact directory');
   const snapshot = await readInstallation(home, harness);
   if (!snapshot || snapshot.mode !== 'artifact') throw new Error('connect requires an installed artifact directory');
-  const status = await installationStatus(home, snapshot.harness);
+  const status = await installationStatus(home, snapshot.harness, profiles);
   if (status.drift.length) throw new Error('Artifact directory has local modifications; repair them before connecting');
   const previous = await readInstallation(target, snapshot.harness);
   if (previous && previous.mode !== 'connected') throw new Error('Target belongs to a different installation mode');
@@ -466,10 +466,10 @@ export async function planConnect(home: string, target: string, update = false, 
   if (previous && !update && serialize({ ...previous, outputs: [] }) !== serialize({ ...connection, outputs: [] })) {
     throw new Error('Connection changed; use connect --update');
   }
-  return planSnapshot(target, connection, previous, await loadHarness(snapshot.harness));
+  return planSnapshot(target, connection, previous, await profiles.load(snapshot.harness), profiles);
 }
 
-export async function planUpdate(root: string, harness?: string): Promise<Plan> {
+export async function planUpdate(root: string, harness?: string, profiles: ProfileProvider = packageProfiles): Promise<Plan> {
   const previous = await readInstallation(root, harness);
   if (!previous) throw new Error('No managed installation');
   const items = new Map(previous.items);
@@ -489,19 +489,19 @@ export async function planUpdate(root: string, harness?: string): Promise<Plan> 
       updated.set(entity.id, entry);
     }
   });
-  return planSnapshot(root, { ...previous, items: updated }, previous, await loadHarness(previous.harness));
+  return planSnapshot(root, { ...previous, items: updated }, previous, await profiles.load(previous.harness), profiles);
 }
 
-export async function installationStatus(root: string, harness?: string) {
-  return describeInstallation(root, await readInstallation(root, harness));
+export async function installationStatus(root: string, harness?: string, profiles: ProfileProvider = packageProfiles) {
+  return describeInstallation(root, await readInstallation(root, harness), profiles);
 }
 
 /** One status per installed harness in the root; empty when nothing is installed. */
-export async function installationStatuses(root: string) {
-  return Promise.all((await listInstallations(root)).map(installation => describeInstallation(root, installation)));
+export async function installationStatuses(root: string, profiles: ProfileProvider = packageProfiles) {
+  return Promise.all((await listInstallations(root)).map(installation => describeInstallation(root, installation, profiles)));
 }
 
-async function describeInstallation(root: string, installation: Installation | null) {
+async function describeInstallation(root: string, installation: Installation | null, profiles: ProfileProvider) {
   if (!installation) return { root: path.resolve(root), installed: false, items: [], drift: [] as string[] };
   const drift: string[] = [];
   for (const owned of installation.outputs) {
@@ -520,13 +520,13 @@ async function describeInstallation(root: string, installation: Installation | n
       for (const name of mergeStrategies.forName(owned.merge).drift(entries, owned.entries)) drift.push(`${owned.path}:${name}`);
     }
   }
-  const profile = await loadHarness(installation.harness);
+  const profile = await profiles.load(installation.harness);
   return { root: path.resolve(root), installed: true, mode: installation.mode, scope: installation.scope ?? 'project', harness: installation.harness,
     profileChanged: profile.digest !== installation.profileDigest, selections: installation.roots,
     items: [...installation.items.values()].map(({ entity, source, revision }) => ({ id: entity.id, version: entity.definition.version, digest: entity.digest, source, revision })), drift };
 }
 
-export async function checkUpdates(root: string, harness?: string) {
+export async function checkUpdates(root: string, harness?: string, profiles: ProfileProvider = packageProfiles) {
   const installation = await readInstallation(root, harness);
   if (!installation) throw new Error('No managed installation');
   const updates: { id: EntityId; installed: string; available?: string; removed?: boolean }[] = [];
@@ -539,7 +539,7 @@ export async function checkUpdates(root: string, harness?: string) {
       else if (available.digest !== installed.entity.digest) updates.push({ id, installed: installed.entity.definition.version, available: available.definition.version });
     }
   });
-  return { ...await installationStatus(root, installation.harness), updates };
+  return { ...await installationStatus(root, installation.harness, profiles), updates };
 }
 
 export async function applyPlan(plan: Plan, options?: Parameters<typeof commit>[2]): Promise<void> {

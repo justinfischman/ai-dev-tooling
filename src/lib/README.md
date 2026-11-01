@@ -41,3 +41,5 @@ Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.
 Tool ownership and the registry contract follow [ADR-0018](../../docs/adr/0018-tool-shapes-belong-to-their-owners.md). Shared catalog code generation remains separate from profile-owned and closure-owned descriptors.
 
 `contracts.ts` exposes the pure `assertCanonicalAnnotations` check; `parseDefinition` supplies the package profile names, while tests supply invented names to verify metadata ownership.
+
+`harness.ts` exports `ProfileProvider` and `packageProfiles`. Installation functions accept the provider as an optional final argument and carry it through nested profile lookups. `main(argv, provider)` uses it for CLI profile discovery and installation operations.

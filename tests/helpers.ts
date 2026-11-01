@@ -4,7 +4,7 @@ import path from 'node:path';
 import { stringify } from 'yaml';
 import type { TestContext } from 'node:test';
 import { Harness } from '../src/models/harness.js';
-import { parseHarnessDefinition } from '../src/lib/harness.js';
+import { type ProfileProvider, parseHarnessDefinition } from '../src/lib/harness.js';
 import { canonicalTools } from '../src/lib/tool-catalog.js';
 import { digest, yamlMap } from '../src/lib/validation.js';
 import { kindFolder, type DataMap, type Kind } from '../src/types.js';
@@ -70,4 +70,16 @@ export async function fakeHarness(overrides: DataMap = {}): Promise<Harness> {
   } });
   const definition = fixtureOverrides(defaults, overrides);
   return new Harness(await parseHarnessDefinition(definition), digest(stringify(definition)));
+}
+
+
+/** A named set of invented profiles for CLI and installer tests; unknown names fail just like package discovery. */
+export function fakeProfiles(definitions: Record<string, DataMap> = { alpha: {}, beta: {} }): ProfileProvider {
+  return {
+    list: async () => Object.keys(definitions).sort(),
+    load: async name => {
+      if (!Object.hasOwn(definitions, name)) throw new Error(`Unknown harness: ${name}`);
+      return fakeHarness({ ...definitions[name], name });
+    },
+  };
 }

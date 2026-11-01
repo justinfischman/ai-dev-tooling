@@ -19,6 +19,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Added
 
+- Typed `ProfileProvider` injection for CLI and installation operations defaults to package profiles and lets generic lifecycle/usage tests supply named synthetic profiles without loading client YAML.
+
 - ADR-0018 records owner-defined tool shapes, the merged registry, generic argument/text mappings and live-capture requirements; it supersedes only ADR-0017’s catalog-only ownership decision.
 
 - Bundled Bash, filesystem and GitHub MCP packages (1.1.0) carry initial canonical operation descriptors from published upstream schemas. Source provenance records the supported primitive subset; client payload mappings still await captures.
