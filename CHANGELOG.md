@@ -9,6 +9,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Changed
 
+- Contract-preservation, rule/MCP contract rendering and hook-profile selector tests now exercise invented profile data, including TOML/Markdown bodies, companions, activation handling and matcher separators. Annotation prefix validation is a pure function tested with synthetic names.
+
 - Replaced three real-profile goldens with one synthetic golden after user review. Golden coverage now exercises generic rendering; profile installation checks remain in `npm run check`. Tool-catalog tests no longer load shipped profiles.
 
 - Plan/progress review (2026-11-01): tool-definition extension phases 1–3 are implemented (phase 3 included in this change); recorded verification, remaining MCP mapping limits and pending phases 4–7 in `plans/tool-definitions-extension-plan.md`.

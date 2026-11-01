@@ -34,3 +34,5 @@ Origin: the testing rule in `AGENTS.md` ("Tests cover generic code and contracts
 ## Progress — 2026-11-01
 
 The shared `fakeHarness(overrides)` helper and `tests/README.md` are implemented. `check-package` accepts `--profile <file>` and `--harness <name>`, and `npm run check` includes isolated install/idempotence/remove checks for real profiles. Generic checker behavior is tested with the fake profile. Phase 2 has started: `tool-catalog.test.ts` no longer loads real profiles and `source.test.ts` uses an invented override filename. Phase 5 is complete: the user approved replacing the three real-profile goldens with one synthetic golden. Phases 2–4 and 6–7 remain open. Build/check and all 353 tests pass (the three profile golden cases became one, and the redundant shipped-profile catalog case moved to package validation).
+
+Additional migrated suites: `contracts`, `definition-preservation` and `hook-profile` now use invented profiles for format/field preservation, activation policy and selector mapping. Annotation ownership is tested through a pure checker supplied with synthetic profile names. Installer/CLI and remaining legacy hook suites still need migration.

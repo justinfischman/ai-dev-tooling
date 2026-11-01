@@ -6,12 +6,12 @@ import { parse as parseToml } from 'smol-toml';
 import { type DataMap, type HarnessDefinition } from '../src/types.js';
 import type { AgentDefinition, JsonSchema } from '../src/definitions/index.js';
 import { loadSource } from '../src/lib/source.js';
-import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
-import { parseDefinition } from '../src/lib/contracts.js';
+import { parseHarnessDefinition } from '../src/lib/harness.js';
+import { assertCanonicalAnnotations, parseDefinition } from '../src/lib/contracts.js';
 import { render } from '../src/lib/render.js';
 import { select } from '../src/lib/selection.js';
 import { yamlMap } from '../src/lib/validation.js';
-import { completeCollection, fixture, writeEntity } from './helpers.js';
+import { completeCollection, fakeHarness, fixture, writeEntity } from './helpers.js';
 
 function frontmatter(text: string): DataMap {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
@@ -37,8 +37,11 @@ test('every harness preserves identical canonical definitions, including rich ne
   const selected = select(collection, ['plugin:review-kit']);
   const before = JSON.stringify(selected.items.map(entity => entity.definition));
   const canonicalBytes = new Map<string, Buffer>();
-  for (const name of ['codex', 'claude-code', 'opencode']) {
-    const harness = await loadHarness(name);
+  for (const name of ['alpha', 'beta', 'gamma']) {
+    const harness = await fakeHarness({ name, mcp: { actions: { env: '${<arg>}' }, transports: { stdio: { fields: { args: '$mcp.transport.args', env: '$mcp.transport.env' } } } }, transforms: {
+      agent: name === 'alpha' ? { path: '.synth/agents/{name}.toml', encoding: 'toml', fields: { instructions: '$agent.BODY' } } : { fields: {} },
+      skill: { fields: { automatic: '$skill.invocation.automatic', invocable: '$skill.invocation.userInvocable' }, companions: [{ path: '.synth/skills/{name}/ui.yaml', encoding: 'yaml', fields: { display: '$skill.interface.displayName', prompt: '$skill.interface.defaultPrompt', automatic: '$skill.invocation.automatic' } }] },
+    } });
     const output = render(selected, harness, f.target);
     for (const entity of selected.items) {
       const location = harness.canonicalPath.replaceAll('{kind}', entity.definition.kind).replaceAll('{name}', entity.definition.name);
@@ -50,7 +53,7 @@ test('every harness preserves identical canonical definitions, including rich ne
     }
     const agentPath = harness.transforms.agent.path.replaceAll('{name}', 'reviewer');
     const native = output.files.find(file => file.path === agentPath)!.bytes.toString();
-    const instructions = name === 'codex' ? String(parseToml(native).developer_instructions) : native;
+    const instructions = name === 'alpha' ? String(parseToml(native).instructions) : native;
     const match = /## Canonical definition contract\n\n```yaml\n([\s\S]*?)```/.exec(instructions)!;
     assert.ok(match, `${name} omitted the active agent contract`);
     const contract = yamlMap(match[1], 'agent contract');
@@ -61,26 +64,20 @@ test('every harness preserves identical canonical definitions, including rich ne
     const skillPath = harness.transforms.skill.path.replaceAll('{name}', 'inspect');
     const skill = output.files.find(file => file.path === skillPath)!.bytes.toString();
     assert.match(skill, /inputSchema:/); assert.match(skill, /results:/); assert.match(skill, /invocation:/);
-    if (name === 'codex') {
-      const ui = yamlMap(output.files.find(file => file.path === '.agents/skills/inspect/agents/openai.yaml')!.bytes.toString(), 'ui');
-      assert.deepEqual(ui.policy, { allow_implicit_invocation: true });
-      assert.equal((ui.interface as DataMap).display_name, 'Inspect');
-      assert.equal((ui.interface as DataMap).default_prompt, 'Use $inspect on my changes.');
-    } else if (name === 'claude-code') {
-      assert.equal(frontmatter(skill)['disable-model-invocation'], false);
-      assert.equal(frontmatter(skill)['user-invocable'], true);
-    } else {
-      // OpenCode lists every visible skill each step, so the profile hides package skills even when automatic is true.
-      assert.deepEqual(frontmatter(skill).metadata, { 'opencode/autoinvoke': false });
-    }
+    const ui = yamlMap(output.files.find(file => file.path === '.synth/skills/inspect/ui.yaml')!.bytes.toString(), 'ui');
+    assert.equal(ui.automatic, true);
+    assert.equal(ui.display, 'Inspect');
+    assert.equal(ui.prompt, 'Use $inspect on my changes.');
+    assert.equal(frontmatter(skill).automatic, true);
+    assert.equal(frontmatter(skill).invocable, true);
   }
   assert.equal(JSON.stringify(selected.items.map(entity => entity.definition)), before, 'rendering mutated canonical definitions');
 });
 
 test('harnesses validate against one schema, with strict nested codecs and mappings', async () => {
   const profiles: HarnessDefinition[] = [];
-  for (const name of ['codex', 'claude-code', 'opencode']) {
-    const raw = yamlMap(await readFile(new URL(`../../src/harnesses/${name}.yaml`, import.meta.url), 'utf8'), name);
+  for (const name of ['alpha', 'beta']) {
+    const raw = (await fakeHarness({ name })).definition as unknown as DataMap;
     const profile = await parseHarnessDefinition(raw, name); profiles.push(profile);
     // `usage` is the one optional section: a harness whose transcript format is not described simply omits it.
     const shape = (definition: HarnessDefinition): string[] => Object.keys(definition).filter(key => key !== 'usage').sort();
@@ -120,7 +117,8 @@ test('capability groups reject bad selectors, duplicates and legacy fields; scop
   await assert.rejects(parseDefinition({ ...base, capabilityRequirements: { required: [], conditional: [] } }, 'agent'), /unknown field/);
   await assert.rejects(parseDefinition({ ...base, permissions: { write: true } }, 'agent'), /expected string/);
   await assert.rejects(parseDefinition({ ...base, annotations: { permissions: { write: 'forbidden' } } }, 'agent'), /typed definition field/);
-  await assert.rejects(parseDefinition({ ...base, annotations: { metadata: { 'opencode/autoinvoke': false } } }, 'agent'), /canonical invocation/);
+  assert.throws(() => assertCanonicalAnnotations({ metadata: { 'alpha/automatic': false } }, 'agent', ['alpha']), /canonical invocation/);
+  assert.doesNotThrow(() => assertCanonicalAnnotations({ metadata: { 'project/check': false } }, 'agent', ['alpha']));
 });
 
 test('skill interface icons must refer to actual owned resources', async t => {
@@ -140,6 +138,6 @@ const invalidSchema: JsonSchema = { properties: { result: { type: 'datetime' } }
 void validPermissions; void invalidPermissions; void invalidSchema;
 
 test('shared harness contract rejects prototype-bearing nested config sections', async () => {
-  const harness = (await loadHarness('opencode')).definition;
+  const harness = (await fakeHarness()).definition;
   await assert.rejects(parseHarnessDefinition({ ...harness, mcp: { ...harness.mcp, section: 'mcp.__proto__' } }), /Unsafe config section/);
 });

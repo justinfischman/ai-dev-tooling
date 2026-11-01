@@ -7,10 +7,9 @@ import { loadContract, parseDefinition } from '../src/lib/contracts.js';
 import { createEntity } from '../src/lib/authoring.js';
 import { loadSource } from '../src/lib/source.js';
 import { render } from '../src/lib/render.js';
-import { loadHarness } from '../src/lib/harness.js';
 import { select } from '../src/lib/selection.js';
 import { yamlMap } from '../src/lib/validation.js';
-import { fixture, writeEntity } from './helpers.js';
+import { fakeHarness, fixture, writeEntity } from './helpers.js';
 
 const requiredField: Record<Kind, string> = { skill: 'inputSchema', rule: 'activation', mcp: 'transport', plugin: 'components', command: 'prompt', agent: 'instructions', hook: 'events' };
 const wrongField: Record<Kind, string> = { skill: 'transport', rule: 'inputSchema', mcp: 'instructions', plugin: 'prompt', command: 'capabilities', agent: 'activation', hook: 'prompt' };
@@ -64,28 +63,27 @@ test('rule activation and MCP transport are exclusive typed shapes', async t => 
   ]) await assert.rejects(parseDefinition({ ...definition, transport }, 'mcp'), /permitted shape/);
 });
 
-test('on-demand rules remain capsules and profiles choose path rule handling', async t => {
+test('on-demand rules remain capsules and profiles choose native, rejected or advisory path activation', async t => {
   const f = await fixture(t);
+  const base = { transforms: { rule: { onDemandPath: '.synth/rule-capsules/{name}/RULE.md' } } };
   await writeEntity(f.source, 'rule', 'optional', { activation: { mode: 'on-demand' } });
-  for (const name of ['codex', 'claude-code', 'opencode']) {
-    const projection = render(select(await loadSource(f.source), ['rule:optional']), await loadHarness(name), f.target);
-    assert.ok(projection.files.some(file => file.path.endsWith('rule-capsules/optional/RULE.md')));
-    assert.ok(!projection.files.some(file => file.path === 'AGENTS.md'));
-    assert.ok(!projection.files.some(file => file.path === '.claude/rules/optional.md'));
-  }
+  const capsule = render(select(await loadSource(f.source), ['rule:optional']), await fakeHarness(base), f.target);
+  assert.ok(capsule.files.some(file => file.path.endsWith('rule-capsules/optional/RULE.md')));
+  assert.ok(!capsule.files.some(file => file.path === 'AGENTS.md'));
   await writeEntity(f.source, 'rule', 'scoped', { activation: { mode: 'paths', paths: ['src/**'] } });
   const selected = select(await loadSource(f.source), ['rule:scoped']);
-  const codex = await loadHarness('codex');
-  assert.throws(() => render(selected, codex, f.target), /cannot preserve path-scoped/);
-  assert.match(render(selected, await loadHarness('claude-code'), f.target).files[0].bytes.toString(), /paths:/);
-  const opencode = render(selected, await loadHarness('opencode'), f.target);
-  const instructions = opencode.files.find(file => file.path === 'AGENTS.md')!;
+  const rejected = await fakeHarness({ transforms: { rule: { supportedActivations: ['always'] } } });
+  assert.throws(() => render(selected, rejected, f.target), /cannot preserve path-scoped/);
+  const native = await fakeHarness({ transforms: { rule: { fields: { paths: '$rule.activation.paths' } } } });
+  assert.match(render(selected, native, f.target).files.find(file => file.path === '.synth/rules/scoped.md')!.bytes.toString(), /paths:/);
+  const advisory = await fakeHarness({ transforms: { rule: { path: 'AGENTS.md', aggregate: true, fields: {} } } });
+  const projection = render(selected, advisory, f.target);
+  const instructions = projection.files.find(file => file.path === 'AGENTS.md')!;
   assert.ok(instructions.managedBlock);
   assert.match(instructions.bytes.toString(), /Follow scoped instructions/);
   assert.match(instructions.bytes.toString(), /src\/\*\*/);
-  assert.ok(opencode.notes.some(note => note.includes('activation.paths') && note.includes('does not enforce it natively')));
+  assert.ok(projection.notes.some(note => note.includes('activation.paths') && note.includes('does not enforce it natively')));
   assert.deepEqual(selected.items[0].definition, (await loadSource(f.source)).items.get('rule:scoped')!.definition);
-
 });
 
 test('MCP-owned executable resources translate and plugin-owned assets are retained', async t => {
@@ -96,11 +94,11 @@ test('MCP-owned executable resources translate and plugin-owned assets are retai
   const plugin = await writeEntity(f.source, 'plugin', 'kit', { components: ['mcp:local'] });
   await mkdir(path.join(plugin, 'assets'));
   await writeFile(path.join(plugin, 'assets/icon.svg'), '<svg/>');
-  const projection = render(select(await loadSource(f.source), ['plugin:kit']), await loadHarness('codex'), f.target);
-  assert.ok(projection.files.some(file => file.path === '.codex/mcp-resources/local/scripts/server.py'));
-  assert.ok(projection.files.some(file => file.path === '.codex/bundles/kit/assets/icon.svg'));
-  assert.ok(projection.files.some(file => file.path === '.codex/bundles/kit/PLUGIN.yaml'));
-  assert.deepEqual((projection.configs[0].entries.local as DataMap).args, [path.join(f.target, '.codex/mcp-resources/local/scripts/server.py')]);
+  const projection = render(select(await loadSource(f.source), ['plugin:kit']), await fakeHarness({ mcp: { transports: { stdio: { fields: { args: '$mcp.transport.args' } } } } }), f.target);
+  assert.ok(projection.files.some(file => file.path === '.synth/mcp-resources/local/scripts/server.py'));
+  assert.ok(projection.files.some(file => file.path === '.synth/bundles/kit/assets/icon.svg'));
+  assert.ok(projection.files.some(file => file.path === '.synth/bundles/kit/PLUGIN.yaml'));
+  assert.deepEqual((projection.configs[0].entries.local as DataMap).args, [path.join(f.target, '.synth/mcp-resources/local/scripts/server.py')]);
 });
 
 test('agent capabilities are optional in authoring, validation and every harness', async t => {
@@ -110,16 +108,14 @@ test('agent capabilities are optional in authoring, validation and every harness
   assert.equal(Object.hasOwn(definition, 'capabilities'), false);
   const selected = select(await loadSource(f.source), ['agent:minimal']);
   assert.deepEqual(selected.items[0].dependencies, []);
-  for (const name of ['codex', 'claude-code', 'opencode']) {
-    const profile = await loadHarness(name);
+  for (const name of ['alpha', 'beta']) {
+    const profile = await fakeHarness({ name });
     const projection = render(selected, profile, f.target);
     const canonical = projection.files.find(file => file.path === profile.canonicalPath.replace('{kind}', 'agent').replace('{name}', 'minimal'))!;
     assert.deepEqual(yamlMap(canonical.bytes.toString(), 'canonical'), definition);
-    if (name === 'opencode') {
-      const native = projection.files.find(file => file.path === '.opencode/agents/minimal.md')!.bytes.toString();
-      const frontmatter = yamlMap(/^---\n([\s\S]*?)\n---/.exec(native)![1], 'frontmatter');
-      assert.equal(Object.hasOwn(frontmatter, 'permissions'), false);
-    }
+    const native = projection.files.find(file => file.path === '.synth/agents/minimal.md')!.bytes.toString();
+    const frontmatter = yamlMap(/^---\n([\s\S]*?)\n---/.exec(native)![1], 'frontmatter');
+    assert.equal(Object.hasOwn(frontmatter, 'permissions'), false);
   }
   for (const invalid of [null, 'read', [true], {}]) {
     await assert.rejects(parseDefinition({ ...definition, capabilities: invalid }, 'agent'), /expected/);

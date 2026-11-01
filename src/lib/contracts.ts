@@ -108,6 +108,16 @@ export async function validateContractData(value: unknown, raw: unknown, context
   }
 }
 
+/** Reject annotation copies of canonical fields and profile-owned metadata using the supplied profile names. */
+export function assertCanonicalAnnotations(annotations: DataMap, kind: Kind, profiles: readonly string[]): void {
+  const reserved = ['tool_requirements', 'capabilityRequirements', 'capabilities', 'inputs', 'outputs', 'resources', 'resourceRequirements', 'permissions', 'scope', 'invocation', 'interface'];
+  for (const key of reserved) if (Object.hasOwn(annotations, key)) throw new Error(`${kind}.annotations.${key}: use the typed definition field`);
+  const profilePrefixes = profiles.map(name => `${name}/`);
+  if (isRecord(annotations.metadata) && Object.keys(annotations.metadata).some(key => profilePrefixes.some(prefix => key.startsWith(prefix)))) {
+    throw new Error(`${kind}.annotations.metadata: use canonical invocation or activation fields`);
+  }
+}
+
 /** The same contract validates source YAML, scaffolds and persisted definitions. */
 export async function parseDefinition(value: unknown, kind: Kind, expectedName?: string): Promise<Definition> {
   const data = dataMap(value, kind);
@@ -115,13 +125,7 @@ export async function parseDefinition(value: unknown, kind: Kind, expectedName?:
   if (expectedName !== undefined && data.name !== expectedName) throw new Error(`${kind}:${expectedName}: name must match package directory`);
   if (kind === 'mcp' && data.transport !== undefined) data.transport = normalizeDeep(data.transport as Data) as DataMap;
   const definition = data as unknown as Definition;
-  const annotations = definition.annotations ?? {};
-  const reserved = ['tool_requirements', 'capabilityRequirements', 'capabilities', 'inputs', 'outputs', 'resources', 'resourceRequirements', 'permissions', 'scope', 'invocation', 'interface'];
-  for (const key of reserved) if (Object.hasOwn(annotations, key)) throw new Error(`${kind}.annotations.${key}: use the typed definition field`);
-  const profilePrefixes = (await harnessNames()).map(name => `${name}/`);
-  if (isRecord(annotations.metadata) && Object.keys(annotations.metadata).some(key => profilePrefixes.some(prefix => key.startsWith(prefix)))) {
-    throw new Error(`${kind}.annotations.metadata: use canonical invocation or activation fields`);
-  }
+  assertCanonicalAnnotations(definition.annotations ?? {}, kind, await harnessNames());
   if (definition.kind === 'agent') validateCapabilities(definition);
   if (definition.kind === 'hook') createHookValidator().assertValid(definition);
   if (definition.kind === 'skill') for (const icon of [definition.interface?.iconSmall, definition.interface?.iconLarge]) {

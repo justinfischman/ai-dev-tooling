@@ -147,3 +147,5 @@ Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.
 Golden rendering uses one invented profile (`tests/golden/synthetic.json`); adding a real profile requires script validation, not a new golden. The replacement was reviewed and approved on 2026-11-01. Other legacy real-profile tests remain tracked by the fake-profile migration plan.
 
 Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0018-tool-shapes-belong-to-their-owners.md), which supersedes the catalog-only ownership part of ADR-0017.
+
+Contract-preservation and hook-profile suites now use explicit synthetic format, activation and selector variants. `assertCanonicalAnnotations` accepts profile names as data so its reserved-prefix behavior is tested without naming a shipped profile.

@@ -39,3 +39,5 @@ Generic MCP argument mapping supports `tools.mcp.io.inputRoot: ["$"]` (or paths 
 Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.*.value`): string leaves join with a newline. Rewriting replaces the first matching block's string and removes subsequent matching string blocks, preserving nonmatching content, the first block's other fields and outer metadata. A joined rewrite requires an original matching block; it cannot synthesize an unknown native block format. Redundant mapped paths are kept consistent.
 
 Tool ownership and the registry contract follow [ADR-0018](../../docs/adr/0018-tool-shapes-belong-to-their-owners.md). Shared catalog code generation remains separate from profile-owned and closure-owned descriptors.
+
+`contracts.ts` exposes the pure `assertCanonicalAnnotations` check; `parseDefinition` supplies the package profile names, while tests supply invented names to verify metadata ownership.

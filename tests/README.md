@@ -21,7 +21,7 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 |---|---|
 | `profile-install-check.test.ts` | Synthetic fixture isolation/coverage and the isolated profile-install checker. |
 | `harness-agnostic.test.ts` | `src/**/*.ts` never names a harness profile (names come from `src/harnesses/`; empty allowlist). |
-| `hook-profile.test.ts` | The profile `hooks` block: schema and mode rules with named errors, bundled profiles, `HookProfile`, `EventBinding`, `SelectorMapper`, `Matcher`, scope path remapping and advisory fields, using the invented-client fixture `fixtures/profiles/synthetic.yaml` (config mode; file mode derived in the test). |
+| `hook-profile.test.ts` | The profile `hooks` block: schema and mode rules with named errors, synthetic config/file profiles, `HookProfile`, `EventBinding`, `SelectorMapper`, `Matcher`, scope path remapping and advisory fields, using the invented-client fixture `fixtures/profiles/synthetic.yaml` (config mode; file mode derived in the test). |
 | `merge-contract.test.ts` | Contract over `EntryMerge` and `GroupMerge` (idempotent apply, removal restores the rest, unrelated entries untouched) and group conflict rules. |
 | `hook-install.test.ts` | Hook lifecycle on real profiles: connect into a target with the user's own hooks, idempotent reconnect, update, modified-owned-group conflict, removal; creating and removing the file; unmanaged identical group. |
 | `hook-bundled.test.ts` | The bundled `block-dotenv-reads` hook: the guard's pure detector, the compiled guard through the handler protocol, and rendering on every profile. |

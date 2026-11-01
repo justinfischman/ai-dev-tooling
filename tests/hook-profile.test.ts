@@ -8,7 +8,7 @@ import { HookProfile } from '../src/hooks/profile/hook-profile.js';
 import { Matcher } from '../src/hooks/profile/matcher.js';
 import { SelectorMapper } from '../src/hooks/profile/selector-mapper.js';
 import type { DirectiveEvaluator } from '../src/hooks/profile/directive-evaluator.js';
-import { harnessNames, loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
+import { parseHarnessDefinition } from '../src/lib/harness.js';
 import { yamlMap } from '../src/lib/validation.js';
 import { Harness } from '../src/models/harness.js';
 import type { DataMap } from '../src/types.js';
@@ -30,17 +30,15 @@ async function synthetic(raw?: DataMap): Promise<Harness> {
 }
 const tools = (...names: string[]): HookSelector => ({ kind: 'tools', tools: names });
 
-test('every bundled profile declares hooks and supports tool.before', async () => {
-  const expected: Record<string, 'config' | 'file'> = { 'claude-code': 'config', codex: 'config', opencode: 'file' };
-  for (const name of await harnessNames()) {
-    const profile = (await loadHarness(name)).hookProfile;
-    assert.equal(profile.mode(), expected[name], name);
-    assert.ok(['tool.after', 'tool.before', 'prompt.submit'].every(event => profile.binding(event as 'tool.before')), name);
+test('config and file profile shapes expose exactly their declared event capabilities', async () => {
+  for (const raw of [await syntheticRaw(), fileVariant(await syntheticRaw())]) {
+    const profile = (await synthetic(raw)).hookProfile;
     const binding = profile.binding('tool.before');
-    assert.ok(binding, name);
-    assert.ok(binding.supports('deny') && binding.supports('rewrite-input'), name);
-    assert.equal(binding.supports('add-context'), false, name);
-    assert.equal(profile.binding('session.pause'), undefined, name);
+    assert.ok(binding);
+    assert.equal(binding.nativeName(), 'BeforeInvoke');
+    assert.ok(binding.supports('deny') && binding.supports('observe'));
+    assert.equal(binding.supports('add-context'), false);
+    assert.equal(profile.binding('session.pause'), undefined);
   }
 });
 
@@ -161,11 +159,16 @@ test('Matcher and EventBinding are plain value objects', () => {
   assert.equal(profile.config(), undefined);
 });
 
-test('real profiles map selectors to their own native names', async () => {
-  const expected: Record<string, string> = { 'claude-code': 'Bash|Edit', codex: 'Bash|apply_patch', opencode: 'shell|edit' };
-  for (const name of await harnessNames()) {
-    const mapper = (await loadHarness(name)).hookProfile.binding('tool.before')?.selectorMapper();
-    assert.equal(mapper?.matcherFor(tools('$tools.shell', '$tools.edit')).text(), expected[name], name);
-    assert.ok(mapper?.matcherFor(tools('$tools.mcp.docs.search')).text().includes('search'), name);
+test('profiles can map the same selectors through different native names and matcher separators', async () => {
+  for (const [join, native] of [['|', 'RunnerOne'], [',', 'RunnerTwo']]) {
+    const raw = await syntheticRaw();
+    const toolBlock = raw.tools as DataMap;
+    const operations = toolBlock.operations as DataMap;
+    operations.shell = { native: [native] };
+    const hooks = raw.hooks as DataMap;
+    ((hooks.events as DataMap)['tool.before'] as DataMap).matcherJoin = join;
+    const mapper = (await synthetic(raw)).hookProfile.binding('tool.before')!.selectorMapper();
+    assert.equal(mapper.matcherFor(tools('$tools.shell', '$tools.read')).text(), [native, 'FileFetch'].join(join));
+    assert.equal(mapper.matcherFor(tools('$tools.mcp.docs.search')).text(), 'ext::docs::search');
   }
 });
