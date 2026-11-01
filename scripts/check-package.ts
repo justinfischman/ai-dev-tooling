@@ -5,7 +5,8 @@ import { loadSource } from '../src/lib/source.js';
 import { ToolRegistry } from '../src/lib/tool-registry.js';
 import { agentTools } from '../src/lib/capabilities.js';
 import { nativeToolNames, toolCoverageProblems, toolLiteralProblems, unknownToolReferences } from '../src/lib/tool-names.js';
-import { harnessNames, loadHarness } from '../src/lib/harness.js';
+import { checkProfileInstallation } from './profile-install-check.js';
+import { harnessNames, loadHarnessFile, loadHarness } from '../src/lib/harness.js';
 
 /** TypeScript files under a folder (declaration files excluded), skipping the named top-level subfolders. */
 async function typescriptFiles(directory: string, skip: string[]): Promise<string[]> {
@@ -27,7 +28,9 @@ const collection = await loadSource(fileURLToPath(new URL('../../bundled/', impo
 const profiles = await harnessNames();
 if (!['claude-code', 'codex', 'opencode'].every(profile => profiles.includes(profile))) throw new Error('Missing required harness profile');
 const problems: string[] = [];
-const loaded = await Promise.all(profiles.map(profile => loadHarness(profile)));
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 2 || !['--profile', '--harness'].includes(args[0]) || !args[1])) throw new Error('Usage: check-package [--profile <file> | --harness <name>]');
+const loaded = args[0] === '--profile' ? [await loadHarnessFile(args[1])] : await Promise.all((args[0] === '--harness' ? [args[1]] : profiles).map(profile => loadHarness(profile)));
 for (const profile of loaded) problems.push(...toolCoverageProblems(profile.name, profile.tools));
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const sources = (await Promise.all(['src', 'bundled'].map(folder => typescriptFiles(path.join(repo, folder), folder === 'src' ? ['harnesses'] : [])))).flat();
@@ -37,6 +40,7 @@ const selectors = [...collection.items.values()].flatMap(item => {
   if (definition.kind === 'agent') return agentTools(definition).map(tool => tool.selector);
   return definition.kind === 'hook' && definition.selector.kind === 'tools' ? definition.selector.tools : [];
 });
-for (const selector of unknownToolReferences(selectors, ToolRegistry.of(loaded.map(profile => ({ name: profile.name, tools: profile.tools }))))) problems.push(`bundled definitions use ${selector}, which neither the tool catalog nor a profile defines`);
+for (const selector of unknownToolReferences(selectors, ToolRegistry.of((await Promise.all(profiles.map(profile => loadHarness(profile)))).concat(loaded).map(profile => ({ name: profile.name, tools: profile.tools }))))) problems.push(`bundled definitions use ${selector}, which neither the tool catalog nor a profile defines`);
 if (problems.length) throw new Error(`Tool coverage:\n${problems.join('\n')}`);
-console.log(`Validated ${collection.items.size} bundled definitions and ${profiles.length} harness profiles`);
+for (const profile of loaded) await checkProfileInstallation(profile);
+console.log(`Validated ${collection.items.size} bundled definitions and ${loaded.length} harness profiles, including isolated install/idempotence/remove checks`);

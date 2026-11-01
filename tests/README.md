@@ -9,10 +9,17 @@ Node's built-in test runner over the compiled output. `npm test` runs `npm run b
 - Do not load the live `bundled/` collection or assert its counts; build a fixture with `writeEntity` / `completeCollection`. Validation of `bundled/` is done by `npm run check`.
 - Do not start MCP services or publish.
 
+## Invented profiles
+
+`fakeHarness(overrides)` in `helpers.ts` starts from `fixtures/profiles/synthetic.yaml`, completes its tool coverage and deeply merges overrides. Arrays replace defaults; use names such as `alpha` and `beta` for multi-profile behavior. Each call creates an independent `Harness` with a digest of its data. Tests cover generic behavior and contracts with these fixtures, never real profiles.
+
+Real-profile validation belongs in `npm run check` and `npm run check:profiles -- --profile /path/to/profile.yaml` (or `--harness <name>`), which perform isolated install, idempotence and removal checks. Existing real-profile tests and per-client goldens below are being migrated under `plans/test-fake-profile-migration-plan.md`; their presence does not authorize adding new ones.
+
 ## Suites
 
 | File | Covers |
 |---|---|
+| `profile-install-check.test.ts` | Synthetic fixture isolation/coverage and the isolated profile-install checker. |
 | `harness-agnostic.test.ts` | `src/**/*.ts` never names a harness profile (names come from `src/harnesses/`; empty allowlist). |
 | `hook-profile.test.ts` | The profile `hooks` block: schema and mode rules with named errors, bundled profiles, `HookProfile`, `EventBinding`, `SelectorMapper`, `Matcher`, scope path remapping and advisory fields, using the invented-client fixture `fixtures/profiles/synthetic.yaml` (config mode; file mode derived in the test). |
 | `merge-contract.test.ts` | Contract over `EntryMerge` and `GroupMerge` (idempotent apply, removal restores the rest, unrelated entries untouched) and group conflict rules. |

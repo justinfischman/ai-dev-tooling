@@ -15,6 +15,7 @@
     "check": "tsc --noEmit && node dist/scripts/check-package.js && node dist/scripts/generate-tools.js --check && node dist/scripts/generate-tool-names.js --check",
     "test": "npm run build && node --test dist/tests/*.test.js",
     "validate": "npm run check",
+    "check:profiles": "node dist/scripts/check-package.js",
     "prepack": "npm run build && npm run check"
   },
   "files": [

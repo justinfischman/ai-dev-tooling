@@ -71,3 +71,5 @@ Structured results are JSON (`--json` is accepted). Exit 0 means success, exit 1
 an invalid request or runtime error, and exit 2 reported mutation conflicts.
 `install --dry-run` produces no destination writes. No services, native plugin
 code, or package dependencies are launched during definition installation.
+
+Profile authors can run `npm run check:profiles -- --profile /absolute/path/profile.yaml` after building, or `--harness <name>`, for package coverage plus an isolated install/idempotence/remove check. With no selector, all bundled profiles are checked. `tools --profile <file> --check` remains the lighter tool-mapping check. These checks never launch MCP services or connect personal client settings.

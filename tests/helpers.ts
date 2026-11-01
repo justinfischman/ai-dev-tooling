@@ -1,8 +1,12 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { stringify } from 'yaml';
 import type { TestContext } from 'node:test';
+import { Harness } from '../src/models/harness.js';
+import { parseHarnessDefinition } from '../src/lib/harness.js';
+import { canonicalTools } from '../src/lib/tool-catalog.js';
+import { digest, yamlMap } from '../src/lib/validation.js';
 import { kindFolder, type DataMap, type Kind } from '../src/types.js';
 
 export async function fixture(t: TestContext) {
@@ -43,4 +47,27 @@ export async function completeCollection(source: string) {
   await writeEntity(source, 'command', 'review', { prompt: 'Review $ARGUMENTS.', dependencies: ['agent:reviewer'] });
   await writeEntity(source, 'mcp', 'search', { transport: { type: 'stdio', command: 'search-mcp', args: [], env: { TOKEN: '${TOKEN}' } } });
   await writeEntity(source, 'plugin', 'review-kit', { components: ['command:review'] });
+}
+
+
+/** Merge fixture objects recursively; arrays and scalar values replace defaults. */
+function fixtureOverrides(base: DataMap, overrides: DataMap): DataMap {
+  const merged = { ...base };
+  for (const [key, value] of Object.entries(overrides)) {
+    const previous = merged[key];
+    merged[key] = value !== null && typeof value === 'object' && !Array.isArray(value) && previous !== null && typeof previous === 'object' && !Array.isArray(previous)
+      ? fixtureOverrides(previous as DataMap, value as DataMap) : value;
+  }
+  return merged;
+}
+
+/** A controlled, complete invented profile; override any nested field or name without loading a real profile. */
+export async function fakeHarness(overrides: DataMap = {}): Promise<Harness> {
+  const raw = yamlMap(await readFile(new URL('../../tests/fixtures/profiles/synthetic.yaml', import.meta.url), 'utf8'), 'synthetic');
+  const defaults = fixtureOverrides(raw, { tools: {
+    operations: Object.fromEntries(canonicalTools().ids().filter(id => !['shell', 'read', 'question'].includes(id)).map(id => [id, { note: 'Not provided by this fixture.' }])),
+    io: { shell: { input: { command: 'cmd' }, result: { output: 'out' } }, read: { input: { path: 'path' }, unmapped: ['result'] } },
+  } });
+  const definition = fixtureOverrides(defaults, overrides);
+  return new Harness(await parseHarnessDefinition(definition), digest(stringify(definition)));
 }

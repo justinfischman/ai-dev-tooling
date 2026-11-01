@@ -1,6 +1,6 @@
 # Migrate tests off real harness profiles
 
-Status: Planned
+Status: In progress
 
 Origin: the testing rule in `AGENTS.md` ("Tests cover generic code and contracts with the fake profile `tests/fixtures/profiles/synthetic.yaml` or inline data, never a real harness profile"). The user approved migrating the existing tests after `canonical-tool-references-plan.md` finishes. Validating a real profile stays a CLI check (`tools --harness <name> --check`, `npm run check`, `check-package`), not a test.
 
@@ -18,7 +18,7 @@ Origin: the testing rule in `AGENTS.md` ("Tests cover generic code and contracts
 
 ## Phases
 
-- [ ] 1. Add `fakeHarness(overrides)` and the named fakes; document them in `tests/README.md` (create if absent).
+- [x] 1. Add `fakeHarness(overrides)` and the named fakes; document them in `tests/README.md` (create if absent).
 - [ ] 2. Migrate the name/path tests (`scopes`, `cli`, `contracts`, `source`, `usage`, `package`, `skill-directory`, `definition-preservation`, `generic-core-neutrality`, `tool-catalog`).
 - [ ] 3. Migrate the hook tests (`hook-*`). Gate: `npm test` green.
 - [ ] 4. Migrate install and render tests (`installation`, `render`, `config-file`, `multi-harness`). Gate: `npm test` green.
@@ -30,3 +30,7 @@ Origin: the testing rule in `AGENTS.md` ("Tests cover generic code and contracts
 
 - Goldens: replace the per-client goldens with one golden for the fake profile.
 - Real profiles are validated by a CLI/script check that takes a profile name **or a file path**, so a profile written outside ai-dev-tooling gets the same check. That support is Phase 1 of `tool-definitions-extension-plan.md`; do it first, then add the end-to-end install check for real profiles as a `scripts/` check run by `npm run check` (not a test).
+
+## Progress — 2026-11-01
+
+The shared `fakeHarness(overrides)` helper and `tests/README.md` are implemented. `check-package` accepts `--profile <file>` and `--harness <name>`, and `npm run check` includes isolated install/idempotence/remove checks for real profiles. Generic checker behavior is tested with the fake profile. Migration phases 2–7 remain open; no golden changes accepted yet.
