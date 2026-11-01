@@ -30,7 +30,7 @@ Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the us
 
 ## Phases
 
-- [ ] 1. **Profile file support.** `loadHarnessFile(path)` beside `loadHarness(name)`; `tools --profile <file> [--check]` and `check-package --profile`; document in `docs/cli.md`. Tests use inline YAML in a temp dir. Gate: build, check, test.
+- [ ] 1. **Profile file support.** `loadHarnessFile(path)` beside `loadHarness(name)`; `tools --profile <file> [--check]` (done); document in `docs/cli.md`. Tests use inline YAML in a temp dir. Gate: build, check, test.
 - [ ] 2. **Contract and types.** `tools` field in `src/contracts/mcp.yaml` and `McpDefinition`; `tools.mcp.io` in `src/contracts/harness.yaml` and `ToolsProfile`; parse and validate with fake-profile tests. Gate: build, check, test.
 - [ ] 3. **Registry and runner.** `ToolRegistry` merging catalog and closure descriptors; plan emits MCP descriptors into `hook.json` `tools`; `ToolTranslator` applies `mcp.io` to `mcp.*` names; `rewrite-output` planning check uses the registry. Gate: build, check, test; golden diff to review.
 - [ ] 4. **Bundled MCP definitions** declare `tools` for the operations hooks or agents need (start with `bash`, `filesystem` read, `github`), shape sourced from the server's published schema, not guessed.

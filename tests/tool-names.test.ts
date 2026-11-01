@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Harness } from '../src/models/harness.js';
-import { parseHarnessDefinition } from '../src/lib/harness.js';
+import { fileURLToPath } from 'node:url';
+import { loadHarnessFile, parseHarnessDefinition } from '../src/lib/harness.js';
 import { canonicalTools, parseToolsProfile } from '../src/lib/tool-catalog.js';
 import { describeTools, nativeToolNames, reverseTool, toolCoverageProblems, toolLiteralProblems, unknownToolReferences } from '../src/lib/tool-names.js';
 import { yamlMap } from '../src/lib/validation.js';
@@ -58,4 +59,10 @@ test('reverseTool gives the id the runner derives: listed names, MCP names by te
   assert.equal(reverseTool(profile, 'FileFetch').id, 'read');
   assert.equal(reverseTool(profile, 'ext::fs::read_file').id, 'mcp.fs.read_file');
   assert.equal(reverseTool(profile, 'Unknown').id, null);
+});
+
+test('a profile loads from an explicit file path, for profiles written outside the package', async () => {
+  const profile = await loadHarnessFile(fileURLToPath(new URL('../../tests/fixtures/profiles/synthetic.yaml', import.meta.url)));
+  assert.equal(profile.name, 'synthetic');
+  assert.ok(toolCoverageProblems(profile.name, profile.tools).length > 0);
 });

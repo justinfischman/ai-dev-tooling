@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { withSource } from './lib/source.js';
-import { harnessNames, loadHarness } from './lib/harness.js';
+import { harnessNames, loadHarness, loadHarnessFile } from './lib/harness.js';
 import { loadContract, loadHarnessSchema } from './lib/contracts.js';
 import { KINDS, type Kind, type InstallationScope } from './types.js';
 import { createEntity } from './lib/authoring.js';
@@ -20,7 +20,7 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
 
   harnesses
   describe <${[...KINDS, 'harness'].join('|')}>
-  tools --harness <name> [<tool-id>...] [--reverse <native-name>] [--check]
+  tools (--harness <name> | --profile <file>) [<tool-id>...] [--reverse <native-name>] [--check]
   create <source-root> <kind:name> --description <text> [--body-file <file>]
   list <source> [--source-root <subdirectory>] [--ref <git-ref>]
   install <source> <kind:name...> --harness <name> [--all] [--dry-run]
@@ -49,10 +49,10 @@ Authoring contract and lifecycle guide: ${fileURLToPath(new URL('./README.md', i
 `;
 
 interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[] }
-const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top', 'reverse'];
+const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top', 'reverse', 'profile'];
 const flagOptions = ['check', 'json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
 const allowed: Record<string, string[]> = {
-  harnesses: [], describe: [], tools: ['harness', 'reverse', 'check'], create: ['description', 'body-file', 'dependency', 'version'],
+  harnesses: [], describe: [], tools: ['harness', 'profile', 'reverse', 'check'], create: ['description', 'body-file', 'dependency', 'version'],
   list: ['bundled', 'source-root', 'ref'],
   install: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
   status: ['home', 'scope', 'target', 'harness', 'check-updates'], update: ['home', 'scope', 'target', 'harness', 'dry-run'], remove: ['home', 'scope', 'target', 'harness', 'all', 'dry-run'],
@@ -113,7 +113,7 @@ export async function main(argv: string[]): Promise<void> {
     const installed = await listInstallations(path.resolve(args.values.get('home')!));
     if (installed.length === 1) harnessOption = installed[0].harness;
   }
-  const harnessFree = ['harnesses', 'describe', 'create', 'list'].includes(args.command);
+  const harnessFree = ['harnesses', 'describe', 'create', 'list'].includes(args.command) || (args.command === 'tools' && args.values.has('profile'));
   const needsHarness = !harnessFree && (harnessOption !== undefined || !args.values.has('home') || ['install', 'usage', 'tools'].includes(args.command)
     || args.values.has('scope') || args.values.has('target'));
   if (needsHarness && harnessOption === undefined) throw new Error('--harness <name> is required (see the harnesses command)');
@@ -145,12 +145,14 @@ export async function main(argv: string[]): Promise<void> {
       break;
     }
     case 'tools': {
-      const profile = await loadHarness(harness);
+      const file = args.values.get('profile');
+      if (file !== undefined && harnessOption !== undefined) throw new Error('tools: use --harness or --profile, not both');
+      const profile = file === undefined ? await loadHarness(harness) : await loadHarnessFile(path.resolve(file));
       const reverse = args.values.get('reverse');
       if (args.flags.has('check')) {
-        const problems = toolCoverageProblems(harness, profile.tools);
-        if (problems.length) throw new Error(`Tool coverage of ${harness}:\n${problems.join('\n')}`);
-        result = { harness, covered: true };
+        const problems = toolCoverageProblems(profile.name, profile.tools);
+        if (problems.length) throw new Error(`Tool coverage of ${profile.name}:\n${problems.join('\n')}`);
+        result = { harness: profile.name, covered: true };
         break;
       }
       if (reverse !== undefined && args.positionals.length) throw new Error('tools: --reverse takes no tool ids');
