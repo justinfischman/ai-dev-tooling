@@ -27,3 +27,5 @@ and [ADR-0005](../../docs/adr/0005-declarative-profile-language.md). Fields a co
 4. Record the client format you targeted in [../../docs/client-compatibility.md](../../docs/client-compatibility.md) or [../../docs/harness-audit.md](../../docs/harness-audit.md).
 
 `npm run build` copies these files to `dist/src/harnesses/`. CLI installation uses package profiles by default; validation also accepts external profile files, and programmatic callers can supply a `ProfileProvider`.
+
+OpenCode 2.2.5 delegation mapping is backed by successful capture/rewrite evidence and a native CLI regression. Other delegation mappings remain opaque until captured.

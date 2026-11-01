@@ -55,6 +55,8 @@ tools:
       unmapped: [result]
     grep:
       unmapped: [input, result]
+    delegate_agent:
+      unmapped: [input, result]
   mcp:
     native: "mcp__{server}__{operation}"
     overrides:

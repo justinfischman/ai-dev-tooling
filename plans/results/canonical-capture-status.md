@@ -93,3 +93,5 @@ OpenCode 2.2.5 with `myprovider/auto` completed a single bounded `subagent` call
 A second isolated run used the actual compiled `ToolTranslator.result/nativeResult` to replace both text copies with an observer-only marker. The model replied exactly `ADT_DELEGATION_REWRITTEN_OK`, exit 0. [Rewrite evidence](opencode-2.2.5-delegation-rewrite.json) retains sanitized before/canonical/after values; session/status metadata survived. Neither the delegated prompt nor its response contained that rewrite marker. No personal configuration changed and inherited MCP servers remained disabled.
 
 This validates the successful delegation text shape and rewrite seam. Catalog/profile implementation and native CLI regression remain the next checkpoint; failure/resumption variants are not covered by these successful calls. MCP captures and other clients remain pending.
+
+Delegation mapping is now enabled with canonical required `prompt`, optional `agent`/`description`, and response `text`. A native CLI regression validates the captured input, translation, no-op decision, complete rewrite and round trip. Other clients remain explicitly unmapped; MCP capture is next.

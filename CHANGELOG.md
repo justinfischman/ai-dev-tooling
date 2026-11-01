@@ -7,6 +7,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- Canonical delegation prompt/optional agent/description inputs and response text, with live-verified OpenCode translation/rewrite and a recorded native CLI regression. Other clients remain unmapped pending captures.
+
 ### Changed
 
 - Corrected the live-capture provider diagnosis: the user’s `myprovider/auto` works with normal configuration; recorded OpenCode 2.2.5 observer discovery and explicit configuration requirements.

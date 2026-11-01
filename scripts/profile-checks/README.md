@@ -9,3 +9,5 @@ Generic codec, compatibility, registration, emitter, runner and lifecycle behavi
 The Read translation/rewrite regression also uses sanitized OpenCode 2.2.5 evidence in `plans/results/`; a separate live check confirmed the model received the replacement text. New captured evidence belongs in CLI checks, never unit-test fixtures.
 
 Grep matched/no-match regressions verify canonical input/display text, unchanged empty decisions, stale structured-result cleanup and rewritten results against sanitized 2.2.5 live evidence.
+
+The delegation regression replays OpenCode 2.2.5 input/result and model-visible rewrite evidence while checking preserved session/status metadata.

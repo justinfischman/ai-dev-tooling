@@ -2,7 +2,7 @@
 
 Status: In progress
 
-Checkpoint: 2026-11-01. The user supplied working OpenCode model `myprovider/auto`; previous HTTP 429 failures applied to the default provider. OpenCode 2.2.5 Read/Grep fixture payloads are captured and sanitized under `plans/results/`; Read and Grep model-visible rewrites are verified and both profile mappings are enabled; successful OpenCode delegation capture/rewrite evidence is now saved; its mapping/regression implementation, other clients and MCP captures remain pending. Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
+Checkpoint: 2026-11-01. The user supplied working OpenCode model `myprovider/auto`; previous HTTP 429 failures applied to the default provider. OpenCode 2.2.5 Read/Grep fixture payloads are captured and sanitized under `plans/results/`; Read and Grep model-visible rewrites are verified and both profile mappings are enabled; successful OpenCode delegation capture/rewrite evidence is now saved; its mapping and native regression are implemented; other clients and MCP captures remain pending. Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
 
 ## Goal
 
@@ -86,3 +86,7 @@ Latest Grep checkpoint: build/check/test passed on 2026-11-01; 290 unit tests an
 - Joined rewrites remove subsequent matching string blocks; their block-local metadata is not retained. Real profiles must also account for redundant structured/model-visible copies before enabling rewrite-output.
 - Upstream descriptor evidence uses dated inspections of `main`, not immutable commit pins; no full server schema or unsupported types were guessed.
 - Filename-only discovery in architecture/boundary guards is deliberate; those guards never open a real profile as a unit fixture. Static boundary checks do not replace source review of indirect access.
+
+Latest delegation checkpoint: OpenCode successful capture, model-visible rewrite, canonical fields, profile mapping and native CLI regression implemented. Next payload work: MCP argument/multi-text/non-text coverage and remaining clients.
+
+Delegation checkpoint validation: `npm run build`, `npm run check` (73 recorded native regressions), `npm test` (290 passed), and `git diff --check` passed. Generated artifacts are current; no golden changed. MCP captures and remaining client mappings are next.

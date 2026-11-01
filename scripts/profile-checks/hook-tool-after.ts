@@ -187,3 +187,18 @@ for (const scenario of ['ADT_GREP_MATCH_REWRITTEN', 'ADT_GREP_EMPTY_REWRITTEN'])
   assert.deepEqual(translator.result('grep', result), { text: example.marker });
   assert.ok(typeof result === 'object' && result !== null && !('output' in result));
 });
+
+
+test('opencode: captured delegation translates and rewrites both response copies while preserving session metadata', async () => {
+  const capture = JSON.parse(await readFile(new URL('../../../plans/results/opencode-2.2.5-delegation-rewrite.json', import.meta.url), 'utf8')) as {
+    input: JsonValue; before: JsonValue; canonical: JsonValue; after: JsonValue; modelReply: string;
+  };
+  const translator = new ToolTranslator((await loadHarness('opencode')).toolCatalog.nativeNames());
+  assert.deepEqual(translator.input('delegate_agent', capture.input), capture.input);
+  assert.deepEqual(translator.result('delegate_agent', capture.before), capture.canonical);
+  assert.equal(translator.canRewrite('delegate_agent'), true);
+  assert.deepEqual(translator.nativeResult('delegate_agent', {}, capture.before), capture.before);
+  const rewritten = translator.nativeResult('delegate_agent', { text: capture.modelReply }, capture.before);
+  assert.deepEqual(rewritten, capture.after);
+  assert.deepEqual(translator.result('delegate_agent', rewritten), { text: capture.modelReply });
+});

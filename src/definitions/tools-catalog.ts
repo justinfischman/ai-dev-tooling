@@ -20,6 +20,14 @@ export interface ToolInputs {
     /** The search root or file, when explicitly supplied. */
     path?: string;
   };
+  delegate_agent: {
+    /** The delegated task instructions. */
+    prompt: string;
+    /** The requested agent type, when explicitly supplied. */
+    agent?: string;
+    /** A short description of the delegated task. */
+    description?: string;
+  };
 }
 
 /** Canonical result of each tool that has a schema. */
@@ -38,6 +46,10 @@ export interface ToolResults {
   };
   grep: {
     /** The search result display text, including any match locations or no-match message. */
+    text: string;
+  };
+  delegate_agent: {
+    /** The delegated agent response text. */
     text: string;
   };
 }

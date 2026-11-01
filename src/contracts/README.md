@@ -29,3 +29,5 @@ Collections cannot override contracts.
 - `npm run build` copies the YAML files to `dist/src/contracts/`.
 
 `common.yaml` also defines `toolResultOmit`: native object paths discarded after result rewriting. `harness.yaml` exposes it for catalog, client-defined and generic MCP io mappings; loaders reject unsafe/overlapping paths. `tools.yaml` declares Grep pattern/path/text fields, with client evidence kept in `plans/results/`.
+
+Delegation has required task `prompt`, optional `agent`/`description` strings and required response `text`, justified by recorded live payloads; profile mappings remain gated on each client’s evidence.

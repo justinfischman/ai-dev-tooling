@@ -23,7 +23,7 @@ MCP tools: `mcp__{server}__{operation}`
 | `$tools.skill` | `Skill` |  |  |  |
 | `$tools.discover_tools` | `ToolSearch` |  |  |  |
 | `$tools.read_resource` | `ReadMcpResourceTool`, `ListMcpResourcesTool` |  |  |  |
-| `$tools.delegate_agent` | `Agent` |  |  |  |
+| `$tools.delegate_agent` | `Agent` | not exposed | not exposed |  |
 | `$tools.send_agent_message` | `SendMessage` |  |  |  |
 | `$tools.wait_agent_result` |  |  |  | No tool waits for a subagent's result; the result is returned to the caller. |
 | `$tools.question` | `AskUserQuestion` |  |  |  |
@@ -67,7 +67,7 @@ MCP tools: `{server}_{operation}`
 | `$tools.skill` | `skill` |  |  |  |
 | `$tools.discover_tools` | `execute` |  |  |  |
 | `$tools.read_resource` | `opencode_read_mcp_resource` |  |  |  |
-| `$tools.delegate_agent` | `subagent` |  |  |  |
+| `$tools.delegate_agent` | `subagent` | prompt ← `prompt`<br>agent ← `agent`<br>description ← `description` | text ← `output.output`, `content[*].text` |  |
 | `$tools.send_agent_message` |  |  |  | No tool sends a message to a running agent. |
 | `$tools.wait_agent_result` |  |  |  | No tool waits for a subagent's result; the result is returned to the caller. |
 | `$tools.question` | `question` |  |  |  |

@@ -103,3 +103,7 @@ Grep rewrite experiment accepted omission of structured `output` and `metadata.m
 OpenCode Grep step is complete: real matched/no-match captures, generic-translator live rewrites with both model-visible markers confirmed, canonical pattern/path/text fields, profile mapping and stale structured-result omission are implemented. Other mapped profiles explicitly retain opaque Grep sides until captured. Two recorded CLI regressions and synthetic installed-runner coverage verify the behavior. Phase 5 remains open for remaining clients, delegation and MCP.
 
 Grep checkpoint validation: `npm run build` passed; `npm run check` passed (140 definitions, 3 profiles, 72 recorded regressions; both generated artifacts current); `npm test` passed all 290 tests; `git diff --check` passed. No golden changed. Next: delegation/MCP captures and remaining client mappings, followed by the dependent consumer migration.
+
+Delegation checkpoint: OpenCode 2.2.5 successful payload and generic-translator rewrite are captured. Canonical prompt/optional agent/description and result text are implemented, with both native response copies rewritten and session/status metadata preserved. Claude delegation remains unmapped. MCP and remaining client coverage keep phase 5 open.
+
+Delegation checkpoint validation: `npm run build`, `npm run check` (73 recorded native regressions), `npm test` (290 passed), and `git diff --check` passed. Generated artifacts are current; no golden changed. MCP captures and remaining client mappings are next.

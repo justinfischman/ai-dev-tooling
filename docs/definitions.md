@@ -393,3 +393,5 @@ Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0
 A declared io side for a catalog or profile-defined tool must map every required canonical field; optional fields may be omitted, and an unsupported side stays explicitly unmapped/opaque. Generic MCP mappings are checked against each operation at translation/rewrite planning time.
 
 The catalog defines Grep input `{pattern, path?}` and result `{text}`; `text` is the display result including locations or a no-match message. OpenCode mappings are live-verified; other client mappings remain opaque until captured. Profile `resultOmit` paths may remove redundant native structures/counts after a text rewrite; see [harness transforms](harness-transforms.md). This does not add structured arrays to the canonical field types.
+
+The catalog defines delegation input `{prompt, agent?, description?}` and result `{text}`. OpenCode maps these from live evidence; response rewrites keep both text copies consistent. Other clients retain explicit unmapped declarations until captured.
