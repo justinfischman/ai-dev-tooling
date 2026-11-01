@@ -3,14 +3,13 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { fixture, writeEntity } from './helpers.js';
+import { fakeHarness, fixture, writeEntity } from './helpers.js';
 import { loadSource } from '../src/lib/source.js';
 import { select } from '../src/lib/selection.js';
-import { loadHarness } from '../src/lib/harness.js';
 import { render } from '../src/lib/render.js';
 
 /**
- * Rendered output of every profile for one collection that exercises every field a profile may map.
+ * Rendered output of one invented profile for a collection that exercises canonical fields and all definition kinds.
  * A profile or engine change that alters any byte shows up here as a diff; accept an intended change
  * with `UPDATE_GOLDEN=1 npm test` and review the golden files in version control.
  */
@@ -44,9 +43,19 @@ async function collection(source: string, sse: boolean, scoped: boolean): Promis
   await writeEntity(source, 'plugin', 'kit', { components: ['command:run', 'skill:manual', ...scoped ? ['rule:scoped'] : [], 'rule:ondemand', 'mcp:remote', ...sse ? ['mcp:stream'] : []] });
 }
 
-for (const name of ['codex', 'claude-code', 'opencode']) test(`${name} renders the golden collection byte for byte`, async t => {
+test('synthetic profile renders the golden collection byte for byte', async t => {
   const f = await fixture(t);
-  const profile = await loadHarness(name);
+  const name = 'synthetic';
+  const profile = await fakeHarness({ transforms: {
+    skill: { fields: { argumentHint: '$skill.argumentHint', automatic: '$skill.invocation.automatic', userInvocable: '$skill.invocation.userInvocable' } },
+    agent: { fields: { model: '$agent.model', preloadSkills: '$agent.preloadSkills' } },
+    command: { fields: { argumentHint: '$command.argumentHint', model: '$command.model' } },
+    rule: { onDemandPath: '.synth/rule-capsules/{name}/RULE.md', fields: { paths: '$rule.activation.paths' } },
+  }, mcp: { actions: { env: '${<arg>}' }, transports: {
+    stdio: { fields: { command: '$mcp.transport.command', args: '$mcp.transport.args', env: '$mcp.transport.env' } },
+    http: { fields: { type: '$mcp.transport.type', url: '$mcp.transport.url', headers: '$mcp.transport.headers' } },
+    sse: { fields: { type: '$mcp.transport.type', url: '$mcp.transport.url', headers: '$mcp.transport.headers' } },
+  } } });
   await collection(f.source, Boolean(profile.mcp.transports.sse), profile.transforms.rule.supportedActivations?.includes('paths') ?? true);
   const projection = render(select(await loadSource(f.source), [], true), profile, f.target);
   const raw = {

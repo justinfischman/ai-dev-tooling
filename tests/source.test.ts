@@ -59,7 +59,7 @@ for (const [label, fields] of [
 
 test('untrusted collection harness overrides and source symlinks are rejected', async t => {
   const f = await fixture(t); await writeEntity(f.source, 'skill', 'test');
-  await mkdir(path.join(f.source, 'harnesses')); await writeFile(path.join(f.source, 'harnesses/codex.yaml'), 'override');
+  await mkdir(path.join(f.source, 'harnesses')); await writeFile(path.join(f.source, 'harnesses/alpha.yaml'), 'override');
   await assert.rejects(loadSource(f.source), /cannot supply/);
   const second = path.join(f.root, 'second'); await mkdir(second);
   await symlink(path.join(f.source, 'skills'), path.join(second, 'skills'));

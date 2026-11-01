@@ -37,7 +37,7 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `skill-directory.test.ts` | Directory skill packages and resource destinations. |
 | `config-file.test.ts` | `ConfigFile` references, directives and boolean expressions. |
 | `render.test.ts` | Native path collisions, MCP transports, link and resource translation, on-demand skills and `preloadSkills`. |
-| `golden.test.ts` | Byte-for-byte output of every profile for one fixture collection. |
+| `golden.test.ts` | Byte-for-byte output of one invented profile for a fixture collection with all definition kinds, canonical fields and transport variants. |
 | `installation.test.ts` | Plan, install, update, drift, conflicts, remove, locks, rollback and recovery, configuration merging. |
 | `scopes.test.ts` | Project and global scope layouts. |
 | `usage.test.ts` | The `usage` transcript report. |
@@ -46,7 +46,7 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 
 ## Golden files
 
-`tests/golden/<profile>.json` hold the expected rendered bytes. When an output change is intended,
+`tests/golden/synthetic.json` holds the expected rendered bytes for the invented profile. When an output change is intended,
 regenerate and review the diff in version control:
 
 ```sh
@@ -54,4 +54,4 @@ UPDATE_GOLDEN=1 npm test
 git diff tests/golden
 ```
 
-An unintended diff is a bug in the change. Adding a harness profile means adding it to the profile list in `golden.test.ts`.
+An unintended diff is a bug in the change. Adding a real profile does not add a golden: use `npm run check:profiles` for its isolated install validation. File/none hook modes remain covered by synthetic behavioral tests.

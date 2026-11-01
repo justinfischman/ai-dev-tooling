@@ -1,0 +1,436 @@
+{
+  "directories": [
+    ".synth/skills/plain/scripts"
+  ],
+  "files": [
+    {
+      "path": ".synth/agents/bare.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\ndescription: bare description\n---\nFollow bare instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: agent\nname: bare\ndescription: bare description\nversion: 1.0.0\n```\n\n"
+    },
+    {
+      "path": ".synth/agents/full.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\ndescription: full description\nmodel: fast-model\npreloadSkills:\n  - plain\n---\nFollow full instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: agent\nname: full\ndescription: full description\nversion: 1.0.0\ndependencies:\n  - skill:plain\n  - skill:listed\n  - rule:always\n  - mcp:search\npreloadSkills:\n  - plain\nmodel: fast-model\ncapabilities:\n  - tools:\n      - $tools.skill\n      - $tools.read_resource\n      - $tools.discover_tools\n  - when: Searching.\n    limits: Read only.\n    tools:\n      - $tools.mcp.search.query\n      - $tools.glob\n      - $tools.mcp.filesystem.read_text_file\n      - $tools.wait_agent_result\n  - when: Editing.\n    limits: Assigned files only.\n    tools:\n      - $tools.mcp.filesystem.edit_file\n      - $tools.mcp.bash.run\ninputs:\n  - a request\noutputs:\n  - a report\npermissions:\n  read: src\n  write: none\n```\n\n\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\n- rule:always: [instructions](<../rules/always.md>)\n- skill:listed: [instructions](<../skills/listed/SKILL.md>)\n- skill:plain: [instructions](<../skills/plain/SKILL.md>)\n\nRequired capabilities: $tools.skill, $tools.read_resource, $tools.discover_tools.\n\nConditional capabilities:\n- $tools.mcp.search.query, $tools.glob, $tools.mcp.filesystem.read_text_file, $tools.wait_agent_result: when Searching. Limits: Read only.\n- $tools.mcp.filesystem.edit_file, $tools.mcp.bash.run: when Editing. Limits: Assigned files only.\n"
+    },
+    {
+      "path": ".synth/bundles/kit/PLUGIN.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: plugin\nname: kit\ndescription: kit description\nversion: 1.0.0\ncomponents:\n  - command:run\n  - skill:manual\n  - rule:scoped\n  - rule:ondemand\n  - mcp:remote\n  - mcp:stream\n"
+    },
+    {
+      "path": ".synth/commands/run.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\ndescription: run description\nargumentHint: <what>\nmodel: fast-model\n---\nRun $ARGUMENTS.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: command\nname: run\ndescription: run description\nversion: 1.0.0\nargumentHint: <what>\nagent: full\nmodel: fast-model\ndependencies:\n  - agent:full\n```\n\n\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\n- agent:full: [instructions](<../agents/full.md>)\n"
+    },
+    {
+      "path": ".synth/definitions/agent/bare.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: agent\nname: bare\ndescription: bare description\nversion: 1.0.0\ninstructions: Follow bare instructions.\n"
+    },
+    {
+      "path": ".synth/definitions/agent/full.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: agent\nname: full\ndescription: full description\nversion: 1.0.0\ninstructions: Follow full instructions.\ndependencies:\n  - skill:plain\n  - skill:listed\n  - rule:always\n  - mcp:search\npreloadSkills:\n  - plain\nmodel: fast-model\ncapabilities:\n  - tools:\n      - $tools.skill\n      - $tools.read_resource\n      - $tools.discover_tools\n  - when: Searching.\n    limits: Read only.\n    tools:\n      - $tools.mcp.search.query\n      - $tools.glob\n      - $tools.mcp.filesystem.read_text_file\n      - $tools.wait_agent_result\n  - when: Editing.\n    limits: Assigned files only.\n    tools:\n      - $tools.mcp.filesystem.edit_file\n      - $tools.mcp.bash.run\ninputs:\n  - a request\noutputs:\n  - a report\npermissions:\n  read: src\n  write: none\n"
+    },
+    {
+      "path": ".synth/definitions/command/run.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: command\nname: run\ndescription: run description\nversion: 1.0.0\nprompt: Run $ARGUMENTS.\nargumentHint: <what>\nagent: full\nmodel: fast-model\ndependencies:\n  - agent:full\n"
+    },
+    {
+      "path": ".synth/definitions/hook/audit.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: hook\nname: audit\ndescription: audit description\nversion: 1.0.0\nevents:\n  - name: tool.before\nselector:\n  kind: all\neffects:\n  - observe\nonUnsupported: fail\nhandler:\n  type: command\n  command: node\n  args:\n    - guard.js\n  cwd: project\n  timeoutSeconds: 10\n  onError: allow\n"
+    },
+    {
+      "path": ".synth/definitions/hook/guard.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: hook\nname: guard\ndescription: guard description\nversion: 1.0.0\nevents:\n  - name: tool.before\nselector:\n  kind: tools\n  tools:\n    - $tools.shell\neffects:\n  - observe\n  - deny\nonUnsupported: fail\nhandler:\n  type: command\n  command: node\n  args:\n    - \"{path:skills/plain/scripts/run.sh}\"\n  cwd: project\n  timeoutSeconds: 20\n  onError: deny\ndependencies:\n  - skill:plain\n"
+    },
+    {
+      "path": ".synth/definitions/mcp/bash.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: bash\ndescription: bash description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: bash-mcp\n"
+    },
+    {
+      "path": ".synth/definitions/mcp/filesystem.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: filesystem\ndescription: filesystem description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: fs-mcp\n"
+    },
+    {
+      "path": ".synth/definitions/mcp/remote.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: remote\ndescription: remote description\nversion: 1.0.0\ntransport:\n  type: http\n  url: https://example.test/mcp\n  headers:\n    Authorization: \"{env:API_TOKEN}\"\n    X-Static: one\n    X-Key: \"{env:KEY}\"\n"
+    },
+    {
+      "path": ".synth/definitions/mcp/search.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: search\ndescription: search description\nversion: 1.0.0\ntransport:\n  type: stdio\n  command: search-mcp\n  args:\n    - --flag\n    - \"{path:skills/plain/scripts/run.sh}\"\n  env:\n    TOKEN: \"{env:TOKEN}\"\n    MODE: fast\ndisabledByDefault: true\n"
+    },
+    {
+      "path": ".synth/definitions/mcp/stream.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: mcp\nname: stream\ndescription: stream description\nversion: 1.0.0\ntransport:\n  type: sse\n  url: https://example.test/sse\n  headers:\n    X-Key: \"{env:KEY}\"\n"
+    },
+    {
+      "path": ".synth/definitions/plugin/kit.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: plugin\nname: kit\ndescription: kit description\nversion: 1.0.0\ncomponents:\n  - command:run\n  - skill:manual\n  - rule:scoped\n  - rule:ondemand\n  - mcp:remote\n  - mcp:stream\n"
+    },
+    {
+      "path": ".synth/definitions/rule/always.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: rule\nname: always\ndescription: always description\nversion: 1.0.0\ninstructions: Follow always instructions.\nactivation:\n  mode: always\n"
+    },
+    {
+      "path": ".synth/definitions/rule/ondemand.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: rule\nname: ondemand\ndescription: ondemand description\nversion: 1.0.0\ninstructions: Follow ondemand instructions.\nactivation:\n  mode: on-demand\n"
+    },
+    {
+      "path": ".synth/definitions/rule/scoped.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: rule\nname: scoped\ndescription: scoped description\nversion: 1.0.0\ninstructions: Follow scoped instructions.\nactivation:\n  mode: paths\n  paths:\n    - src/**\n    - tests/**\n"
+    },
+    {
+      "path": ".synth/definitions/skill/listed.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: skill\nname: listed\ndescription: listed description\nversion: 1.0.0\ninstructions: Follow listed instructions.\ninputSchema:\n  type: object\nkeywords:\n  - list\ninvocation:\n  automatic: true\n  alwaysInPrompt: true\n"
+    },
+    {
+      "path": ".synth/definitions/skill/manual.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: skill\nname: manual\ndescription: manual description\nversion: 1.0.0\ninstructions: Follow manual instructions.\ninputSchema:\n  type: object\nkeywords: []\ninvocation:\n  automatic: false\n  userInvocable: true\nargumentHint: <target>\n"
+    },
+    {
+      "path": ".synth/definitions/skill/plain.yaml",
+      "executable": false,
+      "managedBlock": false,
+      "content": "schemaVersion: 1\nkind: skill\nname: plain\ndescription: plain description\nversion: 1.0.0\ninstructions: Follow plain instructions.\ninputSchema:\n  type: object\nkeywords: []\n"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/compose.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/decision-parser.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/error-policy.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/hook-runner.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/hook.json",
+      "executable": false,
+      "managedBlock": false,
+      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:audit\",\n  \"event\": \"tool.before\",\n  \"harness\": \"synthetic\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"guard.js\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 10,\n    \"onError\": \"allow\"\n  },\n  \"effects\": [\n    \"observe\"\n  ],\n  \"input\": {},\n  \"output\": {},\n  \"tools\": {\n    \"names\": {\n      \"FileFetch\": \"read\",\n      \"CmdRun\": \"shell\",\n      \"CmdRunAlt\": \"shell\"\n    },\n    \"mcp\": \"ext::{server}::{operation}\",\n    \"io\": {\n      \"shell\": {\n        \"input\": {\n          \"command\": {\n            \"paths\": [\n              \"cmd\"\n            ],\n            \"required\": true\n          }\n        },\n        \"result\": {\n          \"output\": {\n            \"paths\": [\n              \"out\"\n            ],\n            \"required\": true\n          }\n        }\n      },\n      \"read\": {\n        \"input\": {\n          \"path\": {\n            \"paths\": [\n              \"path\"\n            ],\n            \"required\": true\n          }\n        }\n      }\n    }\n  }\n}\n"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/input-mapper.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/json.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/output-mapper.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/package.json",
+      "executable": false,
+      "managedBlock": false,
+      "content": "{\"type\":\"module\"}\n"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/process-host.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/run.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/runner-config.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/tool-io.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/tool-name.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/audit/runner/types.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/compose.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/decision-parser.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/error-policy.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/hook-runner.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/hook.json",
+      "executable": false,
+      "managedBlock": false,
+      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:guard\",\n  \"event\": \"tool.before\",\n  \"harness\": \"synthetic\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"<target>/.synth/skills/plain/scripts/run.sh\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 20,\n    \"onError\": \"deny\"\n  },\n  \"effects\": [\n    \"observe\",\n    \"deny\"\n  ],\n  \"input\": {},\n  \"output\": {},\n  \"tools\": {\n    \"names\": {\n      \"FileFetch\": \"read\",\n      \"CmdRun\": \"shell\",\n      \"CmdRunAlt\": \"shell\"\n    },\n    \"mcp\": \"ext::{server}::{operation}\",\n    \"io\": {\n      \"shell\": {\n        \"input\": {\n          \"command\": {\n            \"paths\": [\n              \"cmd\"\n            ],\n            \"required\": true\n          }\n        },\n        \"result\": {\n          \"output\": {\n            \"paths\": [\n              \"out\"\n            ],\n            \"required\": true\n          }\n        }\n      },\n      \"read\": {\n        \"input\": {\n          \"path\": {\n            \"paths\": [\n              \"path\"\n            ],\n            \"required\": true\n          }\n        }\n      }\n    }\n  }\n}\n"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/input-mapper.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/json.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/output-mapper.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/package.json",
+      "executable": false,
+      "managedBlock": false,
+      "content": "{\"type\":\"module\"}\n"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/process-host.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/run.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/runner-config.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/tool-io.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/tool-name.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/hook-resources/guard/runner/types.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".synth/rule-capsules/ondemand/RULE.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "Follow ondemand instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: rule\nname: ondemand\ndescription: ondemand description\nversion: 1.0.0\nactivation:\n  mode: on-demand\n```\n\n"
+    },
+    {
+      "path": ".synth/rules/always.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "Follow always instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: rule\nname: always\ndescription: always description\nversion: 1.0.0\nactivation:\n  mode: always\n```\n\n"
+    },
+    {
+      "path": ".synth/rules/scoped.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\npaths:\n  - src/**\n  - tests/**\n---\nFollow scoped instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: rule\nname: scoped\ndescription: scoped description\nversion: 1.0.0\nactivation:\n  mode: paths\n  paths:\n    - src/**\n    - tests/**\n```\n\n"
+    },
+    {
+      "path": ".synth/skills/listed/SKILL.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\nname: listed\ndescription: listed description\nautomatic: true\n---\nFollow listed instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: skill\nname: listed\ndescription: listed description\nversion: 1.0.0\ninputSchema:\n  type: object\nkeywords:\n  - list\ninvocation:\n  automatic: true\n  alwaysInPrompt: true\n```\n\n"
+    },
+    {
+      "path": ".synth/skills/manual/SKILL.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\nname: manual\ndescription: manual description\nargumentHint: <target>\nautomatic: false\nuserInvocable: true\n---\nFollow manual instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: skill\nname: manual\ndescription: manual description\nversion: 1.0.0\ninputSchema:\n  type: object\nkeywords: []\ninvocation:\n  automatic: false\n  userInvocable: true\nargumentHint: <target>\n```\n\n"
+    },
+    {
+      "path": ".synth/skills/plain/scripts/run.sh",
+      "executable": true,
+      "managedBlock": false,
+      "content": "#!/bin/sh\necho ok\n"
+    },
+    {
+      "path": ".synth/skills/plain/SKILL.md",
+      "executable": false,
+      "managedBlock": false,
+      "content": "---\nname: plain\ndescription: plain description\n---\nFollow plain instructions.\n\n## Canonical definition contract\n\n```yaml\nschemaVersion: 1\nkind: skill\nname: plain\ndescription: plain description\nversion: 1.0.0\ninputSchema:\n  type: object\nkeywords: []\n```\n\n"
+    }
+  ],
+  "configs": [
+    {
+      "path": ".synth/hooks.json",
+      "format": "json",
+      "section": "triggers",
+      "entries": {
+        "BeforeInvoke": [
+          {
+            "when": "",
+            "run": [
+              {
+                "command": "node \"<target>/.synth/hook-resources/audit/runner/run.js\"",
+                "limit": 10
+              }
+            ]
+          },
+          {
+            "when": "CmdRun,CmdRunAlt",
+            "run": [
+              {
+                "command": "node \"<target>/.synth/hook-resources/guard/runner/run.js\"",
+                "limit": 20
+              }
+            ]
+          }
+        ]
+      },
+      "merge": "groups"
+    },
+    {
+      "path": ".synth/mcp.json",
+      "format": "json",
+      "section": "servers",
+      "entries": {
+        "bash": {
+          "command": "bash-mcp"
+        },
+        "filesystem": {
+          "command": "fs-mcp"
+        },
+        "remote": {
+          "type": "http",
+          "url": "https://example.test/mcp",
+          "headers": {
+            "Authorization": "${API_TOKEN}",
+            "X-Static": "one",
+            "X-Key": "${KEY}"
+          }
+        },
+        "search": {
+          "command": "search-mcp",
+          "args": [
+            "--flag",
+            "<target>/.synth/skills/plain/scripts/run.sh"
+          ],
+          "env": {
+            "TOKEN": "${TOKEN}",
+            "MODE": "fast"
+          }
+        },
+        "stream": {
+          "type": "sse",
+          "url": "https://example.test/sse",
+          "headers": {
+            "X-Key": "${KEY}"
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "agent:full: inputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "agent:full: outputs is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "agent:full: permissions is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "agent:full: capabilities is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "command:run: agent is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+    "hook:audit: Synthetic clients require a manual trust step.",
+    "hook:guard: Synthetic clients require a manual trust step.",
+    "mcp:search: disabledByDefault is preserved in the canonical contract; this profile does not enforce it natively.",
+    "plugin:kit: installed as a portable dependency bundle; hook components are rendered; native plugin hook files are not."
+  ]
+}

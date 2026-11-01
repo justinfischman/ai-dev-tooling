@@ -1,10 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { canonicalTools, parseToolsProfile, ToolCatalog } from '../src/lib/tool-catalog.js';
-import { parseHarnessDefinition } from '../src/lib/harness.js';
-import { harnessNames } from '../src/lib/harness-names.js';
-import { yamlMap } from '../src/lib/validation.js';
 import type { DataMap } from '../src/types.js';
 import { parseTool } from '../src/lib/capabilities.js';
 import { TOOL_IDS } from '../src/definitions/tools.js';
@@ -43,7 +39,7 @@ test('contexts override native names by name; other contexts fall back to the de
 });
 
 test('unknown and unmapped tools fail loudly; a note marks a tool the client cannot express', () => {
-  const catalog = new ToolCatalog(parseToolsProfile(profile({ shell: { native: ['Bash'] }, question: { note: 'No such tool.' } }), canonicalTools()));
+  const catalog = new ToolCatalog(parseToolsProfile(profile({ shell: { native: ['TaskRun'] }, question: { note: 'No such tool.' } }), canonicalTools()));
   assert.equal(catalog.resolve('$tools.shell').id, 'shell');
   assert.throws(() => catalog.resolve('$tools.nonsense'), /Unknown tool \$tools\.nonsense/);
   assert.throws(() => catalog.resolve('$tools.read'), /Unmapped value: \$tools\.read/);
@@ -53,17 +49,9 @@ test('unknown and unmapped tools fail loudly; a note marks a tool the client can
 });
 
 test('MCP tools use the profile template unless an override names them', () => {
-  const catalog = new ToolCatalog(parseToolsProfile(profile({}, { native: 'm__{server}__{operation}', overrides: { 'fs.read': { contexts: { allow: ['m__fs__read', 'Read'] } } } }), canonicalTools()));
+  const catalog = new ToolCatalog(parseToolsProfile(profile({}, { native: 'm__{server}__{operation}', overrides: { 'fs.read': { contexts: { allow: ['m__fs__read', 'FileGet'] } } } }), canonicalTools()));
   assert.deepEqual(catalog.resolve('$tools.mcp.docs.search').native, { default: ['m__docs__search'], allow: ['m__docs__search'] });
-  assert.deepEqual(catalog.resolve('$tools.mcp.fs.read').native, { default: ['m__fs__read'], allow: ['m__fs__read', 'Read'] });
-});
-
-test('every shipped profile maps only canonical ids', async () => {
-  for (const name of await harnessNames()) {
-    const raw = yamlMap(await readFile(new URL(`../../src/harnesses/${name}.yaml`, import.meta.url), 'utf8'), name);
-    const parsed = await parseHarnessDefinition(raw, name);
-    for (const id of Object.keys(parsed.tools.operations)) assert.ok(canonicalTools().has(id), `${name}: ${id}`);
-  }
+  assert.deepEqual(catalog.resolve('$tools.mcp.fs.read').native, { default: ['m__fs__read'], allow: ['m__fs__read', 'FileGet'] });
 });
 
 test('the typed TOOL_IDS list matches tools.yaml', () => {
@@ -71,10 +59,10 @@ test('the typed TOOL_IDS list matches tools.yaml', () => {
 });
 
 test('$tools.<id> resolves in profile templates; an unknown id or removed alias fails planning', () => {
-  const catalog = new ToolCatalog(parseToolsProfile(profile({ shell: { native: ['Bash'], contexts: { allow: ['Bash', 'Sh'] } }, question: { note: 'none' } }), canonicalTools()));
+  const catalog = new ToolCatalog(parseToolsProfile(profile({ shell: { native: ['TaskRun'], contexts: { allow: ['TaskRun', 'Sh'] } }, question: { note: 'none' } }), canonicalTools()));
   const evaluator = new ConfigFileDirectiveEvaluator({ tools: catalog.reference() });
   const run = (from: string): unknown => evaluator.evaluate({ $from: from }, {}, []);
-  assert.deepEqual(run('$tools.shell.native.allow'), ['Bash', 'Sh']);
+  assert.deepEqual(run('$tools.shell.native.allow'), ['TaskRun', 'Sh']);
   assert.equal(run('$tools.shell.id'), 'shell');
   assert.equal(run('$tools.question.native'), undefined);
   assert.throws(() => run('$tools.bash'), /Unknown tools reference: \$tools\.(bash|nope)/);
@@ -100,7 +88,7 @@ test('the catalog declares canonical fields only for the tools with captured pay
 });
 
 test('tools.io maps canonical fields to native paths and rejects what the catalog or profile does not know', () => {
-  const operations = { shell: { native: ['Bash'] }, grep: { native: ['Grep'] }, question: { note: 'none' } };
+  const operations = { shell: { native: ['TaskRun'] }, grep: { native: ['TextFind'] }, question: { note: 'none' } };
   const parse = (io: DataMap) => parseToolsProfile({ ...profile(operations), io }, canonicalTools());
   assert.deepEqual(parse({ shell: { input: { command: 'cmd' }, result: { output: ['a.b', 'c.0'] } } }).io, { shell: { input: { command: ['cmd'] }, result: { output: ['a.b', 'c.0'] } } });
   assert.throws(() => parse({ shell: { result: { text: 'x' } } }), /not a canonical field \(known: output, stderr, exitCode\)/);
@@ -111,7 +99,7 @@ test('tools.io maps canonical fields to native paths and rejects what the catalo
 });
 
 test('the runner table carries io with required flags; rewritesResult is true only where result fields are mapped', () => {
-  const catalog = new ToolCatalog(parseToolsProfile({ ...profile({ shell: { native: ['Bash'] }, read: { native: ['Read'] } }), io: { shell: { input: { command: 'c' }, result: { output: 'o', exitCode: 'e' } }, read: { input: { path: 'p' } } } }, canonicalTools()));
+  const catalog = new ToolCatalog(parseToolsProfile({ ...profile({ shell: { native: ['TaskRun'] }, read: { native: ['FileGet'] } }), io: { shell: { input: { command: 'c' }, result: { output: 'o', exitCode: 'e' } }, read: { input: { path: 'p' } } } }, canonicalTools()));
   const { io } = catalog.nativeNames();
   assert.deepEqual(io.shell.result, { output: { paths: ['o'], required: true }, exitCode: { paths: ['e'], required: false } });
   assert.equal(catalog.rewritesResult('$tools.shell'), true);
