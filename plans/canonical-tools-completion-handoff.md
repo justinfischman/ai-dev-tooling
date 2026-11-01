@@ -2,7 +2,7 @@
 
 Status: In progress
 
-Checkpoint: 2026-11-01. Work stopped at the user's request after completing all currently unblocked changes. Start here in a fresh chat; the remaining implementation depends on successful live captures.
+Checkpoint: 2026-11-01. Continuation rechecked availability: OpenCode still returns HTTP 429 with both default and explicit free models; Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
 
 ## Goal
 
@@ -13,7 +13,7 @@ Finish canonical tool references/shapes and owner-defined descriptors, then migr
 - Branch: `codex/canonical-tools-completion`.
 - Worktree: `/Users/justinfischman/.codex/worktrees/canonical-tools-completion/ai-dev-tooling`.
 - Original checkout: `/Users/justinfischman/Documents/projects/ai-dev-tooling`, branch `main`, still at phase-three commit `87d38b9`.
-- Last implementation commit: `bc1f91a` (`fix(tools): require complete canonical field mappings`). This handoff is saved in a following documentation commit; use `git log -1` for its hash.
+- Last implementation commit: `bc1f91a` (`fix(tools): require complete canonical field mappings`). Subsequent documentation checkpoints record capture retries; use `git log -1` for the latest hash.
 - No implementation edits remain uncommitted. Both checkouts were clean before preparing this documentation checkpoint; verify `git status --short` on resume.
 - No merge or push was performed. Keep this worktree and branch for continuation.
 - Worktree `node_modules/` is ignored and reuses the original checkout's installed packages via symlinks. No dependency versions changed.
@@ -46,13 +46,15 @@ Final implementation validation at `bc1f91a`:
 - An external synthetic profile file was also smoke-checked through the package checker.
 - Expected failure-path diagnostics appear during native regression validation; they are asserted scenarios, not failed checks.
 
+Continuation documentation checkpoint: build/check/test rerun successfully on 2026-11-01; 288 unit tests and 69 native-profile/source checks passed. No runtime changes or new live mappings were made.
+
 ## Resume in this order
 
 1. Read `plans/tool-definitions-extension-plan.md`, `plans/results/canonical-capture-status.md` and `plans/results/tool-schema-sources.md`.
 2. Recheck client quota/availability. The user identified Claude Code and OpenCode as the available authenticated clients. Do not infer payloads from documentation or error responses.
 3. Recreate isolated fixture files and capture hooks/observers in temporary roots. Capture `read` results, `grep` input/results and `delegate_agent` input/results for each client that exposes the operation. Record versions, native names, before/after payloads and expected fixture output. Keep sanitized evidence in `plans/results/`, never in unit tests.
 4. Capture MCP argument objects, multiple text blocks, non-text content and any redundant structured/model-visible result copies. Only then add the real profiles' generic MCP mappings. No shipped profile enables `tools.mcp.io` yet.
-5. Add justified catalog fields in `src/contracts/tools.yaml`, map them in `src/harnesses/*.yaml`, update explicit opaque sides, regenerate `npm run generate:tools` and `npm run generate:tool-names`, and run build/check/test. Review any intended synthetic golden diff before committing it.
+5. Map the already-declared `read.result.text`; add justified new catalog fields in `src/contracts/tools.yaml`, map them in `src/harnesses/*.yaml`, update explicit opaque sides, regenerate `npm run generate:tools` and `npm run generate:tool-names`, and run build/check/test. Review any intended synthetic golden diff before committing it.
 6. Once phase 5 is actually complete, update the separate consumer plan at `/Users/justinfischman/Documents/projects/agent-tool-caching/.plans/canonical-tool-shapes-migration-plan.md` and proceed with its baseline/selectors/extractor/payload/tests/docs work in a separate checkout/worktree. That `.plans` directory is intentionally not committed to the public consumer repository.
 7. The consumer plan still asks for decisions on dropping the raw native payload form and the minimum supported ai-dev-tooling version. Resolve those before crossing its baseline gate; do not silently assume they were answered.
 8. Keep small commits and update progress/docs with each behavior change. Mark the original consumer step and extension phase 7 complete only after the consumer migration is implemented and validated.

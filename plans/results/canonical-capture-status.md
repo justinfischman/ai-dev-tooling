@@ -16,3 +16,25 @@ The user confirmed Claude Code and OpenCode are the available authenticated clie
 - Retain only sanitized fixture payloads under `plans/results/`; do not use captured client payloads as unit-test fixtures. Tests must exercise the mapping algorithm with synthetic data.
 - Add fields to the canonical catalog only after the captures justify their types. Map every required field, keep unsupported sides explicitly opaque, regenerate catalog/docs and run build/check/test.
 - Only then unblock the dependent native-shape removal in `agent-tool-caching`. Its implementation remains a separate repository change.
+
+## Continuation check — 2026-11-01, 21:57 UTC
+
+- Claude Code reports version **2.1.309**. The previously reported reset, 17:10 America/Chicago, is **23:10 UTC** (standard time on this date); it had not arrived during this check. No additional paid Claude request was made before that reset.
+- Retried OpenCode's isolated standalone Read/Grep capture with the default model: exit 1, `provider.quota`, HTTP 429, **zero payloads**.
+- Used the read-only `opencode models --standalone` listing with isolated config/cache. It advertised free models. Retried once with explicit `--model opencode/deepseek-v4.1-flash-free`: the same quota error, exit 1, **zero payloads**. Model listing alone does not demonstrate usable provider quota.
+- Both attempts used a new temporary root, a fixture containing `alpha needle`, `beta needle`, and `gamma` on separate lines, an empty MCP config and a local `execute.after` observer. The prompt requested only reading that fixture and searching it for `needle`. No personal configuration was modified.
+- Asked the user for a working alternative provider/model or resumption after the Claude reset. Do not repeatedly retry the same failing provider without changed availability.
+
+## Acceptance checklist for the next successful capture
+
+| Surface | Evidence to save | Mapping gate |
+|---|---|---|
+| File read | Actual input and successful result, including any formatted/numbered text and duplicate copies; expected three-line fixture | `read.result.text` already exists in the catalog. Add profile paths only after verifying which text the model receives. |
+| Content search | Pattern/path input and content-mode result for two `needle` matches, including no-match behavior | Define common required fields from observed clients; client-specific fields can be optional or remain native. |
+| Delegation | Actual supported tool input/result and expected bounded delegated task output | Add catalog fields only for clients exposing a tool; retain explicit unsupported notes for other profiles. |
+| MCP | Arguments, multiple text blocks, mixed non-text blocks and redundant structured/model-visible copies | Verify generic `inputRoot`/result paths and rewrite consistency before enabling `tools.mcp.io`. |
+| Rewrite | Original native result, canonical replacement, resulting native payload and model-visible confirmation | A successful observer capture alone does not prove rewrite support. Preserve non-text content and verify every duplicate visible text copy. |
+
+For each successful record, include client version, explicit provider/model when available, tool name, hook phase, sanitized before/after payloads and expected fixture output. Replace temporary paths and session identifiers; retain payload structure and value types. Do not commit auth data, personal prompts or raw client session logs.
+
+A denied/quota request is not evidence that the observer loaded correctly. On the first successful request, verify that its payload file exists and matches the actual tool call before relying on the observer. The current temporary helpers are scratch files, not a supported capture command or a dependency of this repository.

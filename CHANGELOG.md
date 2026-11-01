@@ -9,6 +9,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Changed
 
+- Rechecked live capture availability and documented default/free-model quota failures, the UTC reset time and operation-specific capture/rewrite acceptance criteria. Clarified that `read.result.text` exists and awaits profile mappings.
+
 - Saved a resumable canonical-tools handoff with worktree/commit checkpoints, completed phases, final validation, client quota blockers and ordered consumer-migration prerequisites.
 
 - Completed the fake-profile unit-test migration, including installer/shared-root/scopes, template codecs, packed lifecycle behavior, merge groups and source guards. Real native-payload/source checks remain mandatory CLI validation. ADR-0019 records the approved testing boundary without rewriting ADR-0011.
