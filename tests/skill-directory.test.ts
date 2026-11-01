@@ -2,16 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmod, lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fixture, writeEntity } from './helpers.js';
+import { fakeProfiles, fixture, installationWith, writeEntity } from './helpers.js';
 import { loadSource } from '../src/lib/source.js';
-import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
+import { parseHarnessDefinition } from '../src/lib/harness.js';
 import { Harness } from '../src/models/harness.js';
 import { render } from '../src/lib/render.js';
 import { select } from '../src/lib/selection.js';
-import { applyPlan, planInstall, planRemove, readInstallation } from '../src/lib/installation.js';
+const profiles = fakeProfiles({ alpha: {}, beta: { transforms: { skill: { path: '.alternate/skills/{name}/SKILL.md', resourcePath: '.alternate/skills/{name}' } } } });
+const { applyPlan, planInstall, planRemove, readInstallation } = installationWith(profiles);
 import { recover } from '../src/lib/storage.js';
 
-for (const harness of ['codex', 'claude-code', 'opencode']) {
+for (const harness of ['alpha', 'beta']) {
   test(`${harness} installs a discovered skill directory and updates its complete tree`, async t => {
     const f = await fixture(t);
     const directory = await writeEntity(f.source, 'skill', 'example');
@@ -27,7 +28,7 @@ for (const harness of ['codex', 'claude-code', 'opencode']) {
     collection = await loadSource(f.source);
     const item = collection.items.get('skill:example')!;
     assert.ok(item.package.directories.includes('custom/deep/empty'));
-    const profile = await loadHarness(harness);
+    const profile = await profiles.load(harness);
     const root = profile.transforms.skill.resourcePath!.replace('{name}', 'example');
     await applyPlan(await planInstall(collection, ['skill:example'], { root: f.target, harness, update: true }));
     assert.ok((await lstat(path.join(f.target, root, 'custom/deep/empty'))).isDirectory());
@@ -50,7 +51,7 @@ test('harness maps skill subtrees and rewrites links to their installed location
   await mkdir(path.join(directory, 'custom/empty'), { recursive: true });
   await writeFile(path.join(directory, 'custom/guide.md'), '[root](../notes.txt)');
   await writeFile(path.join(directory, 'notes.txt'), 'notes');
-  const base = await loadHarness('codex');
+  const base = await profiles.load('alpha');
   const definition = structuredClone(base.definition);
   definition.transforms.skill.resourceMappings = { custom: 'shared/{name}/docs', 'notes.txt': 'shared/{name}/notes.txt' };
   const parsed = await parseHarnessDefinition(definition);
@@ -67,11 +68,11 @@ test('skill directory transactions roll back and recover empty directory creatio
   const directory = await writeEntity(f.source, 'skill', 'example');
   await mkdir(path.join(directory, 'custom/empty'), { recursive: true });
   const collection = await loadSource(f.source);
-  let plan = await planInstall(collection, ['skill:example'], { root: f.target, harness: 'codex' });
+  let plan = await planInstall(collection, ['skill:example'], { root: f.target, harness: 'alpha' });
   const created = plan.changes.find(change => change.kind === 'directory')!;
   await assert.rejects(applyPlan(plan, { failAfter: 1 }), /Injected/);
   await assert.rejects(lstat(path.join(f.target, created.path)), { code: 'ENOENT' });
-  plan = await planInstall(collection, ['skill:example'], { root: f.target, harness: 'codex' });
+  plan = await planInstall(collection, ['skill:example'], { root: f.target, harness: 'alpha' });
   await assert.rejects(applyPlan(plan, { failAfter: 2, simulateCrash: true }), /Injected/);
   assert.equal(await recover(f.target), true);
   await assert.rejects(lstat(path.join(f.target, created.path)), { code: 'ENOENT' });
@@ -81,7 +82,7 @@ test('directory recovery preserves personal additions and blocks destructive rol
   const f = await fixture(t);
   const directory = await writeEntity(f.source, 'skill', 'example');
   await mkdir(path.join(directory, 'anything/empty'), { recursive: true });
-  const plan = await planInstall(await loadSource(f.source), ['skill:example'], { root: f.target, harness: 'codex' });
+  const plan = await planInstall(await loadSource(f.source), ['skill:example'], { root: f.target, harness: 'alpha' });
   await assert.rejects(applyPlan(plan, { failAfter: 1, simulateCrash: true }), /Injected/);
   const created = plan.changes[0];
   const personal = path.join(f.target, created.path, 'personal.txt');
@@ -95,6 +96,6 @@ test('a skill resource cannot replace the generated manifest', async t => {
   const directory = await writeEntity(f.source, 'skill', 'example');
   await mkdir(path.join(directory, 'SKILL.md'));
   const selected = select(await loadSource(f.source), ['skill:example']);
-  const profile = await loadHarness('codex');
+  const profile = await profiles.load('alpha');
   assert.throws(() => render(selected, profile, f.target), /Harness directory collision/);
 });

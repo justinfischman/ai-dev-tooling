@@ -9,6 +9,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Changed
 
+- CLI subprocess, rendering, skill-directory transaction, hook-install and projection suites now use invented profiles. Coverage includes codec variants, environment actions, resource isolation, rollback/recovery, personal hook preservation and profile inference.
+
 - Contract-preservation, rule/MCP contract rendering and hook-profile selector tests now exercise invented profile data, including TOML/Markdown bodies, companions, activation handling and matcher separators. Annotation prefix validation is a pure function tested with synthetic names.
 
 - Replaced three real-profile goldens with one synthetic golden after user review. Golden coverage now exercises generic rendering; profile installation checks remain in `npm run check`. Tool-catalog tests no longer load shipped profiles.

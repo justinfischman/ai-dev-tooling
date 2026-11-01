@@ -13,7 +13,7 @@ import type { ProjectionContext } from '../src/hooks/projection/projection-conte
 import { RegistrationBuilder } from '../src/hooks/projection/registration-builder.js';
 import type { HookRegistration } from '../src/hooks/projection/hook-registration.js';
 import { ResourceRunnerLocator } from '../src/hooks/projection/runner-locator.js';
-import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
+import { parseHarnessDefinition } from '../src/lib/harness.js';
 import { render } from '../src/lib/render.js';
 import { applyPlan, planSnapshot } from '../src/lib/installation.js';
 import { parseRunnerConfig } from '../src/runtime/runner-config.js';
@@ -23,7 +23,7 @@ import { loadSource } from '../src/lib/source.js';
 import { yamlMap } from '../src/lib/validation.js';
 import { Harness } from '../src/models/harness.js';
 import type { ConfigOutput, DataMap, EntityPackage } from '../src/types.js';
-import { fixture, writeEntity } from './helpers.js';
+import { fakeHarness, fixture, writeEntity } from './helpers.js';
 
 const hook = (changes: Partial<HookDefinition> = {}): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'guard', description: 'Guard', version: '1.0.0',
@@ -109,14 +109,13 @@ test('RegistrationBuilder resolves native event, matcher, timeout and runner com
   assert.equal(all.matcher.isAll(), true);
 });
 
-test('RegistrationBuilder uses the profile-driven tool ids of each bundled profile', async () => {
+test('RegistrationBuilder uses each supplied profile native names and matcher separators', async () => {
   const builder = new RegistrationBuilder(new ResourceRunnerLocator());
-  const expected: Record<string, string> = { 'claude-code': 'Bash|Edit', codex: 'Bash|apply_patch', opencode: 'shell|edit' };
-  for (const [name, text] of Object.entries(expected)) {
-    const profile = (await loadHarness(name)).hookProfile;
+  for (const [name, join] of [['alpha', '|'], ['beta', ',']]) {
+    const profile = (await fakeHarness({ name, tools: { operations: { shell: { native: ['InvokeCommand'] }, edit: { native: ['ChangeFile'] } } }, hooks: { events: { 'tool.before': { matcherJoin: join } } } })).hookProfile;
     const [registration] = builder.build(hook({ selector: tools('$tools.shell', '$tools.edit'), effects: ['deny'] }), profile, '/r');
-    assert.equal(registration.matcher.text(), text, name);
-    assert.equal(registration.nativeEvent, profile.binding('tool.before')?.nativeName(), name);
+    assert.equal(registration.matcher.text(), ['InvokeCommand', 'ChangeFile'].join(join));
+    assert.equal(registration.nativeEvent, 'BeforeInvoke');
   }
 });
 
@@ -259,7 +258,11 @@ test('render with an empty emitter registry rejects a supported hook with a name
   await writeEntity(f.source, 'hook', 'guard');
   const selected = select(await loadSource(f.source), ['hook:guard']);
   const profiles: Record<string, Harness> = {};
-  for (const name of ['claude-code', 'codex', 'opencode']) profiles[name] = await loadHarness(name);
+  profiles.alpha = await synthetic();
+  profiles.beta = await synthetic(raw => {
+    const { config: _config, ...hooks } = raw.hooks as DataMap;
+    return { ...raw, hooks: { ...hooks, mode: 'file', file: { path: '.synth/plugins/{name}.js', encoding: 'text', template: '// {name}' } } };
+  });
   for (const name of Object.keys(profiles)) {
     assert.throws(() => render(selected, profiles[name], f.target, createProjectorRegistry(new EmitterRegistry())), /hook:guard: hook rendering is not implemented yet: no emitter registered for mode (config|file)/, name);
   }

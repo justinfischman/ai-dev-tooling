@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { stringify } from 'yaml';
 import type { TestContext } from 'node:test';
+import * as installation from '../src/lib/installation.js';
 import { Harness } from '../src/models/harness.js';
 import { type ProfileProvider, parseHarnessDefinition } from '../src/lib/harness.js';
 import { canonicalTools } from '../src/lib/tool-catalog.js';
@@ -58,6 +59,8 @@ function fixtureOverrides(base: DataMap, overrides: DataMap): DataMap {
     merged[key] = value !== null && typeof value === 'object' && !Array.isArray(value) && previous !== null && typeof previous === 'object' && !Array.isArray(previous)
       ? fixtureOverrides(previous as DataMap, value as DataMap) : value;
   }
+  if (Object.hasOwn(overrides, 'native')) delete merged.note;
+  if (Object.hasOwn(overrides, 'note')) { delete merged.native; delete merged.contexts; }
   return merged;
 }
 
@@ -81,5 +84,21 @@ export function fakeProfiles(definitions: Record<string, DataMap> = { alpha: {},
       if (!Object.hasOwn(definitions, name)) throw new Error(`Unknown harness: ${name}`);
       return fakeHarness({ ...definitions[name], name });
     },
+  };
+}
+
+
+/** Bind every lifecycle lookup to one fixture provider, including nested cross-profile operations. */
+export function installationWith(profiles: ProfileProvider): typeof installation {
+  return {
+    ...installation,
+    planInstall: (collection, selectors, options) => installation.planInstall(collection, selectors, options, profiles),
+    planSnapshot: (root, next, previous, harness) => installation.planSnapshot(root, next, previous, harness, profiles),
+    planRemove: (root, selectors, all, harness) => installation.planRemove(root, selectors, all, harness, profiles),
+    planConnect: (home, target, update, scope, harness) => installation.planConnect(home, target, update, scope, harness, profiles),
+    planUpdate: (root, harness) => installation.planUpdate(root, harness, profiles),
+    installationStatus: (root, harness) => installation.installationStatus(root, harness, profiles),
+    installationStatuses: root => installation.installationStatuses(root, profiles),
+    checkUpdates: (root, harness) => installation.checkUpdates(root, harness, profiles),
   };
 }
