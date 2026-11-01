@@ -1,6 +1,6 @@
 # Canonical payload capture status — 2026-11-01
 
-These attempts are evidence of blockers, not payload captures. No canonical shape or shipped mapping was inferred from an error response.
+The initial attempts below record blockers; later continuation sections contain successful payload and rewrite evidence. No canonical shape or shipped mapping was inferred from an error response.
 
 | Client | Isolated attempt | Outcome |
 |---|---|---|
@@ -77,3 +77,11 @@ The OpenCode profile now maps `read.result.text` using those paths. A default-pa
 ## Grep continuation — matched and no-match captures
 
 `myprovider/auto` completed both bounded fixture calls with exit 0 on OpenCode 2.2.5. Sanitized `execute.after` evidence is in [opencode-2.2.5-grep-cases.json](opencode-2.2.5-grep-cases.json). Matching calls return structured `output[]` matches, formatted display text and `metadata.matches: 2`; no-match calls return `output: []`, display text `No matches found` and `metadata.matches: 0`. Both retain `metadata.truncated: false`. This proves no-match translation can use display text without inventing empty-array behavior. Rewrite acceptance is being checked separately before enabling a mapping.
+
+### Grep translator rewrite completed
+
+[opencode-2.2.5-grep-rewrite.json](opencode-2.2.5-grep-rewrite.json) records both cases before translation, their canonical display text, and the rewritten native result. The temporary observer used the actual compiled `ToolTranslator.result/nativeResult`, with `content[*].text` and `resultOmit: [output, metadata.matches]`. The model replied exactly with the two observer-only markers, in call order; exit 0. The original fixture and user prompt contained neither marker. Both matched and no-match results retained `metadata.truncated` and discarded the original structured match array/count.
+
+Canonical Grep now has required input `pattern`, optional input `path`, and required result `text` (display text, including match locations or the no-match message). OpenCode maps these fields and declares cleanup of the redundant structured copies. The other mapped client keeps both sides explicitly unmapped pending its own captures; unsupported-tool profiles keep their existing notes. This is completion of the OpenCode Grep step, not all of extension phase 5.
+
+Two native CLI regressions replay the sanitized matched/no-match evidence. Synthetic tests cover generic omission behavior and installed/copied-runner propagation, including MCP policy data, without client payload fixtures. No real client configuration or MCP service was changed or launched.

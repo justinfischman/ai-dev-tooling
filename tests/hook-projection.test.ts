@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { HookDefinition } from '../src/definitions/index.js';
 import { createHookProjector, createProjectorRegistry } from '../src/hooks/index.js';
 import { SkipAwareCompatibility, StrictCompatibility, type CompatibilityPolicy } from '../src/hooks/projection/compatibility.js';
@@ -281,7 +282,7 @@ test('install carries only selected MCP descriptors into the copied runner and e
   const harness = await synthetic(raw => {
     const after = withAfter()(raw);
     const names = after.tools as DataMap;
-    return { ...after, tools: { ...names, mcp: { ...(names.mcp as DataMap), io: { inputRoot: ['args'], result: { text: 'blocks[*].value' } } } } };
+    return { ...after, tools: { ...names, mcp: { ...(names.mcp as DataMap), io: { inputRoot: ['args'], result: { text: 'blocks[*].value' }, resultOmit: ['structured', 'meta.total'] } } } };
   });
   const collection = await loadSource(f.source);
   const selected = select(collection, ['hook:guard']);
@@ -298,7 +299,10 @@ test('install carries only selected MCP descriptors into the copied runner and e
   assert.deepEqual(translator.result('mcp.lookup.find', { blocks: [{ value: 'answer' }] }), { text: 'answer' });
   assert.deepEqual(translator.nativeResult('mcp.lookup.find', { text: 'changed' }, { blocks: [{ value: 'answer', keep: true }] }), { blocks: [{ value: 'changed', keep: true }] });
   assert.equal(translator.result('mcp.unused.find', { blocks: [{ value: 'hidden' }] }), undefined);
-  await readFile(path.join(f.home, '.synth/hook-resources/guard/runner/tool-io.js'));
+  const installed: typeof import('../src/runtime/tool-io.js') = await import(pathToFileURL(path.join(f.home, '.synth/hook-resources/guard/runner/tool-io.js')).href);
+  const copied = new installed.ToolTranslator(config.tools);
+  assert.deepEqual(config.tools?.mcpIo?.resultOmit, ['structured', 'meta.total']);
+  assert.deepEqual(copied.nativeResult('mcp.lookup.find', { text: 'changed' }, { blocks: [{ value: 'answer' }], structured: [{ value: 'old' }], meta: { total: 1, keep: true } }), { blocks: [{ value: 'changed' }], meta: { keep: true } });
   const withoutMapping = await synthetic(withAfter());
   assert.throws(() => render(selected, withoutMapping, f.target), /needs a result mapping/);
 });

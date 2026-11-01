@@ -31,6 +31,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Added
 
+- Canonical Grep pattern/path/text fields and a live-verified OpenCode mapping for matched/no-match results. Rewrites remove stale structured matches/counts; sanitized evidence and native CLI regressions confirm model-visible replacements. Other clients remain explicitly opaque pending captures.
+
 - Generic profile `resultOmit` policy removes declared stale structured result properties after a canonical rewrite, with path validation and synthetic coverage.
 
 - Sanitized OpenCode Grep matched/no-match payload captures, documenting structured match/count copies that must be removed or updated during rewrites.

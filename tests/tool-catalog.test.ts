@@ -84,15 +84,19 @@ test('the catalog declares canonical fields only for the tools with captured pay
   assert.deepEqual(Object.keys(tools.fields('shell', 'result') ?? {}), ['output', 'stderr', 'exitCode']);
   assert.equal(tools.fields('shell', 'result')?.exitCode.optional, true);
   assert.deepEqual(Object.keys(tools.fields('read', 'input') ?? {}), ['path']);
-  assert.equal(tools.fields('grep', 'result'), undefined);
+  assert.deepEqual(Object.keys(tools.fields('grep', 'input') ?? {}), ['pattern', 'path']);
+  assert.equal(tools.fields('grep', 'input')?.path.optional, true);
+  assert.deepEqual(Object.keys(tools.fields('grep', 'result') ?? {}), ['text']);
+  assert.equal(tools.fields('glob', 'result'), undefined);
 });
 
 test('tools.io maps canonical fields to native paths and rejects what the catalog or profile does not know', () => {
-  const operations = { shell: { native: ['TaskRun'] }, grep: { native: ['TextFind'] }, question: { note: 'none' } };
+  const operations = { shell: { native: ['TaskRun'] }, grep: { native: ['TextFind'] }, glob: { native: ['PathFind'] }, question: { note: 'none' } };
   const parse = (io: DataMap) => parseToolsProfile({ ...profile(operations), io }, canonicalTools());
   assert.deepEqual(parse({ shell: { input: { command: 'cmd' }, result: { output: ['a.b', 'c.0'] } } }).io, { shell: { input: { command: ['cmd'] }, result: { output: ['a.b', 'c.0'] } } });
   assert.throws(() => parse({ shell: { result: { text: 'x' } } }), /not a canonical field \(known: output, stderr, exitCode\)/);
-  assert.throws(() => parse({ grep: { result: { text: 'x' } } }), /declares no canonical fields/);
+  assert.deepEqual(parse({ grep: { input: { pattern: 'query' }, result: { text: 'display' }, resultOmit: ['records'] } }).io?.grep, { input: { pattern: ['query'] }, result: { text: ['display'] }, resultOmit: ['records'] });
+  assert.throws(() => parse({ glob: { result: { text: 'x' } } }), /declares no canonical fields/);
   assert.throws(() => parse({ read: { input: { path: 'p' } } }), /no native names in this profile/);
   assert.throws(() => parse({ nope: {} }), /not a canonical tool id/);
   assert.throws(() => parse({ shell: { result: { output: [] } } }), /non-empty list of paths/);

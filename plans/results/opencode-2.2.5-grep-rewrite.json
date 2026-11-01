@@ -1,0 +1,112 @@
+{
+  "client": "OpenCode",
+  "version": "2.2.5",
+  "model": "myprovider/auto",
+  "date": "2026-11-01",
+  "hook": "execute.after",
+  "implementation": "ToolTranslator.result/nativeResult with resultOmit output and metadata.matches",
+  "modelReply": "ADT_GREP_MATCH_REWRITTEN\nADT_GREP_EMPTY_REWRITTEN",
+  "cases": [
+    {
+      "input": {
+        "path": "/capture-project/sample.txt",
+        "pattern": "ADT_ABSENT_9182"
+      },
+      "before": {
+        "output": [],
+        "content": [
+          {
+            "type": "text",
+            "text": "No matches found"
+          }
+        ],
+        "metadata": {
+          "matches": 0,
+          "truncated": false
+        }
+      },
+      "canonical": {
+        "text": "No matches found"
+      },
+      "after": {
+        "content": [
+          {
+            "type": "text",
+            "text": "ADT_GREP_EMPTY_REWRITTEN"
+          }
+        ],
+        "metadata": {
+          "truncated": false
+        }
+      },
+      "marker": "ADT_GREP_EMPTY_REWRITTEN"
+    },
+    {
+      "input": {
+        "path": "/capture-project/sample.txt",
+        "pattern": "needle"
+      },
+      "before": {
+        "output": [
+          {
+            "entry": {
+              "path": "sample.txt",
+              "type": "file"
+            },
+            "line": 1,
+            "offset": 0,
+            "text": "alpha needle\n",
+            "submatches": [
+              {
+                "text": "needle",
+                "start": 6,
+                "end": 12
+              }
+            ]
+          },
+          {
+            "entry": {
+              "path": "sample.txt",
+              "type": "file"
+            },
+            "line": 2,
+            "offset": 13,
+            "text": "beta needle\n",
+            "submatches": [
+              {
+                "text": "needle",
+                "start": 5,
+                "end": 11
+              }
+            ]
+          }
+        ],
+        "content": [
+          {
+            "type": "text",
+            "text": "Found 2 matches\n/capture-project/sample.txt:\n  Line 1: alpha needle\n\n  Line 2: beta needle\n"
+          }
+        ],
+        "metadata": {
+          "matches": 2,
+          "truncated": false
+        }
+      },
+      "canonical": {
+        "text": "Found 2 matches\n/capture-project/sample.txt:\n  Line 1: alpha needle\n\n  Line 2: beta needle\n"
+      },
+      "after": {
+        "content": [
+          {
+            "type": "text",
+            "text": "ADT_GREP_MATCH_REWRITTEN"
+          }
+        ],
+        "metadata": {
+          "truncated": false
+        }
+      },
+      "marker": "ADT_GREP_MATCH_REWRITTEN"
+    }
+  ]
+}

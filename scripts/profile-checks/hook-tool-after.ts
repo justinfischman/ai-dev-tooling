@@ -170,3 +170,20 @@ test('opencode: captured read translates raw file text and rewrites every displa
   assert.deepEqual(rewritten, capture.after);
   assert.deepEqual(translator.result('read', rewritten), { text: capture.modelReply });
 });
+
+
+for (const scenario of ['ADT_GREP_MATCH_REWRITTEN', 'ADT_GREP_EMPTY_REWRITTEN']) test(`opencode: captured grep ${scenario} rewrites without stale structured matches`, async () => {
+  const capture = JSON.parse(await readFile(new URL('../../../plans/results/opencode-2.2.5-grep-rewrite.json', import.meta.url), 'utf8')) as {
+    cases: { input: JsonValue; before: JsonValue; canonical: JsonValue; after: JsonValue; marker: string }[];
+  };
+  const example = capture.cases.find(entry => entry.marker === scenario);
+  assert.ok(example);
+  const translator = new ToolTranslator((await loadHarness('opencode')).toolCatalog.nativeNames());
+  assert.deepEqual(translator.input('grep', example.input), example.input);
+  assert.deepEqual(translator.result('grep', example.before), example.canonical);
+  assert.deepEqual(translator.nativeResult('grep', {}, example.before), example.before);
+  const result = translator.nativeResult('grep', { text: example.marker }, example.before);
+  assert.deepEqual(result, example.after);
+  assert.deepEqual(translator.result('grep', result), { text: example.marker });
+  assert.ok(typeof result === 'object' && result !== null && !('output' in result));
+});

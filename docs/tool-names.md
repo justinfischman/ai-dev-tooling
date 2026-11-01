@@ -17,7 +17,7 @@ MCP tools: `mcp__{server}__{operation}`
 | `$tools.edit` | `Edit` |  |  |  |
 | `$tools.shell` | `Bash` | command ← `command` | output ← `stdout`<br>stderr ← `stderr` |  |
 | `$tools.glob` | `Glob` |  |  |  |
-| `$tools.grep` | `Grep` |  |  |  |
+| `$tools.grep` | `Grep` | not exposed | not exposed |  |
 | `$tools.webfetch` | `WebFetch` |  |  |  |
 | `$tools.websearch` | `WebSearch` |  |  |  |
 | `$tools.skill` | `Skill` |  |  |  |
@@ -61,7 +61,7 @@ MCP tools: `{server}_{operation}`
 | `$tools.edit` | `edit` |  |  |  |
 | `$tools.shell` | `shell` | command ← `command` | output ← `output.output`, `content.0.text`<br>exitCode ← `output.exit`, `metadata.exit` |  |
 | `$tools.glob` | `glob` |  |  |  |
-| `$tools.grep` | `grep` |  |  |  |
+| `$tools.grep` | `grep` | pattern ← `pattern`<br>path ← `path` | text ← `content[*].text` | rewrite omits `output`, `metadata.matches` |
 | `$tools.webfetch` | `webfetch` |  |  |  |
 | `$tools.websearch` | `websearch` |  |  |  |
 | `$tools.skill` | `skill` |  |  |  |

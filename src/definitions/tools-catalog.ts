@@ -14,6 +14,12 @@ export interface ToolInputs {
     /** The command line to run. */
     command: string;
   };
+  grep: {
+    /** The content search pattern. */
+    pattern: string;
+    /** The search root or file, when explicitly supplied. */
+    path?: string;
+  };
 }
 
 /** Canonical result of each tool that has a schema. */
@@ -29,6 +35,10 @@ export interface ToolResults {
     stderr?: string;
     /** The exit status, when the client reports it. */
     exitCode?: number;
+  };
+  grep: {
+    /** The search result display text, including any match locations or no-match message. */
+    text: string;
   };
 }
 

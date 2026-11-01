@@ -28,7 +28,7 @@ Survey and proposal documents may use a descriptive value (for example `survey`,
 | [multi-harness-install-root-plan.md](multi-harness-install-root-plan.md) | Complete |
 | [canonical-tools-completion-handoff.md](canonical-tools-completion-handoff.md) | In progress — latest resumable checkpoint |
 | [canonical-tool-references-plan.md](canonical-tool-references-plan.md) | In progress |
-| [tool-definitions-extension-plan.md](tool-definitions-extension-plan.md) | In progress — phases 1–4 and 6 implemented; live captures pending |
+| [tool-definitions-extension-plan.md](tool-definitions-extension-plan.md) | In progress — phases 1–4 and 6 implemented; OpenCode Read/Grep verified, remaining captures pending |
 | [test-fake-profile-migration-plan.md](test-fake-profile-migration-plan.md) | Complete |
 
 `plans/hooks/` holds the hooks design effort (Status: Implemented; the plan documents are kept as the record) and is maintained separately ([ADR-0012](../docs/adr/0012-hooks-as-seventh-kind.md)).

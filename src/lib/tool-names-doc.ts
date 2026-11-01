@@ -14,8 +14,8 @@ function mapping(io: ToolIoProfile | undefined, side: 'input' | 'result'): strin
 function row(id: string, tools: ToolsProfile): string {
   const entry = operationOf(tools, id);
   const native = entry?.native ? code([...new Set([...entry.native, ...Object.values(entry.contexts ?? {}).flat()])]) : '';
-  const note = entry === undefined ? 'not mapped' : entry.note ?? '';
   const io = ioOf(tools, id);
+  const note = [entry === undefined ? 'not mapped' : entry.note ?? '', io?.resultOmit ? `rewrite omits ${code(io.resultOmit)}` : ''].filter(Boolean).join('; ');
   return `| \`$tools.${id}\` | ${native} | ${mapping(io, 'input')} | ${mapping(io, 'result')} | ${cell(note)} |`;
 }
 
@@ -29,7 +29,7 @@ export function renderToolNamesDoc(profiles: readonly { name: string; tools: Too
   const sections = profiles.map(({ name, tools }) => [
     `## ${name}`, '',
     `MCP tools: \`${tools.mcp.native}\``, '',
-    ...tools.mcp.io ? [`MCP field mapping (for operations a definition declares fields for): input ${[tools.mcp.io.inputRoot ? `declared fields under ${code(tools.mcp.io.inputRoot)}` : '', mapping(tools.mcp.io, 'input')].filter(Boolean).join('; ') || 'none'}; result ${mapping(tools.mcp.io, 'result') || 'none'}`, ''] : [],
+    ...tools.mcp.io ? [`MCP field mapping (for operations a definition declares fields for): input ${[tools.mcp.io.inputRoot ? `declared fields under ${code(tools.mcp.io.inputRoot)}` : '', mapping(tools.mcp.io, 'input')].filter(Boolean).join('; ') || 'none'}; result ${mapping(tools.mcp.io, 'result') || 'none'}${tools.mcp.io.resultOmit ? `; rewrite omits ${code(tools.mcp.io.resultOmit)}` : ''}`, ''] : [],
     '| Canonical tool | Native names | Input fields ← native path | Result fields ← native path | Note |',
     '| --- | --- | --- | --- | --- |',
     ...ids.map(id => row(id, tools)), '',

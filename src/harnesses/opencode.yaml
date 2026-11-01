@@ -58,6 +58,11 @@ tools:
       input: { path: path }
       # Live OpenCode 2.2.5: raw file text plus model-visible display text; keep both copies consistent.
       result: { text: [output.content, "content[*].text"] }
+    grep:
+      input: { pattern: pattern, path: path }
+      result: { text: "content[*].text" }
+      # Live 2.2.5: discard stale structured matches/counts when display text is replaced.
+      resultOmit: [output, metadata.matches]
   mcp:
     native: "{server}_{operation}"
 hooks:

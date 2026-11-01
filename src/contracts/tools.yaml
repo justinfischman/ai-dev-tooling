@@ -4,7 +4,7 @@ kind: tools
 # Harness profiles map each id to the client's native names under their `tools` block (src/harnesses/*.yaml).
 # References are written `$tools.<id>` (and `$tools.mcp.<server>.<operation>` for MCP tools); there are no aliases.
 # `input` and `result` give a tool's canonical fields (type string|integer|boolean; `optional: true` when a client may not supply it).
-# Only tools with captured payloads (tests/fixtures/hooks) have a schema so far; the others are opaque: a hook sees them through
+# Schemas are backed by recorded/live payloads (tests/fixtures/hooks and plans/results); the others are opaque: a hook sees them through
 # `tool.native` only. Profiles map the canonical fields to native paths under `tools.io`.
 tools:
   read:
@@ -29,6 +29,11 @@ tools:
     description: Find files by name pattern.
   grep:
     description: Search file contents.
+    input:
+      pattern: { type: string, description: "The content search pattern." }
+      path: { type: string, optional: true, description: "The search root or file, when explicitly supplied." }
+    result:
+      text: { type: string, description: "The search result display text, including any match locations or no-match message." }
   webfetch:
     description: Fetch a URL.
   websearch:

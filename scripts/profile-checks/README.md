@@ -7,3 +7,5 @@ The source-neutrality case passes native constraints to the generic scanner; the
 Generic codec, compatibility, registration, emitter, runner and lifecycle behavior stays in `tests/` with invented profiles. A profile file supplied to `check:profiles` gets the generic contract, coverage and isolated install checks; the default package check additionally runs these known-profile regressions. There is no recorded native fixture for an arbitrary external profile.
 
 The Read translation/rewrite regression also uses sanitized OpenCode 2.2.5 evidence in `plans/results/`; a separate live check confirmed the model received the replacement text. New captured evidence belongs in CLI checks, never unit-test fixtures.
+
+Grep matched/no-match regressions verify canonical input/display text, unchanged empty decisions, stale structured-result cleanup and rewritten results against sanitized 2.2.5 live evidence.

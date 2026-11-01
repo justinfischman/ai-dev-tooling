@@ -2,7 +2,7 @@
 
 Status: In progress
 
-Checkpoint: 2026-11-01. The user supplied working OpenCode model `myprovider/auto`; previous HTTP 429 failures applied to the default provider. OpenCode 2.2.5 Read/Grep fixture payloads are captured and sanitized under `plans/results/`; Read model-visible rewrite is verified and its profile mapping is enabled; Grep mapping, delegation and MCP captures remain pending. Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
+Checkpoint: 2026-11-01. The user supplied working OpenCode model `myprovider/auto`; previous HTTP 429 failures applied to the default provider. OpenCode 2.2.5 Read/Grep fixture payloads are captured and sanitized under `plans/results/`; Read and Grep model-visible rewrites are verified and both profile mappings are enabled; other clients, delegation and MCP captures remain pending. Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
 
 ## Goal
 
@@ -13,7 +13,7 @@ Finish canonical tool references/shapes and owner-defined descriptors, then migr
 - Branch: `codex/canonical-tools-completion`.
 - Worktree: `/Users/justinfischman/.codex/worktrees/canonical-tools-completion/ai-dev-tooling`.
 - Original checkout: `/Users/justinfischman/Documents/projects/ai-dev-tooling`, branch `main`, still at phase-three commit `87d38b9`.
-- Latest continuation implements the live-verified OpenCode Read result mapping, with sanitized capture and CLI regression. Use `git log -1` for the latest checkpoint hash.
+- Latest continuation implements live-verified OpenCode Read/Grep mappings and generic `resultOmit` cleanup, with sanitized matched/no-match/rewrite captures and CLI regressions. Use `git log -1` for the latest checkpoint hash.
 - No implementation edits remain uncommitted. Both checkouts were clean before preparing this documentation checkpoint; verify `git status --short` on resume.
 - No merge or push was performed. Keep this worktree and branch for continuation.
 - Worktree `node_modules/` is ignored and reuses the original checkout's installed packages via symlinks. No dependency versions changed.
@@ -23,6 +23,7 @@ Finish canonical tool references/shapes and owner-defined descriptors, then migr
 - Phase-three registry/runner implementation was reviewed and committed as `87d38b9` on the original branch.
 - Added a synthetic install-to-copied-runner integration covering closure-only MCP descriptors, canonical translation/rewrite and incompatible rewrite rejection.
 - Added `tools.mcp.io.inputRoot` for operation arguments without repeating field names per server. Explicit field mappings override root lookup.
+- Completed OpenCode 2.2.5 Read/Grep matched/no-match translation and model-visible rewrites using `myprovider/auto`. Grep rewrites discard stale structured matches/counts through generic `resultOmit`; captures are sanitized and CLI regressions replay them.
 - Added string-array paths (`blocks[*].value`, or `blocks.*.value`): join string leaves with a newline and normalize a rewrite into the first matching block while retaining other content.
 - Required MCP fields cannot silently disappear; catalog/client-defined io sides also reject omitted required fields. Rewrite planning requires complete required result mappings.
 - Added initial owned MCP descriptors for Bash process operations, filesystem text reads and GitHub searches. Published-source provenance and deliberately omitted unsupported types are recorded in `plans/results/tool-schema-sources.md`.
@@ -46,15 +47,15 @@ Final implementation validation at `bc1f91a`:
 - An external synthetic profile file was also smoke-checked through the package checker.
 - Expected failure-path diagnostics appear during native regression validation; they are asserted scenarios, not failed checks.
 
-Latest Read-mapping checkpoint: build/check/test passed on 2026-11-01; 288 unit tests and 70 native-profile/source checks passed. OpenCode Read mapping is enabled; no synthetic golden changed.
+Latest Grep checkpoint: build/check/test passed on 2026-11-01; 290 unit tests and 72 native-profile/source checks passed. OpenCode Read/Grep mappings are enabled; no synthetic golden changed.
 
 ## Resume in this order
 
 1. Read `plans/tool-definitions-extension-plan.md`, `plans/results/canonical-capture-status.md` and `plans/results/tool-schema-sources.md`.
 2. Recheck client quota/availability. The user identified Claude Code and OpenCode as the available authenticated clients. Do not infer payloads from documentation or error responses.
-3. Use `myprovider/auto` and the explicit config-directory/config-file setup in the capture-status record. OpenCode Read/Grep success payloads and Read rewrite are already captured; next capture Grep no-match/delegation and remaining clients' Read/Grep/delegation payloads. Record versions, native names, before/after payloads and expected fixture output. Keep sanitized evidence in `plans/results/`, never in unit tests.
+3. Use `myprovider/auto` and the explicit config-directory/config-file setup in the capture-status record. OpenCode Read/Grep matched/no-match/rewrite evidence is complete; next capture delegation and remaining clients' Read/Grep/delegation payloads. Record versions, native names, before/after payloads and expected fixture output. Keep sanitized evidence in `plans/results/`, never in unit tests.
 4. Capture MCP argument objects, multiple text blocks, non-text content and any redundant structured/model-visible result copies. Only then add the real profiles' generic MCP mappings. No shipped profile enables `tools.mcp.io` yet.
-5. Map the already-declared `read.result.text`; add justified new catalog fields in `src/contracts/tools.yaml`, map them in `src/harnesses/*.yaml`, update explicit opaque sides, regenerate `npm run generate:tools` and `npm run generate:tool-names`, and run build/check/test. Review any intended synthetic golden diff before committing it.
+5. Map the existing Read/Grep fields for remaining clients from their captures; add justified new catalog fields in `src/contracts/tools.yaml`, map them in `src/harnesses/*.yaml`, update explicit opaque sides, regenerate `npm run generate:tools` and `npm run generate:tool-names`, and run build/check/test. Review any intended synthetic golden diff before committing it.
 6. Once phase 5 is actually complete, update the separate consumer plan at `/Users/justinfischman/Documents/projects/agent-tool-caching/.plans/canonical-tool-shapes-migration-plan.md` and proceed with its baseline/selectors/extractor/payload/tests/docs work in a separate checkout/worktree. That `.plans` directory is intentionally not committed to the public consumer repository.
 7. The consumer plan still asks for decisions on dropping the raw native payload form and the minimum supported ai-dev-tooling version. Resolve those before crossing its baseline gate; do not silently assume they were answered.
 8. Keep small commits and update progress/docs with each behavior change. Mark the original consumer step and extension phase 7 complete only after the consumer migration is implemented and validated.
@@ -81,7 +82,7 @@ Latest Read-mapping checkpoint: build/check/test passed on 2026-11-01; 288 unit 
 
 ## Warnings
 
-- OpenCode Read capture/rewrite/mapping is complete for the observed text-file shape. Grep success payloads are captured, but its mapping, no-match behavior, delegation, other clients and real MCP mappings remain open; the consumer must not drop native parsing prematurely.
+- OpenCode Read capture/rewrite/mapping is complete for the observed text-file shape. OpenCode Grep matched/no-match translation and rewrite are complete; delegation, other clients and real MCP mappings remain open; the consumer must not drop native parsing prematurely.
 - Joined rewrites remove subsequent matching string blocks; their block-local metadata is not retained. Real profiles must also account for redundant structured/model-visible copies before enabling rewrite-output.
 - Upstream descriptor evidence uses dated inspections of `main`, not immutable commit pins; no full server schema or unsupported types were guessed.
 - Filename-only discovery in architecture/boundary guards is deliberate; those guards never open a real profile as a unit fixture. Static boundary checks do not replace source review of indirect access.

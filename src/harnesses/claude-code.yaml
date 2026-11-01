@@ -53,6 +53,8 @@ tools:
     read:
       input: { path: file_path }
       unmapped: [result]
+    grep:
+      unmapped: [input, result]
   mcp:
     native: "mcp__{server}__{operation}"
     overrides:

@@ -27,7 +27,10 @@ test('canonical input and result shapes are typed from the catalog', () => {
   const input: ToolInput<'shell'> = { command: 'npm test' };
   const result: ToolResult<'shell'> = { output: 'ok' };
   assert.deepEqual([input.command, result.output, result.exitCode], ['npm test', 'ok', undefined]);
-  // @ts-expect-error grep is opaque: it has no canonical input shape.
-  const opaque: ToolInput<'grep'> | undefined = undefined;
+  const grepInput: ToolInput<'grep'> = { pattern: 'needle' };
+  const grepResult: ToolResult<'grep'> = { text: 'No matches found' };
+  assert.deepEqual([grepInput.pattern, grepInput.path, grepResult.text], ['needle', undefined, 'No matches found']);
+  // @ts-expect-error glob is opaque: it has no canonical input shape.
+  const opaque: ToolInput<'glob'> | undefined = undefined;
   assert.equal(opaque, undefined);
 });

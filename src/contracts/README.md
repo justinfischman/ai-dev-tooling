@@ -27,3 +27,5 @@ Collections cannot override contracts.
 - Run `npm run check` (loads the bundled collection) and `npm test`.
 - Update [../../docs/definitions.md](../../docs/definitions.md) and the changelog. A change to what existing packages must contain is breaking: mark it so in [../../CHANGELOG.md](../../CHANGELOG.md), as `fdbcf50` did.
 - `npm run build` copies the YAML files to `dist/src/contracts/`.
+
+`common.yaml` also defines `toolResultOmit`: native object paths discarded after result rewriting. `harness.yaml` exposes it for catalog, client-defined and generic MCP io mappings; loaders reject unsafe/overlapping paths. `tools.yaml` declares Grep pattern/path/text fields, with client evidence kept in `plans/results/`.
