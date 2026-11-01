@@ -38,3 +38,31 @@ The user confirmed Claude Code and OpenCode are the available authenticated clie
 For each successful record, include client version, explicit provider/model when available, tool name, hook phase, sanitized before/after payloads and expected fixture output. Replace temporary paths and session identifiers; retain payload structure and value types. Do not commit auth data, personal prompts or raw client session logs.
 
 A denied/quota request is not evidence that the observer loaded correctly. On the first successful request, verify that its payload file exists and matches the actual tool call before relying on the observer. The current temporary helpers are scratch files, not a supported capture command or a dependency of this repository.
+
+## Configured provider continuation — 2026-11-01
+
+The user specified **`myprovider/auto`** (correcting `myprofile/auto`). The earlier isolated-XDG quota failures describe the default provider, not the user's working provider. OpenCode is now **2.2.5**. The normal configuration declares `myprovider` and model `auto`; its local gateway answered HTTP 200 to model discovery and listed `auto`.
+
+A run with normal provider configuration and `--model myprovider/auto` completed with exit 0 and real Read/Grep calls. Those calls failed to resolve the relative fixture path; the project observer did not load, so this is **provider availability evidence only**, not successful payload capture. A retry with absolute paths and a temporary Git root timed out after 120 seconds with only a step-start event.
+
+An explicit `OPENCODE_CONFIG_DIR` pointing at the temporary `.opencode` directory produced the observer's setup marker, proving it loaded; that setting also hid the normal provider config (`provider.no-route`). The next combined attempt uses:
+
+```sh
+PWD="$capture_root" \
+OPENCODE_CONFIG_DIR="$capture_root/.opencode" \
+OPENCODE_CONFIG="$HOME/.config/opencode/opencode.jsonc" \
+XDG_CACHE_HOME="$capture_root/cache" \
+opencode run --standalone --format json --model myprovider/auto --auto "$fixture_prompt"
+```
+
+Here `capture_root` is a new temporary fixture project, `fixture_prompt` contains its absolute sample path, and the current directory is that project. Its local config disables inherited `context7` and `codebase-memory-mcp` servers. The capture observer writes a setup marker and `execute.after` payloads. Normal settings remain untouched. Do not isolate `XDG_CONFIG_HOME` when relying on this provider unless the provider config is explicitly supplied.
+
+
+### Successful Read/Grep observer capture
+
+The combined explicit-config attempt completed with exit 0 and **two successful `execute.after` payloads**, saved in [opencode-2.2.5-read-grep.json](opencode-2.2.5-read-grep.json). The observer setup marker confirmed the temporary project location. Paths and opaque session/message/call identifiers are sanitized; provider-internal thought tokens embedded in a call ID were removed entirely.
+
+- Read input: `path`. Result: raw file string at `output.content`, formatted line-numbered display string at `content[0].text`, plus file/encoding/MIME metadata.
+- Grep input: `path`, `pattern`. Result: structured match objects in `output[]` (including submatches), formatted display string at `content[0].text`, match count and truncation metadata.
+- This evidence unblocks investigation of the Read mapping, but does not yet prove model-visible rewrite. Grep has a redundant structured array; mapping only its display text would leave original matches intact. No Grep mapping is enabled from this capture alone.
+- The default-provider quota errors remain historical facts, not current blockers for `myprovider/auto`. Delegation, no-match and MCP captures are still pending.

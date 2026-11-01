@@ -2,7 +2,7 @@
 
 Status: In progress
 
-Checkpoint: 2026-11-01. Continuation rechecked availability: OpenCode still returns HTTP 429 with both default and explicit free models; Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
+Checkpoint: 2026-11-01. The user supplied working OpenCode model `myprovider/auto`; previous HTTP 429 failures applied to the default provider. OpenCode 2.2.5 Read/Grep fixture payloads are captured and sanitized under `plans/results/`; model-visible rewrite, delegation and MCP captures remain pending. Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
 
 ## Goal
 

@@ -9,6 +9,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Changed
 
+- Corrected the live-capture provider diagnosis: the user’s `myprovider/auto` works with normal configuration; recorded OpenCode 2.2.5 observer discovery and explicit configuration requirements.
+
 - Rechecked live capture availability and documented default/free-model quota failures, the UTC reset time and operation-specific capture/rewrite acceptance criteria. Clarified that `read.result.text` exists and awaits profile mappings.
 
 - Saved a resumable canonical-tools handoff with worktree/commit checkpoints, completed phases, final validation, client quota blockers and ordered consumer-migration prerequisites.
@@ -28,6 +30,8 @@ Every change updates this file in the same change (see the documentation rule in
 - **BREAKING:** tool references in agents and hooks are now `$tools.<id>` and `$tools.mcp.<server>.<operation>`; the `client:<operation>` and `mcp:<server>.<operation>` strings are rejected, naming the reference to write instead. The `bash` and `subagent` aliases are gone (`$tools.shell`, `$tools.delegate_agent`). Bundled agents are migrated; rendered native output is unchanged, but the embedded canonical copies and notes in `tests/golden` use the new spelling. Phase 2 of `plans/canonical-tool-references-plan.md`.
 
 ### Added
+
+- Sanitized live OpenCode 2.2.5 Read/Grep payload evidence using the configured `myprovider/auto` model, including structured and display result copies.
 
 - Typed `ProfileProvider` injection for CLI and installation operations defaults to package profiles and lets generic lifecycle/usage tests supply named synthetic profiles without loading client YAML.
 

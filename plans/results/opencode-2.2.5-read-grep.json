@@ -1,0 +1,99 @@
+{
+  "client": "OpenCode",
+  "version": "2.2.5",
+  "model": "myprovider/auto",
+  "date": "2026-11-01",
+  "hook": "execute.after",
+  "expectedFile": "alpha needle\nbeta needle\ngamma\n",
+  "expectedMatches": 2,
+  "payloads": [
+    {
+      "tool": "grep",
+      "sessionID": "session-fixture",
+      "agent": "build",
+      "messageID": "message-fixture",
+      "id": "call-grep",
+      "input": {
+        "path": "/capture-project/sample.txt",
+        "pattern": "needle"
+      },
+      "status": "completed",
+      "result": {
+        "output": [
+          {
+            "entry": {
+              "path": "sample.txt",
+              "type": "file"
+            },
+            "line": 1,
+            "offset": 0,
+            "text": "alpha needle\n",
+            "submatches": [
+              {
+                "text": "needle",
+                "start": 6,
+                "end": 12
+              }
+            ]
+          },
+          {
+            "entry": {
+              "path": "sample.txt",
+              "type": "file"
+            },
+            "line": 2,
+            "offset": 13,
+            "text": "beta needle\n",
+            "submatches": [
+              {
+                "text": "needle",
+                "start": 5,
+                "end": 11
+              }
+            ]
+          }
+        ],
+        "content": [
+          {
+            "type": "text",
+            "text": "Found 2 matches\n/capture-project/sample.txt:\n  Line 1: alpha needle\n\n  Line 2: beta needle\n"
+          }
+        ],
+        "metadata": {
+          "matches": 2,
+          "truncated": false
+        }
+      }
+    },
+    {
+      "tool": "read",
+      "sessionID": "session-fixture",
+      "agent": "build",
+      "messageID": "message-fixture",
+      "id": "call-read",
+      "input": {
+        "path": "/capture-project/sample.txt"
+      },
+      "status": "completed",
+      "result": {
+        "output": {
+          "type": "file",
+          "uri": "file:///capture-project/sample.txt",
+          "name": "sample.txt",
+          "content": "alpha needle\nbeta needle\ngamma\n",
+          "encoding": "utf8",
+          "mime": "text/plain"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Read file /capture-project/sample.txt, lines 1-3\n1: alpha needle\n2: beta needle\n3: gamma"
+          }
+        ],
+        "metadata": {
+          "truncated": false
+        }
+      }
+    }
+  ]
+}
