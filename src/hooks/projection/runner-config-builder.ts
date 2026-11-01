@@ -30,7 +30,7 @@ export class RunnerConfigBuilder {
       input: toData(binding.input() ?? {}, 'input'),
       output: toData(binding.output() ?? {}, 'output'),
     };
-    const tools = context.profile.toolNames();
+    const tools = context.profile.toolNames(context.tools);
     if (tools) document.tools = toData(tools, 'tools');
     return `${JSON.stringify(document, null, 2)}\n`;
   }

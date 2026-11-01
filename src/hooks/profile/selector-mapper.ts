@@ -5,12 +5,14 @@ import type { DirectiveEvaluator } from './directive-evaluator.js';
 import { Matcher } from './matcher.js';
 import type { ToolNameTable } from '../../definitions/tools.js';
 import { toolRef } from './tool-ref.js';
+import type { ToolDescriptorSet } from '../../definitions/tools.js';
 
 /** Resolves a tool selector to the view templates read, including `native.<context>` names; implemented by the profile's tool catalog. */
 export interface ToolResolver {
   resolve(selector: string): DataMap;
-  nativeNames(): ToolNameTable;
-  rewritesResult(selector: string): boolean;
+  /** `registry` adds the MCP descriptors of the install closure; without it the resolver's own registry is used. */
+  nativeNames(registry?: ToolDescriptorSet): ToolNameTable;
+  rewritesResult(selector: string, registry?: ToolDescriptorSet): boolean;
 }
 
 /**

@@ -36,7 +36,7 @@ export class HookRunner {
   private native(decision: Decision, envelope: Envelope, diagnostics: string[]): Decision {
     if (decision.updatedOutput === undefined) return decision;
     const { updatedOutput, ...rest } = decision;
-    const translator = new ToolTranslator(this.config.tools?.io);
+    const translator = new ToolTranslator(this.config.tools);
     const name = envelope.tool?.name;
     if (name === undefined || !translator.canRewrite(name)) {
       diagnostics.push(`hook returned updatedOutput but the ${name ?? envelope.tool?.nativeName ?? 'event'} result cannot be rewritten canonically; dropped`);

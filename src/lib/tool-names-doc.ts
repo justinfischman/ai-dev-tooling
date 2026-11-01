@@ -1,4 +1,4 @@
-import { canonicalTools } from './tool-catalog.js';
+import { ioOf, operationOf, ToolRegistry } from './tool-registry.js';
 import type { ToolIoProfile, ToolsProfile } from '../types.js';
 
 const cell = (text: string): string => text.replaceAll('|', '\\|');
@@ -12,22 +12,24 @@ function mapping(io: ToolIoProfile | undefined, side: 'input' | 'result'): strin
 }
 
 function row(id: string, tools: ToolsProfile): string {
-  const entry = tools.operations[id];
+  const entry = operationOf(tools, id);
   const native = entry?.native ? code([...new Set([...entry.native, ...Object.values(entry.contexts ?? {}).flat()])]) : '';
   const note = entry === undefined ? 'not mapped' : entry.note ?? '';
-  const io = tools.io?.[id];
+  const io = ioOf(tools, id);
   return `| \`$tools.${id}\` | ${native} | ${mapping(io, 'input')} | ${mapping(io, 'result')} | ${cell(note)} |`;
 }
 
 /**
  * The `docs/tool-names.md` text for the given profiles: per client, the native names and the `io` mapping of every catalog
- * tool, plus the MCP template. Generated, so it cannot drift from the profiles.
+ * tool and of the tools a profile defines (those another profile defines show as not mapped), plus the MCP template and its
+ * generic field mapping. Generated, so it cannot drift from the profiles.
  */
 export function renderToolNamesDoc(profiles: readonly { name: string; tools: ToolsProfile }[]): string {
-  const ids = canonicalTools().ids();
+  const ids = ToolRegistry.of(profiles).ids();
   const sections = profiles.map(({ name, tools }) => [
     `## ${name}`, '',
     `MCP tools: \`${tools.mcp.native}\``, '',
+    ...tools.mcp.io ? [`MCP field mapping (for operations a definition declares fields for): input ${mapping(tools.mcp.io, 'input') || 'none'}; result ${mapping(tools.mcp.io, 'result') || 'none'}`, ''] : [],
     '| Canonical tool | Native names | Input fields ← native path | Result fields ← native path | Note |',
     '| --- | --- | --- | --- | --- |',
     ...ids.map(id => row(id, tools)), '',

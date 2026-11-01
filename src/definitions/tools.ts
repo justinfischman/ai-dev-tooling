@@ -11,13 +11,29 @@ export type ToolFields = Record<string, ToolField>;
 /** One catalog entry: the id, what the tool does, and its canonical input and result fields (absent while the tool is opaque). */
 export interface ToolDescriptor { id: ToolId; description: string; input?: ToolFields; result?: ToolFields }
 
+/** The tool descriptors a plan sees: the MCP operations of the install closure that declare canonical fields. Implemented by `ToolRegistry`. */
+export interface ToolDescriptorSet {
+  /** The declared fields of an MCP operation; undefined when its definition declares none. */
+  mcpFields(server: string, operation: string, side: 'input' | 'result'): ToolFields | undefined;
+  /** The declared MCP operations keyed `<server>.<operation>`; empty when none declare fields. */
+  mcpDescriptors(): Record<string, { input?: ToolFields; result?: ToolFields }>;
+}
+
 /** Where a client keeps one canonical field: native paths into its payload (the first is read; all are kept consistent on rewrite). */
 export interface ToolIoField { paths: string[]; required: boolean }
 /** Per tool, per side: canonical field to native location. A path of `$` is the whole native value. */
 export type ToolIoTable = Record<string, { input?: Record<string, ToolIoField>; result?: Record<string, ToolIoField> }>;
 
-/** Native tool name to canonical id for one client, the client's MCP name template (`{server}` and `{operation}`), and its field mappings. */
-export interface ToolNameTable { names: Record<string, string>; mcp: string; io: ToolIoTable }
+/**
+ * Native tool name to canonical id for one client, the client's MCP name template (`{server}` and `{operation}`), and its field mappings.
+ * `mcpIo` is the client's generic MCP mapping and `mcpTools` the descriptors (keyed `<server>.<operation>`) of the MCP servers in the install;
+ * both are present only when the client maps MCP fields and some installed operation declares fields.
+ */
+export interface ToolNameTable {
+  names: Record<string, string>; mcp: string; io: ToolIoTable;
+  mcpIo?: { input?: Record<string, string[]>; result?: Record<string, string[]> };
+  mcpTools?: Record<string, { input?: ToolFields; result?: ToolFields }>;
+}
 
 export function isToolId(value: string): value is ToolId {
   return (TOOL_IDS as readonly string[]).includes(value);

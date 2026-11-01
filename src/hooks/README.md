@@ -1,6 +1,6 @@
 # src/hooks
 
-Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](../../docs/adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](../../docs/tool-names.md)); no definition, hook or code writes a native tool name or branches on the client. Selector mapping reads the profile's `tools` table, so `src/hooks/` contains no native names.
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](../../docs/adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](../../docs/tool-names.md)); no definition, hook or code writes a native tool name or branches on the client. Selector mapping reads the profile's `tools` table, so `src/hooks/` contains no native names. The projection context and `EmitContext` carry a `ToolDescriptorSet` (the `ToolRegistry` of the install closure): the compatibility policy uses it to decide `rewrite-output` on MCP tools, and `RunnerConfigBuilder` writes its MCP descriptors (`mcpTools`, with `mcpIo`) into `hook.json`.
 
 Hook objects. Definition side (the canonical event vocabulary and the validation of a `HookDefinition`,
 `../definitions/hook.ts`, contract `../contracts/hook.yaml`) and the profile side (a read-only view of a harness's

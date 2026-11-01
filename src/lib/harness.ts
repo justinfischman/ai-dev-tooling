@@ -8,6 +8,7 @@ import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './valida
 import { harnessNames, profileDirectory } from './harness-names.js';
 import { parseHookProfile } from './harness-hooks.js';
 import { canonicalTools, parseToolsProfile } from './tool-catalog.js';
+import { ToolRegistry } from './tool-registry.js';
 import { loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
 
 /** Hooks are excluded on purpose: they render through their own profile block, not `transforms`. */
@@ -121,13 +122,25 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
     mcp: { ...(mcp.actions ? { actions: mcp.actions as Record<string, string | null> } : {}), ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
 }
 
+/**
+ * The tool registry for one profile: the catalog plus what this and every package-owned profile defines. Two profiles that
+ * define one id differently fail here, at load, so planning never proceeds with an ambiguous tool.
+ */
+async function toolRegistryFor(definition: HarnessDefinition): Promise<ToolRegistry> {
+  const others = await Promise.all((await harnessNames()).filter(name => name !== definition.name).map(async name => {
+    const raw = yamlMap(await readFile(new URL(`${name}.yaml`, profileDirectory), 'utf8'), `harness:${name}`);
+    return { name, tools: parseToolsProfile(raw.tools, canonicalTools()) };
+  }));
+  return ToolRegistry.of([...others, { name: definition.name, tools: definition.tools }]);
+}
+
 /** Profiles are loaded exclusively from package-owned assets, never from collections. */
 export async function loadHarness(name: string): Promise<Harness> {
   slug(name, 'harness');
   if (!(await harnessNames()).includes(name)) throw new Error(`Unknown harness: ${name}`);
   const text = await readFile(new URL(`${name}.yaml`, profileDirectory), 'utf8');
   const definition = await parseHarnessDefinition(yamlMap(text, `harness:${name}`), name);
-  return new Harness(definition, digest(text), fileURLToPath(new URL(`${name}.yaml`, profileDirectory)));
+  return new Harness(definition, digest(text), fileURLToPath(new URL(`${name}.yaml`, profileDirectory)), await toolRegistryFor(definition));
 }
 
 /**
@@ -139,7 +152,8 @@ export async function loadHarnessFile(file: string): Promise<Harness> {
   const raw = yamlMap(text, file);
   const name = typeof raw.name === 'string' ? raw.name : '';
   slug(name, 'harness');
-  return new Harness(await parseHarnessDefinition(raw, name), digest(text), path.resolve(file));
+  const definition = await parseHarnessDefinition(raw, name);
+  return new Harness(definition, digest(text), path.resolve(file), await toolRegistryFor(definition));
 }
 
 export { harnessNames };

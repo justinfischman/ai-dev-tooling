@@ -2,7 +2,8 @@ import type { DataMap, DefinedToolProfile, ToolIoProfile, ToolOperationProfile, 
 import { readFileSync } from 'node:fs';
 import { dataMap, yamlMap } from './validation.js';
 import { parseTool } from './capabilities.js';
-import { type ToolDescriptor, type ToolId, type ToolFields, type ToolIoTable, type ToolNameTable } from '../definitions/tools.js';
+import { type ToolDescriptor, type ToolId, type ToolFields, type ToolIoTable, type ToolNameTable, type ToolDescriptorSet } from '../definitions/tools.js';
+import { ioOf, operationOf, ToolRegistry } from './tool-registry.js';
 
 /** The base native context every tool view carries; profiles may add named contexts (for example a permission key). */
 export const DEFAULT_CONTEXT = 'default';
@@ -172,13 +173,16 @@ export function parseToolsProfile(value: unknown, canonical: CanonicalTools): To
 /**
  * Resolves a tool selector through one profile's `tools` block. The result is the view templates read:
  * the parsed tool fields, its canonical `id`, and `native.<context>` lists. A tool the client cannot express has no `native`.
+ * Catalog tools and the tools this profile defines resolve alike; the registry supplies descriptions and fields.
  */
 export class ToolCatalog {
   private readonly contexts: string[];
+  readonly registry: ToolRegistry;
 
-  constructor(private readonly profile: ToolsProfile, private readonly canonical: CanonicalTools = canonicalTools()) {
+  constructor(private readonly profile: ToolsProfile, registry?: ToolRegistry) {
+    this.registry = registry ?? ToolRegistry.of([{ name: 'profile', tools: profile }]);
     const named = new Set<string>();
-    for (const entry of [...Object.values(profile.operations), ...Object.values(profile.mcp.overrides ?? {})]) for (const name of Object.keys(entry.contexts ?? {})) named.add(name);
+    for (const entry of [...Object.values(profile.operations), ...Object.values(profile.defined ?? {}), ...Object.values(profile.mcp.overrides ?? {})]) for (const name of Object.keys(entry.contexts ?? {})) named.add(name);
     this.contexts = [DEFAULT_CONTEXT, ...[...named].sort()];
   }
 
@@ -192,10 +196,13 @@ export class ToolCatalog {
       entry = this.profile.mcp.overrides?.[tool.qualified] ?? {};
       base = entry.native ?? [this.profile.mcp.native.replaceAll('{server}', tool.server!).replaceAll('{operation}', tool.operation)];
     } else {
-      const id = this.canonical.has(tool.operation) ? tool.operation : undefined;
-      if (id === undefined) throw new Error(`Unknown tool ${selector} (known: ${this.canonical.ids().join(', ')})`);
-      const mapped = this.profile.operations[id];
-      if (mapped === undefined) throw new Error(`Unmapped value: ${selector}`);
+      const id = tool.operation;
+      // A tool another profile defines is known to the registry but unmapped here, so the usual unmapped note applies.
+      const mapped = operationOf(this.profile, id);
+      if (mapped === undefined) {
+        if (this.registry.has(id)) throw new Error(`Unmapped value: ${selector}`);
+        throw new Error(`Unknown tool ${selector} (known: ${this.registry.ids().join(', ')})`);
+      }
       entry = mapped;
       base = entry.native;
       view.id = id;
@@ -210,47 +217,59 @@ export class ToolCatalog {
   }
 
   /**
-   * The `$tools` bound object: every canonical id with its description and, when the client maps it, `native.<context>`.
+   * The `$tools` bound object: every catalog id and the ids this profile defines, with description and, when the client maps it, `native.<context>`.
    * Templates read `$tools.shell.native.default`; an unknown id is an unresolved reference and fails planning.
    * MCP tools are open-ended, so they resolve through `resolve()` rather than appearing here.
    */
   reference(): DataMap {
-    return Object.fromEntries(this.canonical.ids().map(id => {
-      const entry = this.profile.operations[id];
+    return Object.fromEntries(this.registry.ids().map(id => {
+      const entry = operationOf(this.profile, id);
       const base = entry?.native;
-      return [id, { id, description: this.canonical.describe(id), ...base ? { native: this.nativeView(entry!, base) } : {} }];
+      return [id, { id, description: this.registry.describe(id), ...base ? { native: this.nativeView(entry!, base) } : {} }];
     }));
   }
 
   /**
    * The native-to-canonical table the hook runner uses. A native name maps to the one id that lists it, or, when several
    * list it, to the id that has it first; a name no single id owns (for example one native tool serving `write` and `edit`)
-   * is left out, so that tool arrives as opaque rather than as a guess. `mcp` is the profile's MCP name template.
+   * is left out, so that tool arrives as opaque rather than as a guess. `mcp` is the profile's MCP name template; `mcpIo`
+   * and `mcpTools` (the closure's MCP descriptors in `registry`) let the runner translate MCP tools that declare fields.
    */
-  nativeNames(): ToolNameTable {
+  nativeNames(registry: ToolDescriptorSet = this.registry): ToolNameTable {
+    const entries = this.entries();
     const listed = new Map<string, string[]>();
-    for (const [id, entry] of Object.entries(this.profile.operations)) for (const name of entry.native ?? []) listed.set(name, [...listed.get(name) ?? [], id]);
+    for (const [id, entry] of entries) for (const name of entry.native ?? []) listed.set(name, [...listed.get(name) ?? [], id]);
     const names: Record<string, string> = {};
     for (const [name, ids] of listed) {
-      const owners = ids.length === 1 ? ids : ids.filter(id => this.profile.operations[id]?.native?.[0] === name);
+      const owners = ids.length === 1 ? ids : ids.filter(id => operationOf(this.profile, id)?.native?.[0] === name);
       if (owners.length === 1) names[name] = owners[0];
     }
-    return { names, mcp: this.profile.mcp.native, io: this.ioTable() };
+    const mcpTools = registry.mcpDescriptors();
+    const mcpIo = this.profile.mcp.io;
+    const translatesMcp = mcpIo !== undefined && Object.keys(mcpTools).length > 0;
+    return { names, mcp: this.profile.mcp.native, io: this.ioTable(), ...translatesMcp ? { mcpIo: { ...mcpIo.input ? { input: mcpIo.input } : {}, ...mcpIo.result ? { result: mcpIo.result } : {} }, mcpTools } : {} };
   }
 
-  /** Whether the profile maps a tool's result fields, so a rewritten canonical result can be rebuilt natively. */
-  rewritesResult(selector: string): boolean {
+  /** Whether the profile maps a tool's result fields, so a rewritten canonical result can be rebuilt natively. MCP tools need `tools.mcp.io` and a declared result field it maps. */
+  rewritesResult(selector: string, registry: ToolDescriptorSet = this.registry): boolean {
     const tool = parseTool(selector);
-    return tool.type === 'client' && this.profile.io?.[tool.operation]?.result !== undefined;
+    if (tool.type === 'client') return ioOf(this.profile, tool.operation)?.result !== undefined;
+    const mapped = this.profile.mcp.io?.result;
+    const declared = registry.mcpFields(tool.server!, tool.operation, 'result');
+    return mapped !== undefined && declared !== undefined && Object.keys(declared).some(field => Object.hasOwn(mapped, field));
   }
+
+  private entries(): [string, ToolOperationProfile][] { return [...Object.entries(this.profile.operations), ...Object.entries(this.profile.defined ?? {})]; }
 
   private ioTable(): ToolIoTable {
     const table: ToolIoTable = {};
-    for (const [id, entry] of Object.entries(this.profile.io ?? {})) {
+    const ids = new Set([...Object.keys(this.profile.io ?? {}), ...Object.entries(this.profile.defined ?? {}).filter(([, tool]) => tool.io !== undefined).map(([id]) => id)]);
+    for (const id of ids) {
+      const entry = ioOf(this.profile, id)!;
       const side = (name: 'input' | 'result'): ToolIoTable[string]['input'] => {
         const mapped = entry[name];
         if (mapped === undefined) return undefined;
-        const known = this.canonical.fields(id, name) ?? {};
+        const known = this.registry.fields(id, name) ?? {};
         return Object.fromEntries(Object.entries(mapped).map(([field, paths]) => [field, { paths, required: known[field]?.optional !== true }]));
       };
       const input = side('input');

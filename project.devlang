@@ -33,7 +33,7 @@
         - Contract implementers (agents, hooks, plugins, runner consumers) never branch on the client and never write native tool names, input shapes or result shapes; they use only $tools.&lt;id&gt; or $tools.mcp.&lt;server&gt;.&lt;operation&gt; and the generated typed Tools catalog
     </requirements>
     <requirements id="canonical-contracts">
-        - One catalog (src/contracts/tools.yaml) is the only source of tool ids and canonical input and result fields; code imports the generated Tools catalog
+        - Tool descriptors belong to their owners: shared built-ins in src/contracts/tools.yaml, client-provided tools in profile tools.defined, and MCP operations in MCP.yaml tools. ToolRegistry merges them; code imports the generated Tools catalog for shared built-ins
         - Definitions and hooks reference tools only as $tools.&lt;id&gt; or $tools.mcp.&lt;server&gt;.&lt;operation&gt;; the client: and mcp: strings do not exist
         - Hook handlers read the canonical tool.name, tool.input, tool.result and tool.error; raw client values are tool.native
         - npm run check fails on an unmapped tool, a stale generated file, or a native tool name quoted in src or bundled code

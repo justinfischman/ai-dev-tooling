@@ -53,7 +53,7 @@ const entityFor = (definition: HookDefinition): EntityPackage => ({
   id: `hook:${definition.name}`, definition, entryPath: `hooks/${definition.name}/HOOK.yaml`, resourceBase: `hooks/${definition.name}`,
   dependencies: [], resources: [], digest: 'digest',
 });
-const contextFor = (harness: Harness): ProjectionContext => ({ hookProfile: harness.hookProfile, harnessName: harness.name, resolvePath: reference => `/install/${reference}`, outputPath: reference => `out/${reference}` });
+const contextFor = (harness: Harness): ProjectionContext => ({ hookProfile: harness.hookProfile, harnessName: harness.name, tools: harness.toolCatalog.registry, resolvePath: reference => `/install/${reference}`, outputPath: reference => `out/${reference}` });
 
 test('StrictCompatibility accepts what the profile can honour', async () => {
   const profile = (await synthetic()).hookProfile;

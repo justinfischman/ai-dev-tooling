@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSource } from '../src/lib/source.js';
+import { ToolRegistry } from '../src/lib/tool-registry.js';
 import { agentTools } from '../src/lib/capabilities.js';
 import { nativeToolNames, toolCoverageProblems, toolLiteralProblems, unknownToolReferences } from '../src/lib/tool-names.js';
 import { harnessNames, loadHarness } from '../src/lib/harness.js';
@@ -36,6 +37,6 @@ const selectors = [...collection.items.values()].flatMap(item => {
   if (definition.kind === 'agent') return agentTools(definition).map(tool => tool.selector);
   return definition.kind === 'hook' && definition.selector.kind === 'tools' ? definition.selector.tools : [];
 });
-for (const selector of unknownToolReferences(selectors)) problems.push(`bundled definitions use ${selector}, which is not in the tool catalog`);
+for (const selector of unknownToolReferences(selectors, ToolRegistry.of(loaded.map(profile => ({ name: profile.name, tools: profile.tools }))))) problems.push(`bundled definitions use ${selector}, which neither the tool catalog nor a profile defines`);
 if (problems.length) throw new Error(`Tool coverage:\n${problems.join('\n')}`);
 console.log(`Validated ${collection.items.size} bundled definitions and ${profiles.length} harness profiles`);

@@ -8,7 +8,13 @@ export type OutputAction = 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-co
 export interface OutputRule { exitCode?: number; stdout?: JsonValue; stderr?: string }
 
 /** The profile's tool names as data: `names` maps a native name to a catalog id; `mcp` is a template with `{server}` and `{operation}`. */
-export interface ToolNames { names: Record<string, string>; mcp: string; io?: ToolIo }
+export interface ToolNames {
+  names: Record<string, string>; mcp: string; io?: ToolIo;
+  /** The client's generic MCP mapping: canonical field to native paths, applied to any `mcp.<server>.<operation>` that `mcpTools` declares fields for. */
+  mcpIo?: { input?: Record<string, string[]>; result?: Record<string, string[]> };
+  /** Canonical fields the installed MCP servers declare per `<server>.<operation>`; only `optional` matters to the runner. */
+  mcpTools?: Record<string, { input?: Record<string, { optional?: boolean }>; result?: Record<string, { optional?: boolean }> }>;
+}
 /** Where a client keeps one canonical field: native paths (the first is read, all are kept consistent on rewrite); `$` is the whole value. */
 export interface ToolIoField { paths: string[]; required: boolean }
 /** Per canonical tool id: canonical input and result field to native location. A tool absent here is opaque. */

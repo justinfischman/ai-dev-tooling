@@ -43,6 +43,7 @@
         <has>
             - Entrypoint mcp/&lt;name&gt;/MCP.yaml with exactly one transport: stdio (command, args, env) or remote http or sse (url, headers). The two shapes are never mixed.
             - Optional scope categories, optional disabledByDefault, and optional scripts and assets folders.
+            - Optional tools: per operation a description and the canonical input and result fields (type, optional) hooks and agents may rely on. Without it an operation is opaque.
         </has>
         <can>
             - Provide <ref id="obj__tool" /> operations to an agent as $tools.mcp.&lt;server&gt;.&lt;operation&gt;.
@@ -118,7 +119,7 @@
 
     <object name="tool" id="obj__tool" type="name, not a definition kind">
         <has>
-            - A canonical reference: $tools.mcp.&lt;server&gt;.&lt;operation&gt; for an operation of an mcp server (which adds that server as a dependency), or $tools.&lt;id&gt; for a catalog tool the harness itself provides. The catalog (src/contracts/tools.yaml) is the only source of ids.
+            - A canonical reference: $tools.mcp.&lt;server&gt;.&lt;operation&gt; for an operation of an mcp server (which adds that server as a dependency), or $tools.&lt;id&gt; for a catalog tool the harness itself provides. The catalog (src/contracts/tools.yaml) and the tools a harness profile defines (tools.defined, only where that profile defines them) are the only sources of ids.
         </has>
         <can>
             - Be granted to an <ref id="obj__agent" /> through its capabilities.

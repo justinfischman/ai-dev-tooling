@@ -2,6 +2,7 @@ import type { CommandHandler, HookDefinition } from '../../definitions/hook.js';
 import type { HookProfile } from '../profile/hook-profile.js';
 import type { HookRegistration } from './hook-registration.js';
 import type { OutputSink } from './output-sink.js';
+import type { ToolDescriptorSet } from '../../definitions/tools.js';
 
 export type HookMode = ReturnType<HookProfile['mode']>;
 
@@ -19,6 +20,8 @@ export interface EmitContext {
   /** Relative output directory of the hook's resources (where the runner directory goes). */
   readonly resourceDirectory: string;
   readonly sink: OutputSink;
+  /** Tool descriptors of the install closure; `hook.json` carries those of its MCP servers. Without it the profile's own registry applies. */
+  readonly tools?: ToolDescriptorSet;
 }
 
 /**

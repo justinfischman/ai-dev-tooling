@@ -23,7 +23,7 @@ function toEnvelopeTool(mapped: JsonObject, tools: RunnerConfig['tools']): Envel
   }
   if (typeof mapped.callId === 'string') tool.callId = mapped.callId;
   if (typeof mapped.wrapper === 'string') tool.wrapper = mapped.wrapper;
-  const translator = new ToolTranslator(tools?.io);
+  const translator = new ToolTranslator(tools);
   const input = translator.input(tool.name, mapped.input);
   const result = translator.result(tool.name, mapped.result);
   if (input !== undefined) tool.input = input;

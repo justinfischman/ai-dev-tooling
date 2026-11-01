@@ -163,7 +163,7 @@ HTTP(S) `url`, optional `headers`). Command and URL fields cannot be mixed.
 Environment/header maps contain strings; installer processes never expand secrets.
 Optional `scope` lists discovery categories; it does not grant access. Optional boolean `disabledByDefault` keeps the server configured but off where the client can express that (OpenCode `disabled`); other profiles report it as advisory.
 
-Optional `tools` maps operation names to `{description, input?, result?}`: the canonical fields (`type` string, integer or boolean; `optional: true`) a hook or agent may rely on for `$tools.mcp.<server>.<operation>`, taken from the server's published schema. The server carries its own shapes; profiles do not list MCP tools. Each client maps the canonical field names to native paths once for all MCP servers under `tools.mcp.io`.
+Optional `tools` maps operation names to `{description, input?, result?}`: the canonical fields (`type` string, integer or boolean; `optional: true`) a hook or agent may rely on for `$tools.mcp.<server>.<operation>`, taken from the server's published schema. The server carries its own shapes; profiles do not list MCP tools. Each client maps the canonical field names to native paths once for all MCP servers under `tools.mcp.io`. Planning puts the descriptors of the servers in the install (and only their declared operations) into each hook's `hook.json` `tools`, so the runner exposes those operations' `tool.input` and `tool.result` canonically; an operation without `tools` stays opaque (`tool.native`).
 Optional `scripts/` can contain an owned server helper; `assets/` can contain its
 non-executable resources. Nothing runs during installation.
 

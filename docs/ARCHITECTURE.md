@@ -38,7 +38,7 @@ services, installs packages, runs plugin code or edits authentication or trust.
 
 Dependency direction is `cli` -> `lib` -> (`models`, `hooks`, `definitions`, `contracts`, `harnesses` data); `hooks` imports only `definitions` and the shared type files (`types.ts`, `config-types.ts`); it never imports `lib` or `models`.
 
-Tool names: the single catalog `src/contracts/tools.yaml` (generated typed `Tools` in `src/definitions/tools-catalog.ts`, per-client table in [tool-names.md](tool-names.md)) is the only source; contract implementers use `$tools.<id>` references and the canonical envelope, never native names ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md)).
+Tool names: the single catalog `src/contracts/tools.yaml` (generated typed `Tools` in `src/definitions/tools-catalog.ts`, per-client table in [tool-names.md](tool-names.md)) defines the shared built-ins; contract implementers use `$tools.<id>` references and the canonical envelope, never native names ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md)). `ToolRegistry` (`src/lib/tool-registry.ts`) merges three descriptor owners: the catalog, the tools a profile defines (`tools.defined`; identical duplicates accepted, conflicts rejected at profile load) and the `tools` of MCP definitions in the install closure; resolution, `tools --check`, `tool-names.md` and the hook runner's `hook.json` read it.
 
 | Path | Responsibility |
 |---|---|

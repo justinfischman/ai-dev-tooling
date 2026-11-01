@@ -1,5 +1,5 @@
 import { isObject, type JsonValue } from './json.js';
-import { MAPPABLE_ENVELOPE_FIELDS, type OutputAction, type OutputRule, type RunnerConfig, type ToolIo, type ToolIoField } from './types.js';
+import { MAPPABLE_ENVELOPE_FIELDS, type OutputAction, type OutputRule, type RunnerConfig, type ToolIo, type ToolIoField, type ToolNames } from './types.js';
 
 const ACTIONS: readonly OutputAction[] = ['deny', 'rewrite-input', 'rewrite-output', 'add-context', 'continue-turn', 'allow'];
 const DEFAULT_MAX_INPUT_BYTES = 1024 * 1024;
@@ -49,6 +49,45 @@ function toolIo(value: JsonValue | undefined): ToolIo {
   return io;
 }
 
+function pathList(value: JsonValue | undefined, label: string): Record<string, string[]> | undefined {
+  if (value === undefined) return undefined;
+  if (!isObject(value)) throw new Error(`hook.json: ${label} must be an object`);
+  const side: Record<string, string[]> = {};
+  for (const [name, paths] of Object.entries(value)) {
+    if (!Array.isArray(paths) || !paths.length || !paths.every((path): path is string => typeof path === 'string' && path.length > 0)) throw new Error(`hook.json: ${label}.${name} must be a non-empty list of paths`);
+    side[name] = paths;
+  }
+  return side;
+}
+
+function mcpIo(value: JsonValue | undefined): NonNullable<ToolNames['mcpIo']> {
+  if (value === undefined || !isObject(value)) throw new Error('hook.json: tools.mcpIo must be an object');
+  const input = pathList(value.input, 'tools.mcpIo.input');
+  const result = pathList(value.result, 'tools.mcpIo.result');
+  return { ...input ? { input } : {}, ...result ? { result } : {} };
+}
+
+function declaredFields(value: JsonValue | undefined, label: string): Record<string, { optional?: boolean }> | undefined {
+  if (value === undefined) return undefined;
+  if (!isObject(value)) throw new Error(`hook.json: ${label} must be an object`);
+  return Object.fromEntries(Object.entries(value).map(([name, field]) => {
+    if (!isObject(field)) throw new Error(`hook.json: ${label}.${name} must be an object`);
+    return [name, field.optional === true ? { optional: true } : {}];
+  }));
+}
+
+function mcpTools(value: JsonValue | undefined): NonNullable<ToolNames['mcpTools']> {
+  if (value === undefined || !isObject(value)) throw new Error('hook.json: tools.mcpTools must be an object');
+  const tools: NonNullable<ToolNames['mcpTools']> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (!isObject(entry)) throw new Error(`hook.json: tools.mcpTools.${key} must be an object`);
+    const input = declaredFields(entry.input, `tools.mcpTools.${key}.input`);
+    const result = declaredFields(entry.result, `tools.mcpTools.${key}.result`);
+    tools[key] = { ...input ? { input } : {}, ...result ? { result } : {} };
+  }
+  return tools;
+}
+
 /** Validates the mapping file; the runner never trusts its shape. */
 export function parseRunnerConfig(source: string): RunnerConfig {
   let raw: JsonValue;
@@ -82,6 +121,10 @@ export function parseRunnerConfig(source: string): RunnerConfig {
     const names: Record<string, string> = {};
     for (const [native, id] of Object.entries(table.names)) names[native] = text(id, `tools.names.${native}`);
     tools = { names, mcp: table.mcp, io: toolIo(table.io) };
+    if (table.mcpIo !== undefined || table.mcpTools !== undefined) {
+      tools.mcpIo = mcpIo(table.mcpIo);
+      tools.mcpTools = mcpTools(table.mcpTools);
+    }
   }
   const maxInput = raw.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
   if (typeof maxInput !== 'number' || !Number.isInteger(maxInput) || maxInput < 1024) throw new Error('hook.json: maxInputBytes must be an integer of at least 1024');

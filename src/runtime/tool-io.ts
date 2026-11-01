@@ -1,5 +1,5 @@
 import { isObject, readPath, writePath, type JsonObject, type JsonValue } from './json.js';
-import type { ToolIo, ToolIoField } from './types.js';
+import type { ToolIoField, ToolNames } from './types.js';
 
 const WHOLE = '$';
 
@@ -10,21 +10,21 @@ const read = (native: JsonValue, path: string): JsonValue | undefined => path ==
  * driven only by the `tools.io` data in `hook.json`. A tool without a mapping is opaque: nothing is translated.
  */
 export class ToolTranslator {
-  constructor(private readonly io: ToolIo = {}) {}
+  constructor(private readonly tools?: ToolNames) {}
 
   /** The canonical input of a tool call, or undefined when the tool is opaque or a required field is missing. */
   input(id: string | undefined, native: JsonValue | undefined): JsonObject | undefined {
-    return this.canonical(id === undefined ? undefined : this.io[id]?.input, native);
+    return this.canonical(this.fields(id, 'input'), native);
   }
 
   /** The canonical result of a tool call, or undefined when the tool is opaque or a required field is missing. */
   result(id: string | undefined, native: JsonValue | undefined): JsonObject | undefined {
-    return this.canonical(id === undefined ? undefined : this.io[id]?.result, native);
+    return this.canonical(this.fields(id, 'result'), native);
   }
 
   /** True when a hook's canonical result for this tool can be turned back into the client's native result. */
   canRewrite(id: string | undefined): boolean {
-    return id !== undefined && this.io[id]?.result !== undefined;
+    return this.fields(id, 'result') !== undefined;
   }
 
   /**
@@ -33,7 +33,7 @@ export class ToolTranslator {
    * consistent); the first is written even when absent. Throws a message when the canonical value is not usable.
    */
   nativeResult(id: string, canonical: JsonValue, original: JsonValue | undefined): JsonValue {
-    const fields = this.io[id]?.result;
+    const fields = this.fields(id, 'result');
     if (fields === undefined) throw new Error(`tool ${id} has no result mapping`);
     if (!isObject(canonical)) throw new Error(`updatedOutput for ${id} must be an object with ${Object.keys(fields).join(', ')}`);
     for (const key of Object.keys(canonical)) if (!Object.hasOwn(fields, key)) throw new Error(`updatedOutput.${key}: not a ${id} result field (known: ${Object.keys(fields).join(', ')})`);
@@ -52,6 +52,22 @@ export class ToolTranslator {
       });
     }
     return target;
+  }
+
+  /**
+   * The field mapping of a tool: its own `tools.io` entry, or, for `mcp.<server>.<operation>`, the client's generic MCP mapping
+   * applied to the fields that operation declares (a declared field the client does not map is left out).
+   */
+  private fields(id: string | undefined, side: 'input' | 'result'): Record<string, ToolIoField> | undefined {
+    if (id === undefined || this.tools === undefined) return undefined;
+    const own = this.tools.io?.[id]?.[side];
+    if (own !== undefined) return own;
+    const mapped = id.startsWith('mcp.') ? this.tools.mcpIo?.[side] : undefined;
+    const declared = mapped === undefined ? undefined : this.tools.mcpTools?.[id.slice('mcp.'.length)]?.[side];
+    if (mapped === undefined || declared === undefined) return undefined;
+    const fields: Record<string, ToolIoField> = {};
+    for (const [name, field] of Object.entries(declared)) if (Object.hasOwn(mapped, name)) fields[name] = { paths: mapped[name], required: field.optional !== true };
+    return Object.keys(fields).length ? fields : undefined;
   }
 
   private canonical(fields: Record<string, ToolIoField> | undefined, native: JsonValue | undefined): JsonObject | undefined {

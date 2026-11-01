@@ -1,10 +1,11 @@
 import type { Harness } from '../models/harness.js';
 import { canonicalToolName } from '../runtime/tool-name.js';
 import { canonicalTools } from './tool-catalog.js';
+import { ioOf, operationOf, ToolRegistry } from './tool-registry.js';
 import { parseTool } from './capabilities.js';
 import type { ToolIoProfile, ToolsProfile } from '../types.js';
 
-/** What the `tools` command reports for one catalog tool. */
+/** What the `tools` command reports for one tool: a catalog tool or one a profile defines. */
 export interface ToolDescription {
   id: string;
   description: string;
@@ -15,12 +16,12 @@ export interface ToolDescription {
   io?: ToolIoProfile;
 }
 
-/** One catalog tool as a client sees it: native names per context, or the note saying it has none, plus the canonical fields. */
+/** One tool as a client sees it: native names per context, or the note saying it has none, plus the canonical fields. */
 function describeTool(profile: Harness, id: string): ToolDescription {
-  const tools = canonicalTools();
-  const entry = profile.tools.operations[id];
+  const tools = profile.toolCatalog.registry;
+  const entry = operationOf(profile.tools, id);
   const mapped = entry?.native === undefined ? undefined : profile.toolCatalog.resolve(`$tools.${id}`).native as Record<string, string[]>;
-  const io = profile.tools.io?.[id];
+  const io = ioOf(profile.tools, id);
   const input = tools.fields(id, 'input');
   const result = tools.fields(id, 'result');
   return {
@@ -34,21 +35,22 @@ function describeTool(profile: Harness, id: string): ToolDescription {
   };
 }
 
-/** The native names of the given catalog ids (all when none are given) for one profile. Unknown ids fail with the known list. */
+/** The native names of the given tool ids (all catalog and profile-defined ids when none are given) for one profile. Unknown ids fail with the known list. */
 export function describeTools(profile: Harness, ids: readonly string[]): { harness: string; tools: ToolDescription[] } {
-  const known = canonicalTools().ids();
+  const known = profile.toolCatalog.registry.ids();
   for (const id of ids) if (!known.includes(id)) throw new Error(`Unknown tool ${id} (known: ${known.join(', ')})`);
   return { harness: profile.name, tools: (ids.length ? ids : known).map(id => describeTool(profile, id)) };
 }
 
-/** The canonical id (or `mcp.<server>.<operation>`) of a native name, exactly as the hook runner derives `tool.name`; null when the name is opaque. */
+/** The canonical id (a catalog or profile-defined id, or `mcp.<server>.<operation>`) of a native name, exactly as the hook runner derives `tool.name`; null when the name is opaque. */
 export function reverseTool(profile: Harness, native: string): { harness: string; native: string; id: string | null } {
   return { harness: profile.name, native, id: canonicalToolName(native, profile.toolCatalog.nativeNames()) ?? null };
 }
 
 /**
  * Coverage problems of one profile against the catalog: every catalog tool is mapped or noted, and every canonical input
- * and result side of a natively mapped tool is mapped under `tools.io` or listed as `unmapped`. Empty when covered.
+ * and result side of a natively mapped tool is mapped under `tools.io` or listed as `unmapped`. A tool the profile defines
+ * must map each field side it declares under its own `io`. Empty when covered.
  */
 export function toolCoverageProblems(name: string, tools: ToolsProfile): string[] {
   const catalog = canonicalTools();
@@ -63,12 +65,14 @@ export function toolCoverageProblems(name: string, tools: ToolsProfile): string[
       if (io?.[side] === undefined && !io?.unmapped?.includes(side)) problems.push(`${name}: tools.io.${id}.${side} is neither mapped nor listed under unmapped`);
     }
   }
+  for (const [id, tool] of Object.entries(tools.defined ?? {})) {
+    for (const side of ['input', 'result'] as const) if (tool[side] !== undefined && tool.io?.[side] === undefined) problems.push(`${name}: tools.defined.${id}.io.${side} is not mapped`);
+  }
   return problems;
 }
 
-/** The `$tools.<id>` references (not MCP) that bundled definitions use but the catalog does not know. */
-export function unknownToolReferences(selectors: Iterable<string>): string[] {
-  const known = canonicalTools();
+/** The `$tools.<id>` references (not MCP) that bundled definitions use but neither the catalog nor a profile defines. */
+export function unknownToolReferences(selectors: Iterable<string>, known: ToolRegistry = ToolRegistry.of([])): string[] {
   return [...new Set(selectors)].filter(selector => { const tool = parseTool(selector); return tool.type === 'client' && !known.has(tool.operation); });
 }
 
@@ -77,7 +81,7 @@ export function nativeToolNames(profiles: Iterable<ToolsProfile>): string[] {
   const ids = new Set(canonicalTools().ids());
   const names = new Set<string>();
   for (const tools of profiles) {
-    for (const entry of [...Object.values(tools.operations), ...Object.values(tools.mcp.overrides ?? {})]) {
+    for (const entry of [...Object.values(tools.operations), ...Object.values(tools.defined ?? {}), ...Object.values(tools.mcp.overrides ?? {})]) {
       for (const native of [...entry.native ?? [], ...Object.values(entry.contexts ?? {}).flat()]) if (!ids.has(native)) names.add(native);
     }
   }

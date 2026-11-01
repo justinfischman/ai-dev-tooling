@@ -5,6 +5,7 @@ import type { DataMap, HarnessDefinition, InstallationScope } from '../types.js'
 import { HookProfile } from '../hooks/profile/hook-profile.js';
 import { agentTools } from '../lib/capabilities.js';
 import { ToolCatalog } from '../lib/tool-catalog.js';
+import type { ToolRegistry } from '../lib/tool-registry.js';
 import type { AgenticDevItemFile } from './agentic-dev-item-file.js';
 import { HarnessFile } from './harness-file.js';
 import { ConfigFileDirectiveEvaluator } from './config-file-directive-evaluator.js';
@@ -28,7 +29,7 @@ export class Harness extends HarnessFile implements HarnessDefinition {
   /** Read-only view of `hooks` for projection code. */
   public readonly hookProfile: HookProfile;
   public readonly usage?: HarnessDefinition['usage'];
-  public constructor(definition: HarnessDefinition, public readonly digest: string, filePath = '') {
+  public constructor(definition: HarnessDefinition, public readonly digest: string, filePath = '', registry?: ToolRegistry) {
     super(definition, filePath);
     this.scopes = this.definition.scopes;
     this.schemaVersion = this.definition.schemaVersion;
@@ -41,7 +42,7 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     this.hooks = this.definition.hooks;
     this.tools = this.definition.tools;
     this.consumesAgentTools = /\$agent\.TOOLS\b/.test(JSON.stringify(this.transforms.agent));
-    this.toolCatalog = new ToolCatalog(this.definition.tools);
+    this.toolCatalog = new ToolCatalog(this.definition.tools, registry);
     this.hookProfile = new HookProfile(this.hooks, new ConfigFileDirectiveEvaluator({ tools: this.toolCatalog.reference() }), this.toolCatalog);
     if (this.definition.usage) this.usage = this.definition.usage;
   }
@@ -87,7 +88,7 @@ export class Harness extends HarnessFile implements HarnessDefinition {
       for (const companion of transform.companions ?? []) companion.path = mapped(companion.path);
       if (transform.resourceMappings) transform.resourceMappings = Object.fromEntries(Object.entries(transform.resourceMappings).map(([source, target]) => [source, mapped(target)]));
     }
-    return new Harness(definition, this.digest, this.filePath);
+    return new Harness(definition, this.digest, this.filePath, this.toolCatalog.registry);
   }
 
 }
