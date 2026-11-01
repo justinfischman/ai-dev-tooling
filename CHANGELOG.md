@@ -17,6 +17,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Added
 
+- ADR-0018 records owner-defined tool shapes, the merged registry, generic argument/text mappings and live-capture requirements; it supersedes only ADR-0017’s catalog-only ownership decision.
+
 - Bundled Bash, filesystem and GitHub MCP packages (1.1.0) carry initial canonical operation descriptors from published upstream schemas. Source provenance records the supported primitive subset; client payload mappings still await captures.
 
 - `npm run check:profiles -- --profile <file>` (or `--harness <name>`) validates profile coverage and an isolated install/idempotence/remove lifecycle. `npm run check` includes these checks for bundled profiles. Added the shared `fakeHarness(overrides)` fixture helper and testing guidance for migrating away from real-profile tests.

@@ -38,7 +38,7 @@ Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the us
 - [x] 3. **Registry and runner.** `ToolRegistry` merging catalog, profile-defined and closure descriptors (identical duplicate definitions accepted, conflicting ones rejected); plan emits MCP descriptors into `hook.json` `tools`; `ToolTranslator` applies `mcp.io` to `mcp.*` names; `rewrite-output` planning check uses the registry. Gate: build, check, test; golden diff to review.
 - [x] 4. **Bundled MCP definitions** declare `tools` for the operations hooks or agents need (start with `bash`, `filesystem` read, `github`), shape sourced from the server's published schema, not guessed.
 - [ ] 5. **Catalog extension** (`read` result, `grep`, `delegate_agent`): capture real payloads per client (live), add the fields to `tools.yaml`, map them under each profile's `io`, remove `unmapped` where mapped, regenerate `tools-catalog.ts` and `docs/tool-names.md`. Blocked on captures; record each capture in `plans/results/`.
-- [ ] 6. Docs: ADR 0018 (tools are defined by their owners; supersedes the catalog-only part of ADR-0017, which is not rewritten), `project.devlang` `canonical-contracts`, `composition.devlang` (mcp object gains `tools`), `docs/definitions.md`, `docs/harness-transforms.md`, `docs/tool-names.md`, CHANGELOG (additive; `!` only if an existing contract changes).
+- [x] 6. Docs: ADR 0018 (tools are defined by their owners; supersedes the catalog-only part of ADR-0017, which is not rewritten), `project.devlang` `canonical-contracts`, `composition.devlang` (mcp object gains `tools`), `docs/definitions.md`, `docs/harness-transforms.md`, `docs/tool-names.md`, CHANGELOG (additive; `!` only if an existing contract changes).
 - [ ] 7. Update `../agent-tool-caching/.plans/canonical-tool-shapes-migration-plan.md` decision 1 to "extended"; unblock its Phase 3.
 
 ## Progress review — 2026-11-01
@@ -52,7 +52,7 @@ Reviewed today’s commits through `6938932` and the phase 3 changes included in
 | 3 — registry and runner | `src/lib/tool-registry.ts`, catalog/profile loading, render closure → projection → runner config, `src/runtime/tool-io.ts`, `tests/tool-registry.test.ts` | Implemented in this commit; see verification below |
 | 4 — initial server descriptors | Bash operations, filesystem text reads and GitHub search; provenance in `plans/results/tool-schema-sources.md` | Implemented; client mappings need captures |
 | 5 — captured catalog shapes | No new catalog shapes or live mappings claimed | Pending; needs live captures |
-| 6 — documentation propagation | Definition, transform, architecture, directory README, composition and changelog updates accompany phases 2–3 | Partly done; ADR 0018 and remaining propagation still pending |
+| 6 — documentation propagation | Definition, transform, architecture, directory README, composition and changelog updates accompany phases 2–3 | Complete for implemented behavior; ADR 0018 records ownership and mapping limits |
 | 7 — consumer migration | Separate repository work | Pending; not verified here |
 
 Phase 3 details verified against source:
@@ -72,3 +72,9 @@ Verification: `npm run build` and `npm run check` passed (140 bundled definition
 - Canonical `grep` and MCP shapes are a commitment; only fields every supported client exposes belong in them, the rest optional.
 - `hook.json` size grows with MCP descriptors; include only servers in the install closure, and only the operations a definition declares.
 - Phase 5 needs live captures from every supported client; without them `read`/`grep` results stay opaque.
+
+## Continuation — 2026-11-01
+
+Work continues on branch `codex/canonical-tools-completion` in a separate managed worktree, with validated commits for install-to-runner coverage, generic argument roots and joined text, external-profile lifecycle checks, initial bundled descriptors, and the user-approved synthetic golden replacement. Phase 6 documentation is complete for implemented behavior; generated tool names remain current without guessed profile mappings.
+
+Live capture prerequisites: the user confirmed authenticated Claude Code and OpenCode are available. An isolated Claude Code Read/Grep attempt returned the account's session limit (reset 17:10 America/Chicago); no tool payloads were captured. This does not satisfy phase 5. No personal settings were changed and no MCP service was launched. Phase 7 and the consumer's native-shape removal remain dependent on those captures and canonical catalog mappings.

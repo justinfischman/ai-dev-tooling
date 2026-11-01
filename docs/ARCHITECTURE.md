@@ -145,3 +145,5 @@ Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.
 `check-package` accepts a named or external profile and validates it through temporary install/idempotence/remove operations via `scripts/profile-install-check.ts`; the default `npm run check` checks every bundled profile. Tests cover the checker with invented profile data through `fakeHarness`.
 
 Golden rendering uses one invented profile (`tests/golden/synthetic.json`); adding a real profile requires script validation, not a new golden. The replacement was reviewed and approved on 2026-11-01. Other legacy real-profile tests remain tracked by the fake-profile migration plan.
+
+Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0018-tool-shapes-belong-to-their-owners.md), which supersedes the catalog-only ownership part of ADR-0017.

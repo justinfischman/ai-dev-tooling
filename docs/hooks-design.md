@@ -10,3 +10,5 @@ Hook handlers receive the canonical envelope (`schemaVersion` 2): `tool.name` is
 - [client-compatibility.md](client-compatibility.md): how each client runs hooks.
 - [ARCHITECTURE.md](ARCHITECTURE.md): objects, runner and merge strategies.
 - `plans/hooks/`: the research, event matrix, canonical design and object design behind the implementation.
+
+Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0018-tool-shapes-belong-to-their-owners.md), which supersedes the catalog-only ownership part of ADR-0017.
