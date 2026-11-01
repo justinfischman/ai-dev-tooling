@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { parse as parseYaml } from 'yaml';
 import { ConfigFile } from '../src/models/config-file.js';
 import { ConfigFileTemplate } from '../src/models/config-file-template.js';
@@ -9,11 +8,11 @@ import { HarnessFile } from '../src/models/harness-file.js';
 import { AgenticDevItem } from '../src/models/agentic-dev-item.js';
 import { AgenticDevItemFile } from '../src/models/agentic-dev-item-file.js';
 import type { ConfigFields, DirectiveTemplate } from '../src/config-types.js';
-import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
+import { parseHarnessDefinition } from '../src/lib/harness.js';
 import { render } from '../src/lib/render.js';
 import { loadSource } from '../src/lib/source.js';
 import { select } from '../src/lib/selection.js';
-import { completeCollection, fixture, writeEntity } from './helpers.js';
+import { completeCollection, fakeHarness, fixture, writeEntity } from './helpers.js';
 import { yamlMap } from '../src/lib/validation.js';
 import type { DataMap } from '../src/types.js';
 
@@ -48,37 +47,37 @@ test('ConfigFile evaluates boolean expressions over references', () => {
   assert.equal(file.deriveValue('$$skill.a && $skill.b'), '$skill.a && $skill.b');
 });
 
-test('OpenCode lists a skill only when it is both automatic and always in the prompt', async t => {
+test('a profile template lists skills only when both canonical invocation flags are true', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const cases: Record<string, DataMap | undefined> = {
     both: { automatic: true, alwaysInPrompt: true }, quiet: { automatic: true }, manual: { automatic: false, alwaysInPrompt: true }, bare: undefined,
   };
   for (const [name, invocation] of Object.entries(cases)) await writeEntity(f.source, 'skill', name, invocation ? { invocation } : {});
   const selected = select(await loadSource(f.source), Object.keys(cases).map(name => `skill:${name}`));
-  const output = render(selected, await loadHarness('opencode'), f.target);
-  const listed = (name: string): unknown => yamlMap(/^---\n([\s\S]*?)\n---/.exec(output.files.find(file => file.path === `.opencode/skills/${name}/SKILL.md`)!.bytes.toString())![1], name).metadata;
-  assert.deepEqual(listed('both'), { 'opencode/autoinvoke': true });
-  for (const name of ['quiet', 'manual', 'bare']) assert.deepEqual(listed(name), { 'opencode/autoinvoke': false }, name);
+  const output = render(selected, await fakeHarness({ transforms: { skill: { fields: { 'metadata.listed': '$skill.invocation.automatic && $skill.invocation.alwaysInPrompt' } } } }), f.target);
+  const listed = (name: string): unknown => yamlMap(/^---\n([\s\S]*?)\n---/.exec(output.files.find(file => file.path === `.synth/skills/${name}/SKILL.md`)!.bytes.toString())![1], name).metadata;
+  assert.deepEqual(listed('both'), { 'listed': true });
+  for (const name of ['quiet', 'manual', 'bare']) assert.deepEqual(listed(name), { 'listed': false }, name);
 });
 
-test('disabledByDefault becomes OpenCode `disabled` and is advisory elsewhere', async t => {
+test('a profile can map disabledByDefault while other profiles report it as advisory', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await writeEntity(f.source, 'mcp', 'heavy', { transport: { type: 'stdio', command: 'heavy-mcp', args: [] }, disabledByDefault: true });
   const selected = select(await loadSource(f.source), ['mcp:heavy', 'mcp:search']);
-  const servers = (name: string): DataMap => render(selected, harnessFor[name], f.target).configs[0].entries as DataMap;
-  const harnessFor: Record<string, Awaited<ReturnType<typeof loadHarness>>> = {};
-  for (const name of ['opencode', 'claude-code', 'codex']) harnessFor[name] = await loadHarness(name);
-  assert.equal((servers('opencode').heavy as DataMap).disabled, true);
-  assert.equal(Object.hasOwn(servers('opencode').search as DataMap, 'disabled'), false);
-  assert.equal(JSON.stringify(servers('claude-code')).includes('disabled'), false);
-  for (const name of ['claude-code', 'codex']) assert.ok(render(selected, harnessFor[name], f.target).notes.some(note => note.includes('mcp:heavy: disabledByDefault')), name);
+  const mapped = await fakeHarness({ mcp: { transports: { stdio: { fields: { paused: '$mcp.disabledByDefault' } } } } });
+  const servers = render(selected, mapped, f.target).configs[0].entries;
+  assert.equal((servers.heavy as DataMap).paused, true);
+  assert.equal(Object.hasOwn(servers.search as DataMap, 'paused'), false);
+  const advisory = render(selected, await fakeHarness(), f.target);
+  assert.equal(JSON.stringify(advisory.configs).includes('paused'), false);
+  assert.ok(advisory.notes.some(note => note.includes('mcp:heavy: disabledByDefault')));
 });
 
 test('profiles keep the canonical contract out of rule text but not out of agents or the canonical copy', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const selected = select(await loadSource(f.source), ['agent:reviewer']);
-  for (const name of ['codex', 'claude-code', 'opencode']) {
-    const harness = await loadHarness(name);
+  for (const name of ['alpha', 'beta']) {
+    const harness = await fakeHarness({ name, transforms: { rule: { embedContract: false } } });
     const output = render(selected, harness, f.target);
     const text = (file: { path: string }): string => (output.files.find(candidate => candidate.path === file.path) as { bytes: Buffer }).bytes.toString();
     const rule = output.files.filter(file => /(^|\/)(AGENTS\.md|rules\/quality\.md)$/.test(file.path));
@@ -136,12 +135,12 @@ test('a directive adds to the scope: outer objects stay reachable and nothing is
 
 test('lookup tables map each value, fall back, splice lists, drop duplicates and refuse the unmapped', () => {
   const file = new ConfigFile({ ops: ['read', 'write', 'read', 'search'], tools: [{ type: 'mcp', server: 'fs', operation: 'read' }, { type: 'client', operation: 'glob' }] }, 'agent');
-  const table = { $from: '$agent.ops[]', $unique: true, $map: { read: ['Read', 'Cat'], write: 'Write' }, $else: 'Other' };
-  assert.deepEqual(file.deriveFields({ names: table }), { names: ['Read', 'Cat', 'Write', 'Other'] });
-  assert.throws(() => file.deriveFields({ names: { $from: '$agent.ops[]', $map: { read: 'Read' } } }), /Unmapped value: write/);
-  const keyed = { $from: '$agent.tools[]', $key: '$type', $map: { mcp: 'mcp__{$server}__{$operation}', client: '{$operation}' } };
-  assert.deepEqual(file.deriveFields({ names: keyed }), { names: ['mcp__fs__read', 'glob'] });
-  assert.throws(() => file.deriveFields({ names: { ...keyed, $map: { mcp: 'mcp__{$server}__{$operation}', client: 'mcp__{$server}' } } }), /Unknown object reference: \$server/);
+  const table = { $from: '$agent.ops[]', $unique: true, $map: { read: ['FetchValue', 'Cat'], write: 'StoreValue' }, $else: 'Other' };
+  assert.deepEqual(file.deriveFields({ names: table }), { names: ['FetchValue', 'Cat', 'StoreValue', 'Other'] });
+  assert.throws(() => file.deriveFields({ names: { $from: '$agent.ops[]', $map: { read: 'FetchValue' } } }), /Unmapped value: write/);
+  const keyed = { $from: '$agent.tools[]', $key: '$type', $map: { mcp: 'ext::{$server}::{$operation}', client: '{$operation}' } };
+  assert.deepEqual(file.deriveFields({ names: keyed }), { names: ['ext::fs::read', 'glob'] });
+  assert.throws(() => file.deriveFields({ names: { ...keyed, $map: { mcp: 'ext::{$server}::{$operation}', client: 'ext::{$server}' } } }), /Unknown object reference: \$server/);
   assert.deepEqual(file.deriveFields({ whole: { $from: '$agent.ops', $use: { first: '$this[]', at: '$index' } } }), { whole: { first: ['read', 'write', 'read', 'search'], at: 0 } });
 });
 
@@ -156,7 +155,7 @@ test('directives reject unknown or inconsistent keys and structured interpolatio
 
 test('loaders return real Harness and AgenticDevItem objects inheriting ConfigFile', async t => {
   const f = await fixture(t); await writeEntity(f.source, 'agent', 'sample');
-  const harness = await loadHarness('opencode');
+  const harness = await fakeHarness();
   const item = (await loadSource(f.source)).items.get('agent:sample')!;
   assert.ok(harness instanceof Harness); assert.ok(harness instanceof HarnessFile); assert.ok(harness instanceof ConfigFile);
   assert.ok(item instanceof AgenticDevItem); assert.ok(item instanceof AgenticDevItemFile); assert.ok(item instanceof ConfigFile);
@@ -167,29 +166,25 @@ test('loaders return real Harness and AgenticDevItem objects inheriting ConfigFi
   assert.throws(() => harness.deriveValue('$agent.name'), /Unknown object/);
 });
 
-test('OpenCode native permissions are readable templates and do not leak to other harnesses', async t => {
+test('a profile can derive native policy from capabilities without leaking it into other profiles', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await writeEntity(f.source, 'agent', 'reviewer', { capabilities: [{ tools: ['$tools.read', '$tools.write', '$tools.shell', '$tools.mcp.search.resolve_library_id', '$tools.mcp.search.*'] }], permissions: { write: 'Only assigned files' } });
   const selected = select(await loadSource(f.source), ['agent:reviewer']);
   const before = JSON.stringify(selected);
-  const output = render(selected, await loadHarness('opencode'), f.target);
-  const native = output.files.find(file => file.path === '.opencode/agents/reviewer.md')!.bytes.toString();
+  const profile = await fakeHarness({ tools: { operations: { write: { native: ['StoreFile'] }, shell: { native: ['InvokeCommand'] } } }, transforms: { agent: { fields: { rules: { $from: '$agent.TOOLS[].native.default[]', $use: { operation: '$this', scope: '*', verdict: 'permit' } } } } } });
+  const output = render(selected, profile, f.target);
+  const native = output.files.find(file => file.path === '.synth/agents/reviewer.md')!.bytes.toString();
   const front = yamlMap(/^---\n([\s\S]*?)\n---/.exec(native)![1], 'agent');
-  assert.deepEqual(front.permissions, [
-    { action: 'read', resource: '*', effect: 'allow' }, { action: 'edit', resource: '*', effect: 'allow' },
-    { action: 'shell', resource: '*', effect: 'allow' }, { action: 'search_resolve_library_id', resource: '*', effect: 'allow' },
-    { action: 'search_*', resource: '*', effect: 'allow' },
-  ]);
-  for (const name of ['codex', 'claude-code']) {
-    const other = render(selected, await loadHarness(name), f.target);
-    assert.doesNotMatch(other.files.find(file => file.path.endsWith('reviewer.toml') || file.path.endsWith('reviewer.md'))!.bytes.toString(), /action:|effect: allow/);
-  }
+  assert.deepEqual(front.rules, ['FileFetch', 'StoreFile', 'InvokeCommand', 'ext::search::resolve_library_id', 'ext::search::*'].map(operation => ({ operation, scope: '*', verdict: 'permit' })));
+  const other = render(selected, await fakeHarness(), f.target);
+  const otherFront = yamlMap(/^---\n([\s\S]*?)\n---/.exec(other.files.find(file => file.path === '.synth/agents/reviewer.md')!.bytes.toString())![1], 'agent');
+  assert.equal(Object.hasOwn(otherFront, 'rules'), false);
   assert.equal(JSON.stringify(selected), before);
 });
 
 test('another harness can define its own JSON layout without new code', async t => {
   const f = await fixture(t); await writeEntity(f.source, 'agent', 'reviewer', { capabilities: [{ tools: ['$tools.glob', '$tools.grep'] }] });
-  const raw = yamlMap(await readFile(new URL('../../src/harnesses/opencode.yaml', import.meta.url), 'utf8'), 'harness');
+  const raw = structuredClone((await fakeHarness({ tools: { operations: { glob: { native: ['PathFinder'] }, grep: { native: ['TextFinder'] } } } })).definition) as unknown as DataMap;
   raw.name = 'example';
   const agent = (raw.transforms as DataMap).agent as DataMap;
   agent.path = '.example/{name}.json'; agent.encoding = 'json'; agent.defaults = {};
@@ -202,7 +197,7 @@ test('another harness can define its own JSON layout without new code', async t 
 });
 
 test('the shared harness schema rejects obsolete operations and unknown conversions', async () => {
-  const raw = yamlMap(await readFile(new URL('../../src/harnesses/opencode.yaml', import.meta.url), 'utf8'), 'harness');
+  const raw = structuredClone((await fakeHarness({ tools: { operations: { glob: { native: ['PathFinder'] }, grep: { native: ['TextFinder'] } } } })).definition) as unknown as DataMap;
   const bad: DataMap[] = [{ $from: '$agent.name', $into: 'list' }, { $from: '$agent.name', $bogus: 1 }, { $use: 'x' }, { $from: '$agent.name', $when: '' }];
   for (const template of bad) {
     const next = structuredClone(raw); ((next.transforms as DataMap).agent as DataMap).fields = { name: template };
@@ -212,7 +207,7 @@ test('the shared harness schema rejects obsolete operations and unknown conversi
 
 test('generic YAML output and unsupported capability reports remain intact', async t => {
   const f = await fixture(t); await writeEntity(f.source, 'agent', 'sample', { capabilities: [{ tools: ['$tools.send_agent_message', '$tools.wait_agent_result'] }] });
-  const base = await loadHarness('opencode');
+  const base = await fakeHarness({ transforms: { agent: { fields: { tools: '$agent.TOOLS[].native.default[]' } } } });
   const output = render(select(await loadSource(f.source), ['agent:sample']), base, f.target);
   assert.ok(output.notes.some(note => note.includes('no native equivalent')));
   const custom = new Harness({ ...base.definition, name: 'custom-yaml', transforms: { ...base.transforms, agent: { ...base.transforms.agent, path: '.custom/{name}.yaml', encoding: 'yaml', fields: { title: '$agent.name', instructions: '$agent.BODY' } } } }, 'custom');

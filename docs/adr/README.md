@@ -22,6 +22,7 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0016](0016-per-harness-install-state.md) | Per-harness install state and composed AGENTS.md block | Accepted |
 | [0017](0017-canonical-tool-references-and-shapes.md) | Canonical tool references and shapes at contract boundaries | Accepted |
 | [0018](0018-tool-shapes-belong-to-their-owners.md) | Tool shapes belong to their owners | Accepted |
+| [0019](0019-synthetic-unit-tests-and-profile-validation.md) | Synthetic unit tests and native-profile CLI validation | Accepted |
 | [0014](0014-additional-handler-types.md) | Additional hook handler types | Deferred |
 
 Statuses: Proposed, Accepted, Deferred, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR

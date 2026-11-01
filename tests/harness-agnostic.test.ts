@@ -19,7 +19,7 @@ async function typeScriptFiles(directory: string): Promise<string[]> {
 
 test('src/**/*.ts never names a harness profile', async () => {
   const names = (await readdir(path.join(srcRoot, 'harnesses'))).filter(name => name.endsWith('.yaml')).map(name => name.slice(0, -5));
-  assert.ok(names.length >= 3, 'profiles must be discovered from src/harnesses');
+  assert.ok(names.length > 0, 'profile filenames must be discoverable for the architecture guard');
   const needles = names.flatMap(name => [name, name.replace(/-/g, ''), name.replace(/-/g, ' ')]).map(name => name.toLowerCase());
   const violations: string[] = [];
   for (const file of await typeScriptFiles(srcRoot)) {

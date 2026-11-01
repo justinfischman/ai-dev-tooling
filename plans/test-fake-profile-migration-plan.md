@@ -1,6 +1,6 @@
 # Migrate tests off real harness profiles
 
-Status: In progress
+Status: Complete
 
 Origin: the testing rule in `AGENTS.md` ("Tests cover generic code and contracts with the fake profile `tests/fixtures/profiles/synthetic.yaml` or inline data, never a real harness profile"). The user approved migrating the existing tests after `canonical-tool-references-plan.md` finishes. Validating a real profile stays a CLI check (`tools --harness <name> --check`, `npm run check`, `check-package`), not a test.
 
@@ -19,26 +19,26 @@ Origin: the testing rule in `AGENTS.md` ("Tests cover generic code and contracts
 ## Phases
 
 - [x] 1. Add `fakeHarness(overrides)` and the named fakes; document them in `tests/README.md` (create if absent).
-- [ ] 2. Migrate the name/path tests (`scopes`, `cli`, `contracts`, `source`, `usage`, `package`, `skill-directory`, `definition-preservation`, `generic-core-neutrality`, `tool-catalog`).
-- [ ] 3. Migrate the hook tests (`hook-*`). Gate: `npm test` green.
-- [ ] 4. Migrate install and render tests (`installation`, `render`, `config-file`, `multi-harness`). Gate: `npm test` green.
+- [x] 2. Migrate the name/path tests (`scopes`, `cli`, `contracts`, `source`, `usage`, `package`, `skill-directory`, `definition-preservation`, `generic-core-neutrality`, `tool-catalog`).
+- [x] 3. Migrate the hook tests (`hook-*`). Gate: `npm test` green.
+- [x] 4. Migrate install and render tests (`installation`, `render`, `config-file`, `multi-harness`). Gate: `npm test` green.
 - [x] 5. Replace the goldens (user approved the three-to-one synthetic replacement on 2026-11-01).
-- [ ] 6. Add a guard: a test that fails if any test file under `tests/` mentions a name returned by `harnessNames()` or reads `src/harnesses/`. Gate: build, check, test.
-- [ ] 7. Update `AGENTS.md`/`docs/` only if the helper or golden description changes; report stale docs.
+- [x] 6. Add a guard: a test that fails if any test file under `tests/` mentions a name returned by `harnessNames()` or reads `src/harnesses/`. Gate: build, check, test.
+- [x] 7. Update `AGENTS.md`/`docs/` only if the helper or golden description changes; report stale docs.
 
 ## Decisions (user, 2026-11-01)
 
 - Goldens: replace the per-client goldens with one golden for the fake profile.
 - Real profiles are validated by a CLI/script check that takes a profile name **or a file path**, so a profile written outside ai-dev-tooling gets the same check. That support is Phase 1 of `tool-definitions-extension-plan.md`; do it first, then add the end-to-end install check for real profiles as a `scripts/` check run by `npm run check` (not a test).
 
-## Progress — 2026-11-01
+## Completion — 2026-11-01
 
-The shared `fakeHarness(overrides)` helper and `tests/README.md` are implemented. `check-package` accepts `--profile <file>` and `--harness <name>`, and `npm run check` includes isolated install/idempotence/remove checks for real profiles. Generic checker behavior is tested with the fake profile. Phase 2 has started: `tool-catalog.test.ts` no longer loads real profiles and `source.test.ts` uses an invented override filename. Phase 5 is complete: the user approved replacing the three real-profile goldens with one synthetic golden. Phases 2–4 and 6–7 remain open. Build/check and all 353 tests pass (the three profile golden cases became one, and the redundant shipped-profile catalog case moved to package validation).
+- `fakeHarness`, `fakeProfiles`, `installationWith` and `fixtures/profile-variants.ts` provide controlled named data for contracts, CLI/subprocess, codecs, hooks, installation, shared-root state and scopes. The packed-package lifecycle also uses a supplied invented profile.
+- The user approved replacing the three real-profile goldens with `tests/golden/synthetic.json`; config/file/none modes retain synthetic behavior coverage.
+- Recorded native-profile regressions retain their assertions under `scripts/profile-checks/` and run from the default package checker. Generic emitter, runner, guard and compatibility cases stay in the unit suites. No native fixture was relabeled as synthetic.
+- `check-package` accepts named and external-file profiles, validates tool coverage and performs temporary install/idempotence/remove checks. The default package check additionally runs the known-profile native/source regression suite.
+- The new boundary guard scans all unit/fixture TypeScript for shipped names, direct package-profile loading/paths and recorded payload-fixture access. Filename-only discovery is retained by boundary/architecture guards so they can enforce prohibited names without reading actual profiles.
+- `tests/README.md`, affected directory READMEs, architecture and changelog are current. ADR-0019 supersedes only ADR-0011's per-real-profile golden decision; the accepted ADR remains unchanged.
+- Verification: build/check and all 287 unit tests pass; the package check also passes 69 native-profile/source regressions. No unit test is skipped. The count changed because native correctness checks moved into the mandatory CLI gate and duplicate per-client cases became controlled shape variants.
 
-Additional migrated suites: `contracts`, `definition-preservation` and `hook-profile` now use invented profiles for format/field preservation, activation policy and selector mapping. Annotation ownership is tested through a pure checker supplied with synthetic profile names. Installer/CLI and remaining legacy hook suites still need migration.
-
-Installer and CLI profile loading now accept a typed `ProfileProvider`, including nested connect/status/update and cross-profile block lookups. `fakeProfiles` drives a full synthetic CLI/installation lifecycle test; `usage.test.ts` now uses an invented transcript codec. This unblocks migration of the remaining installer and CLI suites.
-
-Further migrated suites: `cli`, `render`, `skill-directory`, `hook-install` and `hook-projection` now load only invented profiles. Renderer assertions explicitly cover resource counts/locations and format bodies; hook lifecycle assertions retain personal-group preservation, update, drift, conflicts and removal. Remaining legacy suites include `installation`, `multi-harness`, `scopes`, `config-file`, packaging, emitter/effect and event-specific hook checks, plus the neutrality guards. Phase-wide boxes remain open until all listed files are migrated.
-
-Recorded native-profile event/effect/allow/plugin regressions have moved, with their assertions preserved, into `scripts/profile-checks/` and the default package CLI check. Generic emitter and bundled-guard unit cases stay in `tests/`. This follows the requirement that real-profile validation belongs in scripts; no fixture was relabeled as synthetic. Remaining unit suites with real-profile dependencies are tracked separately.
+The catalog-extension live captures and `agent-tool-caching` migration remain separate work in [tool-definitions-extension-plan.md](tool-definitions-extension-plan.md); their quota blockers do not reopen this completed test migration.

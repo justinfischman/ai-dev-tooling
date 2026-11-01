@@ -122,11 +122,7 @@ sources and compares digests; `usage` reads session transcripts as described by 
 
 ## 6. Build and verification
 
-`npm run build` runs `tsc` and `scripts/build-assets.ts`, which removes orphan emitted files, copies contracts and
-profiles into `dist/src/`, copies each compiled bundled helper next to its source, marks the CLI executable and copies
-`src/README.md`. `npm run check` runs `tsc --noEmit`, `scripts/generate-tools.ts --check` (the committed `src/definitions/tools-catalog.ts` matches `tools.yaml`) and `scripts/check-package.ts` (one publishable CLI, bundled
-collection loads, required profiles load). `npm test` builds, then runs `node --test dist/tests/*.test.js`
-([ADR-0011](adr/0011-golden-output-and-isolated-tests.md)). There is no CI workflow in the repository.
+`npm run build` runs `tsc` and `scripts/build-assets.ts`, which removes orphan emitted files, copies contracts and profiles into `dist/src/`, copies compiled bundled helpers next to their sources, marks the CLI executable and copies `src/README.md`. `npm run check` runs type checking, package/profile coverage, isolated install/idempotence/remove and recorded native-profile/source checks, then verifies both generated tool artifacts. `npm test` builds and runs the synthetic unit suites under `dist/tests/`, including the single synthetic golden and a boundary guard against real-profile/payload dependencies ([ADR-0019](adr/0019-synthetic-unit-tests-and-profile-validation.md)). There is no CI workflow in the repository.
 
 The synthetic install-to-runner check in `tests/hook-projection.test.ts` installs a hook with an MCP dependency into a temporary root, reads the copied runner configuration, and verifies descriptor isolation and canonical translation/rewrite.
 
@@ -157,3 +153,5 @@ Synthetic lifecycle tests bind installation functions through `installationWith(
 Recorded native-profile payload regressions run as CLI validation from `scripts/profile-checks/` during the default `npm run check`; their assertions are preserved. The typed runner reports the number executed and cleans temporary roots on success/failure. Generic behavior remains in synthetic unit suites. Explicit named/external profile checks perform schema, tool coverage and isolated installation validation; the additional historical native-fixture matrix is package-specific.
 
 CLI module entrypoint detection treats a non-file host argument as an import, so a packed package can expose `main` to a programmatic host without executing dispatch or throwing during import. The offline package check exercises that path with a supplied synthetic profile.
+
+`source-neutrality.ts` is a pure scanner over caller-supplied patterns and justified exceptions. Actual native constraints belong to CLI profile checks; unit tests use invented patterns. Profile-name guards enumerate filenames only and do not open real profiles. Packed tests verify every compiled source module has a source file, preventing stale modules from shipping.

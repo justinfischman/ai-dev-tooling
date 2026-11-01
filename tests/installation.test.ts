@@ -4,15 +4,16 @@ import { chmod, lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/p
 import path from 'node:path';
 import { parse as parseJsonc } from 'jsonc-parser';
 import { parse as parseToml } from 'smol-toml';
-import { completeCollection, fixture, writeEntity } from './helpers.js';
+import { completeCollection, fixture, installationWith, writeEntity } from './helpers.js';
 import { loadSource } from '../src/lib/source.js';
-import { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planSnapshot, planUpdate, readInstallation } from '../src/lib/installation.js';
+import { lifecycleProfiles } from './fixtures/profile-variants.js';
+const profiles = lifecycleProfiles();
+const { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planSnapshot, planUpdate, readInstallation } = installationWith(profiles);
 import { AgenticDevItem } from '../src/models/agentic-dev-item.js';
 import { Harness } from '../src/models/harness.js';
-import { loadHarness } from '../src/lib/harness.js';
 import { atomic, commit, recoverInstallation, withLock } from '../src/lib/storage.js';
 
-async function install(source: string, home: string, harness = 'codex', roots = ['plugin:review-kit']) {
+async function install(source: string, home: string, harness = 'beta', roots = ['plugin:review-kit']) {
   const plan = await planInstall(await loadSource(source), roots, { root: home, harness });
   await applyPlan(plan); return plan;
 }
@@ -20,34 +21,34 @@ async function install(source: string, home: string, harness = 'codex', roots = 
 test('planning is read-only, installation is idempotent, shared dependency pruning is exact', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const collection = await loadSource(f.source);
-  const plan = await planInstall(collection, ['plugin:review-kit', 'skill:inspect'], { root: f.home, harness: 'codex' });
+  const plan = await planInstall(collection, ['plugin:review-kit', 'skill:inspect'], { root: f.home, harness: 'beta' });
   await assert.rejects(lstat(f.home), { code: 'ENOENT' });
   await applyPlan(plan);
   assert.equal((await installationStatus(f.home)).items.length, 6);
-  assert.equal((await planInstall(collection, ['plugin:review-kit', 'skill:inspect'], { root: f.home, harness: 'codex' })).changes.length, 0);
+  assert.equal((await planInstall(collection, ['plugin:review-kit', 'skill:inspect'], { root: f.home, harness: 'beta' })).changes.length, 0);
   await applyPlan(await planRemove(f.home, ['plugin:review-kit']));
   const status = await installationStatus(f.home);
   assert.deepEqual(status.items.map(item => item.id), ['skill:inspect']);
   assert.deepEqual(status.drift, []);
-  await assert.rejects(readFile(path.join(f.home, '.codex/config.toml')), { code: 'ENOENT' });
+  await assert.rejects(readFile(path.join(f.home, '.beta/config.toml')), { code: 'ENOENT' });
 });
 
-for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: connect preserves personal settings; disconnect preserves later additions`, async t => {
+for (const harness of ['beta', 'alpha', 'gamma']) test(`${harness}: connect preserves personal settings; disconnect preserves later additions`, async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await install(f.source, f.home, harness);
   await mkdir(f.target);
   await writeFile(path.join(f.target, 'AGENTS.md'), 'Personal project instructions.\n');
-  const configuration = harness === 'codex' ? '.codex/config.toml' : harness === 'claude-code' ? '.mcp.json' : 'opencode.json';
+  const configuration = harness === 'beta' ? '.beta/config.toml' : harness === 'alpha' ? '.alpha-mcp.json' : 'gamma.json';
   await mkdir(path.dirname(path.join(f.target, configuration)), { recursive: true });
-  await writeFile(path.join(f.target, configuration), harness === 'codex' ? 'model = "personal-model"\n\n[mcp_servers.personal]\ncommand = "mine"\n' :
-    JSON.stringify({ theme: 'personal', ...(harness === 'claude-code' ? { mcpServers: { personal: { command: 'mine' } } } : { mcp: { servers: { personal: { command: 'mine' } }, timeout: { catalog: 12345 } } }) }));
+  await writeFile(path.join(f.target, configuration), harness === 'beta' ? 'model = "personal-model"\n\n[mcp_servers.personal]\ncommand = "mine"\n' :
+    JSON.stringify({ theme: 'personal', ...(harness === 'alpha' ? { mcpServers: { personal: { command: 'mine' } } } : { mcp: { servers: { personal: { command: 'mine' } }, timeout: { catalog: 12345 } } }) }));
   const preview = await planConnect(f.home, f.target);
   assert.deepEqual(preview.conflicts, []);
   await applyPlan(preview);
   assert.equal((await installationStatus(f.target)).mode, 'connected');
   assert.equal((await planConnect(f.home, f.target)).changes.length, 0);
   assert.match(await readFile(path.join(f.target, configuration), 'utf8'), /personal/);
-  if (harness !== 'claude-code') {
+  if (harness !== 'alpha') {
     const instructions = path.join(f.target, 'AGENTS.md');
     await writeFile(instructions, `${await readFile(instructions, 'utf8')}\nNew personal instruction.\n`);
   }
@@ -56,28 +57,28 @@ for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: co
   assert.match(config, /personal/); assert.doesNotMatch(config, /search-mcp/);
   const instructions = await readFile(path.join(f.target, 'AGENTS.md'), 'utf8');
   assert.match(instructions, /Personal project instructions/); assert.doesNotMatch(instructions, /Verify observable/);
-  if (harness !== 'claude-code') assert.match(instructions, /New personal instruction/);
+  if (harness !== 'alpha') assert.match(instructions, /New personal instruction/);
 });
 
 test('unmanaged files/config keys block the whole transaction, including state', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await mkdir(path.join(f.home, '.codex/agents'), { recursive: true });
-  await writeFile(path.join(f.home, '.codex/agents/reviewer.toml'), 'personal');
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' });
+  await mkdir(path.join(f.home, '.beta/agents'), { recursive: true });
+  await writeFile(path.join(f.home, '.beta/agents/reviewer.toml'), 'personal');
+  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
   assert.ok(plan.conflicts.some(conflict => conflict.includes('Unmanaged file')));
   await assert.rejects(applyPlan(plan), /Conflicts/);
   assert.equal(await readInstallation(f.home), null);
-  assert.equal(await readFile(path.join(f.home, '.codex/agents/reviewer.toml'), 'utf8'), 'personal');
+  assert.equal(await readFile(path.join(f.home, '.beta/agents/reviewer.toml'), 'utf8'), 'personal');
 });
 
 test('local drift in managed files, modes, configs and instruction blocks blocks removal', async t => {
   const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
-  const agent = path.join(f.home, '.codex/agents/reviewer.toml');
+  const agent = path.join(f.home, '.beta/agents/reviewer.toml');
   await chmod(agent, 0o755);
-  assert.ok((await installationStatus(f.home)).drift.includes('.codex/agents/reviewer.toml'));
+  assert.ok((await installationStatus(f.home)).drift.includes('.beta/agents/reviewer.toml'));
   assert.ok((await planRemove(f.home, [], true)).conflicts.length);
   await chmod(agent, 0o644);
-  const config = path.join(f.home, '.codex/config.toml');
+  const config = path.join(f.home, '.beta/config.toml');
   await writeFile(config, (await readFile(config, 'utf8')).replace('search-mcp', 'personal-edit'));
   assert.ok((await planRemove(f.home, [], true)).conflicts.some(message => message.includes('configuration')));
   await assert.rejects(applyPlan(await planRemove(f.home, [], true)), /Conflicts/);
@@ -91,29 +92,29 @@ test('updates detect content changes even with the same version and prune stale 
   const plan = await planUpdate(f.home);
   assert.equal(plan.next.items.size, 3);
   await applyPlan(plan);
-  assert.match(await readFile(path.join(f.home, '.agents/skills/review/SKILL.md'), 'utf8'), /New behavior/);
+  assert.match(await readFile(path.join(f.home, '.shared/skills/review/SKILL.md'), 'utf8'), /New behavior/);
   assert.deepEqual((await checkUpdates(f.home)).updates, []);
   assert.equal((await planUpdate(f.home)).changes.length, 0);
 });
 
 test('updates preserve explicitly selected dependencies and require source replacement authorization', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await install(f.source, f.home, 'codex', ['plugin:review-kit', 'agent:reviewer']);
+  await install(f.source, f.home, 'beta', ['plugin:review-kit', 'agent:reviewer']);
   await writeEntity(f.source, 'plugin', 'review-kit', { components: ['skill:inspect'] });
   await applyPlan(await planUpdate(f.home));
   assert.ok((await readInstallation(f.home))?.items.has('agent:reviewer'));
   const other = path.join(f.root, 'other'); await mkdir(other); await completeCollection(other);
-  await assert.rejects(planInstall(await loadSource(other), ['plugin:review-kit'], { root: f.home, harness: 'codex' }), /different source/);
-  const second = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'opencode' });
+  await assert.rejects(planInstall(await loadSource(other), ['plugin:review-kit'], { root: f.home, harness: 'beta' }), /different source/);
+  const second = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'gamma' });
   assert.deepEqual(second.conflicts, [], 'a second harness may share the root');
-  assert.equal(second.next.harness, 'opencode');
+  assert.equal(second.next.harness, 'gamma');
 });
 
 test('multiple independent collection sources install and update together', async t => {
   const f = await fixture(t); await writeEntity(f.source, 'skill', 'first');
-  await install(f.source, f.home, 'codex', ['skill:first']);
+  await install(f.source, f.home, 'beta', ['skill:first']);
   const second = path.join(f.root, 'second'); await mkdir(second); await writeEntity(second, 'skill', 'second');
-  await install(second, f.home, 'codex', ['skill:second']);
+  await install(second, f.home, 'beta', ['skill:second']);
   await writeEntity(second, 'skill', 'second', { version: '2.0.0', instructions: 'New second instructions.' });
   await applyPlan(await planUpdate(f.home));
   const status = await installationStatus(f.home);
@@ -123,19 +124,19 @@ test('multiple independent collection sources install and update together', asyn
 
 test('updated artifact connections require --update and resolve paths against their target', async t => {
   const f = await fixture(t); await writeEntity(f.source, 'skill', 'one');
-  await install(f.source, f.home, 'codex', ['skill:one']);
+  await install(f.source, f.home, 'beta', ['skill:one']);
   await applyPlan(await planConnect(f.home, f.target));
   await writeEntity(f.source, 'skill', 'one', { version: '2.0.0', instructions: 'New instructions.' });
   await applyPlan(await planUpdate(f.home));
   await assert.rejects(planConnect(f.home, f.target), /--update/);
   await applyPlan(await planConnect(f.home, f.target, true));
-  assert.match(await readFile(path.join(f.target, '.agents/skills/one/SKILL.md'), 'utf8'), /New instructions/);
+  assert.match(await readFile(path.join(f.target, '.shared/skills/one/SKILL.md'), 'utf8'), /New instructions/);
   await assert.rejects(planConnect(f.home, f.home), /must differ/);
 });
 
 test('stale plans fail; ordinary failures restore bytes and interrupted operations recover', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' });
+  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
   await assert.rejects(applyPlan(plan, { failAfter: 2 }), /Injected/);
   assert.equal(await readInstallation(f.home), null);
   await assert.rejects(applyPlan(plan, { failAfter: 3, simulateCrash: true }), /Injected/);
@@ -143,13 +144,13 @@ test('stale plans fail; ordinary failures restore bytes and interrupted operatio
   assert.equal(await readInstallation(f.home), null);
   await applyPlan(plan);
   const stale = await planRemove(f.home, [], true);
-  await writeFile(path.join(f.home, '.codex/agents/reviewer.toml'), 'User changed after planning.');
+  await writeFile(path.join(f.home, '.beta/agents/reviewer.toml'), 'User changed after planning.');
   await assert.rejects(applyPlan(stale), /Destination changed/);
 });
 
 test('rollback never discards edits made after an interrupted transaction', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' });
+  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
   const firstIndex = plan.changes.findIndex(change => change.kind !== 'directory');
   await assert.rejects(applyPlan(plan, { failAfter: firstIndex + 1, simulateCrash: true }), /Injected/);
   const first = plan.changes[firstIndex];
@@ -161,9 +162,9 @@ test('rollback never discards edits made after an interrupted transaction', asyn
 test('destination symlinks and malformed journals cannot redirect writes or deletes', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await mkdir(f.home); await mkdir(path.join(f.root, 'personal'));
-  await symlink(path.join(f.root, 'personal'), path.join(f.home, '.codex'));
-  await assert.rejects(planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'codex' }), /symlink/);
-  await rm(path.join(f.home, '.codex'));
+  await symlink(path.join(f.root, 'personal'), path.join(f.home, '.beta'));
+  await assert.rejects(planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' }), /symlink/);
+  await rm(path.join(f.home, '.beta'));
   await atomic(f.home, '.ai-dev-tooling/journal.json', Buffer.from(JSON.stringify({ schemaVersion: 1, committed: false, changes: [
     { path: '../personal', before: null, after: null, beforeMode: null, afterMode: null },
   ] })));
@@ -182,16 +183,16 @@ test('exclusive locks reject concurrent operations and recover refuses a live lo
 
 test('state survives rollback after its own replacement', async t => {
   const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
-  const state = await readFile(path.join(f.home, '.ai-dev-tooling/state/codex.yaml'));
+  const state = await readFile(path.join(f.home, '.ai-dev-tooling/state/beta.yaml'));
   const plan = await planRemove(f.home, [], true);
   await assert.rejects(applyPlan(plan, { failAfter: plan.changes.length }), /Injected/);
-  assert.deepEqual(await readFile(path.join(f.home, '.ai-dev-tooling/state/codex.yaml')), state);
+  assert.deepEqual(await readFile(path.join(f.home, '.ai-dev-tooling/state/beta.yaml')), state);
   assert.deepEqual((await installationStatus(f.home)).drift, []);
 });
 
 test('configuration no-op preserves comments and byte formatting', async t => {
   const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
-  const file = path.join(f.home, '.codex/config.toml');
+  const file = path.join(f.home, '.beta/config.toml');
   const bytes = `# Personal comment\n${await readFile(file, 'utf8')}`;
   await writeFile(file, bytes);
   const plan = await planUpdate(f.home);
@@ -213,18 +214,18 @@ test('resource executable-bit updates work without changing resource bytes', asy
   const skill = await writeEntity(f.source, 'skill', 'runner');
   await mkdir(path.join(skill, 'scripts'));
   const script = path.join(skill, 'scripts/run.sh'); await writeFile(script, '#!/bin/sh\nexit 0\n', { mode: 0o644 });
-  await install(f.source, f.home, 'codex', ['skill:runner']);
+  await install(f.source, f.home, 'beta', ['skill:runner']);
   await chmod(script, 0o755);
   const plan = await planUpdate(f.home);
   assert.ok(plan.changes.some(change => change.path.endsWith('run.sh')));
   await applyPlan(plan);
-  assert.equal((await lstat(path.join(f.home, '.agents/skills/runner/scripts/run.sh'))).mode & 0o111, 0o111);
+  assert.equal((await lstat(path.join(f.home, '.shared/skills/runner/scripts/run.sh'))).mode & 0o111, 0o111);
   assert.deepEqual((await installationStatus(f.home)).drift, []);
 });
 
 test('removal wildcards match explicit selections and retain other selections dependencies', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await install(f.source, f.home, 'codex', ['plugin:review-kit', 'skill:inspect']);
+  await install(f.source, f.home, 'beta', ['plugin:review-kit', 'skill:inspect']);
   await applyPlan(await planRemove(f.home, ['skill:*']));
   const state = await readInstallation(f.home);
   assert.deepEqual(state?.roots, ['plugin:review-kit']);
@@ -235,15 +236,15 @@ test('a stale state snapshot cannot be used to overwrite a newer installation du
   const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
   const stale = (await readInstallation(f.home))!;
   await writeEntity(f.source, 'skill', 'additional');
-  await install(f.source, f.home, 'codex', ['skill:additional']);
-  await assert.rejects(planSnapshot(f.home, stale, stale, await loadHarness('codex')), /state changed during planning/);
+  await install(f.source, f.home, 'beta', ['skill:additional']);
+  await assert.rejects(planSnapshot(f.home, stale, stale, await profiles.load('beta')), /state changed during planning/);
   assert.ok((await readInstallation(f.home))?.items.has('skill:additional'));
 });
 
 test('unmanaged MCP keys and edits within the instruction block block connection', async t => {
   const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home);
-  await mkdir(path.join(f.target, '.codex'), { recursive: true });
-  const configuration = path.join(f.target, '.codex/config.toml');
+  await mkdir(path.join(f.target, '.beta'), { recursive: true });
+  const configuration = path.join(f.target, '.beta/config.toml');
   await writeFile(configuration, '[mcp_servers.search]\ncommand = "personal-search"\n');
   const plan = await planConnect(f.home, f.target);
   assert.ok(plan.conflicts.some(message => message.includes('Unmanaged configuration')));
@@ -255,10 +256,10 @@ test('unmanaged MCP keys and edits within the instruction block block connection
   assert.ok((await planRemove(f.target, [], true)).conflicts.some(message => message.includes('instruction block')));
 });
 
-test('OpenCode V2 manages nested servers in existing JSONC without losing comments or sibling settings', async t => {
-  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home, 'opencode');
+test('nested JSON fixture V2 manages nested servers in existing JSONC without losing comments or sibling settings', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home, 'gamma');
   await mkdir(f.target);
-  const filename = path.join(f.target, 'opencode.jsonc');
+  const filename = path.join(f.target, 'gamma.jsonc');
   await writeFile(filename, `{
   // Keep my environment settings.
   "model": "personal/model",
@@ -271,7 +272,7 @@ test('OpenCode V2 manages nested servers in existing JSONC without losing commen
   },
 }\n`);
   await applyPlan(await planConnect(f.home, f.target));
-  await assert.rejects(lstat(path.join(f.target, 'opencode.json')), { code: 'ENOENT' });
+  await assert.rejects(lstat(path.join(f.target, 'gamma.json')), { code: 'ENOENT' });
   const connected = await readFile(filename, 'utf8');
   assert.match(connected, /Keep my environment settings/);
   assert.match(connected, /This server is mine/);
@@ -282,7 +283,7 @@ test('OpenCode V2 manages nested servers in existing JSONC without losing commen
   assert.equal((await planConnect(f.home, f.target)).changes.length, 0);
   assert.deepEqual((await installationStatus(f.target)).drift, []);
   await writeFile(filename, connected.replace('search-mcp', 'edited-mcp'));
-  assert.ok((await installationStatus(f.target)).drift.includes('opencode.jsonc:search'));
+  assert.ok((await installationStatus(f.target)).drift.includes('gamma.jsonc:search'));
   assert.ok((await planRemove(f.target, [], true)).conflicts.length);
   await writeFile(filename, connected);
   await applyPlan(await planRemove(f.target, [], true));
@@ -291,24 +292,24 @@ test('OpenCode V2 manages nested servers in existing JSONC without losing commen
   assert.deepEqual(parseJsonc(removed).mcp, { timeout: { catalog: 12345 }, servers: { personal: { type: 'local', command: ['personal'] } } });
 });
 
-test('OpenCode rejects malformed nested sections and ambiguous JSON/JSONC destinations', async t => {
-  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home, 'opencode');
+test('nested JSON fixture rejects malformed nested sections and ambiguous JSON/JSONC destinations', async t => {
+  const f = await fixture(t); await completeCollection(f.source); await install(f.source, f.home, 'gamma');
   await mkdir(f.target);
-  const filename = path.join(f.target, 'opencode.jsonc');
+  const filename = path.join(f.target, 'gamma.jsonc');
   await writeFile(filename, '{"mcp":{"servers":[]}}');
   await assert.rejects(planConnect(f.home, f.target), /configuration.mcp.servers/);
   await writeFile(filename, '{"mcp":{"servers":{"search":{"type":"local","command":["mine"]}}}}');
   assert.ok((await planConnect(f.home, f.target)).conflicts.some(value => value.includes('Unmanaged configuration')));
-  await writeFile(path.join(f.target, 'opencode.json'), '{}');
+  await writeFile(path.join(f.target, 'gamma.json'), '{}');
   await assert.rejects(planConnect(f.home, f.target), /Ambiguous configuration/);
 });
 
-test('OpenCode updates owned V1 MCP entries to V2 without adopting personal legacy servers', async t => {
+test('nested JSON fixture updates owned V1 MCP entries to V2 without adopting personal legacy servers', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  const preview = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'opencode' });
-  const harness = await loadHarness('opencode');
+  const preview = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'gamma' });
+  const harness = await profiles.load('gamma');
   await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.mcp, section: 'mcp' } }, harness.digest)));
-  const filename = path.join(f.home, 'opencode.json');
+  const filename = path.join(f.home, 'gamma.json');
   const original = JSON.parse(await readFile(filename, 'utf8'));
   original.mcp.personal = { type: 'local', command: ['mine'] };
   original.mcp.timeout = { catalog: 12345 };
@@ -325,12 +326,12 @@ test('OpenCode updates owned V1 MCP entries to V2 without adopting personal lega
 
 test('aggregate ownership follows a profile-defined instruction path', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  const harness = await loadHarness('opencode');
+  const harness = await profiles.load('gamma');
   const custom = new Harness({ ...harness.definition, transforms: { ...harness.transforms, rule: { ...harness.transforms.rule, path: '.custom/INSTRUCTIONS.txt' } } }, harness.digest);
   await mkdir(path.join(f.home, '.custom'), { recursive: true });
   const filename = path.join(f.home, '.custom/INSTRUCTIONS.txt');
   await writeFile(filename, 'Personal instructions.\n');
-  const preview = await planInstall(await loadSource(f.source), ['rule:quality'], { root: f.home, harness: 'opencode' });
+  const preview = await planInstall(await loadSource(f.source), ['rule:quality'], { root: f.home, harness: 'gamma' });
   await applyPlan(await planSnapshot(f.home, preview.next, null, custom));
   const connected = await readFile(filename, 'utf8');
   assert.match(connected, /Personal instructions/);
@@ -344,10 +345,10 @@ test('aggregate ownership follows a profile-defined instruction path', async t =
 
 test('section migration refuses a personal legacy entry occupying the new container name', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  const preview = await planInstall(await loadSource(f.source), ['mcp:search'], { root: f.home, harness: 'opencode' });
-  const harness = await loadHarness('opencode');
+  const preview = await planInstall(await loadSource(f.source), ['mcp:search'], { root: f.home, harness: 'gamma' });
+  const harness = await profiles.load('gamma');
   await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.mcp, section: 'mcp' } }, harness.digest)));
-  const filename = path.join(f.home, 'opencode.json');
+  const filename = path.join(f.home, 'gamma.json');
   const document = JSON.parse(await readFile(filename, 'utf8'));
   document.mcp.servers = { type: 'local', command: ['personal-server'] };
   await writeFile(filename, JSON.stringify(document));
@@ -355,7 +356,7 @@ test('section migration refuses a personal legacy entry occupying the new contai
   assert.deepEqual(JSON.parse(await readFile(filename, 'utf8')), document);
 });
 
-for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: an agent without capabilities installs, updates and removes`, async t => {
+for (const harness of ['beta', 'alpha', 'gamma']) test(`${harness}: an agent without capabilities installs, updates and removes`, async t => {
   const f = await fixture(t);
   await writeEntity(f.source, 'agent', 'minimal');
   await install(f.source, f.home, harness, ['agent:minimal']);
@@ -366,6 +367,6 @@ for (const harness of ['codex', 'claude-code', 'opencode']) test(`${harness}: an
   assert.equal((await planUpdate(f.home)).changes.length, 0);
   await applyPlan(await planRemove(f.home, [], true));
   assert.equal(await readInstallation(f.home), null, 'a fully removed installation leaves no state file');
-  const nativePath = (await loadHarness(harness)).transforms.agent.path.replace('{name}', 'minimal');
+  const nativePath = (await profiles.load(harness)).transforms.agent.path.replace('{name}', 'minimal');
   await assert.rejects(lstat(path.join(f.home, nativePath)), { code: 'ENOENT' });
 });

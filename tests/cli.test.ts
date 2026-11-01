@@ -34,9 +34,9 @@ test('CLI performs a complete create, install, connect, update and remove lifecy
   assert.equal((check.updates as unknown[]).length, 1);
   await cli('update', '--home', f.home);
   await cli('connect', '--home', f.home, '--target', f.target, '--harness', 'alpha', '--update');
-  assert.match(await readFile(path.join(f.target, '.synth/skills/example/SKILL.md'), 'utf8'), /Updated task/);
+  assert.match(await readFile(path.join(f.target, '.alpha/skills/example/SKILL.md'), 'utf8'), /Updated task/);
   await cli('remove', '--all', '--target', f.target, '--harness', 'alpha');
-  await assert.rejects(lstat(path.join(f.target, '.synth/skills/example/SKILL.md')), { code: 'ENOENT' });
+  await assert.rejects(lstat(path.join(f.target, '.alpha/skills/example/SKILL.md')), { code: 'ENOENT' });
   await cli('remove', '--all', '--home', f.home);
   assert.deepEqual((await cli('status', '--home', f.home)).items, []);
 });
@@ -52,7 +52,7 @@ test('CLI reports conflicts with exit 2 and validation errors with exit 1', asyn
     });
   }
   await cli('install', f.source, 'skill:inspect', '--home', f.home, '--harness', 'alpha');
-  await writeFile(path.join(f.home, '.synth/skills/inspect/SKILL.md'), 'Local modification.');
+  await writeFile(path.join(f.home, '.alpha/skills/inspect/SKILL.md'), 'Local modification.');
   await assert.rejects(run(process.execPath, [executable, 'remove', '--all', '--home', f.home]), error => {
     const result = error as { code: number; stdout: string };
     assert.equal(result.code, 2); assert.ok(JSON.parse(result.stdout).conflicts.length); return true;

@@ -16,8 +16,7 @@ import { loadSource } from '../src/lib/source.js';
 import { KINDS } from '../src/types.js';
 import { yamlMap } from '../src/lib/validation.js';
 import { render } from '../src/lib/render.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { fixture, writeEntity } from './helpers.js';
+import { fakeHarness, fixture, writeEntity } from './helpers.js';
 
 const hook = (changes: Partial<HookDefinition> = {}): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'guard', description: 'Guard', version: '1.0.0',
@@ -222,8 +221,8 @@ test('hooks directory is loaded and validated from a collection', async t => {
 
 test('rendering a hook the profile cannot represent fails with the unmet requirement', async t => {
   const f = await fixture(t);
-  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.read'] } });
+  await writeEntity(f.source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.question'] } });
   const selected = select(await loadSource(f.source), ['hook:guard']);
-  const profile = await loadHarness('codex');
+  const profile = await fakeHarness({ tools: { operations: { question: { note: 'Unsupported in this fixture.' } } } });
   assert.throws(() => render(selected, profile, f.target), /hook:guard: selector is not representable on tool\.before/);
 });

@@ -4,7 +4,7 @@ import { parse as parseJsonc } from 'jsonc-parser';
 import { EntryMerge, GroupMerge, MergeStrategyRegistry, defaultMergeStrategies, type ConfigMergeStrategy, type MergeContext } from '../src/lib/config-merge.js';
 import type { DataMap } from '../src/types.js';
 
-const group = (command: string): DataMap => ({ matcher: 'Bash', hooks: [{ type: 'command', command }] });
+const group = (command: string): DataMap => ({ matcher: 'CommandInvoke', hooks: [{ type: 'command', command }] });
 const ctx = (change: Partial<MergeContext>): MergeContext => {
   const entries = change.entries ?? {};
   return { target: 't.json', entries, ownedEntries: entries, previousEntries: {}, desired: {}, migration: false, ...change };
@@ -12,7 +12,7 @@ const ctx = (change: Partial<MergeContext>): MergeContext => {
 /** Contract: apply of desired data is idempotent, removing owned data restores the rest, unrelated entries are untouched. */
 const cases: { name: string; strategy: ConfigMergeStrategy; desired: DataMap; unrelated: DataMap }[] = [
   { name: 'EntryMerge', strategy: new EntryMerge(), desired: { server: { command: 'a' } }, unrelated: { mine: { command: 'm' } } },
-  { name: 'GroupMerge', strategy: new GroupMerge(), desired: { PreToolUse: [group('a')] }, unrelated: { PostToolUse: [group('m')], PreToolUse: [group('mine')] } },
+  { name: 'GroupMerge', strategy: new GroupMerge(), desired: { BeforeInvoke: [group('a')] }, unrelated: { AfterInvoke: [group('m')], BeforeInvoke: [group('mine')] } },
 ];
 for (const { name, strategy, desired, unrelated } of cases) test(`merge contract: ${name}`, () => {
   assert.deepEqual(strategy.conflicts(ctx({ entries: unrelated, desired })), []);
@@ -33,15 +33,15 @@ test('GroupMerge ownership is per group: user groups coexist, modification and d
   const strategy = new GroupMerge();
   const mine = group('mine');
   const owned = group('owned');
-  const live = { PreToolUse: [mine, owned] };
-  assert.deepEqual(strategy.conflicts(ctx({ entries: live, previousEntries: { PreToolUse: [owned] }, desired: { PreToolUse: [owned] } })), []);
-  assert.deepEqual(strategy.conflicts(ctx({ entries: { PreToolUse: [mine, group('edited')] }, previousEntries: { PreToolUse: [owned] } })), ['Modified managed configuration: t.json:PreToolUse']);
-  assert.deepEqual(strategy.conflicts(ctx({ entries: { PreToolUse: [owned] }, desired: { PreToolUse: [owned] } })), ['Unmanaged configuration: t.json:PreToolUse']);
-  assert.deepEqual(strategy.conflicts(ctx({ entries: { PreToolUse: 'x' }, desired: { PreToolUse: [owned] } })), ['Unmanaged configuration: t.json:PreToolUse']);
+  const live = { BeforeInvoke: [mine, owned] };
+  assert.deepEqual(strategy.conflicts(ctx({ entries: live, previousEntries: { BeforeInvoke: [owned] }, desired: { BeforeInvoke: [owned] } })), []);
+  assert.deepEqual(strategy.conflicts(ctx({ entries: { BeforeInvoke: [mine, group('edited')] }, previousEntries: { BeforeInvoke: [owned] } })), ['Modified managed configuration: t.json:BeforeInvoke']);
+  assert.deepEqual(strategy.conflicts(ctx({ entries: { BeforeInvoke: [owned] }, desired: { BeforeInvoke: [owned] } })), ['Unmanaged configuration: t.json:BeforeInvoke']);
+  assert.deepEqual(strategy.conflicts(ctx({ entries: { BeforeInvoke: 'x' }, desired: { BeforeInvoke: [owned] } })), ['Unmanaged configuration: t.json:BeforeInvoke']);
   assert.match(strategy.conflicts(ctx({ migration: true }))[0], /cannot migrate/);
-  assert.deepEqual(strategy.drift({ PreToolUse: [mine] }, { PreToolUse: [owned], Other: [] }), ['PreToolUse']);
-  assert.deepEqual(strategy.apply(ctx({ entries: live, previousEntries: { PreToolUse: [owned] }, desired: { PreToolUse: [group('new')] } })), { PreToolUse: [mine, group('new')] });
-  assert.deepEqual(strategy.apply(ctx({ entries: { PreToolUse: [owned] }, previousEntries: { PreToolUse: [owned] } })), {});
+  assert.deepEqual(strategy.drift({ BeforeInvoke: [mine] }, { BeforeInvoke: [owned], Other: [] }), ['BeforeInvoke']);
+  assert.deepEqual(strategy.apply(ctx({ entries: live, previousEntries: { BeforeInvoke: [owned] }, desired: { BeforeInvoke: [group('new')] } })), { BeforeInvoke: [mine, group('new')] });
+  assert.deepEqual(strategy.apply(ctx({ entries: { BeforeInvoke: [owned] }, previousEntries: { BeforeInvoke: [owned] } })), {});
 });
 
 test('MergeStrategyRegistry defaults to entries and rejects unknown names', () => {

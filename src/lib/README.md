@@ -43,3 +43,5 @@ Tool ownership and the registry contract follow [ADR-0018](../../docs/adr/0018-t
 `contracts.ts` exposes the pure `assertCanonicalAnnotations` check; `parseDefinition` supplies the package profile names, while tests supply invented names to verify metadata ownership.
 
 `harness.ts` exports `ProfileProvider` and `packageProfiles`. Installation functions accept the provider as an optional final argument and carry it through nested profile lookups. `main(argv, provider)` uses it for CLI profile discovery and installation operations.
+
+`source-neutrality.ts` checks supplied source text against supplied patterns and validates exceptions, without knowing any client names. Native constraints are passed by package validation; tests use invented patterns.

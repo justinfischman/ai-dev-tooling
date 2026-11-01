@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fakeHarness, fixture, completeCollection } from './helpers.js';
@@ -25,6 +25,9 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
     assert.ok(!files.has(`dist/src/lib/${obsolete}.js`), `${obsolete} must not ship`);
   }
   assert.ok(!files.has('dist/src/transform-types.js'));
+  for (const file of packed.files.filter(file => file.path.startsWith('dist/src/') && file.path.endsWith('.js'))) {
+    await access(path.join(checkout, file.path.replace(/^dist\//, '').replace(/\.js$/, '.ts')));
+  }
   for (const model of ['config-file', 'config-file-template', 'harness-file', 'agentic-dev-item-file', 'harness', 'agentic-dev-item']) assert.ok(files.has(`dist/src/models/${model}.js`));
   assert.ok(!packed.files.some(file => /^(src|tests|scripts|dist\/tests|dist\/scripts)\//.test(file.path)));
   const prefix = path.join(f.root, 'prefix');

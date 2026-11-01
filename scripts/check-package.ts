@@ -47,6 +47,7 @@ for (const profile of loaded) await checkProfileInstallation(profile);
 console.log(`Validated ${collection.items.size} bundled definitions and ${loaded.length} harness profiles, including isolated install/idempotence/remove checks`);
 
 if (!args.length) {
+  await import('./profile-checks/source-neutrality.js');
   await import('./profile-checks/hook-allow.js');
   await import('./profile-checks/hook-effect-templates.js');
   await import('./profile-checks/hook-lifecycle.js');
