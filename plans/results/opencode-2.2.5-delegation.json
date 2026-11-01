@@ -1,0 +1,37 @@
+{
+  "client": "OpenCode",
+  "version": "2.2.5",
+  "model": "myprovider/auto",
+  "hook": "execute.after",
+  "expected": "ADT_DELEGATION_FIXTURE_OK",
+  "event": {
+    "tool": "subagent",
+    "sessionID": "capture-session",
+    "agent": "build",
+    "messageID": "msg_19942ddbb001QvWmrR8vF7zVFd",
+    "id": "capture-call",
+    "input": {
+      "prompt": "Reply with exactly ADT_DELEGATION_FIXTURE_OK. Do not use any tools or files.",
+      "description": "ADT delegation fixture",
+      "agent": "general"
+    },
+    "status": "completed",
+    "result": {
+      "output": {
+        "sessionID": "capture-session",
+        "status": "completed",
+        "output": "ADT_DELEGATION_FIXTURE_OK"
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "<subagent sessionID=\"capture-session\" state=\"completed\">\nADT_DELEGATION_FIXTURE_OK\n</subagent>"
+        }
+      ],
+      "metadata": {
+        "sessionID": "capture-session",
+        "status": "completed"
+      }
+    }
+  }
+}

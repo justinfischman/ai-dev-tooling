@@ -2,7 +2,7 @@
 
 Status: In progress
 
-Checkpoint: 2026-11-01. The user supplied working OpenCode model `myprovider/auto`; previous HTTP 429 failures applied to the default provider. OpenCode 2.2.5 Read/Grep fixture payloads are captured and sanitized under `plans/results/`; Read and Grep model-visible rewrites are verified and both profile mappings are enabled; other clients, delegation and MCP captures remain pending. Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
+Checkpoint: 2026-11-01. The user supplied working OpenCode model `myprovider/auto`; previous HTTP 429 failures applied to the default provider. OpenCode 2.2.5 Read/Grep fixture payloads are captured and sanitized under `plans/results/`; Read and Grep model-visible rewrites are verified and both profile mappings are enabled; successful OpenCode delegation capture/rewrite evidence is now saved; its mapping/regression implementation, other clients and MCP captures remain pending. Claude's reported reset is 23:10 UTC. Remaining implementation depends on successful live captures. Start here in a fresh chat.
 
 ## Goal
 

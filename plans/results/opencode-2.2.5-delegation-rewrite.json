@@ -1,0 +1,51 @@
+{
+  "client": "OpenCode",
+  "version": "2.2.5",
+  "model": "myprovider/auto",
+  "hook": "execute.after",
+  "implementation": "ToolTranslator.result/nativeResult; output.output and content[*].text",
+  "modelReply": "ADT_DELEGATION_REWRITTEN_OK",
+  "input": {
+    "prompt": "Reply ADT_DELEGATION_FIXTURE_OK without tools or files.",
+    "agent": "general",
+    "description": "Reply with fixture text"
+  },
+  "before": {
+    "output": {
+      "sessionID": "capture-session",
+      "status": "completed",
+      "output": "ADT_DELEGATION_FIXTURE_OK"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "<subagent sessionID=\"capture-session\" state=\"completed\">\nADT_DELEGATION_FIXTURE_OK\n</subagent>"
+      }
+    ],
+    "metadata": {
+      "sessionID": "capture-session",
+      "status": "completed"
+    }
+  },
+  "canonical": {
+    "text": "ADT_DELEGATION_FIXTURE_OK"
+  },
+  "after": {
+    "output": {
+      "sessionID": "capture-session",
+      "status": "completed",
+      "output": "ADT_DELEGATION_REWRITTEN_OK"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "ADT_DELEGATION_REWRITTEN_OK"
+      }
+    ],
+    "metadata": {
+      "sessionID": "capture-session",
+      "status": "completed"
+    }
+  },
+  "marker": "ADT_DELEGATION_REWRITTEN_OK"
+}

@@ -85,3 +85,11 @@ The OpenCode profile now maps `read.result.text` using those paths. A default-pa
 Canonical Grep now has required input `pattern`, optional input `path`, and required result `text` (display text, including match locations or the no-match message). OpenCode maps these fields and declares cleanup of the redundant structured copies. The other mapped client keeps both sides explicitly unmapped pending its own captures; unsupported-tool profiles keep their existing notes. This is completion of the OpenCode Grep step, not all of extension phase 5.
 
 Two native CLI regressions replay the sanitized matched/no-match evidence. Synthetic tests cover generic omission behavior and installed/copied-runner propagation, including MCP policy data, without client payload fixtures. No real client configuration or MCP service was changed or launched.
+
+## Delegation capture and rewrite verified
+
+OpenCode 2.2.5 with `myprovider/auto` completed a single bounded `subagent` call whose delegated agent returned `ADT_DELEGATION_FIXTURE_OK` without tools or file access. [Captured payload](opencode-2.2.5-delegation.json) records string inputs `prompt`, `description` and `agent`; results include raw `output.output`, a formatted `content[*].text` copy, and session/status metadata.
+
+A second isolated run used the actual compiled `ToolTranslator.result/nativeResult` to replace both text copies with an observer-only marker. The model replied exactly `ADT_DELEGATION_REWRITTEN_OK`, exit 0. [Rewrite evidence](opencode-2.2.5-delegation-rewrite.json) retains sanitized before/canonical/after values; session/status metadata survived. Neither the delegated prompt nor its response contained that rewrite marker. No personal configuration changed and inherited MCP servers remained disabled.
+
+This validates the successful delegation text shape and rewrite seam. Catalog/profile implementation and native CLI regression remain the next checkpoint; failure/resumption variants are not covered by these successful calls. MCP captures and other clients remain pending.

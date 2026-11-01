@@ -32,3 +32,5 @@ Survey and proposal documents may use a descriptive value (for example `survey`,
 | [test-fake-profile-migration-plan.md](test-fake-profile-migration-plan.md) | Complete |
 
 `plans/hooks/` holds the hooks design effort (Status: Implemented; the plan documents are kept as the record) and is maintained separately ([ADR-0012](../docs/adr/0012-hooks-as-seventh-kind.md)).
+
+Latest payload checkpoint: successful OpenCode 2.2.5 delegation capture and model-visible translator rewrite are saved under `results/opencode-2.2.5-delegation*.json`; mapping/regression implementation follows. MCP coverage remains pending.
