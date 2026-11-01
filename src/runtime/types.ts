@@ -11,7 +11,7 @@ export interface OutputRule { exitCode?: number; stdout?: JsonValue; stderr?: st
 export interface ToolNames {
   names: Record<string, string>; mcp: string; io?: ToolIo;
   /** The client's generic MCP mapping: canonical field to native paths, applied to any `mcp.<server>.<operation>` that `mcpTools` declares fields for. */
-  mcpIo?: { input?: Record<string, string[]>; result?: Record<string, string[]> };
+  mcpIo?: { inputRoot?: string[]; input?: Record<string, string[]>; result?: Record<string, string[]> };
   /** Canonical fields the installed MCP servers declare per `<server>.<operation>`; only `optional` matters to the runner. */
   mcpTools?: Record<string, { input?: Record<string, { optional?: boolean }>; result?: Record<string, { optional?: boolean }> }>;
 }

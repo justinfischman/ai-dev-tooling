@@ -15,6 +15,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Added
 
+- Generic MCP argument roots (`tools.mcp.io.inputRoot`) avoid repeating operation input field names in profiles. Text-array io paths (`blocks[*].value`) join all string blocks and normalize a rewrite into the first matching block while preserving other content. Required unmapped MCP fields now keep the side opaque and prevent partial result rewrites.
+
 - Synthetic install-to-runner coverage verifies selected MCP descriptors reach the installed `hook.json`, unrelated servers stay out, canonical translation/rewrite preserves native metadata, and missing result mappings fail planning.
 
 - MCP definitions may declare `tools` (canonical input and result fields per operation), and profiles may declare `tools.mcp.io` (one mapping for every MCP tool) and `tools.defined` (tools only that client provides). A `ToolRegistry` (`src/lib/tool-registry.ts`) merges the catalog, the tools profiles define and the `tools` of the MCP definitions in the install closure: `$tools.<id>` resolves for a defined id only where that profile defines it (elsewhere it is unmapped), two profiles defining one id must agree on its fields (else loading fails and names promotion to `src/contracts/tools.yaml`), `hook.json` `tools` carries `mcpIo` and `mcpTools` (only servers in the install, only declared operations) so the runner fills `tool.input` and `tool.result` of `mcp.<server>.<operation>` canonically, `rewrite-output` on an MCP tool is planned only where `tools.mcp.io` maps a result field the definition declares, and `tools --check`, `describeTools`, `reverseTool` and `docs/tool-names.md` cover defined tools.

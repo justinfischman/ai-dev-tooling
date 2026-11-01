@@ -62,9 +62,11 @@ function pathList(value: JsonValue | undefined, label: string): Record<string, s
 
 function mcpIo(value: JsonValue | undefined): NonNullable<ToolNames['mcpIo']> {
   if (value === undefined || !isObject(value)) throw new Error('hook.json: tools.mcpIo must be an object');
+  const inputRoot = value.inputRoot;
+  if (inputRoot !== undefined && (!Array.isArray(inputRoot) || !inputRoot.length || !inputRoot.every((entry): entry is string => typeof entry === 'string' && entry.length > 0))) throw new Error('hook.json: tools.mcpIo.inputRoot must be a non-empty list of paths');
   const input = pathList(value.input, 'tools.mcpIo.input');
   const result = pathList(value.result, 'tools.mcpIo.result');
-  return { ...input ? { input } : {}, ...result ? { result } : {} };
+  return { ...inputRoot ? { inputRoot } : {}, ...input ? { input } : {}, ...result ? { result } : {} };
 }
 
 function declaredFields(value: JsonValue | undefined, label: string): Record<string, { optional?: boolean }> | undefined {

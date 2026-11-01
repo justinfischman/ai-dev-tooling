@@ -106,7 +106,7 @@ export interface ToolsProfile {
   operations: Record<string, ToolOperationProfile>;
   io?: Record<string, ToolIoProfile>;
   defined?: Record<string, DefinedToolProfile>;
-  mcp: { native: string; overrides?: Record<string, ToolOperationProfile>; io?: ToolIoProfile };
+  mcp: { native: string; overrides?: Record<string, ToolOperationProfile>; io?: ToolIoProfile & { inputRoot?: string[] } };
 }
 export interface HarnessDefinition {
   scopes: Record<InstallationScope, ScopeLayout>;

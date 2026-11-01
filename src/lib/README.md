@@ -32,3 +32,8 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 - Values from collections are untrusted: validate paths with `relativePath` / `safePath`, and never evaluate source strings as templates.
 - Strict TypeScript, no untyped escapes ([ADR-0009](../../docs/adr/0009-typescript-only-strict.md)).
 - A behavior change here updates [../README.md](../README.md), [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and the changelog in the same change.
+
+
+Generic MCP argument mapping supports `tools.mcp.io.inputRoot: ["$"]` (or paths to wrapped argument objects). The runner reads only each operation's declared fields, with explicit `input` field mappings taking precedence. A required unmapped or absent field makes the side opaque; rewrite planning requires all required result fields to be mapped.
+
+Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.*.value`): string leaves join with a newline. Rewriting replaces the first matching block's string and removes subsequent matching string blocks, preserving nonmatching content, the first block's other fields and outer metadata. A joined rewrite requires an original matching block; it cannot synthesize an unknown native block format. Redundant mapped paths are kept consistent.

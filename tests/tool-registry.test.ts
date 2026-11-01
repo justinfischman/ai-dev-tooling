@@ -105,3 +105,47 @@ test('rewrite-output on an MCP tool is planned only where the profile maps resul
   const noResult = new ToolCatalog(profile({}, { io: { input: { query: 'arguments.q' } } }));
   assert.equal(noResult.rewritesResult('$tools.mcp.docs.search', noResult.registry.withMcp([docs(search)])), false);
 });
+
+
+test('one input root maps each operation own arguments without repeating their names in a profile', () => {
+  const tools = profile({}, { io: { inputRoot: ['arguments', '$'], input: { query: 'override' }, result: { text: ['blocks[*].value'] } } });
+  const catalog = new ToolCatalog(tools);
+  const table = catalog.nativeNames(catalog.registry.withMcp([docs(search)]));
+  const config = parseRunnerConfig(JSON.stringify({ schemaVersion: 1, hookId: 'hook:x', event: 'tool.after', harness: 'h', handler: { command: 'node', args: [], cwd: 'project', timeoutSeconds: 5, onError: 'allow' }, input: {}, output: {}, effects: [], tools: table }));
+  const translator = new ToolTranslator(config.tools);
+  assert.deepEqual(translator.input('mcp.docs.search', { override: 'custom', arguments: { query: 'ignored', extra: true } }), { query: 'custom' });
+  const plain = new ToolCatalog(profile({}, { io: { inputRoot: ['arguments', '$'] } }));
+  const rooted = new ToolTranslator(plain.nativeNames(plain.registry.withMcp([docs(search)])));
+  assert.deepEqual(rooted.input('mcp.docs.search', { arguments: { query: 'nested', extra: true } }), { query: 'nested' });
+  assert.deepEqual(rooted.input('mcp.docs.search', { query: 'direct' }), { query: 'direct' });
+  assert.equal(rooted.input('mcp.docs.search', { arguments: {} }), undefined);
+  assert.equal(rooted.input('mcp.docs.unknown', { query: 'opaque' }), undefined);
+  assert.throws(() => profile({}, { io: { inputRoot: [] } }), /inputRoot/);
+  const invalid = { ...table, mcpIo: { inputRoot: [] } };
+  assert.throws(() => parseRunnerConfig(JSON.stringify({ ...config, tools: invalid })), /inputRoot/);
+});
+
+test('joined text arrays round-trip through one rewritten block while preserving other content and metadata', () => {
+  const catalog = new ToolCatalog(profile({}, { io: { result: { text: ['blocks[*].value'] } } }));
+  const translator = new ToolTranslator(catalog.nativeNames(catalog.registry.withMcp([docs(search)])));
+  const original: JsonValue = { blocks: [{ value: 'first', tag: 'keep' }, { image: 'pixels' }, { value: 'second' }], metadata: { stable: true } };
+  assert.deepEqual(translator.result('mcp.docs.search', original), { text: 'first\nsecond' });
+  const rewritten = translator.nativeResult('mcp.docs.search', { text: 'new\ntext' }, original);
+  assert.deepEqual(rewritten, { blocks: [{ value: 'new\ntext', tag: 'keep' }, { image: 'pixels' }], metadata: { stable: true } });
+  assert.deepEqual(translator.result('mcp.docs.search', rewritten), { text: 'new\ntext' });
+  assert.equal((original.blocks as JsonValue[]).length, 3);
+  assert.equal(translator.result('mcp.docs.search', { blocks: [{ image: 'pixels' }] }), undefined);
+  assert.throws(() => translator.nativeResult('mcp.docs.search', { text: 'new' }, { blocks: [] }), /original string block/);
+  assert.throws(() => translator.nativeResult('mcp.docs.search', { text: 3 }, original), /must be a string/);
+});
+
+test('a required unmapped MCP field keeps the side opaque and prevents partial rewrites', () => {
+  const shape = { find: { description: 'Find.', result: { text: { type: 'string', description: 'Text.' }, count: { type: 'integer', description: 'Count.' } } } };
+  const catalog = new ToolCatalog(profile({}, { io: { result: { text: 'value' } } }));
+  const registry = catalog.registry.withMcp([docs(shape)]);
+  const translator = new ToolTranslator(catalog.nativeNames(registry));
+  assert.equal(translator.result('mcp.docs.find', { value: 'partial' }), undefined);
+  assert.equal(translator.canRewrite('mcp.docs.find'), false);
+  assert.equal(catalog.rewritesResult('$tools.mcp.docs.find', registry), false);
+  assert.throws(() => translator.nativeResult('mcp.docs.find', { text: 'partial' }, { value: 'old' }), /complete result mapping/);
+});

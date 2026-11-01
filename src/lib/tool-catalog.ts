@@ -140,10 +140,12 @@ function definedTools(value: unknown, canonical: CanonicalTools): Record<string,
 }
 
 /** The generic MCP field mapping: canonical field names are the ones MCP definitions declare, so any name is accepted here and checked when a definition's tool is planned. */
-function mcpIo(value: unknown): ToolIoProfile {
+function mcpIo(value: unknown): ToolIoProfile & { inputRoot?: string[] } {
   const raw = dataMap(value, 'tools.mcp.io');
-  for (const key of Object.keys(raw)) if (!['input', 'result'].includes(key)) throw new Error(`tools.mcp.io: unknown field ${key}`);
+  const inputRoot = raw.inputRoot === undefined ? undefined : nativeNames(raw.inputRoot, 'tools.mcp.io.inputRoot');
+  for (const key of Object.keys(raw)) if (!['inputRoot', 'input', 'result'].includes(key)) throw new Error(`tools.mcp.io: unknown field ${key}`);
   return {
+    ...inputRoot ? { inputRoot } : {},
     ...raw.input === undefined ? {} : { input: ioSide(raw.input, 'any', 'tools.mcp.io.input') },
     ...raw.result === undefined ? {} : { result: ioSide(raw.result, 'any', 'tools.mcp.io.result') },
   };
@@ -247,7 +249,7 @@ export class ToolCatalog {
     const mcpTools = registry.mcpDescriptors();
     const mcpIo = this.profile.mcp.io;
     const translatesMcp = mcpIo !== undefined && Object.keys(mcpTools).length > 0;
-    return { names, mcp: this.profile.mcp.native, io: this.ioTable(), ...translatesMcp ? { mcpIo: { ...mcpIo.input ? { input: mcpIo.input } : {}, ...mcpIo.result ? { result: mcpIo.result } : {} }, mcpTools } : {} };
+    return { names, mcp: this.profile.mcp.native, io: this.ioTable(), ...translatesMcp ? { mcpIo: { ...mcpIo.inputRoot ? { inputRoot: mcpIo.inputRoot } : {}, ...mcpIo.input ? { input: mcpIo.input } : {}, ...mcpIo.result ? { result: mcpIo.result } : {} }, mcpTools } : {} };
   }
 
   /** Whether the profile maps a tool's result fields, so a rewritten canonical result can be rebuilt natively. MCP tools need `tools.mcp.io` and a declared result field it maps. */
@@ -256,7 +258,7 @@ export class ToolCatalog {
     if (tool.type === 'client') return ioOf(this.profile, tool.operation)?.result !== undefined;
     const mapped = this.profile.mcp.io?.result;
     const declared = registry.mcpFields(tool.server!, tool.operation, 'result');
-    return mapped !== undefined && declared !== undefined && Object.keys(declared).some(field => Object.hasOwn(mapped, field));
+    return mapped !== undefined && declared !== undefined && Object.keys(declared).some(field => Object.hasOwn(mapped, field)) && Object.entries(declared).every(([field, shape]) => shape.optional === true || Object.hasOwn(mapped, field));
   }
 
   private entries(): [string, ToolOperationProfile][] { return [...Object.entries(this.profile.operations), ...Object.entries(this.profile.defined ?? {})]; }

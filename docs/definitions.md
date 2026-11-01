@@ -380,3 +380,8 @@ and older state requires a fresh artifact directory rather than implicit adoptio
 See [the complete bundled field audit](definition-field-coverage.md) for observed
 structures, normalized field mappings, native/advisory behavior, and regression
 evidence across the bundled definitions and every harness profile.
+
+
+Generic MCP argument mapping supports `tools.mcp.io.inputRoot: ["$"]` (or paths to wrapped argument objects). The runner reads only each operation's declared fields, with explicit `input` field mappings taking precedence. A required unmapped or absent field makes the side opaque; rewrite planning requires all required result fields to be mapped.
+
+Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.*.value`): string leaves join with a newline. Rewriting replaces the first matching block's string and removes subsequent matching string blocks, preserving nonmatching content, the first block's other fields and outer metadata. A joined rewrite requires an original matching block; it cannot synthesize an unknown native block format. Redundant mapped paths are kept consistent.

@@ -278,7 +278,7 @@ test('install carries only selected MCP descriptors into the copied runner and e
   const harness = await synthetic(raw => {
     const after = withAfter()(raw);
     const names = after.tools as DataMap;
-    return { ...after, tools: { ...names, mcp: { ...(names.mcp as DataMap), io: { input: { query: 'args.q' }, result: { text: 'blocks.0.value' } } } } };
+    return { ...after, tools: { ...names, mcp: { ...(names.mcp as DataMap), io: { inputRoot: ['args'], result: { text: 'blocks[*].value' } } } } };
   });
   const collection = await loadSource(f.source);
   const selected = select(collection, ['hook:guard']);
@@ -291,7 +291,7 @@ test('install carries only selected MCP descriptors into the copied runner and e
   const config = parseRunnerConfig(await readFile(path.join(f.home, '.synth/hook-resources/guard/runner/hook.json'), 'utf8'));
   assert.deepEqual(Object.keys(config.tools?.mcpTools ?? {}), ['lookup.find']);
   const translator = new ToolTranslator(config.tools);
-  assert.deepEqual(translator.input('mcp.lookup.find', { args: { q: 'hello' } }), { query: 'hello' });
+  assert.deepEqual(translator.input('mcp.lookup.find', { args: { query: 'hello' } }), { query: 'hello' });
   assert.deepEqual(translator.result('mcp.lookup.find', { blocks: [{ value: 'answer' }] }), { text: 'answer' });
   assert.deepEqual(translator.nativeResult('mcp.lookup.find', { text: 'changed' }, { blocks: [{ value: 'answer', keep: true }] }), { blocks: [{ value: 'changed', keep: true }] });
   assert.equal(translator.result('mcp.unused.find', { blocks: [{ value: 'hidden' }] }), undefined);

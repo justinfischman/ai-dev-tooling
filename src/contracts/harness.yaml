@@ -135,6 +135,8 @@ definition:
               additionalProperties: false
               description: Where this client keeps canonical fields of any MCP tool's input and result. One mapping for every MCP server; field names are the ones MCP definitions declare under `tools`.
               properties:
+                inputRoot:
+                  $ref: common.yaml#/$defs/toolNativeNames
                 input:
                   $ref: common.yaml#/$defs/toolIoSide
                 result:

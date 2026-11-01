@@ -31,7 +31,7 @@ export type ToolIoTable = Record<string, { input?: Record<string, ToolIoField>; 
  */
 export interface ToolNameTable {
   names: Record<string, string>; mcp: string; io: ToolIoTable;
-  mcpIo?: { input?: Record<string, string[]>; result?: Record<string, string[]> };
+  mcpIo?: { inputRoot?: string[]; input?: Record<string, string[]>; result?: Record<string, string[]> };
   mcpTools?: Record<string, { input?: ToolFields; result?: ToolFields }>;
 }
 
