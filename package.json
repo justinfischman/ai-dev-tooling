@@ -10,7 +10,8 @@
   },
   "scripts": {
     "build": "tsc && node dist/scripts/build-assets.js",
-    "check": "tsc --noEmit && node dist/scripts/check-package.js",
+    "generate:tools": "node dist/scripts/generate-tools.js",
+    "check": "tsc --noEmit && node dist/scripts/check-package.js && node dist/scripts/generate-tools.js --check",
     "test": "npm run build && node --test dist/tests/*.test.js",
     "validate": "npm run check",
     "prepack": "npm run build && npm run check"

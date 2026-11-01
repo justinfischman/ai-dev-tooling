@@ -120,7 +120,7 @@ sources and compares digests; `usage` reads session transcripts as described by 
 
 `npm run build` runs `tsc` and `scripts/build-assets.ts`, which removes orphan emitted files, copies contracts and
 profiles into `dist/src/`, copies each compiled bundled helper next to its source, marks the CLI executable and copies
-`src/README.md`. `npm run check` runs `tsc --noEmit` and `scripts/check-package.ts` (one publishable CLI, bundled
+`src/README.md`. `npm run check` runs `tsc --noEmit`, `scripts/generate-tools.ts --check` (the committed `src/definitions/tools-catalog.ts` matches `tools.yaml`) and `scripts/check-package.ts` (one publishable CLI, bundled
 collection loads, required profiles load). `npm test` builds, then runs `node --test dist/tests/*.test.js`
 ([ADR-0011](adr/0011-golden-output-and-isolated-tests.md)). There is no CI workflow in the repository.
 

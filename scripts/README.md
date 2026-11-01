@@ -7,6 +7,7 @@ They are compiled by `tsc` to `dist/scripts/` and run by the npm scripts in `pac
 |---|---|---|
 | `build-assets.ts` | `npm run build` (after `tsc`) | Removes emitted `.js`, `.d.ts` and map files in `dist/src`, `dist/tests` and `dist/scripts` whose `.ts` source no longer exists; copies `src/harnesses/*.yaml` and `src/contracts/*.yaml` into `dist/src/`; copies each compiled TypeScript helper under `bundled/` next to its source as executable JavaScript; marks `dist/src/cli.js` executable; copies `src/README.md` to `dist/src/`. |
 | `check-package.ts` | `npm run check` (after `tsc --noEmit`) | Verifies `package.json` is publishable with exactly one `bin` entry `ai-dev-tooling` -> `dist/src/cli.js`, loads the whole bundled collection, requires the `claude-code`, `codex` and `opencode` profiles, and loads every profile. Prints the number of definitions and profiles. |
+| `generate-tools.ts` | `npm run generate:tools`; `--check` from `npm run check` | Writes `src/definitions/tools-catalog.ts` (the typed `TOOL_IDS`, `Tools`, `mcpTool` and the canonical `ToolInputs`/`ToolResults` shapes) from `src/contracts/tools.yaml`. `--check` fails when the committed file is stale. |
 
 `check-package.ts` does not check documentation. A documentation check is proposed in
 [../plans/docs-overhaul-survey.md](../plans/docs-overhaul-survey.md) (section 5) and is not implemented.

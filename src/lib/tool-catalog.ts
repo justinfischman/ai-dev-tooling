@@ -2,7 +2,7 @@ import type { DataMap, ToolIoProfile, ToolOperationProfile, ToolsProfile } from 
 import { readFileSync } from 'node:fs';
 import { dataMap, yamlMap } from './validation.js';
 import { parseTool } from './capabilities.js';
-import { isToolId, type ToolDescriptor, type ToolFields, type ToolIoTable, type ToolNameTable } from '../definitions/tools.js';
+import { type ToolDescriptor, type ToolId, type ToolFields, type ToolIoTable, type ToolNameTable } from '../definitions/tools.js';
 
 /** The base native context every tool view carries; profiles may add named contexts (for example a permission key). */
 export const DEFAULT_CONTEXT = 'default';
@@ -17,13 +17,13 @@ export class CanonicalTools {
   constructor(document: DataMap) {
     if (document.schemaVersion !== 1 || document.kind !== 'tools') throw new Error('Invalid tool catalog');
     for (const [id, raw] of Object.entries(dataMap(document.tools, 'tools'))) {
-      if (!ID.test(id) || !isToolId(id)) throw new Error(`tools.${id}: invalid tool id (add it to TOOL_IDS in src/definitions/tools.ts)`);
+      if (!ID.test(id)) throw new Error(`tools.${id}: invalid tool id`);
       const entry = dataMap(raw, `tools.${id}`);
       if (typeof entry.description !== 'string' || !entry.description) throw new Error(`tools.${id}: description is required`);
       for (const key of Object.keys(entry)) if (!['description', 'input', 'result'].includes(key)) throw new Error(`tools.${id}: unknown field ${key}`);
       const input = entry.input === undefined ? undefined : fields(entry.input, `tools.${id}.input`);
       const result = entry.result === undefined ? undefined : fields(entry.result, `tools.${id}.result`);
-      this.byId.set(id, { id, description: entry.description, ...input ? { input } : {}, ...result ? { result } : {} });
+      this.byId.set(id, { id: id as ToolId, description: entry.description, ...input ? { input } : {}, ...result ? { result } : {} });
     }
   }
   ids(): string[] { return [...this.byId.keys()]; }

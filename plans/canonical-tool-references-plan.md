@@ -55,12 +55,12 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 - [x] 11. Canonical input and result schemas per tool in `tools.yaml` (first scope: `read`, `write`, `edit`, `shell`, `grep`, `glob`, `webfetch`, `websearch`, the portable operations, MCP text; others opaque `{text}`), derived from `tests/fixtures/hooks/*.json` and the `agent-tool-caching` captures. Then a declarative `tools.io` mapping in the profile: native path per canonical field (for example OpenCode `content[*].text`, `output.output`).
 - [x] 12. `rewrite-output`: a hook returns a canonical result; the runner rebuilds the native shape and keeps the profile's keep-consistent fields. Planning rejects `rewrite-output` for a tool that cannot round-trip.
 - [x] 13. Bump the envelope `schemaVersion` to 2.
-- [ ] Gate: build, check, test.
+- [x] Gate: build, check, test, and the user's review of the `tests/golden` diff (approved 2026-11-01).
 
 ## Phase 4: typed catalog for code
 
-- [ ] 14. Generate the typed `Tools` catalog at build time (`Tools.shell.name`, input and result interfaces). Hooks and plugins import it; no native names in code.
-- [ ] Gate: build, check, test.
+- [x] 14. Generate the typed `Tools` catalog at build time (`Tools.shell.name`, input and result interfaces). Hooks and plugins import it; no native names in code.
+- [x] Gate: build, check, test.
 
 ## Phase 5: command and guards
 
@@ -106,3 +106,4 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 - 2026-11-01, Phase 2: no escape syntax is needed for dotted names. An MCP server name never contains a dot, so in `$tools.mcp.<server>.<operation>` the first dot after `mcp.` ends the server and the rest, dots included, is the operation. `mcp` is a reserved namespace, not a tool id. Aliases were removed. The golden diff is mechanical (selector spelling in the embedded canonical copies, one note, and the OpenCode hook digest, which hashes the hook definition); no native output changed. Gate is open until the user reviews it.
 - 2026-11-01, Phase 3 step 8: the runner derives `tool.name` from `tool.nativeName` using a `tools` table in `hook.json` (`ToolCatalog.nativeNames()`); profiles no longer map `tool.name`. The envelope `schemaVersion` bump (step 13) waits for steps 9, 11 and 12 so the phase breaks once. Known limits: a native name shared equally by two ids (Codex `apply_patch`) is opaque; OpenCode's MCP template `{server}_{operation}` also matches any unlisted native name shaped `a_b`, which would be named `mcp.a.b`. Steps 9, 11 and 12 need captured result payloads that the fixtures hold only for `shell` and `read`, so the schemas cover those first and everything else stays opaque.
 - 2026-11-01, Phase 3 steps 9, 11-13: canonical schemas exist for `shell` (`command`; `output`, `stderr?`, `exitCode?`) and `read` (`path`; result `text`, unmapped because no read result was captured). Profiles declare `tools.io` (canonical field to native paths; `$` is the whole value; a list is kept consistent on rewrite). Tools without `io` are opaque: `tool.input`/`tool.result` absent, the client values in `tool.native`. `tool.error` is text (string, an object's `message`, else JSON). The hook's `updatedOutput` is canonical and rebuilt natively from the original result; the compatibility check rejects `rewrite-output` on a selected tool with no `io.<id>.result`. `hook.json` keeps `schemaVersion` 1 (additive); the envelope is 2. `block-dotenv-reads` (selector `all`) now scans `tool.native.input` too. Removed three stray `*.test.ts-E` files from an earlier `sed -i`. Gate open: the `tests/golden` diff (`hook.json` gains `tools.io`; new runner file `tool-io.js`) awaits the user's review.
+- 2026-11-01, Phase 4: the generated `Tools.<id>` carries `id` (the envelope's `tool.name`) and `reference` (`$tools.<id>`), not a single `name`, because the two differ. The generated file is committed and `npm run check` fails when it is stale (`scripts/generate-tools.ts --check`); `TOOL_IDS` now comes from it, so `CanonicalTools` no longer checks ids against a hand list.
