@@ -6,6 +6,8 @@ import { parseHarnessDefinition } from '../src/lib/harness.js';
 import { harnessNames } from '../src/lib/harness-names.js';
 import { yamlMap } from '../src/lib/validation.js';
 import type { DataMap } from '../src/types.js';
+import { TOOL_IDS } from '../src/definitions/tools.js';
+import { ConfigFileDirectiveEvaluator } from '../src/models/config-file-directive-evaluator.js';
 
 const profile = (operations: DataMap, mcp: DataMap = { native: 'm__{server}__{operation}' }): DataMap => ({ operations, mcp });
 
@@ -55,4 +57,19 @@ test('every shipped profile maps only canonical ids', async () => {
     const parsed = await parseHarnessDefinition(raw, name);
     for (const id of Object.keys(parsed.tools.operations)) assert.ok(canonicalTools().has(id), `${name}: ${id}`);
   }
+});
+
+test('the typed TOOL_IDS list matches tools.yaml', () => {
+  assert.deepEqual([...TOOL_IDS].sort(), canonicalTools().ids().sort());
+});
+
+test('$tools.<id> resolves in profile templates; an unknown id or alias fails planning', () => {
+  const catalog = new ToolCatalog(parseToolsProfile(profile({ shell: { native: ['Bash'], contexts: { allow: ['Bash', 'Sh'] } }, question: { note: 'none' } }), canonicalTools()));
+  const evaluator = new ConfigFileDirectiveEvaluator({ tools: catalog.reference() });
+  const run = (from: string): unknown => evaluator.evaluate({ $from: from }, {}, []);
+  assert.deepEqual(run('$tools.shell.native.allow'), ['Bash', 'Sh']);
+  assert.equal(run('$tools.shell.id'), 'shell');
+  assert.equal(run('$tools.question.native'), undefined);
+  assert.throws(() => run('$tools.bash'), /Unknown tools reference: \$tools\.(bash|nope)/);
+  assert.throws(() => run('$tools.nope.native'), /Unknown tools reference: \$tools\.(bash|nope)/);
 });

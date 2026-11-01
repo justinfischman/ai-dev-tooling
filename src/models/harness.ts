@@ -42,15 +42,15 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     this.tools = this.definition.tools;
     this.consumesAgentTools = /\$agent\.TOOLS\b/.test(JSON.stringify(this.transforms.agent));
     this.toolCatalog = new ToolCatalog(this.definition.tools);
-    this.hookProfile = new HookProfile(this.hooks, new ConfigFileDirectiveEvaluator(), this.toolCatalog);
+    this.hookProfile = new HookProfile(this.hooks, new ConfigFileDirectiveEvaluator({ tools: this.toolCatalog.reference() }), this.toolCatalog);
     if (this.definition.usage) this.usage = this.definition.usage;
   }
   /** Binds the item as `$<kind>`; an agent's `TOOLS` gain the profile's native names (`$agent.TOOLS[].native.<context>`). */
   public override forItem(item: AgenticDevItemFile, extra: DataMap = {}): HarnessFile {
     const definition = item.definition;
-    if (!this.consumesAgentTools || definition.kind !== 'agent' || !definition.capabilities) return super.forItem(item, extra);
     const catalog = this.toolCatalog;
-    return super.forItem(item, { TOOLS: agentTools(definition).map(tool => catalog.resolve(tool.selector)), ...extra });
+    const tools: DataMap = this.consumesAgentTools && definition.kind === 'agent' && definition.capabilities ? { TOOLS: agentTools(definition).map(tool => catalog.resolve(tool.selector)) } : {};
+    return super.forItem(item, { ...tools, ...extra }).bind('tools', catalog.reference(), true);
   }
 
   /** Resolve a declared root; target overrides do not change the selected layout. */

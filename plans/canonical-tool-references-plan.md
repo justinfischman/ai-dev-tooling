@@ -35,10 +35,10 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 ## Phase 1: single source and catalog
 
 - [x] 1. Add a required profile block `tools` in `src/contracts/harness.yaml`: `operations` (catalog id to native name(s), or `null` with a `note`), `mcp` (one native template), and named variants (matcher, permission key, agent allowlist) as explicit data.
-- [ ] 2. (Partly done: `src/contracts/tools.yaml` has ids, descriptions and deprecated aliases, loaded by `src/lib/tool-catalog.ts`. Still open: the typed `src/definitions/tools.ts` and the input and result schemas.) Add the catalog contract `src/contracts/tools.yaml` and `src/definitions/tools.ts`: ids, descriptions, input and result schema per tool. First scope: `read`, `write`, `edit`, `shell`, `grep`, `glob`, `webfetch`, `websearch`, `skill`, `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_message`, `wait_agent_result`, MCP text. Anything else is opaque (`{text}`).
-- [ ] 3. (Partly done: tool objects in `$agent.TOOLS[]` and `$hook.selector.tools[]` carry `id` and `native.<context>` from the `tools` block. Still open: `$tools.<id>` references in definitions, which Phase 2 needs.) Make the directive engine resolve `$tools.…` in definitions and profile templates (same `$object.field` form as `$agent.model`).
+- [x] 2. Catalog contract `src/contracts/tools.yaml` (ids, descriptions, deprecated aliases) and typed ids in `src/definitions/tools.ts` (`ToolId`, `TOOL_IDS`, checked against the YAML by test). Per-tool input and result schemas are not guessed here: they need the captured payloads and move to Phase 3 (see Decision log, step 11).
+- [x] 3. The directive engine resolves `$tools.<id>…` in profile templates and hook selectors through a closed bound object (`ConfigFile.bind(name, value, true)`); an unknown id or alias fails planning. `$tools.<id>` in agent and hook definitions is parsed by the Phase 2 resolver (step 5), because definitions are data, not templates.
 - [x] 4. Rewrite the `$map`/`$else` blocks to reference the `tools` block. Pilot on one profile and compare with `tests/golden`; review any diff with the user. Then the other two.
-- [ ] Gate: build, check, test.
+- [x] Gate: build, check, test.
 
 ## Phase 2: replace the string selectors (breaking)
 
@@ -52,7 +52,7 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 - [ ] 8. `tool.name` becomes the catalog id, resolved by the runner (`src/runtime/tool-name-resolver.ts`); `tool.nativeName` stays.
 - [ ] 9. `tool.input`, `tool.result`, `tool.error` carry canonical shapes; the raw payload moves to `tool.native` (kept one version).
 - [ ] 10. A native tool with no catalog entry arrives as an opaque tool with `nativeName` set, never as a silent mismatch.
-- [ ] 11. Declarative `tools.io` mapping in the profile: native path per canonical field (for example OpenCode `content[*].text`, `output.output`).
+- [ ] 11. Canonical input and result schemas per tool in `tools.yaml` (first scope: `read`, `write`, `edit`, `shell`, `grep`, `glob`, `webfetch`, `websearch`, the portable operations, MCP text; others opaque `{text}`), derived from `tests/fixtures/hooks/*.json` and the `agent-tool-caching` captures. Then a declarative `tools.io` mapping in the profile: native path per canonical field (for example OpenCode `content[*].text`, `output.output`).
 - [ ] 12. `rewrite-output`: a hook returns a canonical result; the runner rebuilds the native shape and keeps the profile's keep-consistent fields. Planning rejects `rewrite-output` for a tool that cannot round-trip.
 - [ ] 13. Bump the envelope `schemaVersion` to 2.
 - [ ] Gate: build, check, test.
@@ -102,3 +102,4 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 - 2026-11-01: `bash` and `subagent` are deprecated aliases of `shell` and `delegate_agent` in `tools.yaml`, kept only so existing `client:` selectors resolve until Phase 2 removes them. Profiles may not map an alias.
 - 2026-11-01: Codex maps only `shell`, `write` and `edit`. The other ids stay unmapped (selectors for them fail as before) until the Phase 5 coverage test forces each to be mapped or marked with a note.
 - 2026-11-01: `tool-catalog.ts` reads `tools.yaml` synchronously once, so a loaded `Harness` can resolve tools without awaiting. This departs from the async-I/O rule; revisit if the catalog moves to an async load.
+- 2026-11-01: Step 3 re-scoped. `$tools` is a closed bound object over the catalog, usable in profile templates and hook selectors. Definitions (agents, hooks) are not templates, so their `$tools.<id>` strings are parsed by the Phase 2 resolver, not the engine. Canonical input and result schemas moved to Phase 3 step 11, since they must come from captured payloads, not guesses (user direction: finish steps 2 and 3 first).

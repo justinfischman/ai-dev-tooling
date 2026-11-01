@@ -32,6 +32,7 @@ export class ConfigFile {
   readonly #data: DataMap;
   readonly #path: string;
   readonly #references = new Map<string, ConfigFile | Data | undefined>();
+  readonly #closed = new Set<string>();
   readonly #templates: ConfigFileTemplate[] = [new BooleanExpressionTemplate(), new InterpolatedTextTemplate(), new ObjectReferenceTemplate(), new LiteralValueTemplate()];
 
   public constructor(data: DataMap, root = 'file', filePath = '') {
@@ -42,10 +43,12 @@ export class ConfigFile {
   protected get document(): DataMap { return this.#data; }
   public get filePath(): string { return this.#path; }
   public toObject(): DataMap { return structuredClone(this.#data); }
-  public bind(name: string, value: ConfigFile | Data | undefined): this {
+  /** `closed` makes the first path segment mandatory: `$name.unknown` is an error, not an absent value (for catalogs such as `$tools`). */
+  public bind(name: string, value: ConfigFile | Data | undefined, closed = false): this {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) || unsafe.has(name) || name === 'this' || name === 'index') throw new Error(`Unsafe reference name: ${name}`);
     if (value !== undefined && !(value instanceof ConfigFile)) dataMap({ value }, 'reference');
     this.#references.set(name, value instanceof ConfigFile ? value : structuredClone(value));
+    if (closed) this.#closed.add(name); else this.#closed.delete(name);
     return this;
   }
   protected registerTemplate(template: ConfigFileTemplate): void { this.#templates.unshift(template); }
@@ -75,6 +78,10 @@ export class ConfigFile {
     if (frame) return this.propertyValue((frame.value as DataMap)[root], path, 0);
     if (!bound) throw new Error(`Unknown object reference: $${root}`);
     const source = this.#references.get(root);
+    const key = path[0]?.replace(/\[\]$/, '');
+    if (key && this.#closed.has(root) && !(isRecord(source) && Object.hasOwn(source, key))) {
+      throw new Error(`Unknown ${root} reference: $${root}.${key} (known: ${isRecord(source) ? Object.keys(source).join(', ') : ''})`);
+    }
     return this.propertyValue(source instanceof ConfigFile ? source.toObject() : source, path, 0);
   }
 

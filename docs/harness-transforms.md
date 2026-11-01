@@ -132,6 +132,17 @@ Conditional requirements remain instructions. OpenCode applies its own ordered
 policies. [OpenCode permissions](https://dev.opencode.ai/v2/docs/permissions/),
 [MCP action naming](https://dev.opencode.ai/v2/docs/mcp-servers/).
 
+
+### `$tools` in templates
+
+Every profile template (item transforms and hook selectors) can read the bound object `$tools`: one entry per canonical id, each with `id`, `description` and, when the client maps it, `native.<context>`.
+
+```yaml
+allow: { $from: $tools.shell.native.allow }     # the named context, falling back to the default names
+```
+
+`$tools` is a closed object: `$tools.nope` (and a deprecated alias such as `$tools.bash`) fails planning with the list of known ids, rather than evaluating to nothing. A tool the profile marks with a `note` has no `native`, so a reference to its `native` is absent. MCP tools are open-ended and are not listed; agents and hooks reach them through their `mcp:` selector, which the catalog resolves. The ids are typed in [../src/definitions/tools.ts](../src/definitions/tools.ts) (`ToolId`); a test fails when that list and `tools.yaml` differ.
+
 ## Hooks block
 
 `hooks` (required) declares how the client runs hooks; it is separate from `transforms`. `mode: config` merges

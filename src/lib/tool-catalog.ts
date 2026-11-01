@@ -2,12 +2,13 @@ import type { DataMap, ToolOperationProfile, ToolsProfile } from '../types.js';
 import { readFileSync } from 'node:fs';
 import { dataMap, yamlMap } from './validation.js';
 import { parseTool } from './capabilities.js';
+import { isToolId, type ToolDescriptor } from '../definitions/tools.js';
 
 /** The base native context every tool view carries; profiles may add named contexts (for example a permission key). */
 export const DEFAULT_CONTEXT = 'default';
 const ID = /^[a-z][a-z0-9_]*$/;
 
-export interface CanonicalTool { id: string; description: string; aliases: string[] }
+export type CanonicalTool = ToolDescriptor;
 
 /** The canonical tool ids (`src/contracts/tools.yaml`): the only list of tools definitions may refer to. */
 export class CanonicalTools {
@@ -17,7 +18,7 @@ export class CanonicalTools {
   constructor(document: DataMap) {
     if (document.schemaVersion !== 1 || document.kind !== 'tools') throw new Error('Invalid tool catalog');
     for (const [id, raw] of Object.entries(dataMap(document.tools, 'tools'))) {
-      if (!ID.test(id)) throw new Error(`tools.${id}: invalid tool id`);
+      if (!ID.test(id) || !isToolId(id)) throw new Error(`tools.${id}: invalid tool id (add it to TOOL_IDS in src/definitions/tools.ts)`);
       const entry = dataMap(raw, `tools.${id}`);
       if (typeof entry.description !== 'string' || !entry.description) throw new Error(`tools.${id}: description is required`);
       const aliases = (entry.aliases ?? []) as string[];
@@ -32,6 +33,7 @@ export class CanonicalTools {
     }
   }
   ids(): string[] { return [...this.byId.keys()]; }
+  describe(id: string): string { return this.byId.get(id)?.description ?? ''; }
   has(id: string): boolean { return this.byId.has(id); }
   /** The canonical id for an id or a deprecated alias; undefined when the catalog has neither. */
   canonicalId(name: string): string | undefined { return this.byId.has(name) ? name : this.byAlias.get(name); }
@@ -113,10 +115,26 @@ export class ToolCatalog {
       base = entry.native;
       view.id = id;
     }
-    if (base === undefined) return view;
+    return base === undefined ? view : { ...view, native: this.nativeView(entry, base) };
+  }
+
+  private nativeView(entry: ToolOperationProfile, base: string[]): Record<string, string[]> {
     const native: Record<string, string[]> = {};
     for (const context of this.contexts) native[context] = context === DEFAULT_CONTEXT ? base : entry.contexts?.[context] ?? base;
-    return { ...view, native };
+    return native;
+  }
+
+  /**
+   * The `$tools` bound object: every canonical id with its description and, when the client maps it, `native.<context>`.
+   * Templates read `$tools.shell.native.default`; an unknown id is an unresolved reference and fails planning.
+   * MCP tools are open-ended, so they resolve through `resolve()` rather than appearing here.
+   */
+  reference(): DataMap {
+    return Object.fromEntries(this.canonical.ids().map(id => {
+      const entry = this.profile.operations[id];
+      const base = entry?.native;
+      return [id, { id, description: this.canonical.describe(id), ...base ? { native: this.nativeView(entry!, base) } : {} }];
+    }));
   }
 
   /** The note recorded for a selector the client cannot express, or undefined when it maps. */
