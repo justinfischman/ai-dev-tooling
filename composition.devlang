@@ -45,7 +45,7 @@
             - Optional scope categories, optional disabledByDefault, and optional scripts and assets folders.
         </has>
         <can>
-            - Provide <ref id="obj__tool" /> operations to an agent as mcp:&lt;server&gt;.&lt;operation&gt;.
+            - Provide <ref id="obj__tool" /> operations to an agent as $tools.mcp.&lt;server&gt;.&lt;operation&gt;.
         </can>
         <detail name="rule">
             Installation never starts the server, never expands secrets and never changes authentication.
@@ -67,7 +67,7 @@
     <object name="agent" id="obj__agent" type="definition kind">
         <has>
             - Entrypoint agents/&lt;name&gt;/AGENT.yaml with instructions stating its motivation, scope, behavior and expected output.
-            - Optional capabilities: groups of {tools, when, limits}. A group without when is required. Each tool is a prefixed <ref id="obj__tool" /> name.
+            - Optional capabilities: groups of {tools, when, limits}. A group without when is required. Each tool is a canonical reference: $tools.&lt;id&gt; or $tools.mcp.&lt;server&gt;.&lt;operation&gt;, never a native name.
             - Optional preloadSkills (each also a declared skill dependency), inputs, outputs, resourceRequirements, descriptive permissions (read, write, execute, delegate) and model.
             - Optional references and assets folders.
         </has>
@@ -85,7 +85,7 @@
             - Optional scripts, references, templates and assets folders.
         </has>
         <can>
-            - Be triggered when one of its events occurs and, for tool events, when its selector matches: all tools, or a list of client:&lt;operation&gt; names.
+            - Be triggered when one of its events occurs and, for tool events, when its selector matches: all tools, or a list of $tools.&lt;id&gt; references.
             - Produce only the effects it declares: observe, deny, rewrite-input, rewrite-output, add-context, continue-turn or allow.
             - Pull another object into its closure with a {path:&lt;folder&gt;/&lt;name&gt;/...} token in its handler.
         </can>
@@ -118,14 +118,14 @@
 
     <object name="tool" id="obj__tool" type="name, not a definition kind">
         <has>
-            - A prefixed name: mcp:&lt;server&gt;.&lt;operation&gt; for an operation of an mcp server (which adds that server as a dependency), or client:&lt;operation&gt; for an operation the harness itself provides.
+            - A canonical reference: $tools.mcp.&lt;server&gt;.&lt;operation&gt; for an operation of an mcp server (which adds that server as a dependency), or $tools.&lt;id&gt; for a catalog tool the harness itself provides. The catalog (src/contracts/tools.yaml) is the only source of ids.
         </has>
         <can>
             - Be granted to an <ref id="obj__agent" /> through its capabilities.
-            - Be matched by the selector of a <ref id="obj__hook" /> (client names only).
+            - Be matched by the selector of a <ref id="obj__hook" /> (catalog ids only).
         </can>
         <detail name="rule">
-            Harness profiles map each client name to the harness's native tool names. Core code never names a harness.
+            Harness profiles map each catalog id to the harness's native tool names and canonical input and result fields to native paths. Contract implementers never write a native name, input shape or result shape and never branch on the client. Core code never names a harness.
         </detail>
     </object>
 

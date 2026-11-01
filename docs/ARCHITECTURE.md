@@ -38,6 +38,8 @@ services, installs packages, runs plugin code or edits authentication or trust.
 
 Dependency direction is `cli` -> `lib` -> (`models`, `hooks`, `definitions`, `contracts`, `harnesses` data); `hooks` imports only `definitions` and the shared type files (`types.ts`, `config-types.ts`); it never imports `lib` or `models`.
 
+Tool names: the single catalog `src/contracts/tools.yaml` (generated typed `Tools` in `src/definitions/tools-catalog.ts`, per-client table in [tool-names.md](tool-names.md)) is the only source; contract implementers use `$tools.<id>` references and the canonical envelope, never native names ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md)).
+
 | Path | Responsibility |
 |---|---|
 | `src/cli.ts` | Argument parsing, command dispatch, JSON output. See [cli.md](cli.md). |

@@ -1,5 +1,7 @@
 # Definition types and package layouts
 
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); no definition, hook or code writes a native tool name or branches on the client.
+
 A **definition** is a skill, rule, MCP, plugin, command, agent, or hook. Each has a
 separate TypeScript interface, a YAML document schema, and a package layout.
 `EntityPackage<Definition>` adds source paths, resource bytes, dependencies, and a

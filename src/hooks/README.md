@@ -1,5 +1,7 @@
 # src/hooks
 
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](../../docs/adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](../../docs/tool-names.md)); no definition, hook or code writes a native tool name or branches on the client. Selector mapping reads the profile's `tools` table, so `src/hooks/` contains no native names.
+
 Hook objects. Definition side (the canonical event vocabulary and the validation of a `HookDefinition`,
 `../definitions/hook.ts`, contract `../contracts/hook.yaml`) and the profile side (a read-only view of a harness's
 `hooks` block). The projection seam (compatibility, registration building, `HookProjector`) is in `projection/`; emitters and the runner installation are there too; the runner itself is in `../runtime/`. Design: `plans/hooks/04-object-design.md`.

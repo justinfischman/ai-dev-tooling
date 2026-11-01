@@ -78,11 +78,11 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 
 ## Phase 7: documentation and requirement propagation
 
-- [ ] 21. ADR 0017, "Canonical tool references and shapes at contract boundaries". It supersedes the selector parts of ADR-0005 and ADR-0012; no accepted ADR is rewritten. Update `docs/adr/README.md`.
-- [ ] 22. `project.devlang`: requirement block `canonical-contracts` and a line under `harness-agnostic`. Add the tool-reference rule to `composition.devlang`.
-- [ ] 23. `AGENTS.md` hard rule: contract implementers reference tools via `$tools.…` and never branch on client; replace the "Agent tools are prefixed" line.
-- [ ] 24. Docs with the corrected `tool.name` meaning and the principle stated: `docs/hooks-design.md`, `client-compatibility.md`, `harness-transforms.md`, `definitions.md`, `agent-equipment.md`, `ARCHITECTURE.md`, `cli.md`, `definition-field-coverage.md`; `src/hooks/README.md`, `src/runtime/README.md`, `src/harnesses/README.md`, `bundled/README.md`; `CHANGELOG.md` (BREAKING CHANGE).
-- [ ] 25. Update the `devlang` skill and any hook or agent authoring skill or reference under `bundled/` to use `$tools.…` only. Report any stale skill left unchanged.
+- [x] 21. ADR 0017, "Canonical tool references and shapes at contract boundaries". It supersedes the selector parts of ADR-0005 and ADR-0012; no accepted ADR is rewritten. Update `docs/adr/README.md`.
+- [x] 22. `project.devlang`: requirement block `canonical-contracts` and a line under `harness-agnostic`. Add the tool-reference rule to `composition.devlang`.
+- [x] 23. `AGENTS.md` hard rule: contract implementers reference tools via `$tools.…` and never branch on client; replace the "Agent tools are prefixed" line.
+- [x] 24. Docs with the corrected `tool.name` meaning and the principle stated: `docs/hooks-design.md`, `client-compatibility.md`, `harness-transforms.md`, `definitions.md`, `agent-equipment.md`, `ARCHITECTURE.md`, `cli.md`, `definition-field-coverage.md`; `src/hooks/README.md`, `src/runtime/README.md`, `src/harnesses/README.md`, `bundled/README.md`; `CHANGELOG.md` (BREAKING CHANGE).
+- [x] 25. Update the `devlang` skill and any hook or agent authoring skill or reference under `bundled/` to use `$tools.…` only. Report any stale skill left unchanged.
 
 ## Phase 8: first consumer
 
@@ -96,6 +96,7 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 - Golden diffs from unifying the templates need review.
 
 ## Decision log
+- Phase 7: ADR 0017 supersedes the selector parts of ADR-0004 (not 0005); step 25 found no native names or old selectors under `bundled/` (the `mcp:<name>` strings there are dependency refs); the user-level devlang skill is outside the repo and unchanged.
 
 - Single catalog is the only source of tool names; `$tools.<id>` replaces `client:`/`mcp:` strings (user decision).
 - Contract implementers never branch on client and never name tools directly (user requirement).

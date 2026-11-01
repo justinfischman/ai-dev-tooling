@@ -1,5 +1,7 @@
 # Bundled field coverage and cross-harness preservation
 
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); no definition, hook or code writes a native tool name or branches on the client.
+
 This audit covers every current canonical package: 17 agents, 75 skills, 34 rules,
 11 MCPs, one command, and one plugin (counts and the hook and profile rows re-checked against the tree on 2026-10-22), plus the bundled hook `block-dotenv-reads` (not part of the field audit), plus the owned Devlang UI sidecar
 and the bundled actor/skill/rule generation examples. It describes the observed

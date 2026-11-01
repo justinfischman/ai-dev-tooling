@@ -1,5 +1,7 @@
 # bundled/
 
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](../docs/adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](../docs/tool-names.md)); no definition, hook or code writes a native tool name or branches on the client. `npm run check` fails on a quoted native name in bundled code.
+
 The shipped canonical collection: every agent, skill, rule, MCP server, plugin, command and hook that
 `--bundled` installs. It uses the same layout as any external collection root, so it is also the best
 set of examples. Field-level formats are in [../docs/definitions.md](../docs/definitions.md); the authoring
