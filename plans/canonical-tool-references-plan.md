@@ -1,0 +1,100 @@
+# Canonical tool references at contract boundaries
+
+Status: Planned
+
+Goal: every object has one canonical tool name, and anything that implements a contract (agent, hook, plugin, runner consumer) refers to tools only through a catalog, `$tools.<id>…`, and receives and returns canonical names and shapes. The runner translates to and from native names and shapes using profile data. Client-specific parsing exists only in `src/harnesses/*.yaml`.
+
+Execution rules (repository and standing rules):
+
+- Complete each phase, with its gate, before the next. Pilot before broad application. This plan is read-only during execution except the progress checkboxes, the Status line and the Decision log.
+- Gate for every phase that changes code: `npm run build`, `npm run check`, `npm test`.
+- No harness names in `src/` (`tests/harness-agnostic.test.ts`). Strict TypeScript, no `any`, no `@ts-ignore`. Tests use temp roots, never `~/.agents`. Do not relax a contract to fit old data.
+- Any `tests/golden` diff needs the user's review before it is accepted.
+- Docs ride with the change that alters behaviour (`docs/`, `CHANGELOG.md`, `docs/ARCHITECTURE.md`, directory READMEs). Accepted ADRs are never rewritten.
+- Commits end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Breaking phases use a `!` commit with a `BREAKING CHANGE` footer.
+- Line numbers come from a read before this plan was written; re-check each before editing.
+
+## Verified problem
+
+- Tools are string literals, `client:read` and `mcp:filesystem.list_directory` (`bundled/agents/change-planner/AGENT.yaml:17-28`), parsed by `src/hooks/profile/tool-ref.ts`.
+- Each profile repeats the native mapping in several `$map` blocks that disagree. `client:write` is `[write, edit]` in the OpenCode hook selector but `edit` in its permissions map (`src/harnesses/opencode.yaml:27-35`, `:353-368`). Claude Code's hook selector lacks the agent-only operations (`claude-code.yaml:21-35` against `:250-275`). Codex maps four operations (`codex.yaml:29-32`).
+- `tool.name` is documented canonical (`src/runtime/types.ts:31`) but is mapped straight from the native field (`claude-code.yaml:41`). `tool.input` and `tool.result` are native-shaped (`src/runtime/input-mapper.ts`).
+- Consequence: `agent-tool-caching` keeps per-client name sets and a full OpenCode result parser (`../agent-tool-caching/src/tool-names.ts`, `opencode-result.ts`).
+
+## Catalog syntax (decided)
+
+| Reference | Meaning |
+|---|---|
+| `$tools.shell` | the canonical tool, in lists and selectors |
+| `$tools.shell.native` | native name(s) for the current client (profile templates only) |
+| `$tools.shell.input.command`, `$tools.shell.result.stdout` | canonical field paths |
+| `$tools.mcp.<server>.<operation>` | an MCP tool |
+
+An unknown tool or field fails planning. Names containing a dot, or any character the syntax cannot carry, use one defined escape rule. `$tools.…` references replace the `client:<op>` / `mcp:<server>.<op>` strings; the two forms do not coexist, because `agent-tool-caching` is the only other user.
+
+## Phase 1: single source and catalog
+
+- [ ] 1. Add a required profile block `tools` in `src/contracts/harness.yaml`: `operations` (catalog id to native name(s), or `null` with a `note`), `mcp` (one native template), and named variants (matcher, permission key, agent allowlist) as explicit data.
+- [ ] 2. Add the catalog contract `src/contracts/tools.yaml` and `src/definitions/tools.ts`: ids, descriptions, input and result schema per tool. First scope: `read`, `write`, `edit`, `shell`, `grep`, `glob`, `webfetch`, `websearch`, `skill`, `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_message`, `wait_agent_result`, MCP text. Anything else is opaque (`{text}`).
+- [ ] 3. Make the directive engine resolve `$tools.…` in definitions and profile templates (same `$object.field` form as `$agent.model`).
+- [ ] 4. Rewrite the `$map`/`$else` blocks to reference the `tools` block. Pilot on one profile and compare with `tests/golden`; review any diff with the user. Then the other two.
+- [ ] Gate: build, check, test.
+
+## Phase 2: replace the string selectors (breaking)
+
+- [ ] 5. Contracts (`agent`, `hook`, and plugin and command where they list tools) accept only `$tools.…`. Replace `tool-ref.ts` with a catalog resolver; remove the `client:`/`mcp:` pattern.
+- [ ] 6. Migrate every bundled agent and hook, fixture and golden input.
+- [ ] 7. Planning reports an unknown reference with the list of valid ids.
+- [ ] Gate: build, check, test.
+
+## Phase 3: canonical envelope (breaking)
+
+- [ ] 8. `tool.name` becomes the catalog id, resolved by the runner (`src/runtime/tool-name-resolver.ts`); `tool.nativeName` stays.
+- [ ] 9. `tool.input`, `tool.result`, `tool.error` carry canonical shapes; the raw payload moves to `tool.native` (kept one version).
+- [ ] 10. A native tool with no catalog entry arrives as an opaque tool with `nativeName` set, never as a silent mismatch.
+- [ ] 11. Declarative `tools.io` mapping in the profile: native path per canonical field (for example OpenCode `content[*].text`, `output.output`).
+- [ ] 12. `rewrite-output`: a hook returns a canonical result; the runner rebuilds the native shape and keeps the profile's keep-consistent fields. Planning rejects `rewrite-output` for a tool that cannot round-trip.
+- [ ] 13. Bump the envelope `schemaVersion` to 2.
+- [ ] Gate: build, check, test.
+
+## Phase 4: typed catalog for code
+
+- [ ] 14. Generate the typed `Tools` catalog at build time (`Tools.shell.name`, input and result interfaces). Hooks and plugins import it; no native names in code.
+- [ ] Gate: build, check, test.
+
+## Phase 5: command and guards
+
+- [ ] 15. CLI `tools` command: `--harness`, one or more catalog ids, `--reverse <native>`, `--json`. Generic code in `src/lib/tool-names.ts`; `tests/tools-command.test.ts`.
+- [ ] 16. Coverage test plus an `npm run check` step: every tool used by bundled definitions is mapped or `null` in every profile; every catalog tool has an `io` mapping or is declared opaque; unknown entries fail.
+- [ ] 17. Literal guard in `tests/harness-agnostic.test.ts`: fail on native tool names or old selector strings in `src/`, `bundled/` and plugin code outside profile YAML.
+- [ ] 18. Conformance test: one canonical hook fixture through all three profiles gives identical envelopes except `native` and `nativeName`.
+- [ ] 19. Round-trip tests for `io` against `tests/fixtures/hooks/*.json`.
+- [ ] Gate: build, check, test.
+
+## Phase 6: generated reference
+
+- [ ] 20. Generate `docs/tool-names.md` (names and io mappings per client) from profile data, with a `--check` mode so a stale table fails the build.
+
+## Phase 7: documentation and requirement propagation
+
+- [ ] 21. ADR 0017, "Canonical tool references and shapes at contract boundaries". It supersedes the selector parts of ADR-0005 and ADR-0012; no accepted ADR is rewritten. Update `docs/adr/README.md`.
+- [ ] 22. `project.devlang`: requirement block `canonical-contracts` and a line under `harness-agnostic`. Add the tool-reference rule to `composition.devlang`.
+- [ ] 23. `AGENTS.md` hard rule: contract implementers reference tools via `$tools.…` and never branch on client; replace the "Agent tools are prefixed" line.
+- [ ] 24. Docs with the corrected `tool.name` meaning and the principle stated: `docs/hooks-design.md`, `client-compatibility.md`, `harness-transforms.md`, `definitions.md`, `agent-equipment.md`, `ARCHITECTURE.md`, `cli.md`, `definition-field-coverage.md`; `src/hooks/README.md`, `src/runtime/README.md`, `src/harnesses/README.md`, `bundled/README.md`; `CHANGELOG.md` (BREAKING CHANGE).
+- [ ] 25. Update the `devlang` skill and any hook or agent authoring skill or reference under `bundled/` to use `$tools.…` only. Report any stale skill left unchanged.
+
+## Phase 8: first consumer
+
+- [ ] 26. In `agent-tool-caching`, as a separate change in that repo, replace `tool-names.ts` and `opencode-result.ts` with one extractor over the canonical shapes.
+
+## Sequencing and risks
+
+- Phases 1–2 are the largest diff. Ship them, plus Phase 5's guards, before Phase 3.
+- Breaking: contracts, envelope `tool.name`/`input`/`result`, bundled definitions, string selectors.
+- Canonical schemas are a commitment. Fields the clients do not expose consistently (for example `exitCode`) are optional in the canonical shape and absent in the `io` mapping.
+- Golden diffs from unifying the templates need review.
+
+## Decision log
+
+- Single catalog is the only source of tool names; `$tools.<id>` replaces `client:`/`mcp:` strings (user decision).
+- Contract implementers never branch on client and never name tools directly (user requirement).
