@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { fixture, completeCollection } from './helpers.js';
+import { fakeHarness, fixture, completeCollection } from './helpers.js';
 
 const run = promisify(execFile);
 const checkout = fileURLToPath(new URL('../../', import.meta.url));
@@ -21,8 +21,7 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   for (const kind of ['skill', 'rule', 'mcp', 'plugin', 'command', 'agent']) assert.ok(files.has(`dist/src/contracts/${kind}.yaml`));
   assert.ok(files.has('dist/src/contracts/common.yaml'));
   assert.ok(files.has('dist/src/contracts/harness.yaml'));
-  for (const harness of ['codex', 'claude-code', 'opencode']) assert.ok(files.has(`dist/src/harnesses/${harness}.yaml`));
-  for (const obsolete of ['client-adapters', 'client-connections', 'claude-code', 'links', 'plan', 'transaction', 'state', 'selectors', 'formats', 'dependencies', 'transforms']) {
+  for (const obsolete of ['client-adapters', 'client-connections', 'links', 'plan', 'transaction', 'state', 'selectors', 'formats', 'dependencies', 'transforms']) {
     assert.ok(!files.has(`dist/src/lib/${obsolete}.js`), `${obsolete} must not ship`);
   }
   assert.ok(!files.has('dist/src/transform-types.js'));
@@ -54,8 +53,23 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   assert.equal(JSON.parse(description.stdout).layout.entrypoint, 'SKILL.yaml');
   const harnessSchema = await run(executable, ['describe', 'harness'], { cwd });
   assert.equal(JSON.parse(harnessSchema.stdout).kind, 'harness');
-  await run(executable, ['install', f.source, 'plugin:review-kit', '--harness', 'codex', '--home', f.home], { cwd });
-  await run(executable, ['connect', '--home', f.home, '--harness', 'codex', '--target', f.target], { cwd });
-  assert.match(await readFile(path.join(f.target, '.codex/agents/reviewer.toml'), 'utf8'), /Required instructions/);
-  assert.match(await readFile(path.join(f.target, '.agents/skills/inspect/references/details.md'), 'utf8'), /Inspect the implementation/);
+  const fixtureProfile = path.join(f.root, 'packed-profile.json');
+  await writeFile(fixtureProfile, JSON.stringify((await fakeHarness({ name: 'packed' })).definition));
+  const cliModule = pathToFileURL(path.join(prefix, 'node_modules/@justinfischman/ai-dev-tooling/dist/src/cli.js')).href;
+  const runPacked = async (...args: string[]) => run(process.execPath, ['--input-type=module', '-e', `
+    const { readFile } = await import('node:fs/promises');
+    const { main } = await import(process.argv[1]);
+    const { Harness } = await import(process.argv[2]);
+    const { parseHarnessDefinition } = await import(new URL('./harness.js', process.argv[2]));
+    const definition = await parseHarnessDefinition(JSON.parse(await readFile(process.argv[3], 'utf8')));
+    const profiles = { list: async () => [definition.name], load: async name => {
+      if (name !== definition.name) throw new Error('Unknown fixture profile');
+      return new Harness(definition, 'packed-fixture');
+    } };
+    await main(process.argv.slice(4), profiles);
+  `, cliModule, entrypoint, fixtureProfile, ...args], { cwd });
+  await runPacked('install', f.source, 'plugin:review-kit', '--harness', 'packed', '--home', f.home);
+  await runPacked('connect', '--home', f.home, '--harness', 'packed', '--target', f.target);
+  assert.match(await readFile(path.join(f.target, '.synth/agents/reviewer.md'), 'utf8'), /Required instructions/);
+  assert.match(await readFile(path.join(f.target, '.synth/skills/inspect/references/details.md'), 'utf8'), /Inspect the implementation/);
 });

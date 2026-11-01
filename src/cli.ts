@@ -213,7 +213,12 @@ export async function main(argv: string[], profiles: ProfileProvider = packagePr
   console.log(JSON.stringify(result, null, 2));
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function invokedAsEntrypoint(): boolean {
+  try { return process.argv[1] !== undefined && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); }
+  catch { return false; }
+}
+
+if (invokedAsEntrypoint()) {
   main(process.argv.slice(2)).catch((error: unknown) => {
     console.error(`ai-dev-tooling: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;

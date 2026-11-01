@@ -54,6 +54,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Fixed
 
+- Importing CLI dispatch from an eval/programmatic host no longer throws when the host’s first argument is a URL or nonexistent path. Entrypoint detection tolerates non-file arguments; command failures keep their existing exit behavior.
+
 - OpenCode: `client:write` selected only `edit`; it now selects `write` and `edit`.
 - OpenCode: `cwd` and `projectRoot` fell back to the plugin process's directory (the user's home), so `handler.cwd: project` ran in the wrong place; the plugin now sends `ctx.location.directory`.
 - OpenCode: the generated plugin dropped runner diagnostics, so a handler result without `schemaVersion` under `onError: allow` vanished silently; diagnostics now go to stderr as `[ai-dev-tooling <hook>] ...` (allow/deny behavior is unchanged).

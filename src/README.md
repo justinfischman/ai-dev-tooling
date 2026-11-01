@@ -155,3 +155,5 @@ capsule helpers, removes orphan compiler outputs, and marks the CLI executable.
 `npm test` covers each kind's schema/layout boundaries, all harnesses, source
 snapshots, lifecycle, conflicts, recovery, and an offline packed installation outside
 the checkout. Tests use temporary roots and never personal harness directories.
+
+The CLI exports `main(argv, profiles?)` for programmatic dispatch. Importing it does not execute the command or assume the host’s first argument is a real file; direct executable invocation retains the normal error/exit behavior.
