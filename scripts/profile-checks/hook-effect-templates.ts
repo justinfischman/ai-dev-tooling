@@ -41,7 +41,7 @@ function templateProblems(output: RunnerConfig['output'], action: OutputAction, 
 }
 
 const outputOf = (event: string, harness: string, template: JsonObject): RunnerConfig['output'] => parseRunnerConfig(JSON.stringify({
-  schemaVersion: 1, hookId: 'hook:probe', event, harness,
+  schemaVersion: 2, hookId: 'hook:probe', event, harness,
   handler: { command: 'node', args: [], cwd: 'project', timeoutSeconds: 5, onError: 'allow' }, input: {}, output: template,
 })).output;
 

@@ -1,13 +1,13 @@
 # bundled/
 
-Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](../docs/adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](../docs/tool-names.md)); no definition, hook or code writes a native tool name or branches on the client. `npm run check` fails on a quoted native name in bundled code.
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](../docs/adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](../docs/tool-names.md)); definitions use canonical references; consumer boundary adapters may interpret native payloads (ADR-0020). `npm run check` fails on a quoted native name in bundled code.
 
 The shipped canonical collection: every agent, skill, rule, MCP server, plugin, command and hook that
 `--bundled` installs. It uses the same layout as any external collection root, so it is also the best
 set of examples. Field-level formats are in [../docs/definitions.md](../docs/definitions.md); the authoring
 summary is in [AGENTS.md](AGENTS.md) in this directory.
 
-MCP packages own optional operation descriptors in their `MCP.yaml` `tools` block. The initial set covers Bash process operations, filesystem text reads and GitHub searches; [source evidence and limits](../plans/results/tool-schema-sources.md) distinguish published server schemas from still-pending client captures. Profiles keep one generic mapping, never a per-server descriptor list.
+MCP packages configure installation/transport; providers own their operation schemas. Consumer boundary adapters interpret native hook payloads (ADR-0020).
 
 ## Layout
 

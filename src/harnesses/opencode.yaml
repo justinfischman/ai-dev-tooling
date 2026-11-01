@@ -47,26 +47,6 @@ tools:
       note: No tool sends a message to a running agent.
     wait_agent_result:
       note: No tool waits for a subagent's result; the result is returned to the caller.
-  # tests/fixtures/hooks/opencode-v2.tool-*.json. A result keeps `output.output`, `content.0.text` and the exit codes consistent when rewritten.
-  io:
-    shell:
-      input: { command: command }
-      result:
-        output: [output.output, content.0.text]
-        exitCode: [output.exit, metadata.exit]
-    read:
-      input: { path: path }
-      # Live OpenCode 2.2.5: raw file text plus model-visible display text; keep both copies consistent.
-      result: { text: [output.content, "content[*].text"] }
-    grep:
-      input: { pattern: pattern, path: path }
-      result: { text: "content[*].text" }
-      # Live 2.2.5: discard stale structured matches/counts when display text is replaced.
-      resultOmit: [output, metadata.matches]
-    delegate_agent:
-      input: { prompt: prompt, agent: agent, description: description }
-      # Live 2.2.5: preserve session/status metadata and rewrite both response copies.
-      result: { text: [output.output, "content[*].text"] }
   mcp:
     native: "{server}_{operation}"
 hooks:

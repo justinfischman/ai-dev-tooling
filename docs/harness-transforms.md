@@ -107,12 +107,6 @@ tools:
         permission: [edit]             # a named context where this client needs different identifiers
     wait_agent_result:
       note: No tool waits for a subagent's result.   # no native equivalent: noted, not granted
-  io:                                  # where the client keeps each canonical field (fields: src/contracts/tools.yaml)
-    shell:
-      input: { command: command }      # canonical field: native path, relative to the native tool input
-      result:
-        output: [output.output, content.0.text]   # a list is kept consistent when a hook rewrites the result; the first is read
-        exitCode: output.exit
   mcp:
     native: "{server}_{operation}"     # every MCP tool, unless overridden
     overrides:
@@ -125,12 +119,8 @@ tools:
 - An entry has `native` (and optional `contexts`) or a `note`, never both. A context name is any lowercase identifier; a
   context an entry does not override falls back to its `native` names.
 - `$agent.TOOLS[].native.<context>` and `$hook.selector.tools[].native.<context>` expose the result; `default` always exists.
-- `io` is keyed by canonical tool id and names only fields the catalog declares (today `shell` and `read`, the tools with
-  captured payloads). A path is dotted, a numeric segment indexes an array, and `$` is the whole native value. A tool
-  without `io` is opaque: the envelope has `tool.native` and no canonical `tool.input`/`tool.result`. A hook that
-  rewrites a tool's result (`rewrite-output`) can only select tools whose `io.<id>.result` the profile declares; planning
-  rejects the rest.
-- `io.<id>.unmapped: [input|result]` lists a side the client does not expose or that no payload has captured. `npm run check` requires every profile to map or note every catalog tool and every canonical side of a mapped tool to be mapped or listed `unmapped`.
+- `defined` adds client-owned identities as `{description, native, contexts?}`. It cannot reuse a catalog or reserved id.
+- Provider payload schemas are not declared in profiles; coverage checks require each catalog identity to be mapped or noted.
 - A selector that names no canonical id fails with the list of known ids; a canonical id the profile does not map fails
   with `Unmapped value`.
 
@@ -191,9 +181,7 @@ has the tokens `{name}` and `{digest}` (plain text tokens), and `{$matcherNames}
 tool), `{$runnerArgv}`, `{$runnerTimeoutMs}` and `{$failClosed}` (code literals, JSON-encoded, with the `$` marker); the
 profile template itself decides how the names are compared with the client's event, and other braces are left alone. `input` maps envelope
 fields (`sessionId`, `cwd`, `prompt`, `source`, `continuation`, `agentType`, `agent`, `reason`, `tool.callId`, `tool.wrapper`, `tool.nativeName`, `tool.input`, `tool.result`,
-`tool.error`) to dotted paths in the client's native payload (these read the client's raw values; the runner turns them into canonical ones with `tools.io`, see above; `tools.mcp.io` does the same for MCP tools and `tools.defined.<id>.io` for client-provided tools); `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context`, `output.continue-turn` and `output.allow`
-are `{exitCode?, stdout?, stderr?}` templates in which `$reason`, `$updatedInput`, `$updatedOutput` and `$additionalContext` (whole value) and `{reason}` (text)
-are filled by the runner. For `rewrite-output` the hook returns the canonical result (for example `{output}` for `shell`) and the runner rebuilds the client's own result from the original one before `$updatedOutput` is filled; a result that cannot be rebuilt is dropped with a diagnostic. `tool.name` is not mapped: the runner derives it from `tool.nativeName` with the `tools` table in `hook.json` (generated from the profile's `tools` block: native name to catalog id, plus the MCP template), giving a catalog id such as `shell`, a tool id the profile defines under `tools.defined`, `mcp.<server>.<operation>` for an MCP tool, or no name for a tool the profile does not know. A native name that two ids share equally (Codex `apply_patch` serves `write` and `edit`) is left out, so that tool is opaque. When the profile maps `tools.mcp.io`, the table also carries `mcpIo` (that mapping) and `mcpTools` (the canonical fields of the operations declared by the MCP definitions in the install, keyed `<server>.<operation>`; servers outside the install and undeclared operations are absent); the runner then fills `tool.input` and `tool.result` of those MCP tools from `mcpIo` (an optional field the profile does not map is left out; a required unmapped or missing field makes the value opaque), and `rewrite-output` on an MCP tool is planned only when `tools.mcp.io.result` maps at least one result field and every required result field its definition declares. A tool id defined by `tools.defined` is resolved, listed in `docs/tool-names.md` and covered by `tools --check` like a catalog tool; if two profiles define one id its input and result fields must be identical, otherwise loading a profile fails and the fix is to promote the tool to `src/contracts/tools.yaml`. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
+`tool.error`) to dotted paths in the client's native event. Values are native JSON, copied without coercion or field filtering. `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context`, `output.continue-turn` and `output.allow` are `{exitCode?, stdout?, stderr?}` templates filled using `$reason`, `$updatedInput`, `$updatedOutput` and `$additionalContext`. `updatedOutput` is the complete native replacement result, constructed by the consumer. `tool.name` is derived from `tool.nativeName` and the identity table, not mapped; unknown/ambiguous identities still carry native payloads. Both event mappings are copied into runner config schemaVersion 2. The envelope is schemaVersion 3. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
 advisory fields. `hooks.config.otherSources` (optional list of `{path, format, section, ignoreKeys?}`) names other native files the client also loads hooks from; planning and connect add a note when such a file already holds entries in that section (apart from `ignoreKeys`, for example trust state), because the client then loads both files. Hook paths, including `otherSources` paths, follow the scope's `pathMappings` like other outputs.
 
 ## Other field templates
@@ -341,12 +329,7 @@ Native destination references: [OpenCode skill locations](https://docs.opencode.
 and [Codex user skill examples](https://developers.openai.com/blog/eval-skills).
 
 
-Generic MCP argument mapping supports `tools.mcp.io.inputRoot: ["$"]` (or paths to wrapped argument objects). The runner reads only each operation's declared fields, with explicit `input` field mappings taking precedence. A required unmapped or absent field makes the side opaque; rewrite planning requires all required result fields to be mapped.
 
-Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.*.value`): string leaves join with a newline. Rewriting replaces the first matching block's string and removes subsequent matching string blocks, preserving nonmatching content, the first block's other fields and outer metadata. A joined rewrite requires an original matching block; it cannot synthesize an unknown native block format. Redundant mapped paths are kept consistent.
+Shared payload normalization from ADR-0018 is superseded by ADR-0020; the registry now aggregates identities only.
 
-Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0018-tool-shapes-belong-to-their-owners.md), which supersedes the catalog-only ownership part of ADR-0017.
-
-A declared io side for a catalog or profile-defined tool must map every required canonical field; optional fields may be omitted, and an unsupported side stays explicitly unmapped/opaque. Generic MCP mappings are checked against each operation at translation/rewrite planning time.
-
-Tool io mappings may declare `resultOmit: [structured, metadata.count]`. After a nonempty canonical result rewrite, the runner removes those existing object properties from its cloned native result so stale structured copies do not survive a text replacement. Observe-only translation and empty decisions leave the native value untouched. A result mapping is required; omission paths cannot overlap mapped result paths, address the root/arrays, or contain prototype keys. The option applies to catalog tools, client-defined tools and generic MCP mappings. Profiles must verify client acceptance of this reduced native result shape live.
+Canonical tool identities are stable references; providers own argument/result schemas. Envelope schemaVersion 3 carries native JSON in `tool.input`, `tool.result` and `tool.error`, including unknown tool identities. Consumer boundary adapters interpret payloads and construct complete native `updatedOutput` replacements. The runner transports replacements without rebuilding fields. Runner config schemaVersion 2 requires reinstalling hooks together with compatible handlers. Event/outcome/effect support checks remain in force. See [ADR-0020](adr/0020-canonical-identity-native-payloads.md).

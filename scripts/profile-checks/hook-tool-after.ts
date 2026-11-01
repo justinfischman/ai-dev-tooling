@@ -11,8 +11,6 @@ import { loadHarness } from '../../src/lib/harness.js';
 import { render } from '../../src/lib/render.js';
 import { select } from '../../src/lib/selection.js';
 import { loadSource } from '../../src/lib/source.js';
-import { ToolTranslator } from '../../src/runtime/tool-io.js';
-import type { JsonValue } from '../../src/runtime/json.js';
 import type { DataMap, Projection } from '../../src/types.js';
 import { fixture, writeEntity } from '../../tests/helpers.js';
 
@@ -78,7 +76,16 @@ async function renderCell(t: Parameters<typeof fixture>[0], profile: string, cel
     handler: { type: 'command', command: process.execPath, args: ['{path:hooks/after/scripts/handler.js}'], cwd: 'project', timeoutSeconds: 10, onError: 'allow' },
   });
   await mkdir(path.join(dir, 'scripts'));
-  await writeFile(path.join(dir, 'scripts/handler.js'), `let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{JSON.parse(s);console.log(JSON.stringify(${HANDLERS[cell.effect]}))});`);
+  // Fixture consumer owns rebuilding: the runner transports this complete native result verbatim.
+  const captured = await fixtureOf(profile === 'opencode' ? 'opencode-v2' : profile);
+  let response = HANDLERS[cell.effect];
+  if (cell.effect === 'rewrite-output') {
+    const replacement = profile === 'opencode'
+      ? { ...(captured.event.result as object), output: { ...((captured.event.result as { output: object }).output), output: 'redacted' }, content: [{ type: 'text', text: 'redacted' }] }
+      : { ...(captured.stdin.tool_response as object), stdout: 'redacted' };
+    response = JSON.stringify({ schemaVersion: 1, updatedOutput: replacement });
+  }
+  await writeFile(path.join(dir, 'scripts/handler.js'), `let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{JSON.parse(s);console.log(JSON.stringify(${response}))});`);
   const projection = render(select(await loadSource(f.source), ['hook:after']), await loadHarness(profile), f.target, createProjectorRegistry());
   for (const file of projection.files) {
     await mkdir(path.dirname(path.join(f.target, file.path)), { recursive: true });
@@ -114,7 +121,7 @@ for (const name of ['claude-code', 'codex']) test(`${name}: every supported tool
       const outputs = expected.decisionOutputs;
       if (cell.effect === 'observe') assert.equal(result.stdout.trim(), '');
       else {
-        // The hook answers canonically ({output}); the runner rebuilds the client's own result from the original one.
+        // The fixture consumer supplies the complete native result.
         const wanted = structuredClone(outputs[cell.effect].stdout) as { hookSpecificOutput: { updatedToolOutput?: unknown } };
         if (cell.effect === 'rewrite-output') wanted.hookSpecificOutput.updatedToolOutput = { ...(stdin.tool_response as object), stdout: 'redacted' };
         assert.deepEqual(JSON.parse(result.stdout), wanted, `${name} ${cell.outcome}/${cell.effect}`);
@@ -156,49 +163,4 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: unsuppor
     const selected = select(await loadSource(f.source), ['hook:after']);
     assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /not supported (?:on|with outcome \w+ on) tool\.after/, `${name} ${cell.outcome}/${cell.effect}`);
   }
-});
-
-
-test('opencode: captured read translates raw file text and rewrites every display copy while preserving metadata', async () => {
-  const capture = JSON.parse(await readFile(new URL('../../../plans/results/opencode-2.2.5-read-rewrite.json', import.meta.url), 'utf8')) as {
-    before: JsonValue; canonical: JsonValue; after: JsonValue; modelReply: string;
-  };
-  const translator = new ToolTranslator((await loadHarness('opencode')).toolCatalog.nativeNames());
-  assert.deepEqual(translator.result('read', capture.before), capture.canonical);
-  assert.equal(translator.canRewrite('read'), true);
-  const rewritten = translator.nativeResult('read', { text: capture.modelReply }, capture.before);
-  assert.deepEqual(rewritten, capture.after);
-  assert.deepEqual(translator.result('read', rewritten), { text: capture.modelReply });
-});
-
-
-for (const scenario of ['ADT_GREP_MATCH_REWRITTEN', 'ADT_GREP_EMPTY_REWRITTEN']) test(`opencode: captured grep ${scenario} rewrites without stale structured matches`, async () => {
-  const capture = JSON.parse(await readFile(new URL('../../../plans/results/opencode-2.2.5-grep-rewrite.json', import.meta.url), 'utf8')) as {
-    cases: { input: JsonValue; before: JsonValue; canonical: JsonValue; after: JsonValue; marker: string }[];
-  };
-  const example = capture.cases.find(entry => entry.marker === scenario);
-  assert.ok(example);
-  const translator = new ToolTranslator((await loadHarness('opencode')).toolCatalog.nativeNames());
-  assert.deepEqual(translator.input('grep', example.input), example.input);
-  assert.deepEqual(translator.result('grep', example.before), example.canonical);
-  assert.deepEqual(translator.nativeResult('grep', {}, example.before), example.before);
-  const result = translator.nativeResult('grep', { text: example.marker }, example.before);
-  assert.deepEqual(result, example.after);
-  assert.deepEqual(translator.result('grep', result), { text: example.marker });
-  assert.ok(typeof result === 'object' && result !== null && !('output' in result));
-});
-
-
-test('opencode: captured delegation translates and rewrites both response copies while preserving session metadata', async () => {
-  const capture = JSON.parse(await readFile(new URL('../../../plans/results/opencode-2.2.5-delegation-rewrite.json', import.meta.url), 'utf8')) as {
-    input: JsonValue; before: JsonValue; canonical: JsonValue; after: JsonValue; modelReply: string;
-  };
-  const translator = new ToolTranslator((await loadHarness('opencode')).toolCatalog.nativeNames());
-  assert.deepEqual(translator.input('delegate_agent', capture.input), capture.input);
-  assert.deepEqual(translator.result('delegate_agent', capture.before), capture.canonical);
-  assert.equal(translator.canRewrite('delegate_agent'), true);
-  assert.deepEqual(translator.nativeResult('delegate_agent', {}, capture.before), capture.before);
-  const rewritten = translator.nativeResult('delegate_agent', { text: capture.modelReply }, capture.before);
-  assert.deepEqual(rewritten, capture.after);
-  assert.deepEqual(translator.result('delegate_agent', rewritten), { text: capture.modelReply });
 });

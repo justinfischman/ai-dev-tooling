@@ -45,18 +45,6 @@ tools:
       note: No tool waits for a subagent's result; the result is returned to the caller.
     question:
       native: [AskUserQuestion]
-  # Canonical field to native path (tests/fixtures/hooks/claude-code.tool-*.json). Read result shapes are not captured, so read has no result mapping yet.
-  io:
-    shell:
-      input: { command: command }
-      result: { output: stdout, stderr: stderr }
-    read:
-      input: { path: file_path }
-      unmapped: [result]
-    grep:
-      unmapped: [input, result]
-    delegate_agent:
-      unmapped: [input, result]
   mcp:
     native: "mcp__{server}__{operation}"
     overrides:

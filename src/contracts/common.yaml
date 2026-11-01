@@ -415,59 +415,6 @@ $defs:
           $ref: common.yaml#/$defs/toolNativeNames
       note:
         $ref: common.yaml#/$defs/text
-  toolIoSide:
-    type: object
-    description: Canonical field name to the native path(s) holding it.
-    additionalProperties:
-      oneOf:
-        - type: string
-          minLength: 1
-        - type: array
-          minItems: 1
-          items:
-            type: string
-            minLength: 1
-  toolResultOmit:
-    type: array
-    minItems: 1
-    uniqueItems: true
-    description: Existing native object properties removed after a nonempty canonical result rewrite, to discard stale structured copies. Requires a result mapping; paths cannot overlap mapped paths or address arrays, the root or prototype keys.
-    items:
-      type: string
-      minLength: 1
-  toolFields:
-    type: object
-    minProperties: 1
-    description: Canonical fields of a tool's input or result, keyed by field name.
-    additionalProperties:
-      type: object
-      additionalProperties: false
-      required:
-        - type
-        - description
-      properties:
-        type:
-          enum:
-            - string
-            - integer
-            - boolean
-        description:
-          $ref: common.yaml#/$defs/text
-        optional:
-          const: true
-  toolShape:
-    type: object
-    additionalProperties: false
-    required:
-      - description
-    description: "A tool a definition or client provides that the shared catalog does not list: what it does and its canonical input and result fields."
-    properties:
-      description:
-        $ref: common.yaml#/$defs/text
-      input:
-        $ref: common.yaml#/$defs/toolFields
-      result:
-        $ref: common.yaml#/$defs/toolFields
   harnessScope:
     type: object
     additionalProperties: false

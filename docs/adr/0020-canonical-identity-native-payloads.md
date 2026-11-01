@@ -18,4 +18,4 @@ Remove shared input/result schemas, profile payload mappings and MCP operation d
 
 ## Consequences
 
-Supersedes payload-shape decisions in ADR-0017 and ADR-0018; retains their canonical identity/ownership intent. ADR-0019's synthetic/native test boundary remains. Universal capture expansion is cancelled; archived captures remain valid historical evidence. Consumer-specific live validation is scoped to supported features. Runner config version 2 and envelope version 3 require coherent reinstall/handler upgrades. Implementation is tracked in `plans/canonical-tool-identity-native-payloads-plan.md`; this decision alone does not change current runtime behavior.
+Supersedes payload-shape decisions in ADR-0017 and ADR-0018; retains their canonical identity/ownership intent. ADR-0019's synthetic/native test boundary remains. Universal capture expansion is cancelled; archived captures remain valid historical evidence. Consumer-specific live validation is scoped to supported features. Runner config version 2 and envelope version 3 require coherent reinstall/handler upgrades. Implementation is tracked in `plans/canonical-tool-identity-native-payloads-plan.md`.

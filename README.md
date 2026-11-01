@@ -96,3 +96,5 @@ See also the [runtime and lifecycle guide](src/README.md), [canonical formats](d
 The [bundled field-coverage audit](docs/definition-field-coverage.md) records the
 agent requirement/permission structures, invocation/UI metadata, nested schemas,
 and cross-harness preservation checks for the complete collection.
+
+Tool references use canonical identities; provider schemas remain authoritative. Hooks carry native JSON payloads in envelope version 3, and consumers own result adapters/replacements. See [ADR-0020](docs/adr/0020-canonical-identity-native-payloads.md) for the contract and upgrade requirements.

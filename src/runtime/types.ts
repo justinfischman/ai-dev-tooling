@@ -9,20 +9,12 @@ export interface OutputRule { exitCode?: number; stdout?: JsonValue; stderr?: st
 
 /** The profile's tool names as data: `names` maps a native name to a catalog id; `mcp` is a template with `{server}` and `{operation}`. */
 export interface ToolNames {
-  names: Record<string, string>; mcp: string; io?: ToolIo;
-  /** The client's generic MCP mapping: canonical field to native paths, applied to any `mcp.<server>.<operation>` that `mcpTools` declares fields for. */
-  mcpIo?: { inputRoot?: string[]; input?: Record<string, string[]>; result?: Record<string, string[]>; resultOmit?: string[] };
-  /** Canonical fields the installed MCP servers declare per `<server>.<operation>`; only `optional` matters to the runner. */
-  mcpTools?: Record<string, { input?: Record<string, { optional?: boolean }>; result?: Record<string, { optional?: boolean }> }>;
+  names: Record<string, string>; mcp: string;
 }
-/** Where a client keeps one canonical field: native paths (the first is read, all are kept consistent on rewrite); `$` is the whole value. */
-export interface ToolIoField { paths: string[]; required: boolean }
-/** Per canonical tool id: canonical input and result field to native location. A tool absent here is opaque. */
-export type ToolIo = Record<string, { input?: Record<string, ToolIoField>; result?: Record<string, ToolIoField>; resultOmit?: string[] }>
 
 /** Contents of `hook.json`: pure data, emitted next to the runner from the hook definition and the profile mapping templates. */
 export interface RunnerConfig {
-  schemaVersion: 1;
+  schemaVersion: 2;
   hookId: string;
   event: string;
   /** Profile name, carried as inert data for `envelope.harness`. */
@@ -51,18 +43,16 @@ export interface EnvelopeTool {
   callId?: string;
   /** Name of a wrapper tool the call was made through; absent when the call was direct or the client cannot supply it. */
   wrapper?: string;
-  /** Canonical tool input (fields from `src/contracts/tools.yaml`); absent when the tool is opaque or the client cannot supply it. */
-  input?: JsonObject;
-  /** Canonical tool result; absent on before events, for an opaque tool, or when the client cannot supply it. */
-  result?: JsonObject;
-  /** The error as text; absent when the call did not fail or the client cannot supply it. */
-  error?: string;
-  /** The client's own input, result and error values, untouched. The only view of an opaque tool. Kept for one version. */
-  native?: { input?: JsonValue; result?: JsonValue; error?: JsonValue };
+  /** Native tool input, unchanged; absent when the client cannot supply it. */
+  input?: JsonValue;
+  /** Native tool result, unchanged; absent when the client cannot supply it. */
+  result?: JsonValue;
+  /** Native error JSON, unchanged; absent when the client cannot supply it. */
+  error?: JsonValue;
 }
 
 export interface Envelope {
-  schemaVersion: 2;
+  schemaVersion: 3;
   hookId: string;
   event: string;
   harness: string;

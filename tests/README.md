@@ -60,3 +60,5 @@ git diff tests/golden
 An unintended diff is a bug in the change. Adding a real profile does not add a golden: use `npm run check:profiles` for its isolated install validation. File/none hook modes remain covered by synthetic behavioral tests.
 
 Recorded native payload regressions are registered under `scripts/profile-checks/` and run by the default package check. Their preserved assertions are no longer unit tests; see `scripts/profile-checks/README.md` for scope and limits. `profile-check-runner.test.ts` checks cleanup and failure reporting with synthetic cases.
+
+Native payload transport tests cover unknown identities, all JSON value forms, null versus absence, errors, bounds and complete replacements. The installed/copied runner integration verifies schemaVersion 3 envelopes and native MCP rewrites without operation schemas. Normalization-only tests were removed with ADR-0020.

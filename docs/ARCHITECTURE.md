@@ -38,9 +38,9 @@ services, installs packages, runs plugin code or edits authentication or trust.
 
 Dependency direction is `cli` -> `lib` -> (`models`, `hooks`, `definitions`, `contracts`, `harnesses` data); `hooks` imports only `definitions` and the shared type files (`types.ts`, `config-types.ts`); it never imports `lib` or `models`.
 
-Initial bundled MCP descriptor owners are Bash, filesystem text reads and GitHub search; [source evidence](../plans/results/tool-schema-sources.md) records the supported primitive subset and pending live client mappings.
+MCP providers supply operation schemas at runtime; installer definitions configure transport and dependencies without mirroring those schemas.
 
-Tool names: the single catalog `src/contracts/tools.yaml` (generated typed `Tools` in `src/definitions/tools-catalog.ts`, per-client table in [tool-names.md](tool-names.md)) defines the shared built-ins; contract implementers use `$tools.<id>` references and the canonical envelope, never native names ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md)). `ToolRegistry` (`src/lib/tool-registry.ts`) merges three descriptor owners: the catalog, the tools a profile defines (`tools.defined`; identical duplicates accepted, conflicts rejected at profile load) and the `tools` of MCP definitions in the install closure; resolution, `tools --check`, `tool-names.md` and the hook runner's `hook.json` read it.
+Tool names: the shared identity catalog `src/contracts/tools.yaml` generates typed `Tools` references; profiles add client-owned identities and native name/context mappings. `ToolRegistry` aggregates identity descriptions only. MCP operations resolve through server/operation references and profile name templates; providers own their schemas. See ADR-0020 and [tool-names.md](tool-names.md).
 
 | Path | Responsibility |
 |---|---|
@@ -124,7 +124,7 @@ sources and compares digests; `usage` reads session transcripts as described by 
 
 `npm run build` runs `tsc` and `scripts/build-assets.ts`, which removes orphan emitted files, copies contracts and profiles into `dist/src/`, copies compiled bundled helpers next to their sources, marks the CLI executable and copies `src/README.md`. `npm run check` runs type checking, package/profile coverage, isolated install/idempotence/remove and recorded native-profile/source checks, then verifies both generated tool artifacts. `npm test` builds and runs the synthetic unit suites under `dist/tests/`, including the single synthetic golden and a boundary guard against real-profile/payload dependencies ([ADR-0019](adr/0019-synthetic-unit-tests-and-profile-validation.md)). There is no CI workflow in the repository.
 
-The synthetic install-to-runner check in `tests/hook-projection.test.ts` installs a hook with an MCP dependency into a temporary root, reads the copied runner configuration, and verifies descriptor isolation and canonical translation/rewrite.
+The synthetic install-to-runner check in `tests/hook-projection.test.ts` installs a hook with an MCP dependency into a temporary root, reads the copied runner configuration, and verifies native JSON preservation and complete native replacement through the installed/copied runtime.
 
 ## 7. Out of scope
 
@@ -134,15 +134,12 @@ The synthetic install-to-runner check in `tests/hook-projection.test.ts` install
 - Migration of installation state older than schema 3 (schema 3 migrates to per-harness schema 4).
 
 
-Generic MCP argument mapping supports `tools.mcp.io.inputRoot: ["$"]` (or paths to wrapped argument objects). The runner reads only each operation's declared fields, with explicit `input` field mappings taking precedence. A required unmapped or absent field makes the side opaque; rewrite planning requires all required result fields to be mapped.
-
-Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.*.value`): string leaves join with a newline. Rewriting replaces the first matching block's string and removes subsequent matching string blocks, preserving nonmatching content, the first block's other fields and outer metadata. A joined rewrite requires an original matching block; it cannot synthesize an unknown native block format. Redundant mapped paths are kept consistent.
 
 `check-package` accepts a named or external profile and validates it through temporary install/idempotence/remove operations via `scripts/profile-install-check.ts`; the default `npm run check` checks every bundled profile. Tests cover the checker with invented profile data through `fakeHarness`.
 
 Golden rendering uses one invented profile (`tests/golden/synthetic.json`); adding a real profile requires script validation, not a new golden. The replacement was reviewed and approved on 2026-11-01. Other legacy real-profile tests remain tracked by the fake-profile migration plan.
 
-Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0018-tool-shapes-belong-to-their-owners.md), which supersedes the catalog-only ownership part of ADR-0017.
+Shared payload normalization from ADR-0018 is superseded by ADR-0020; the registry now aggregates identities only.
 
 Contract-preservation and hook-profile suites now use explicit synthetic format, activation and selector variants. `assertCanonicalAnnotations` accepts profile names as data so its reserved-prefix behavior is tested without naming a shipped profile.
 
@@ -156,12 +153,4 @@ CLI module entrypoint detection treats a non-file host argument as an import, so
 
 `source-neutrality.ts` is a pure scanner over caller-supplied patterns and justified exceptions. Actual native constraints belong to CLI profile checks; unit tests use invented patterns. Profile-name guards enumerate filenames only and do not open real profiles. Packed tests verify every compiled source module has a source file, preventing stale modules from shipping.
 
-A declared io side for a catalog or profile-defined tool must map every required canonical field; optional fields may be omitted, and an unsupported side stays explicitly unmapped/opaque. Generic MCP mappings are checked against each operation at translation/rewrite planning time.
-
-The OpenCode Read result mapping is live-verified on 2.2.5: canonical `text` reads raw file content, while rewrites update both raw content and formatted display text. Sanitized payload/rewrite evidence lives in `plans/results/` and is exercised by a default-package CLI regression. The OpenCode Grep mapping also translates display text and removes stale structured matches/counts via `resultOmit`; generic MCP mappings still await live verification.
-
-Tool io mappings may declare `resultOmit: [structured, metadata.count]`. After a nonempty canonical result rewrite, the runner removes those existing object properties from its cloned native result so stale structured copies do not survive a text replacement. Observe-only translation and empty decisions leave the native value untouched. A result mapping is required; omission paths cannot overlap mapped result paths, address the root/arrays, or contain prototype keys. The option applies to catalog tools, client-defined tools and generic MCP mappings. Profiles must verify client acceptance of this reduced native result shape live.
-
-OpenCode delegation is also live-verified on 2.2.5: canonical response text reads `output.output`; rewrites update raw and formatted display copies while retaining session/status metadata. The native CLI check replays sanitized evidence. MCP and remaining client mappings are still pending.
-
-ADR-0020 supersedes shared payload normalization: the approved target keeps canonical identity with native JSON payloads and consumer-owned adapters. Runtime implementation is pending in the identity/native-payload plan; existing version-2 descriptions above describe the current baseline.
+Canonical tool identities are stable references; providers own argument/result schemas. Envelope schemaVersion 3 carries native JSON in `tool.input`, `tool.result` and `tool.error`, including unknown tool identities. Consumer boundary adapters interpret payloads and construct complete native `updatedOutput` replacements. The runner transports replacements without rebuilding fields. Runner config schemaVersion 2 requires reinstalling hooks together with compatible handlers. Event/outcome/effect support checks remain in force. See [ADR-0020](adr/0020-canonical-identity-native-payloads.md).

@@ -95,6 +95,15 @@ async function advisoryFields(definition: DataMap): Promise<HarnessDefinition['a
 export async function parseHarnessDefinition(value: unknown, expectedName?: string): Promise<HarnessDefinition> {
   // `advisoryFields` is derived from the contracts; a previously resolved definition may carry it, so it is never authoritative.
   const { advisoryFields: _derived, ...definition } = dataMap(value, 'harness');
+  if (definition.tools !== undefined) {
+    const tools = dataMap(definition.tools, 'tools');
+    if (tools.io !== undefined) throw new Error('tools.io was removed; move native payload handling into consumer adapters');
+    if (tools.mcp !== undefined && dataMap(tools.mcp, 'tools.mcp').io !== undefined) throw new Error('tools.mcp.io was removed; providers own payload schemas');
+    for (const [id, value] of Object.entries(tools.defined === undefined ? {} : dataMap(tools.defined, 'tools.defined'))) {
+      const tool = dataMap(value, `tools.defined.${id}`);
+      for (const field of ['input', 'result', 'io']) if (tool[field] !== undefined) throw new Error(`tools.defined.${id}.${field} was removed; providers own payload schemas`);
+    }
+  }
   await validateContractData(definition, await loadHarnessSchema(), 'harness');
   if (expectedName !== undefined && definition.name !== expectedName) throw new Error('Harness name must match profile filename');
   const scopes = {} as HarnessDefinition['scopes'];
@@ -123,8 +132,7 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
 }
 
 /**
- * The tool registry for one profile: the catalog plus what this and every package-owned profile defines. Two profiles that
- * define one id differently fail here, at load, so planning never proceeds with an ambiguous tool.
+ * The tool registry for one profile: the catalog plus what this and every package-owned profile defines. Payload schemas belong to providers; shared identity ids can have different native names in different profiles.
  */
 async function toolRegistryFor(definition: HarnessDefinition): Promise<ToolRegistry> {
   const others = await Promise.all((await harnessNames()).filter(name => name !== definition.name).map(async name => {

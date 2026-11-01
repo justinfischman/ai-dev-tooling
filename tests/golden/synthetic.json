@@ -157,7 +157,7 @@
       "path": ".synth/hook-resources/audit/runner/hook.json",
       "executable": false,
       "managedBlock": false,
-      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:audit\",\n  \"event\": \"tool.before\",\n  \"harness\": \"synthetic\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"guard.js\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 10,\n    \"onError\": \"allow\"\n  },\n  \"effects\": [\n    \"observe\"\n  ],\n  \"input\": {},\n  \"output\": {},\n  \"tools\": {\n    \"names\": {\n      \"FileFetch\": \"read\",\n      \"CmdRun\": \"shell\",\n      \"CmdRunAlt\": \"shell\"\n    },\n    \"mcp\": \"ext::{server}::{operation}\",\n    \"io\": {\n      \"shell\": {\n        \"input\": {\n          \"command\": {\n            \"paths\": [\n              \"cmd\"\n            ],\n            \"required\": true\n          }\n        },\n        \"result\": {\n          \"output\": {\n            \"paths\": [\n              \"out\"\n            ],\n            \"required\": true\n          }\n        }\n      },\n      \"read\": {\n        \"input\": {\n          \"path\": {\n            \"paths\": [\n              \"path\"\n            ],\n            \"required\": true\n          }\n        }\n      }\n    }\n  }\n}\n"
+      "content": "{\n  \"schemaVersion\": 2,\n  \"hookId\": \"hook:audit\",\n  \"event\": \"tool.before\",\n  \"harness\": \"synthetic\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"guard.js\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 10,\n    \"onError\": \"allow\"\n  },\n  \"effects\": [\n    \"observe\"\n  ],\n  \"input\": {},\n  \"output\": {},\n  \"tools\": {\n    \"names\": {\n      \"FileFetch\": \"read\",\n      \"CmdRun\": \"shell\",\n      \"CmdRunAlt\": \"shell\"\n    },\n    \"mcp\": \"ext::{server}::{operation}\"\n  }\n}\n"
     },
     {
       "path": ".synth/hook-resources/audit/runner/input-mapper.js",
@@ -202,12 +202,6 @@
       "content": "<compiled runner file>"
     },
     {
-      "path": ".synth/hook-resources/audit/runner/tool-io.js",
-      "executable": false,
-      "managedBlock": false,
-      "content": "<compiled runner file>"
-    },
-    {
       "path": ".synth/hook-resources/audit/runner/tool-name.js",
       "executable": false,
       "managedBlock": false,
@@ -247,7 +241,7 @@
       "path": ".synth/hook-resources/guard/runner/hook.json",
       "executable": false,
       "managedBlock": false,
-      "content": "{\n  \"schemaVersion\": 1,\n  \"hookId\": \"hook:guard\",\n  \"event\": \"tool.before\",\n  \"harness\": \"synthetic\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"<target>/.synth/skills/plain/scripts/run.sh\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 20,\n    \"onError\": \"deny\"\n  },\n  \"effects\": [\n    \"observe\",\n    \"deny\"\n  ],\n  \"input\": {},\n  \"output\": {},\n  \"tools\": {\n    \"names\": {\n      \"FileFetch\": \"read\",\n      \"CmdRun\": \"shell\",\n      \"CmdRunAlt\": \"shell\"\n    },\n    \"mcp\": \"ext::{server}::{operation}\",\n    \"io\": {\n      \"shell\": {\n        \"input\": {\n          \"command\": {\n            \"paths\": [\n              \"cmd\"\n            ],\n            \"required\": true\n          }\n        },\n        \"result\": {\n          \"output\": {\n            \"paths\": [\n              \"out\"\n            ],\n            \"required\": true\n          }\n        }\n      },\n      \"read\": {\n        \"input\": {\n          \"path\": {\n            \"paths\": [\n              \"path\"\n            ],\n            \"required\": true\n          }\n        }\n      }\n    }\n  }\n}\n"
+      "content": "{\n  \"schemaVersion\": 2,\n  \"hookId\": \"hook:guard\",\n  \"event\": \"tool.before\",\n  \"harness\": \"synthetic\",\n  \"handler\": {\n    \"command\": \"node\",\n    \"args\": [\n      \"<target>/.synth/skills/plain/scripts/run.sh\"\n    ],\n    \"cwd\": \"project\",\n    \"timeoutSeconds\": 20,\n    \"onError\": \"deny\"\n  },\n  \"effects\": [\n    \"observe\",\n    \"deny\"\n  ],\n  \"input\": {},\n  \"output\": {},\n  \"tools\": {\n    \"names\": {\n      \"FileFetch\": \"read\",\n      \"CmdRun\": \"shell\",\n      \"CmdRunAlt\": \"shell\"\n    },\n    \"mcp\": \"ext::{server}::{operation}\"\n  }\n}\n"
     },
     {
       "path": ".synth/hook-resources/guard/runner/input-mapper.js",
@@ -287,12 +281,6 @@
     },
     {
       "path": ".synth/hook-resources/guard/runner/runner-config.js",
-      "executable": false,
-      "managedBlock": false,
-      "content": "<compiled runner file>"
-    },
-    {
-      "path": ".synth/hook-resources/guard/runner/tool-io.js",
       "executable": false,
       "managedBlock": false,
       "content": "<compiled runner file>"

@@ -7,6 +7,11 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- **BREAKING:** Envelope schemaVersion 3 retains canonical tool identity with native JSON input/result/error; removed `tool.native` and canonical result reconstruction. `updatedOutput` is the complete native replacement. Runner configs are version 2; reinstall hooks with compatible handlers.
+- **BREAKING:** Removed shared payload schemas/types, profile payload mappings and MCP operation descriptors. Providers own schemas; consumers own adapters. Canonical names, client-owned identities, external-profile validation and synthetic test boundaries remain (ADR-0020).
+
+Earlier development checkpoints below retain the history of payload normalization; those schema/mapping features are superseded by ADR-0020 and removed in this change.
+
 - Canonical delegation prompt/optional agent/description inputs and response text, with live-verified OpenCode translation/rewrite and a recorded native CLI regression. Other clients remain unmapped pending captures.
 
 ### Changed

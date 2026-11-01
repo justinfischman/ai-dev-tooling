@@ -1,6 +1,6 @@
 # src/hooks
 
-Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](../../docs/adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](../../docs/tool-names.md)); no definition, hook or code writes a native tool name or branches on the client. Selector mapping reads the profile's `tools` table, so `src/hooks/` contains no native names. The projection context and `EmitContext` carry a `ToolDescriptorSet` (the `ToolRegistry` of the install closure): the compatibility policy uses it to decide `rewrite-output` on MCP tools, and `RunnerConfigBuilder` writes its MCP descriptors (`mcpTools`, with `mcpIo`) into `hook.json`.
+Hook selectors use canonical `$tools` references. Compatibility checks event/outcome/effect and selector support. Runner config version 2 includes identity resolution only; envelope version 3 carries native JSON payloads. Consumers own native result interpretation and replacement (ADR-0020).
 
 Hook objects. Definition side (the canonical event vocabulary and the validation of a `HookDefinition`,
 `../definitions/hook.ts`, contract `../contracts/hook.yaml`) and the profile side (a read-only view of a harness's
@@ -33,4 +33,4 @@ Hook objects. Definition side (the canonical event vocabulary and the validation
 - Classes take collaborators through their constructors; no mutable module state.
 - A change here updates [../../docs/definitions.md](../../docs/definitions.md), [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and the changelog.
 
-The synthetic integration in `tests/hook-projection.test.ts` exercises installation through the copied runner configuration, including closure-only MCP descriptors and rewrite compatibility.
+The synthetic integration in `tests/hook-projection.test.ts` exercises installation through the copied runner configuration, including native MCP payloads and complete replacement transport without operation schemas.

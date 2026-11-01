@@ -1,10 +1,9 @@
-import { resultOmitPaths } from '../runtime/json.js';
-import type { DataMap, DefinedToolProfile, ToolIoProfile, ToolOperationProfile, ToolsProfile } from '../types.js';
+import type { DataMap, DefinedToolProfile, ToolOperationProfile, ToolsProfile } from '../types.js';
 import { readFileSync } from 'node:fs';
 import { dataMap, yamlMap } from './validation.js';
 import { parseTool } from './capabilities.js';
-import { type ToolDescriptor, type ToolId, type ToolFields, type ToolIoTable, type ToolNameTable, type ToolDescriptorSet } from '../definitions/tools.js';
-import { ioOf, operationOf, ToolRegistry } from './tool-registry.js';
+import { type ToolDescriptor, type ToolId, type ToolNameTable } from '../definitions/tools.js';
+import { operationOf, ToolRegistry } from './tool-registry.js';
 
 /** The base native context every tool view carries; profiles may add named contexts (for example a permission key). */
 export const DEFAULT_CONTEXT = 'default';
@@ -22,32 +21,13 @@ export class CanonicalTools {
       if (!ID.test(id)) throw new Error(`tools.${id}: invalid tool id`);
       const entry = dataMap(raw, `tools.${id}`);
       if (typeof entry.description !== 'string' || !entry.description) throw new Error(`tools.${id}: description is required`);
-      for (const key of Object.keys(entry)) if (!['description', 'input', 'result'].includes(key)) throw new Error(`tools.${id}: unknown field ${key}`);
-      const input = entry.input === undefined ? undefined : parseToolFields(entry.input, `tools.${id}.input`);
-      const result = entry.result === undefined ? undefined : parseToolFields(entry.result, `tools.${id}.result`);
-      this.byId.set(id, { id: id as ToolId, description: entry.description, ...input ? { input } : {}, ...result ? { result } : {} });
+      for (const key of Object.keys(entry)) if (key !== 'description') throw new Error(`tools.${id}: unknown field ${key}`);
+      this.byId.set(id, { id: id as ToolId, description: entry.description });
     }
   }
   ids(): string[] { return [...this.byId.keys()]; }
   describe(id: string): string { return this.byId.get(id)?.description ?? ''; }
   has(id: string): boolean { return this.byId.has(id); }
-  /** The canonical fields of a tool's input or result; undefined while the tool is opaque. */
-  fields(id: string, side: 'input' | 'result'): ToolFields | undefined { return this.byId.get(id)?.[side]; }
-}
-
-/** Validates a `{field: {type, description, optional?}}` map, as in `tools.yaml`, an MCP definition's `tools` or a profile's `tools.defined`. */
-export function parseToolFields(value: unknown, context: string): ToolFields {
-  const result: ToolFields = {};
-  for (const [name, raw] of Object.entries(dataMap(value, context))) {
-    const field = dataMap(raw, `${context}.${name}`);
-    for (const key of Object.keys(field)) if (!['type', 'description', 'optional'].includes(key)) throw new Error(`${context}.${name}: unknown field ${key}`);
-    if (field.type !== 'string' && field.type !== 'integer' && field.type !== 'boolean') throw new Error(`${context}.${name}.type: expected string, integer or boolean`);
-    if (typeof field.description !== 'string' || !field.description) throw new Error(`${context}.${name}.description: required`);
-    if (field.optional !== undefined && field.optional !== true) throw new Error(`${context}.${name}.optional: expected true`);
-    result[name] = { type: field.type, description: field.description, ...field.optional ? { optional: true } : {} };
-  }
-  if (!Object.keys(result).length) throw new Error(`${context}: declare at least one field`);
-  return result;
 }
 
 let loaded: CanonicalTools | undefined;
@@ -76,119 +56,46 @@ function operation(value: unknown, context: string): ToolOperationProfile {
   return { ...native ? { native } : {}, ...contexts ? { contexts } : {}, ...raw.note === undefined ? {} : { note: raw.note as string } };
 }
 
-function ioSide(value: unknown, known: ToolFields | 'any' | undefined, context: string): Record<string, string[]> {
-  if (known === undefined) throw new Error(`${context}: the catalog declares no canonical fields for this tool`);
-  const side: Record<string, string[]> = {};
-  for (const [name, raw] of Object.entries(dataMap(value, context))) {
-    if (known !== 'any' && !Object.hasOwn(known, name)) throw new Error(`${context}.${name}: not a canonical field (known: ${Object.keys(known).join(', ')})`);
-    const paths = typeof raw === 'string' ? [raw] : raw;
-    if (!Array.isArray(paths) || !paths.length || paths.some(path => typeof path !== 'string' || !path)) throw new Error(`${context}.${name}: expected a native path or a non-empty list of paths`);
-    side[name] = paths as string[];
-  }
-  if (known !== 'any') for (const [name, field] of Object.entries(known)) {
-    if (field.optional !== true && !Object.hasOwn(side, name)) throw new Error(`${context}.${name}: required canonical field is not mapped`);
-  }
-  return side;
-}
-
-function omitPolicy(raw: DataMap, label: string): { resultOmit?: string[] } {
-  const paths = raw.result === undefined ? [] : Object.values(dataMap(raw.result, `${label}.result`)).flatMap(value => typeof value === 'string' ? [value] : Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []);
-  const resultOmit = resultOmitPaths(raw.resultOmit, paths, `${label}.resultOmit`);
-  return resultOmit ? { resultOmit } : {};
-}
-
-function unmappedSides(value: unknown, context: string): ('input' | 'result')[] {
-  if (!Array.isArray(value) || !value.length || value.some(side => side !== 'input' && side !== 'result')) throw new Error(`${context}: expected a list of input and/or result`);
-  return [...new Set(value as ('input' | 'result')[])];
-}
-
-function ioProfile(value: unknown, canonical: CanonicalTools, operations: ToolsProfile['operations']): Record<string, ToolIoProfile> {
-  const io: Record<string, ToolIoProfile> = {};
-  for (const [id, raw] of Object.entries(dataMap(value, 'tools.io'))) {
-    const context = `tools.io.${id}`;
-    if (!canonical.has(id)) throw new Error(`${context}: not a canonical tool id (known: ${canonical.ids().join(', ')})`);
-    if (operations[id]?.native === undefined) throw new Error(`${context}: the tool has no native names in this profile`);
-    const entry = dataMap(raw, context);
-    for (const key of Object.keys(entry)) if (!['input', 'result', 'unmapped', 'resultOmit'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
-    const unmapped = entry.unmapped === undefined ? undefined : unmappedSides(entry.unmapped, `${context}.unmapped`);
-    for (const side of unmapped ?? []) if (entry[side] !== undefined) throw new Error(`${context}: ${side} is both mapped and listed as unmapped`);
-    io[id] = {
-      ...unmapped ? { unmapped } : {},
-      ...entry.input === undefined ? {} : { input: ioSide(entry.input, canonical.fields(id, 'input'), `${context}.input`) },
-      ...entry.result === undefined ? {} : { result: ioSide(entry.result, canonical.fields(id, 'result'), `${context}.result`) },
-      ...omitPolicy(entry, context),
-    };
-  }
-  return io;
-}
-
-/** A profile's client-provided tools: ids outside the catalog, each with its own canonical fields and the native paths of them. */
-function definedTools(value: unknown, canonical: CanonicalTools): Record<string, DefinedToolProfile> {
-  const defined: Record<string, DefinedToolProfile> = {};
-  for (const [id, raw] of Object.entries(dataMap(value, 'tools.defined'))) {
-    const context = `tools.defined.${id}`;
-    if (!ID.test(id)) throw new Error(`${context}: invalid tool id`);
-    if (canonical.has(id)) throw new Error(`${context}: already a catalog tool; map it under tools.operations instead`);
-    const entry = dataMap(raw, context);
-    for (const key of Object.keys(entry)) if (!['description', 'native', 'contexts', 'input', 'result', 'io'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
-    if (typeof entry.description !== 'string' || !entry.description) throw new Error(`${context}.description: required`);
-    if (entry.native === undefined) throw new Error(`${context}.native: required`);
-    const { description, input: inputRaw, result: resultRaw, io: ioRaw, ...names } = entry;
-    const input = inputRaw === undefined ? undefined : parseToolFields(inputRaw, `${context}.input`);
-    const result = resultRaw === undefined ? undefined : parseToolFields(resultRaw, `${context}.result`);
-    let io: ToolIoProfile | undefined;
-    if (ioRaw !== undefined) {
-      const sides = dataMap(ioRaw, `${context}.io`);
-      for (const key of Object.keys(sides)) if (!['input', 'result', 'resultOmit'].includes(key)) throw new Error(`${context}.io: unknown field ${key}`);
-      io = {
-        ...sides.input === undefined ? {} : { input: ioSide(sides.input, input, `${context}.io.input`) },
-        ...sides.result === undefined ? {} : { result: ioSide(sides.result, result, `${context}.io.result`) },
-        ...omitPolicy(sides, `${context}.io`),
-      };
-    }
-    defined[id] = { description, ...operation(names, context), ...input ? { input } : {}, ...result ? { result } : {}, ...io ? { io } : {} };
-  }
-  return defined;
-}
-
-/** The generic MCP field mapping: canonical field names are the ones MCP definitions declare, so any name is accepted here and checked when a definition's tool is planned. */
-function mcpIo(value: unknown): ToolIoProfile & { inputRoot?: string[] } {
-  const raw = dataMap(value, 'tools.mcp.io');
-  const inputRoot = raw.inputRoot === undefined ? undefined : nativeNames(raw.inputRoot, 'tools.mcp.io.inputRoot');
-  for (const key of Object.keys(raw)) if (!['inputRoot', 'input', 'result', 'resultOmit'].includes(key)) throw new Error(`tools.mcp.io: unknown field ${key}`);
-  return {
-    ...inputRoot ? { inputRoot } : {},
-    ...raw.input === undefined ? {} : { input: ioSide(raw.input, 'any', 'tools.mcp.io.input') },
-    ...raw.result === undefined ? {} : { result: ioSide(raw.result, 'any', 'tools.mcp.io.result') },
-    ...omitPolicy(raw, 'tools.mcp.io'),
-  };
-}
-
 /** Validates a profile's `tools` block against the canonical catalog; every operation key must be a canonical id (never an alias). */
+function definedTools(value: unknown, canonical: CanonicalTools): Record<string, DefinedToolProfile> {
+  return Object.fromEntries(Object.entries(dataMap(value, 'tools.defined')).map(([id, raw]) => {
+    const label = `tools.defined.${id}`;
+    if (!ID.test(id)) throw new Error(`${label}: invalid tool id`);
+    if (id === 'mcp' || canonical.has(id)) throw new Error(`${label}: reserved or already a catalog tool; use tools.operations`);
+    const entry = dataMap(raw, label);
+    for (const key of Object.keys(entry)) if (!['description', 'native', 'contexts'].includes(key)) throw new Error(`${label}.${key}: removed or unknown field; providers own payload schemas`);
+    if (typeof entry.description !== 'string' || !entry.description) throw new Error(`${label}.description: required`);
+    if (entry.native === undefined) throw new Error(`${label}.native: required`);
+    const { description, ...names } = entry;
+    return [id, { description, ...operation(names, label) }];
+  }));
+}
+
 export function parseToolsProfile(value: unknown, canonical: CanonicalTools): ToolsProfile {
   const raw = dataMap(value, 'tools');
-  for (const key of Object.keys(raw)) if (!['operations', 'mcp', 'io', 'defined'].includes(key)) throw new Error(`tools: unknown field ${key}`);
+  if (raw.io !== undefined) throw new Error('tools.io was removed; pass native payloads to consumer adapters');
+  for (const key of Object.keys(raw)) if (!['operations', 'mcp', 'defined'].includes(key)) throw new Error(`tools: unknown field ${key}`);
   const operations: ToolsProfile['operations'] = {};
   for (const [id, entry] of Object.entries(dataMap(raw.operations, 'tools.operations'))) {
     if (!canonical.has(id)) throw new Error(`tools.operations.${id}: not a canonical tool id (known: ${canonical.ids().join(', ')})`);
     operations[id] = operation(entry, `tools.operations.${id}`);
   }
-  const io = raw.io === undefined ? undefined : ioProfile(raw.io, canonical, operations);
   const defined = raw.defined === undefined ? undefined : definedTools(raw.defined, canonical);
   const mcp = dataMap(raw.mcp, 'tools.mcp');
-  for (const key of Object.keys(mcp)) if (!['native', 'overrides', 'io'].includes(key)) throw new Error(`tools.mcp: unknown field ${key}`);
+  if (mcp.io !== undefined) throw new Error('tools.mcp.io was removed; providers own payload schemas');
+  for (const key of Object.keys(mcp)) if (!['native', 'overrides'].includes(key)) throw new Error(`tools.mcp: unknown field ${key}`);
   if (typeof mcp.native !== 'string' || !mcp.native.includes('{server}') || !mcp.native.includes('{operation}')) throw new Error('tools.mcp.native: expected a template using {server} and {operation}');
   const overrides = mcp.overrides === undefined ? undefined : Object.fromEntries(Object.entries(dataMap(mcp.overrides, 'tools.mcp.overrides')).map(([key, entry]) => {
     if (!/^[a-z0-9][a-z0-9-]*\.[^\s.][^\s]*$/.test(key)) throw new Error(`tools.mcp.overrides.${key}: expected <server>.<operation>`);
     return [key, operation(entry, `tools.mcp.overrides.${key}`)];
   }));
-  return { operations, ...io ? { io } : {}, ...defined ? { defined } : {}, mcp: { native: mcp.native, ...overrides ? { overrides } : {}, ...mcp.io === undefined ? {} : { io: mcpIo(mcp.io) } } };
+  return { operations, ...defined ? { defined } : {}, mcp: { native: mcp.native, ...overrides ? { overrides } : {} } };
 }
 
 /**
  * Resolves a tool selector through one profile's `tools` block. The result is the view templates read:
  * the parsed tool fields, its canonical `id`, and `native.<context>` lists. A tool the client cannot express has no `native`.
- * Catalog tools and the tools this profile defines resolve alike; the registry supplies descriptions and fields.
+ * Catalog tools and the tools this profile defines resolve alike; the registry supplies identity descriptions.
  */
 export class ToolCatalog {
   private readonly contexts: string[];
@@ -247,10 +154,9 @@ export class ToolCatalog {
   /**
    * The native-to-canonical table the hook runner uses. A native name maps to the one id that lists it, or, when several
    * list it, to the id that has it first; a name no single id owns (for example one native tool serving `write` and `edit`)
-   * is left out, so that tool arrives as opaque rather than as a guess. `mcp` is the profile's MCP name template; `mcpIo`
-   * and `mcpTools` (the closure's MCP descriptors in `registry`) let the runner translate MCP tools that declare fields.
+   * is left out rather than guessed. Unknown identity does not suppress native payloads.
    */
-  nativeNames(registry: ToolDescriptorSet = this.registry): ToolNameTable {
+  nativeNames(): ToolNameTable {
     const entries = this.entries();
     const listed = new Map<string, string[]>();
     for (const [id, entry] of entries) for (const name of entry.native ?? []) listed.set(name, [...listed.get(name) ?? [], id]);
@@ -259,44 +165,10 @@ export class ToolCatalog {
       const owners = ids.length === 1 ? ids : ids.filter(id => operationOf(this.profile, id)?.native?.[0] === name);
       if (owners.length === 1) names[name] = owners[0];
     }
-    const mcpTools = registry.mcpDescriptors();
-    const mcpIo = this.profile.mcp.io;
-    const translatesMcp = mcpIo !== undefined && Object.keys(mcpTools).length > 0;
-    return { names, mcp: this.profile.mcp.native, io: this.ioTable(), ...translatesMcp ? { mcpIo: { ...mcpIo.inputRoot ? { inputRoot: mcpIo.inputRoot } : {}, ...mcpIo.input ? { input: mcpIo.input } : {}, ...mcpIo.result ? { result: mcpIo.result } : {}, ...mcpIo.resultOmit ? { resultOmit: mcpIo.resultOmit } : {} }, mcpTools } : {} };
-  }
-
-  /** Whether the profile maps a tool's result fields, so a rewritten canonical result can be rebuilt natively. MCP tools need `tools.mcp.io` and a declared result field it maps. */
-  rewritesResult(selector: string, registry: ToolDescriptorSet = this.registry): boolean {
-    const tool = parseTool(selector);
-    if (tool.type === 'client') {
-      const mapped = ioOf(this.profile, tool.operation)?.result;
-      const declared = this.registry.fields(tool.operation, 'result');
-      return mapped !== undefined && declared !== undefined && Object.keys(mapped).length > 0 && Object.entries(declared).every(([field, shape]) => shape.optional === true || Object.hasOwn(mapped, field));
-    }
-    const mapped = this.profile.mcp.io?.result;
-    const declared = registry.mcpFields(tool.server!, tool.operation, 'result');
-    return mapped !== undefined && declared !== undefined && Object.keys(declared).some(field => Object.hasOwn(mapped, field)) && Object.entries(declared).every(([field, shape]) => shape.optional === true || Object.hasOwn(mapped, field));
+    return { names, mcp: this.profile.mcp.native };
   }
 
   private entries(): [string, ToolOperationProfile][] { return [...Object.entries(this.profile.operations), ...Object.entries(this.profile.defined ?? {})]; }
-
-  private ioTable(): ToolIoTable {
-    const table: ToolIoTable = {};
-    const ids = new Set([...Object.keys(this.profile.io ?? {}), ...Object.entries(this.profile.defined ?? {}).filter(([, tool]) => tool.io !== undefined).map(([id]) => id)]);
-    for (const id of ids) {
-      const entry = ioOf(this.profile, id)!;
-      const side = (name: 'input' | 'result'): ToolIoTable[string]['input'] => {
-        const mapped = entry[name];
-        if (mapped === undefined) return undefined;
-        const known = this.registry.fields(id, name) ?? {};
-        return Object.fromEntries(Object.entries(mapped).map(([field, paths]) => [field, { paths, required: known[field]?.optional !== true }]));
-      };
-      const input = side('input');
-      const result = side('result');
-      table[id] = { ...input ? { input } : {}, ...result ? { result } : {}, ...entry.resultOmit ? { resultOmit: entry.resultOmit } : {} };
-    }
-    return table;
-  }
 
   /** The note recorded for a selector the client cannot express, or undefined when it maps. */
   unmappedNote(selector: string): string | undefined {

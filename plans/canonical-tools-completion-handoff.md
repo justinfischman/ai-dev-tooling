@@ -1,10 +1,10 @@
 # Canonical tool identity — continuation handoff
 
-Status: In progress
+Status: Complete — installer simplification; consumer migration is next
 
 ## Current direction
 
-User approved a forward simplification, with no revert. Follow [canonical-tool-identity-native-payloads-plan.md](canonical-tool-identity-native-payloads-plan.md) and ADR-0020. Shared canonical payload normalization is removed in the prepared working tree; provider schemas and consumer adapters own payload semantics. Do not resume universal captures or the old shape-extension plan.
+User approved a forward simplification, with no revert. Follow [canonical-tool-identity-native-payloads-plan.md](canonical-tool-identity-native-payloads-plan.md) and ADR-0020. Shared canonical payload normalization is removed by this change; provider schemas and consumer adapters own payload semantics. Do not resume universal captures or the old shape-extension plan.
 
 ## Workspace and commits
 
@@ -12,9 +12,9 @@ User approved a forward simplification, with no revert. Follow [canonical-tool-i
 - Branch: `codex/canonical-tools-completion`; no reset, revert, merge or push.
 - `83c7e94`: replacement plan and history assessment.
 - `886ca0c`: accepted ADR-0020 and revised requirements.
-- Coordinated runtime/contracts/tests/docs implementation is prepared but not committed pending the required synthetic golden review. Inspect `git status --short`; do not discard the work.
+- Coordinated runtime/contracts/tests/docs implementation and the user-approved golden are included in the completion commit. Use `git log -1` for its hash; `7355841` was the prior progress checkpoint.
 
-## Implemented in the working tree
+## Implemented
 
 - Envelope schemaVersion 3: canonical tool identity with untouched native JSON input/result/error; unknown identities retain payloads and null differs from absence. No duplicate tool.native wrapper.
 - Complete native updatedOutput passes through existing output templates without translation/rebuilding. Event/outcome/effect/selector and permission allow checks remain.
@@ -24,9 +24,9 @@ User approved a forward simplification, with no revert. Follow [canonical-tool-i
 - Updated guard, documentation, generated artifacts and tests, including installed/copied runtime transport and obsolete-config diagnostics.
 - Four normalization-specific native replay checks removed; archived live evidence retained unchanged. No clients, providers or MCP services invoked during simplification.
 
-## Pending required review
+## Golden approval
 
-An async user question requests approval for `tests/golden/synthetic.json`. The exact diff changes audit/guard runner configs from version 1 to 2 and removes tools.io; it also removes their two tool-io.js entries. All other golden output is unchanged. The original plan requires user review of every intended golden change. Do not commit/accept the golden before approval. Complete the implementation commit after approval; rerun checks only if the approved result changes.
+The user approved and instructed committing `tests/golden/synthetic.json`. Verified against HEAD: only audit/guard runner config version 1 to 2, removal of tools.io, and removal of their two tool-io.js entries. All other golden output is unchanged.
 
 ## Consumer status
 
@@ -34,10 +34,8 @@ Private plan updated at `/Users/justinfischman/Documents/projects/agent-tool-cac
 
 ## Next actions
 
-1. Obtain the pending concrete golden review.
-2. Commit the coordinated breaking change with affected docs and validation evidence; keep the reviewed golden and one synthetic profile.
-3. Mark installer simplification complete and record the commit. Separate consumer implementation remains subsequent work with its own compatibility decisions and worktree.
+Installer simplification is complete. Begin the consumer migration separately from its revised private plan: resolve raw-input compatibility and the actual minimum installer release, create/reuse its isolated worktree, record baseline, migrate canonical identity dispatch/selectors, and retain native boundary adapters. Do not resume universal payload captures. No release version was assigned or published here.
 
 Historical phase/capture details remain in the superseded plans and Git history. The prior clean baseline at 43d4f77 had 290 tests and 73 native checks; the removed tests exercised features intentionally deleted by ADR-0020.
 
-Final prepared-implementation checks: `npm run build`, `npm run check` (140 definitions, 3 profiles, 69 native regressions), `npm test` (272 passed; 0 failures/skips/cancellations), and `git diff --check` passed. Generated identities/docs are current. The test run used the prepared golden; its required user acceptance is still pending. No product commit has accepted that diff.
+Final prepared-implementation checks: `npm run build`, `npm run check` (140 definitions, 3 profiles, 69 native regressions), `npm test` (272 passed; 0 failures/skips/cancellations), and `git diff --check` passed. Generated identities/docs are current. The test run used the prepared golden; the user approved it and its exact scope was verified. No runtime changes followed the passing checks.

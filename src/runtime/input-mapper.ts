@@ -1,19 +1,7 @@
 import { isObject, readPath, writePath, type JsonObject, type JsonValue } from './json.js';
 import { canonicalToolName } from './tool-name.js';
-import { ToolTranslator } from './tool-io.js';
 import type { Envelope, EnvelopeTool, RunnerConfig, RunnerEnvironment } from './types.js';
 
-/** The error as text: a string as is, an object's `message`, otherwise its JSON. The raw value stays in `tool.native.error`. */
-function errorText(error: JsonValue): string {
-  if (typeof error === 'string') return error;
-  if (isObject(error) && typeof error.message === 'string') return error.message;
-  return JSON.stringify(error);
-}
-
-/**
- * Identity fields as is; input, result and error as canonical values (the native ones stay in `tool.native`).
- * Anything else mapped under `tool` is not part of the envelope.
- */
 function toEnvelopeTool(mapped: JsonObject, tools: RunnerConfig['tools']): EnvelopeTool {
   const tool: EnvelopeTool = {};
   if (typeof mapped.nativeName === 'string') {
@@ -23,17 +11,7 @@ function toEnvelopeTool(mapped: JsonObject, tools: RunnerConfig['tools']): Envel
   }
   if (typeof mapped.callId === 'string') tool.callId = mapped.callId;
   if (typeof mapped.wrapper === 'string') tool.wrapper = mapped.wrapper;
-  const translator = new ToolTranslator(tools);
-  const input = translator.input(tool.name, mapped.input);
-  const result = translator.result(tool.name, mapped.result);
-  if (input !== undefined) tool.input = input;
-  if (result !== undefined) tool.result = result;
-  if (mapped.error !== undefined) tool.error = errorText(mapped.error);
-  const native: NonNullable<EnvelopeTool['native']> = {};
-  if (mapped.input !== undefined) native.input = mapped.input;
-  if (mapped.result !== undefined) native.result = mapped.result;
-  if (mapped.error !== undefined) native.error = mapped.error;
-  if (Object.keys(native).length) tool.native = native;
+  for (const key of ['input', 'result', 'error'] as const) if (mapped[key] !== undefined) tool[key] = mapped[key];
   return tool;
 }
 
@@ -52,7 +30,7 @@ export class InputMapper {
     }
     const cwd = typeof mapped.cwd === 'string' ? mapped.cwd : this.environment.cwd;
     const envelope: Envelope = {
-      schemaVersion: 2, hookId: this.config.hookId, event: this.config.event, harness: this.config.harness,
+      schemaVersion: 3, hookId: this.config.hookId, event: this.config.event, harness: this.config.harness,
       projectRoot: this.environment.env.HOOK_PROJECT_ROOT ?? cwd, cwd, native,
     };
     if (typeof mapped.sessionId === 'string') envelope.sessionId = mapped.sessionId;
@@ -72,7 +50,6 @@ export class InputMapper {
     if (fits(envelope)) return envelope;
     const { native: _native, ...withoutNative } = envelope;
     let slim: Envelope = { ...withoutNative, native: null, truncated: true };
-    if (slim.tool?.native) { const { native: _toolNative, ...tool } = slim.tool; slim = { ...slim, tool }; }
     if (fits(slim)) return slim;
     const { tool, prompt: _prompt, ...rest } = slim;
     slim = { ...rest, native: null, truncated: true, ...(tool ? { tool: { ...(tool.name !== undefined ? { name: tool.name } : {}), ...(tool.nativeName !== undefined ? { nativeName: tool.nativeName } : {}), ...(tool.callId !== undefined ? { callId: tool.callId } : {}), ...(tool.wrapper !== undefined ? { wrapper: tool.wrapper } : {}) } } : {}) };

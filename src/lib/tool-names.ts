@@ -1,9 +1,9 @@
 import type { Harness } from '../models/harness.js';
 import { canonicalToolName } from '../runtime/tool-name.js';
 import { canonicalTools } from './tool-catalog.js';
-import { ioOf, operationOf, ToolRegistry } from './tool-registry.js';
+import { operationOf, ToolRegistry } from './tool-registry.js';
 import { parseTool } from './capabilities.js';
-import type { ToolIoProfile, ToolsProfile } from '../types.js';
+import type { ToolsProfile } from '../types.js';
 
 /** What the `tools` command reports for one tool: a catalog tool or one a profile defines. */
 export interface ToolDescription {
@@ -11,27 +11,18 @@ export interface ToolDescription {
   description: string;
   native: Record<string, string[]> | null;
   note?: string;
-  input?: string[];
-  result?: string[];
-  io?: ToolIoProfile;
 }
 
-/** One tool as a client sees it: native names per context, or the note saying it has none, plus the canonical fields. */
+/** One tool as a client sees it: native names per context, or the note saying it has none, without duplicating provider schemas. */
 function describeTool(profile: Harness, id: string): ToolDescription {
   const tools = profile.toolCatalog.registry;
   const entry = operationOf(profile.tools, id);
   const mapped = entry?.native === undefined ? undefined : profile.toolCatalog.resolve(`$tools.${id}`).native as Record<string, string[]>;
-  const io = ioOf(profile.tools, id);
-  const input = tools.fields(id, 'input');
-  const result = tools.fields(id, 'result');
   return {
     id, description: tools.describe(id),
     native: mapped ?? null,
     ...entry?.note ? { note: entry.note } : {},
     ...entry === undefined ? { note: 'not mapped by this profile' } : {},
-    ...input ? { input: Object.keys(input) } : {},
-    ...result ? { result: Object.keys(result) } : {},
-    ...io ? { io } : {},
   };
 }
 
@@ -47,26 +38,13 @@ export function reverseTool(profile: Harness, native: string): { harness: string
   return { harness: profile.name, native, id: canonicalToolName(native, profile.toolCatalog.nativeNames()) ?? null };
 }
 
-/**
- * Coverage problems of one profile against the catalog: every catalog tool is mapped or noted, and every canonical input
- * and result side of a natively mapped tool is mapped under `tools.io` or listed as `unmapped`. A tool the profile defines
- * must map each field side it declares under its own `io`. Empty when covered.
- */
+/** Every catalog identity must be mapped or explicitly noted by a profile. */
 export function toolCoverageProblems(name: string, tools: ToolsProfile): string[] {
   const catalog = canonicalTools();
   const problems: string[] = [];
   for (const id of catalog.ids()) {
     const entry = tools.operations[id];
     if (entry === undefined) { problems.push(`${name}: tools.operations.${id} is neither mapped nor noted`); continue; }
-    if (entry.native === undefined) continue;
-    for (const side of ['input', 'result'] as const) {
-      if (catalog.fields(id, side) === undefined) continue;
-      const io = tools.io?.[id];
-      if (io?.[side] === undefined && !io?.unmapped?.includes(side)) problems.push(`${name}: tools.io.${id}.${side} is neither mapped nor listed under unmapped`);
-    }
-  }
-  for (const [id, tool] of Object.entries(tools.defined ?? {})) {
-    for (const side of ['input', 'result'] as const) if (tool[side] !== undefined && tool.io?.[side] === undefined) problems.push(`${name}: tools.defined.${id}.io.${side} is not mapped`);
   }
   return problems;
 }

@@ -74,39 +74,7 @@ test('native names map back to one id; a name no single id owns stays out', () =
     write: { native: ['write', 'edit'] }, edit: { native: ['edit'] }, read_resource: { native: ['A', 'B'] },
     shell: { native: ['apply'] }, grep: { native: ['apply'] }, question: { note: 'none' },
   }), canonicalTools())).nativeNames();
-  assert.deepEqual(table.io, {});
+  assert.deepEqual(Object.keys(table).sort(), ['mcp', 'names']);
   assert.deepEqual(table.names, { write: 'write', edit: 'edit', A: 'read_resource', B: 'read_resource' });
   assert.equal(table.mcp, 'm__{server}__{operation}');
-});
-
-test('the catalog declares canonical fields only for the tools with captured payloads', () => {
-  const tools = canonicalTools();
-  assert.deepEqual(Object.keys(tools.fields('shell', 'result') ?? {}), ['output', 'stderr', 'exitCode']);
-  assert.equal(tools.fields('shell', 'result')?.exitCode.optional, true);
-  assert.deepEqual(Object.keys(tools.fields('read', 'input') ?? {}), ['path']);
-  assert.deepEqual(Object.keys(tools.fields('grep', 'input') ?? {}), ['pattern', 'path']);
-  assert.equal(tools.fields('grep', 'input')?.path.optional, true);
-  assert.deepEqual(Object.keys(tools.fields('grep', 'result') ?? {}), ['text']);
-  assert.equal(tools.fields('glob', 'result'), undefined);
-});
-
-test('tools.io maps canonical fields to native paths and rejects what the catalog or profile does not know', () => {
-  const operations = { shell: { native: ['TaskRun'] }, grep: { native: ['TextFind'] }, glob: { native: ['PathFind'] }, question: { note: 'none' } };
-  const parse = (io: DataMap) => parseToolsProfile({ ...profile(operations), io }, canonicalTools());
-  assert.deepEqual(parse({ shell: { input: { command: 'cmd' }, result: { output: ['a.b', 'c.0'] } } }).io, { shell: { input: { command: ['cmd'] }, result: { output: ['a.b', 'c.0'] } } });
-  assert.throws(() => parse({ shell: { result: { text: 'x' } } }), /not a canonical field \(known: output, stderr, exitCode\)/);
-  assert.deepEqual(parse({ grep: { input: { pattern: 'query' }, result: { text: 'display' }, resultOmit: ['records'] } }).io?.grep, { input: { pattern: ['query'] }, result: { text: ['display'] }, resultOmit: ['records'] });
-  assert.throws(() => parse({ glob: { result: { text: 'x' } } }), /declares no canonical fields/);
-  assert.throws(() => parse({ read: { input: { path: 'p' } } }), /no native names in this profile/);
-  assert.throws(() => parse({ nope: {} }), /not a canonical tool id/);
-  assert.throws(() => parse({ shell: { result: { output: [] } } }), /non-empty list of paths/);
-});
-
-test('the runner table carries io with required flags; rewritesResult is true only where result fields are mapped', () => {
-  const catalog = new ToolCatalog(parseToolsProfile({ ...profile({ shell: { native: ['TaskRun'] }, read: { native: ['FileGet'] } }), io: { shell: { input: { command: 'c' }, result: { output: 'o', exitCode: 'e' } }, read: { input: { path: 'p' } } } }, canonicalTools()));
-  const { io } = catalog.nativeNames();
-  assert.deepEqual(io.shell.result, { output: { paths: ['o'], required: true }, exitCode: { paths: ['e'], required: false } });
-  assert.equal(catalog.rewritesResult('$tools.shell'), true);
-  assert.equal(catalog.rewritesResult('$tools.read'), false);
-  assert.equal(catalog.rewritesResult('$tools.mcp.fs.read'), false);
 });

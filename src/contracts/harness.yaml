@@ -74,31 +74,9 @@ definition:
           type: object
           additionalProperties:
             $ref: common.yaml#/$defs/toolOperation
-        io:
-          type: object
-          description: Where the client keeps each canonical field of a tool's input and result (fields in src/contracts/tools.yaml). Keys are canonical tool ids; field names are checked when the profile is loaded. A path is relative to the native tool input or result value (dotted, numeric segments index arrays); `$` is the whole value. A list is kept consistent on rewrite; the first path is read.
-          additionalProperties:
-            type: object
-            additionalProperties: false
-            properties:
-              input:
-                $ref: common.yaml#/$defs/toolIoSide
-              result:
-                $ref: common.yaml#/$defs/toolIoSide
-              resultOmit:
-                $ref: common.yaml#/$defs/toolResultOmit
-              unmapped:
-                type: array
-                minItems: 1
-                uniqueItems: true
-                description: Sides (input, result) the client does not expose or that no payload has captured yet. The coverage check requires each canonical side of a mapped tool to be mapped or listed here.
-                items:
-                  enum:
-                    - input
-                    - result
         defined:
           type: object
-          description: Tools this client provides that the shared catalog does not list, keyed by id (never a catalog id). An id used by several clients with different fields is a planning error; promote it to src/contracts/tools.yaml instead.
+          description: Tools this client provides that the shared catalog does not list, keyed by id (never a catalog id). Providers own payload schemas; ids express identity only.
           additionalProperties:
             type: object
             additionalProperties: false
@@ -114,39 +92,12 @@ definition:
                 type: object
                 additionalProperties:
                   $ref: common.yaml#/$defs/toolNativeNames
-              input:
-                $ref: common.yaml#/$defs/toolFields
-              result:
-                $ref: common.yaml#/$defs/toolFields
-              io:
-                type: object
-                additionalProperties: false
-                properties:
-                  input:
-                    $ref: common.yaml#/$defs/toolIoSide
-                  result:
-                    $ref: common.yaml#/$defs/toolIoSide
-                  resultOmit:
-                    $ref: common.yaml#/$defs/toolResultOmit
         mcp:
           type: object
           additionalProperties: false
           required:
             - native
           properties:
-            io:
-              type: object
-              additionalProperties: false
-              description: Where this client keeps canonical fields of any MCP tool's input and result. One mapping for every MCP server; field names are the ones MCP definitions declare under `tools`.
-              properties:
-                inputRoot:
-                  $ref: common.yaml#/$defs/toolNativeNames
-                input:
-                  $ref: common.yaml#/$defs/toolIoSide
-                result:
-                  $ref: common.yaml#/$defs/toolIoSide
-                resultOmit:
-                  $ref: common.yaml#/$defs/toolResultOmit
             native:
               type: string
               description: Template for an MCP tool's native name, using {server} and {operation}.

@@ -45,7 +45,7 @@ export class HookProjector implements KindProjector {
     const definition = entity.definition;
     if (definition.kind !== 'hook') throw new Error(`${entity.id}: HookProjector received a ${definition.kind}`);
     const profile = context.hookProfile;
-    const result = this.compatibility.check(definition, profile, context.tools);
+    const result = this.compatibility.check(definition, profile);
     if (result.status === 'unsupported') throw new Error(`${entity.id}: ${result.reason}`);
     if (result.status === 'skipped') { sink.addNote(result.note); return; }
     const resourceRoot = context.resolvePath(entity.resourceBase);
@@ -56,7 +56,7 @@ export class HookProjector implements KindProjector {
     if (!emitter) throw new Error(`${entity.id}: hook rendering is not implemented yet: no emitter registered for mode ${profile.mode()}`);
     emitter.emit(registrations, {
       definition, profile, harness: context.harnessName, digest: entity.digest, handler: resolveHandler(definition.handler, context.resolvePath),
-      resourceRoot, resourceDirectory: context.outputPath(entity.resourceBase), sink, tools: context.tools,
+      resourceRoot, resourceDirectory: context.outputPath(entity.resourceBase), sink,
     });
     if (definition.effects.includes('allow')) sink.addNote(`${entity.id}: can auto-approve permission requests (effect allow); review its handler before connecting`);
     const activation = profile.notes();

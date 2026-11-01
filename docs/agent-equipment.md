@@ -1,6 +1,6 @@
 # Agent equipment audit
 
-Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); no definition, hook or code writes a native tool name or branches on the client.
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); definitions use canonical references; consumer boundary adapters may interpret native payloads (ADR-0020).
 
 The actor responsibilities and operational requirements below were audited before the YAML migration. Canonical actor records now live at `bundled/agents/<name>/AGENT.yaml`. `capabilities` declares operation selectors and `dependencies` imports skills, rules, agents, and MCPs. Required and conditional capabilities, input/output contracts, resource requirements, and permissions are now typed fields, preserved in active instructions across all harnesses. See [definition contracts](definitions.md).
 

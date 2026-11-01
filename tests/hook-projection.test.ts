@@ -18,7 +18,6 @@ import { parseHarnessDefinition } from '../src/lib/harness.js';
 import { render } from '../src/lib/render.js';
 import { applyPlan, planSnapshot } from '../src/lib/installation.js';
 import { parseRunnerConfig } from '../src/runtime/runner-config.js';
-import { ToolTranslator } from '../src/runtime/tool-io.js';
 import { select } from '../src/lib/selection.js';
 import { loadSource } from '../src/lib/source.js';
 import { yamlMap } from '../src/lib/validation.js';
@@ -57,7 +56,7 @@ const entityFor = (definition: HookDefinition): EntityPackage => ({
   id: `hook:${definition.name}`, definition, entryPath: `hooks/${definition.name}/HOOK.yaml`, resourceBase: `hooks/${definition.name}`,
   dependencies: [], resources: [], digest: 'digest',
 });
-const contextFor = (harness: Harness): ProjectionContext => ({ hookProfile: harness.hookProfile, harnessName: harness.name, tools: harness.toolCatalog.registry, resolvePath: reference => `/install/${reference}`, outputPath: reference => `out/${reference}` });
+const contextFor = (harness: Harness): ProjectionContext => ({ hookProfile: harness.hookProfile, harnessName: harness.name, resolvePath: reference => `/install/${reference}`, outputPath: reference => `out/${reference}` });
 
 test('StrictCompatibility accepts what the profile can honour', async () => {
   const profile = (await synthetic()).hookProfile;
@@ -128,22 +127,20 @@ test('selector ids come from the profile, and a tool the profile cannot name fai
   assert.match(result.status === 'unsupported' ? result.reason : '', /selector is not representable on tool\.before: .*Unmapped value: \$tools\.write/);
 });
 
-const withAfter = (io?: DataMap) => (raw: DataMap): DataMap => {
+const withAfter = () => (raw: DataMap): DataMap => {
   const hooks = raw.hooks as DataMap;
   const events = { ...(hooks.events as DataMap), 'tool.after': { native: 'AfterInvoke', outcomes: { success: ['AfterInvoke'], failure: ['AfterInvoke'], any: ['AfterInvoke'] }, effects: ['observe', 'rewrite-output'], matcherJoin: ',', selector: { $from: '$hook.selector.tools[].native.default[]', $unique: true } } };
-  return { ...raw, ...io ? { tools: { ...(raw.tools as DataMap), io } } : {}, hooks: { ...hooks, events } };
+  return { ...raw, hooks: { ...hooks, events } };
 };
 
-test('rewrite-output needs a result mapping for every selected tool; planning names the tool that has none', async () => {
+test('rewrite-output depends on event capabilities and selectors, without tool payload mappings', async () => {
   const after = (selector: HookDefinition['selector']): HookDefinition => hook({ events: [{ name: 'tool.after', outcome: 'success' }], effects: ['rewrite-output'], selector });
   const strict = new StrictCompatibility();
-  const io = { shell: { input: { command: 'cmd' }, result: { output: 'out' } }, read: { input: { path: 'p' }, unmapped: ['result'] } };
-  const profile = (await synthetic(withAfter(io))).hookProfile;
-  assert.deepEqual(strict.check(after(tools('$tools.shell')), profile), { status: 'supported' });
-  const mixed = strict.check(after(tools('$tools.shell', '$tools.read')), profile);
-  assert.match(mixed.status === 'unsupported' ? mixed.reason : '', /rewrite-output on tool\.after needs a result mapping for \$tools\.read/);
-  const none = strict.check(after(tools('$tools.shell')), (await synthetic(withAfter())).hookProfile);
-  assert.match(none.status === 'unsupported' ? none.reason : '', /needs a result mapping for \$tools\.shell/);
+  const profile = (await synthetic(withAfter())).hookProfile;
+  assert.deepEqual(strict.check(after(tools('$tools.shell', '$tools.read')), profile), { status: 'supported' });
+  assert.deepEqual(strict.check(after(tools('$tools.mcp.lookup.find')), profile), { status: 'supported' });
+  assert.equal(strict.check(after(tools('$tools.write')), profile).status, 'unsupported');
+  assert.equal(strict.check(after(tools('$tools.shell')), (await synthetic()).hookProfile).status, 'unsupported');
 });
 
 test('RegistrationBuilder requires compatibility to have passed; the runner locator refuses unquotable paths', async () => {
@@ -270,20 +267,15 @@ test('render with an empty emitter registry rejects a supported hook with a name
 });
 
 
-test('install carries only selected MCP descriptors into the copied runner and enforces rewrite compatibility', async t => {
+test('installed runner transports native MCP payloads and replacements without operation schemas', async t => {
   const f = await fixture(t);
-  const shape = { description: 'Lookup.', input: { query: { type: 'string', description: 'Query.' } }, result: { text: { type: 'string', description: 'Answer.' } } };
-  await writeEntity(f.source, 'mcp', 'lookup', { tools: { find: shape } });
-  await writeEntity(f.source, 'mcp', 'unused', { tools: { find: shape } });
+  await writeEntity(f.source, 'mcp', 'lookup');
+  await writeEntity(f.source, 'mcp', 'unused');
   await writeEntity(f.source, 'hook', 'guard', {
     dependencies: ['mcp:lookup'], events: [{ name: 'tool.after', outcome: 'success' }],
     selector: tools('$tools.mcp.lookup.find'), effects: ['rewrite-output'],
   });
-  const harness = await synthetic(raw => {
-    const after = withAfter()(raw);
-    const names = after.tools as DataMap;
-    return { ...after, tools: { ...names, mcp: { ...(names.mcp as DataMap), io: { inputRoot: ['args'], result: { text: 'blocks[*].value' }, resultOmit: ['structured', 'meta.total'] } } } };
-  });
+  const harness = await synthetic(withAfter());
   const collection = await loadSource(f.source);
   const selected = select(collection, ['hook:guard']);
   const plan = await planSnapshot(f.home, {
@@ -292,17 +284,23 @@ test('install carries only selected MCP descriptors into the copied runner and e
   }, null, harness);
   assert.deepEqual(plan.conflicts, []);
   await applyPlan(plan);
-  const config = parseRunnerConfig(await readFile(path.join(f.home, '.synth/hook-resources/guard/runner/hook.json'), 'utf8'));
-  assert.deepEqual(Object.keys(config.tools?.mcpTools ?? {}), ['lookup.find']);
-  const translator = new ToolTranslator(config.tools);
-  assert.deepEqual(translator.input('mcp.lookup.find', { args: { query: 'hello' } }), { query: 'hello' });
-  assert.deepEqual(translator.result('mcp.lookup.find', { blocks: [{ value: 'answer' }] }), { text: 'answer' });
-  assert.deepEqual(translator.nativeResult('mcp.lookup.find', { text: 'changed' }, { blocks: [{ value: 'answer', keep: true }] }), { blocks: [{ value: 'changed', keep: true }] });
-  assert.equal(translator.result('mcp.unused.find', { blocks: [{ value: 'hidden' }] }), undefined);
-  const installed: typeof import('../src/runtime/tool-io.js') = await import(pathToFileURL(path.join(f.home, '.synth/hook-resources/guard/runner/tool-io.js')).href);
-  const copied = new installed.ToolTranslator(config.tools);
-  assert.deepEqual(config.tools?.mcpIo?.resultOmit, ['structured', 'meta.total']);
-  assert.deepEqual(copied.nativeResult('mcp.lookup.find', { text: 'changed' }, { blocks: [{ value: 'answer' }], structured: [{ value: 'old' }], meta: { total: 1, keep: true } }), { blocks: [{ value: 'changed' }], meta: { keep: true } });
-  const withoutMapping = await synthetic(withAfter());
-  assert.throws(() => render(selected, withoutMapping, f.target), /needs a result mapping/);
+  const directory = path.join(f.home, '.synth/hook-resources/guard/runner');
+  const config = parseRunnerConfig(await readFile(path.join(directory, 'hook.json'), 'utf8'));
+  assert.equal(config.schemaVersion, 2);
+  assert.deepEqual(Object.keys(config.tools ?? {}).sort(), ['mcp', 'names']);
+  const installed: typeof import('../src/runtime/compose.js') = await import(pathToFileURL(path.join(directory, 'compose.js')).href);
+  const original = { content: [{ type: 'text', text: 'original' }, { type: 'image', data: 'keep' }], structured: { value: 4 } };
+  const replacement = { ...original, content: [{ type: 'text', text: 'changed' }, original.content[1]], structured: { value: 5 } };
+  let received: unknown;
+  const runner = installed.createHookRunner({ ...config, input: { 'tool.nativeName': 'name', 'tool.input': 'args', 'tool.result': 'result' }, output: { 'rewrite-output': { stdout: '$updatedOutput' } } }, { cwd: f.home, packageRoot: directory, env: {} }, {
+    run: async spec => {
+      received = JSON.parse(spec.stdin) as unknown;
+      return { exitCode: 0, stdout: JSON.stringify({ schemaVersion: 1, updatedOutput: replacement }), stderr: '', timedOut: false, stdoutTruncated: false };
+    },
+  });
+  const result = await runner.run(JSON.stringify({ name: 'ext::lookup::find', args: { nested: [1, true] }, result: original }));
+  assert.deepEqual((received as { tool: unknown }).tool, { name: 'mcp.lookup.find', nativeName: 'ext::lookup::find', input: { nested: [1, true] }, result: original });
+  assert.equal((received as { schemaVersion: number }).schemaVersion, 3);
+  assert.deepEqual(JSON.parse(result.stdout), replacement);
+  assert.equal(result.stderr, '');
 });

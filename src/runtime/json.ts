@@ -34,31 +34,3 @@ export function writePath(root: JsonObject, dotted: string, value: JsonValue): v
   }
   set(current, keys[keys.length - 1], value);
 }
-
-
-/** Native object properties to discard when canonical text replaces a structured result. */
-export function resultOmitPaths(value: unknown, paths: readonly string[], label: string): string[] | undefined {
-  if (value === undefined) return undefined;
-  if (!Array.isArray(value) || !value.length || value.some(path => typeof path !== 'string')) throw new Error(`${label}: expected a non-empty list of object paths`);
-  if (!paths.length) throw new Error(`${label}: requires a result mapping`);
-  const omitted = value as string[];
-  for (const path of omitted) {
-    const keys = path.split('.');
-    if (keys.some(key => !/^[A-Za-z_][A-Za-z0-9_-]*$/.test(key) || ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error(`${label}: unsafe object path ${path}`);
-    for (const mapped of paths) {
-      const normalized = mapped.replaceAll('[*]', '.*');
-      if (normalized === '$' || normalized === path || normalized.startsWith(`${path}.`) || path.startsWith(`${normalized}.`)) throw new Error(`${label}: ${path} overlaps result mapping ${mapped}`);
-    }
-  }
-  return [...new Set(omitted)];
-}
-
-/** Removes only existing object properties; absent paths are harmless and no containers are created. */
-export function omitResultPaths(target: JsonValue, paths: readonly string[]): void {
-  for (const path of paths) {
-    const keys = path.split('.');
-    let parent: JsonValue | undefined = target;
-    for (const key of keys.slice(0, -1)) parent = isObject(parent) && Object.hasOwn(parent, key) ? parent[key] : undefined;
-    if (isObject(parent)) delete parent[keys[keys.length - 1]];
-  }
-}

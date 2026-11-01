@@ -2,7 +2,6 @@ import type { ConfigFileValue, ConfigValueTemplate } from '../../config-types.js
 import type { HookEventName } from '../../definitions/hook.js';
 import type { DataMap, HookConfigTarget, HookFileTarget, HookProfileDefinition } from '../../types.js';
 import type { ToolNameTable } from '../../definitions/tools.js';
-import type { ToolDescriptorSet } from '../../definitions/tools.js';
 import type { DirectiveEvaluator } from './directive-evaluator.js';
 import { EventBinding } from './event-binding.js';
 import type { ToolResolver } from './selector-mapper.js';
@@ -27,9 +26,7 @@ export class HookProfile {
   notes(): string | undefined { return this.definition.notes; }
   /** The binding for a canonical event; undefined when the client does not support it. */
   /** The profile's native-to-canonical tool names, for the runner; undefined when the profile has no tool catalog. */
-  toolNames(registry?: ToolDescriptorSet): ToolNameTable | undefined { return this.tools?.nativeNames(registry); }
-  /** True when a canonical result for this tool can be rebuilt natively (the profile maps its result fields). Without a tool catalog nothing can. */
-  rewritesResult(selector: string, registry?: ToolDescriptorSet): boolean { return this.tools?.rewritesResult(selector, registry) ?? false; }
+  toolNames(): ToolNameTable | undefined { return this.tools?.nativeNames(); }
   binding(event: string): EventBinding | undefined { return this.bindings.get(event); }
   eventNames(): string[] { return [...this.bindings.keys()].sort(); }
   /** Evaluates one of this profile's templates (for example the registration group) with the existing directive engine. */

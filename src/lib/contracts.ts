@@ -121,6 +121,7 @@ export function assertCanonicalAnnotations(annotations: DataMap, kind: Kind, pro
 /** The same contract validates source YAML, scaffolds and persisted definitions. */
 export async function parseDefinition(value: unknown, kind: Kind, expectedName?: string): Promise<Definition> {
   const data = dataMap(value, kind);
+  if (kind === 'mcp' && data.tools !== undefined) throw new Error('MCP.yaml tools was removed; tool providers own payload schemas');
   await validateContractData(data, (await loadContract(kind)).definition, kind);
   if (expectedName !== undefined && data.name !== expectedName) throw new Error(`${kind}:${expectedName}: name must match package directory`);
   if (kind === 'mcp' && data.transport !== undefined) data.transport = normalizeDeep(data.transport as Data) as DataMap;

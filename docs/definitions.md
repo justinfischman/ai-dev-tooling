@@ -1,6 +1,6 @@
 # Definition types and package layouts
 
-Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); no definition, hook or code writes a native tool name or branches on the client.
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); definitions use canonical tool references; consumer boundary adapters own native payload interpretation (ADR-0020).
 
 A **definition** is a skill, rule, MCP, plugin, command, agent, or hook. Each has a
 separate TypeScript interface, a YAML document schema, and a package layout.
@@ -162,9 +162,6 @@ An MCP definition owns one server transport. `transport` is either a stdio shape
 HTTP(S) `url`, optional `headers`). Command and URL fields cannot be mixed.
 Environment/header maps contain strings; installer processes never expand secrets.
 Optional `scope` lists discovery categories; it does not grant access. Optional boolean `disabledByDefault` keeps the server configured but off where the client can express that (OpenCode `disabled`); other profiles report it as advisory.
-
-Optional `tools` maps operation names to `{description, input?, result?}`: the canonical fields (`type` string, integer or boolean; `optional: true`) a hook or agent may rely on for `$tools.mcp.<server>.<operation>`, taken from the server's published schema. The server carries its own shapes; profiles do not list MCP tools. Each client maps the canonical field names to native paths once for all MCP servers under `tools.mcp.io`. Planning puts the descriptors of the servers in the install (and only their declared operations) into each hook's `hook.json` `tools`, so the runner exposes those operations' `tool.input` and `tool.result` canonically; an operation without `tools` stays opaque (`tool.native`).
-Bundled starter descriptors cover Bash operations, filesystem text reads and GitHub searches; their [published-schema provenance](../plans/results/tool-schema-sources.md) records intentionally omitted unsupported field types. Descriptors are a canonical view, not the server’s complete invocation schema. Client hook mappings require separate captures.
 
 Optional `scripts/` can contain an owned server helper; `assets/` can contain its
 non-executable resources. Nothing runs during installation.
@@ -384,14 +381,11 @@ structures, normalized field mappings, native/advisory behavior, and regression
 evidence across the bundled definitions and every harness profile.
 
 
-Generic MCP argument mapping supports `tools.mcp.io.inputRoot: ["$"]` (or paths to wrapped argument objects). The runner reads only each operation's declared fields, with explicit `input` field mappings taking precedence. A required unmapped or absent field makes the side opaque; rewrite planning requires all required result fields to be mapped.
 
-Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.*.value`): string leaves join with a newline. Rewriting replaces the first matching block's string and removes subsequent matching string blocks, preserving nonmatching content, the first block's other fields and outer metadata. A joined rewrite requires an original matching block; it cannot synthesize an unknown native block format. Redundant mapped paths are kept consistent.
-
-Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0018-tool-shapes-belong-to-their-owners.md), which supersedes the catalog-only ownership part of ADR-0017.
-
-A declared io side for a catalog or profile-defined tool must map every required canonical field; optional fields may be omitted, and an unsupported side stays explicitly unmapped/opaque. Generic MCP mappings are checked against each operation at translation/rewrite planning time.
-
-The catalog defines Grep input `{pattern, path?}` and result `{text}`; `text` is the display result including locations or a no-match message. OpenCode mappings are live-verified; other client mappings remain opaque until captured. Profile `resultOmit` paths may remove redundant native structures/counts after a text rewrite; see [harness transforms](harness-transforms.md). This does not add structured arrays to the canonical field types.
+Shared payload normalization from ADR-0018 is superseded by ADR-0020; the registry now aggregates identities only.
 
 The catalog defines delegation input `{prompt, agent?, description?}` and result `{text}`. OpenCode maps these from live evidence; response rewrites keep both text copies consistent. Other clients retain explicit unmapped declarations until captured.
+
+MCP definitions configure provider installation and transport; they do not duplicate operation schemas. Profile-owned tool definitions declare identity, description and native names/contexts only.
+
+Canonical tool identities are stable references; providers own argument/result schemas. Envelope schemaVersion 3 carries native JSON in `tool.input`, `tool.result` and `tool.error`, including unknown tool identities. Consumer boundary adapters interpret payloads and construct complete native `updatedOutput` replacements. The runner transports replacements without rebuilding fields. Runner config schemaVersion 2 requires reinstalling hooks together with compatible handlers. Event/outcome/effect support checks remain in force. See [ADR-0020](adr/0020-canonical-identity-native-payloads.md).

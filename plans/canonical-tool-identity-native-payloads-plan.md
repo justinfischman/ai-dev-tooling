@@ -1,6 +1,6 @@
 # Canonical tool identity with native payloads
 
-Status: In progress
+Status: Complete — installer simplification; consumer implementation remains separate
 
 Decision: the user agreed to stop universal input/output normalization and requested this implementation plan and a rollback assessment. This plan supersedes the unfinished shape-extension/capture work; it does not claim the simplification is implemented.
 
@@ -43,7 +43,7 @@ No reset, revert, branch checkout, merge, push or consumer edit was executed for
 - [x] `runner-config.ts`: remove payload io/MCP descriptor parsing; keep validated identity table. Emit/require runner-config schemaVersion 2 (currently 1) so the new runner rejects old configs with a reinstall diagnostic; this is separate from envelope schemaVersion 3. Coordinate with step 3 so the installed config has one consistent format. Remove `tool-io.ts`; remove array/omission helpers from `json.ts` only after confirming no remaining generic callers. Keep shared read/write path utilities where still used.
 - [x] Update `bundled/hooks/block-dotenv-reads/scripts/guard.ts` to inspect native `tool.input` without assuming canonical command/path fields or depending on `tool.native`. Retain deny coverage and truncated-input behavior.
 - [x] Replace canonical translation unit tests with native object/array/string/null/error preservation, unknown-name payloads, missing fields, bounds, and full native rewrite transport tests. Exercise copied/installed runtime, not only imported classes.
-- [ ] Run build/check/test; commit with `!`. Steps 2 and 3 may be one atomic code commit if necessary to keep contract/parser/generated data consistent.
+- [x] Run build/check/test; commit with `!`. Steps 2 and 3 may be one atomic code commit if necessary to keep contract/parser/generated data consistent.
 
 ### 3. Remove schema ownership and mapping configuration
 
@@ -55,8 +55,8 @@ No reset, revert, branch checkout, merge, push or consumer edit was executed for
 - [x] All three profile YAML files: remove tools.io payload mappings and unmapped-side declarations. Preserve `hooks.events.*.input` paths and effect output templates: these transport native event values and remain necessary. Preserve name templates and client capability notes.
 - [x] `tool-names-doc.ts`: generate identity/availability/context documentation without canonical field/mapping columns. Regenerate both tools artifacts; update catalog/contract/defined-tool and profile checks.
 - [x] Remove only shape-specific native regressions in `scripts/profile-checks/hook-tool-after.ts`; retain event/outcome/effect and native rewrite transport checks. Live captures stay archived evidence; they are not ongoing acceptance gates.
-- [ ] Prepare the resulting `tests/golden/synthetic.json` diff and obtain the existing required user review before accepting it. Do not restore per-client goldens or weaken the synthetic boundary.
-- [ ] Run build/check/test and commit the validated removal slice.
+- [x] Prepare the resulting `tests/golden/synthetic.json` diff and obtain the existing required user review before accepting it. Do not restore per-client goldens or weaken the synthetic boundary.
+- [x] Run build/check/test and commit the validated removal slice.
 
 ### 4. Update the consumer migration plan before changing its code
 
@@ -64,7 +64,7 @@ No reset, revert, branch checkout, merge, push or consumer edit was executed for
 - [x] Keep migration of HOOK selectors, policy keys and tool dispatch to canonical ids. Retain/refactor native result extraction and rebuilding into explicit consumer adapters selected at the envelope boundary using client identity/capability; do not scatter client branches through policy/cache logic. Keep `opencode-result.ts` functionality until replaced by a tested adapter.
 - [x] Preserve complete native results/nontext blocks and handle redundant display/structured text in those adapters. Unsupported shapes decline stubbing with the existing safe fallback; no generic guess from a tool's argument schema. Test adapter shapes where owned by the consumer, plus live model-visible checks only for supported stubbing behavior.
 - [x] Native guard/expand input extraction also belongs in adapters; write/edit fields were never supplied by the shared catalog. Update envelope parsing for version 3 and reject unsupported versions explicitly.
-- [ ] Resolve the existing raw-Claude-direct-input compatibility and minimum installer-version decisions before implementing/releasing that consumer change. Identify the actual release version; do not relabel current 0.3.0 as version-3 compatible.
+- Consumer follow-up (outside installer completion): resolve raw-Claude-direct-input compatibility and minimum installer release before changing/releasing the consumer. Do not relabel current 0.3.0 as version-3 compatible.
 - [x] Keep that private `.plans` file private. Implement consumer work separately after installer contract validation; no install/config/service side effects in this planning task.
 
 ### 5. Complete documentation and acceptance review
@@ -72,13 +72,13 @@ No reset, revert, branch checkout, merge, push or consumer edit was executed for
 - [x] Update README as affected, `docs/{ARCHITECTURE,definitions,harness-transforms,hooks-design,client-compatibility,tool-names,cli,definition-field-coverage,agent-equipment}.md`, applicable directory READMEs (`src`, definitions/contracts/runtime/lib/hooks/harnesses, scripts/profile-checks, tests and bundled). Keep old release entries/capture records historical; supersede instructions rather than claiming old captures failed.
 - [x] Search src/tests/scripts/bundled/requirements/current docs for `ToolTranslator`, payload `ToolDescriptorSet`, `mcpIo`, `mcpTools`, `resultOmit`, `inputRoot`, `ToolInputs`, `ToolResults`, `tool.native`, canonical result/field claims. Every remaining hit must be an intentional migration diagnostic or historical record. Check ordinary shared path helpers independently before deletion.
 - [x] Preserve external-profile CLI validation and isolated install/idempotence/remove tests, source neutrality, synthetic-only units, one synthetic golden and generic install/render/status behavior. New tools must require identity mapping only, without captures, mirrored schemas or tool execution.
-- [ ] Final gates: `npm run build`, `npm run check`, `npm test`, generated artifacts current, `git diff --check`, reviewed golden, full native result round trip through installed runner, no personal config changes. Record actual new counts, commit hashes, risks and next consumer work in the handoff.
+- [x] Final gates: `npm run build`, `npm run check`, `npm test`, generated artifacts current, `git diff --check`, reviewed golden, full native result round trip through installed runner, no personal config changes. Record actual new counts, commit hashes, risks and next consumer work in the handoff.
 
 ## Risks and readiness
 
-YELLOW: this is an intentional breaking API/config removal across runtime, profile definitions and consumers. Runner-config schemaVersion 2 is separate from envelope schemaVersion 3; leave unrelated definition schema versions unchanged. Existing installed runners must be reinstalled/upgraded coherently with handlers; never send version-3 native values to a version-2-only consumer. Synthetic golden review remains required by the original plan and is not preapproved here.
+YELLOW: this is an intentional breaking API/config removal across runtime, profile definitions and consumers. Runner-config schemaVersion 2 is separate from envelope schemaVersion 3; leave unrelated definition schema versions unchanged. Existing installed runners must be reinstalled/upgraded coherently with handlers; never send version-3 native values to a version-2-only consumer. The user approved the prepared synthetic golden diff and instructed committing it; its exact scope was verified before staging.
 
-Plan is ready for implementation within this scope. Runtime now implements envelope version 3/config version 2 in the prepared working tree. Golden review and the final implementation commit remain pending. Consumer release compatibility decisions remain deferred to its baseline gate, not blockers to preparing the installer simplification. No further payload-capture quotas or provider choice are needed to implement this plan.
+Plan is ready for implementation within this scope. Runtime now implements envelope version 3/config version 2 in this change. Golden review is approved and the coordinated implementation is ready for the commit containing this completion record. Consumer release compatibility decisions remain deferred to its baseline gate, not blockers to preparing the installer simplification. No further payload-capture quotas or provider choice are needed to implement this plan.
 
 ## Planning checkpoint validation
 
@@ -88,6 +88,8 @@ Documentation-only revision validated with `npm run build`, `npm run check` (73 
 
 ADR-0020 committed as `886ca0c`. Forward implementation removes the translator and payload schemas, preserves identity-only registry/resolution and profile APIs, and transports native JSON/replacements. Updated units cover native value preservation and installed/copied runtime transport. Four shape-only native replay checks were removed; 69 native event/effect/source checks remain. The private consumer plan is revised; consumer code remains untouched and its compatibility decisions stay at its baseline gate.
 
-Prepared synthetic golden diff: two hook configs change schemaVersion 1 to 2 and lose tools.io; two tool-io.js installation entries disappear; no other golden output changes. User review requested through the async question. Do not accept/commit the golden until approved. No reset/revert or client/provider activity occurred.
+Prepared synthetic golden diff: two hook configs change schemaVersion 1 to 2 and lose tools.io; two tool-io.js installation entries disappear; no other golden output changes. User approved the exact diff through the async question and instructed committing it. No reset/revert or client/provider activity occurred.
 
-Final prepared-implementation checks: `npm run build`, `npm run check` (140 definitions, 3 profiles, 69 native regressions), `npm test` (272 passed; 0 failures/skips/cancellations), and `git diff --check` passed. Generated identities/docs are current. The test run used the prepared golden; its required user acceptance is still pending. No product commit has accepted that diff.
+Final prepared-implementation checks: `npm run build`, `npm run check` (140 definitions, 3 profiles, 69 native regressions), `npm test` (272 passed; 0 failures/skips/cancellations), and `git diff --check` passed. Generated identities/docs are current. The test run used the prepared golden; the user has now approved it. No runtime changes followed the passing checks.
+
+Completion: installer contract, docs, native/synthetic checks and reviewed golden are complete. Private consumer plan is revised; consumer code remains untouched. No revert, merge, push or release.

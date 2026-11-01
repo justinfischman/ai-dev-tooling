@@ -45,11 +45,6 @@ tools:
       note: No native tool name is documented for hooks; not mapped until captured.
     question:
       note: No native tool name is documented for hooks; not mapped until captured.
-  # Codex reports a shell result as one string (tests/fixtures/hooks/codex.tool-after.json); read has no native tool here.
-  io:
-    shell:
-      input: { command: command }
-      result: { output: "$" }
   mcp:
     native: "mcp__{server}__{operation}"
 hooks:

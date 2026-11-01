@@ -21,7 +21,7 @@ export class RunnerConfigBuilder {
     if (!binding) throw new Error(`hook:${context.definition.name}: event ${registration.canonicalEvent} has no binding; run compatibility first`);
     const handler = context.handler;
     const document: DataMap = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       hookId: `hook:${context.definition.name}`,
       event: registration.canonicalEvent,
       harness: context.harness,
@@ -30,7 +30,7 @@ export class RunnerConfigBuilder {
       input: toData(binding.input() ?? {}, 'input'),
       output: toData(binding.output() ?? {}, 'output'),
     };
-    const tools = context.profile.toolNames(context.tools);
+    const tools = context.profile.toolNames();
     if (tools) document.tools = toData(tools, 'tools');
     return `${JSON.stringify(document, null, 2)}\n`;
   }

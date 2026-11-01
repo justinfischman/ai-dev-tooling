@@ -115,8 +115,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     if (!target) throw new Error(`Unresolved installer resource: ${reference}`);
     return target;
   };
-  const closureTools = harness.toolCatalog.registry.withMcp(selection.items.flatMap(item => item.definition.kind === 'mcp' ? [item.definition] : []));
-  const projectionContext: ProjectionContext = { hookProfile: harness.hookProfile, harnessName: harness.name, tools: closureTools, resolvePath, outputPath };
+  const projectionContext: ProjectionContext = { hookProfile: harness.hookProfile, harnessName: harness.name, resolvePath, outputPath };
   for (const kind of new Set(selection.items.map(item => item.definition.kind))) projectors.find(kind)?.checkSelection?.(selection.items.filter(item => item.definition.kind === kind), projectionContext);
   for (const entity of [...selection.items].sort((a, b) => a.id.localeCompare(b.id))) {
     const canonical = relativePath(harness.canonicalPath.replaceAll('{kind}', entity.definition.kind).replaceAll('{name}', entity.definition.name));

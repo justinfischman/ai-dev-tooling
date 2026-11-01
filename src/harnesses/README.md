@@ -1,6 +1,6 @@
 # src/harnesses
 
-Profiles are the only place native tool names and native payload paths exist: `tools.operations` (names), `tools.mcp.native` (MCP template) and `tools.io` (canonical field to native path, `unmapped` for a side the client does not expose), `tools.mcp.io` (one canonical-field mapping for every MCP tool; the shapes come from MCP definitions) and `tools.defined` (tools only this client provides, with their own fields and paths; an id other than a catalog id, and the same id in two profiles must be identical). Validate one with `ai-dev-tooling tools --harness <name> --check`; the result for all profiles is [../../docs/tool-names.md](../../docs/tool-names.md).
+Profiles declare canonical tool identities using native names/contexts and optional client-owned `tools.defined` identities. Event input/output paths transport native values; providers own payload schemas. Validate profiles with `tools --harness <name> --check` or `tools --profile <file> --check`.
 
 One YAML profile per supported harness: `claude-code.yaml`, `codex.yaml`, `opencode.yaml`. A profile is
 the only place that may contain harness-specific knowledge ([ADR-0002](../../docs/adr/0002-harness-agnostic-core.md)).
@@ -27,5 +27,3 @@ and [ADR-0005](../../docs/adr/0005-declarative-profile-language.md). Fields a co
 4. Record the client format you targeted in [../../docs/client-compatibility.md](../../docs/client-compatibility.md) or [../../docs/harness-audit.md](../../docs/harness-audit.md).
 
 `npm run build` copies these files to `dist/src/harnesses/`. CLI installation uses package profiles by default; validation also accepts external profile files, and programmatic callers can supply a `ProfileProvider`.
-
-OpenCode 2.2.5 delegation mapping is backed by successful capture/rewrite evidence and a native CLI regression. Other delegation mappings remain opaque until captured.

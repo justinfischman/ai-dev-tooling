@@ -10,19 +10,3 @@ transport:
     - "@modelcontextprotocol/server-filesystem"
     - "{env:FILESYSTEM_ROOT}"
   type: stdio
-
-# Published schema and read handler: https://github.com/modelcontextprotocol/servers/blob/main/src/filesystem/server.ts
-# head/tail remain native: the upstream schema says number, not integer.
-tools:
-  read_text_file:
-    description: Read text within the server's allowed directories.
-    input:
-      path: {type: string, description: Location of the file to read.}
-    result:
-      text: {type: string, description: Text returned by the server.}
-  read_file:
-    description: Legacy text-read operation; prefer read_text_file.
-    input:
-      path: {type: string, description: Location of the file to read.}
-    result:
-      text: {type: string, description: Text returned by the server.}

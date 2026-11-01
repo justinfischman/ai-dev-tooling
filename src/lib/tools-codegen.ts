@@ -1,24 +1,7 @@
-import type { ToolField, ToolFields } from '../definitions/tools.js';
 import type { CanonicalTools } from './tool-catalog.js';
 
-const TYPES = { string: 'string', integer: 'number', boolean: 'boolean' } as const;
-
-const comment = (text: string, indent: string): string => `${indent}/** ${text.replaceAll('*/', '* /')} */`;
-
-function member(name: string, field: ToolField): string {
-  return `${comment(field.description, '    ')}\n    ${name}${field.optional ? '?' : ''}: ${TYPES[field.type]};`;
-}
-
-function shapes(tools: CanonicalTools, side: 'input' | 'result'): string {
-  const entries = tools.ids().flatMap(id => {
-    const fields: ToolFields | undefined = tools.fields(id, side);
-    return fields ? [`  ${id}: {\n${Object.entries(fields).map(([name, field]) => member(name, field)).join('\n')}\n  };`] : [];
-  });
-  return entries.join('\n');
-}
-
 /**
- * The text of `src/definitions/tools-catalog.ts`: the typed ids, the canonical input and result shapes and the `Tools`
+ * The text of `src/definitions/tools-catalog.ts`: the typed ids, the `Tools`
  * catalog that code (hooks, plugins, runner consumers) imports instead of writing tool names. Pure; the script writes it.
  */
 export function renderToolsCatalog(tools: CanonicalTools): string {
@@ -29,21 +12,6 @@ export function renderToolsCatalog(tools: CanonicalTools): string {
 /** The canonical tool ids. */
 export const TOOL_IDS = [${ids.map(id => `'${id}'`).join(', ')}] as const;
 export type ToolId = typeof TOOL_IDS[number];
-
-/** Canonical input of each tool that has a schema. A tool absent here is opaque (see \`tool.native\`). */
-export interface ToolInputs {
-${shapes(tools, 'input')}
-}
-
-/** Canonical result of each tool that has a schema. */
-export interface ToolResults {
-${shapes(tools, 'result')}
-}
-
-/** The canonical input of tool \`I\`. */
-export type ToolInput<I extends keyof ToolInputs> = ToolInputs[I];
-/** The canonical result of tool \`I\`. */
-export type ToolResult<I extends keyof ToolResults> = ToolResults[I];
 
 /** A reference to a catalog tool: \`id\` is what the envelope's \`tool.name\` holds, \`reference\` is what definitions write. */
 export interface ToolReference<I extends string = ToolId> { id: I; reference: \`$tools.\${I}\`; description: string }

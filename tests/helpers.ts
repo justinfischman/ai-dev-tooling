@@ -69,7 +69,6 @@ export async function fakeHarness(overrides: DataMap = {}): Promise<Harness> {
   const raw = yamlMap(await readFile(new URL('../../tests/fixtures/profiles/synthetic.yaml', import.meta.url), 'utf8'), 'synthetic');
   const defaults = fixtureOverrides(raw, { tools: {
     operations: Object.fromEntries(canonicalTools().ids().filter(id => !['shell', 'read', 'question'].includes(id)).map(id => [id, { note: 'Not provided by this fixture.' }])),
-    io: { shell: { input: { command: 'cmd' }, result: { output: 'out' } }, read: { input: { path: 'path' }, unmapped: ['result'] } },
   } });
   const definition = fixtureOverrides(defaults, overrides);
   return new Harness(await parseHarnessDefinition(definition), digest(stringify(definition)));

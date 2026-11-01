@@ -4,61 +4,6 @@
 export const TOOL_IDS = ['read', 'write', 'edit', 'shell', 'glob', 'grep', 'webfetch', 'websearch', 'skill', 'discover_tools', 'read_resource', 'delegate_agent', 'send_agent_message', 'wait_agent_result', 'question'] as const;
 export type ToolId = typeof TOOL_IDS[number];
 
-/** Canonical input of each tool that has a schema. A tool absent here is opaque (see `tool.native`). */
-export interface ToolInputs {
-  read: {
-    /** The file to read. */
-    path: string;
-  };
-  shell: {
-    /** The command line to run. */
-    command: string;
-  };
-  grep: {
-    /** The content search pattern. */
-    pattern: string;
-    /** The search root or file, when explicitly supplied. */
-    path?: string;
-  };
-  delegate_agent: {
-    /** The delegated task instructions. */
-    prompt: string;
-    /** The requested agent type, when explicitly supplied. */
-    agent?: string;
-    /** A short description of the delegated task. */
-    description?: string;
-  };
-}
-
-/** Canonical result of each tool that has a schema. */
-export interface ToolResults {
-  read: {
-    /** The file's text. */
-    text: string;
-  };
-  shell: {
-    /** The command's output text (standard output; combined when the client does not separate them). */
-    output: string;
-    /** Standard error, when the client reports it separately. */
-    stderr?: string;
-    /** The exit status, when the client reports it. */
-    exitCode?: number;
-  };
-  grep: {
-    /** The search result display text, including any match locations or no-match message. */
-    text: string;
-  };
-  delegate_agent: {
-    /** The delegated agent response text. */
-    text: string;
-  };
-}
-
-/** The canonical input of tool `I`. */
-export type ToolInput<I extends keyof ToolInputs> = ToolInputs[I];
-/** The canonical result of tool `I`. */
-export type ToolResult<I extends keyof ToolResults> = ToolResults[I];
-
 /** A reference to a catalog tool: `id` is what the envelope's `tool.name` holds, `reference` is what definitions write. */
 export interface ToolReference<I extends string = ToolId> { id: I; reference: `$tools.${I}`; description: string }
 

@@ -13,7 +13,7 @@ ai-dev-tooling create ./collection skill:inspect --description 'Inspect changes'
 ai-dev-tooling list ./collection
 ai-dev-tooling list --bundled
 ai-dev-tooling harnesses
-ai-dev-tooling tools --harness codex shell          # native names, canonical fields and io mapping of catalog tools (all when none given)
+ai-dev-tooling tools --harness codex shell          # native names and availability of catalog identities (all when none given)
 ai-dev-tooling tools --harness codex --reverse Bash  # the canonical id the hook runner gives a native name (null when opaque)
 ai-dev-tooling tools --profile ./my-client.yaml --check  # validate a profile file written outside the package (same checks as --harness)
 

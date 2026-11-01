@@ -21,11 +21,10 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0015](0015-permission-allow-effect.md) | Canonical allow effect on permission.request | Accepted |
 | [0016](0016-per-harness-install-state.md) | Per-harness install state and composed AGENTS.md block | Accepted |
 | [0017](0017-canonical-tool-references-and-shapes.md) | Canonical tool references and shapes at contract boundaries | Accepted |
-| [0018](0018-tool-shapes-belong-to-their-owners.md) | Tool shapes belong to their owners | Accepted |
+| [0018](0018-tool-shapes-belong-to-their-owners.md) | Tool shapes belong to their owners | Payload portions superseded by ADR-0020 |
 | [0019](0019-synthetic-unit-tests-and-profile-validation.md) | Synthetic unit tests and native-profile CLI validation | Accepted |
+| [0020](0020-canonical-identity-native-payloads.md) | Canonical tool identity and provider-owned payloads | Accepted |
 | [0014](0014-additional-handler-types.md) | Additional hook handler types | Deferred |
 
 Statuses: Proposed, Accepted, Deferred, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR
 supersedes it. ADRs 0002 to 0011 were recorded retroactively on 2026-10-20 from `AGENTS.md`, the source and git history.
-
-- [ADR-0020: Canonical tool identity and provider-owned payloads](0020-canonical-identity-native-payloads.md) — Accepted; supersedes shared payload normalization.
