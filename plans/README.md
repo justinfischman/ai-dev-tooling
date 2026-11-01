@@ -29,7 +29,7 @@ Survey and proposal documents may use a descriptive value (for example `survey`,
 | [canonical-tools-completion-handoff.md](canonical-tools-completion-handoff.md) | In progress — latest resumable checkpoint |
 | [canonical-tool-references-plan.md](canonical-tool-references-plan.md) | Historical — unfinished work superseded |
 | [tool-definitions-extension-plan.md](tool-definitions-extension-plan.md) | Historical — payload normalization superseded |
-| [canonical-tool-identity-native-payloads-plan.md](canonical-tool-identity-native-payloads-plan.md) | Planned — current implementation direction |
+| [canonical-tool-identity-native-payloads-plan.md](canonical-tool-identity-native-payloads-plan.md) | In progress — implemented; golden review pending |
 | [test-fake-profile-migration-plan.md](test-fake-profile-migration-plan.md) | Complete |
 
 `plans/hooks/` holds the hooks design effort (Status: Implemented; the plan documents are kept as the record) and is maintained separately ([ADR-0012](../docs/adr/0012-hooks-as-seventh-kind.md)).
