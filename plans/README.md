@@ -26,6 +26,7 @@ Survey and proposal documents may use a descriptive value (for example `survey`,
 | [agents-skills-split-handoff.md](agents-skills-split-handoff.md) | Historical |
 | [docs-overhaul-survey.md](docs-overhaul-survey.md) | survey |
 | [multi-harness-install-root-plan.md](multi-harness-install-root-plan.md) | Complete |
+| [canonical-tools-completion-handoff.md](canonical-tools-completion-handoff.md) | In progress — latest resumable checkpoint |
 | [canonical-tool-references-plan.md](canonical-tool-references-plan.md) | In progress |
 | [tool-definitions-extension-plan.md](tool-definitions-extension-plan.md) | In progress — phases 1–4 and 6 implemented; live captures pending |
 | [test-fake-profile-migration-plan.md](test-fake-profile-migration-plan.md) | Complete |

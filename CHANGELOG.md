@@ -9,6 +9,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Changed
 
+- Saved a resumable canonical-tools handoff with worktree/commit checkpoints, completed phases, final validation, client quota blockers and ordered consumer-migration prerequisites.
+
 - Completed the fake-profile unit-test migration, including installer/shared-root/scopes, template codecs, packed lifecycle behavior, merge groups and source guards. Real native-payload/source checks remain mandatory CLI validation. ADR-0019 records the approved testing boundary without rewriting ADR-0011.
 
 - Recorded native-profile hook regressions now run from CLI package validation under `scripts/profile-checks/`, preserving their assertions while unit tests retain synthetic codec/emitter/runner behavior. The default `npm run check` reports their executed count; explicit external-profile checks retain generic contract/coverage/install validation.

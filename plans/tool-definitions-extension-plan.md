@@ -43,13 +43,13 @@ Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the us
 
 ## Progress review — 2026-11-01
 
-Reviewed today’s commits through `6938932` and the phase 3 changes included in this commit. Checked phases describe implementation completion; verification and remaining limits are recorded below.
+Reviewed the commits through `6938932` and the phase-three changes committed as `87d38b9`. Checked phases describe implementation completion; verification and remaining limits are recorded below.
 
 | Phase | Evidence | State |
 |---|---|---|
 | 1 — external profile files | `a7976ed`; `loadHarnessFile`, `tests/tool-names.test.ts`, `docs/cli.md` | Implemented and committed |
 | 2 — contracts and types | `6938932`; MCP `tools`, profile `tools.defined` and `tools.mcp.io`, fake-profile contract tests | Implemented and committed |
-| 3 — registry and runner | `src/lib/tool-registry.ts`, catalog/profile loading, render closure → projection → runner config, `src/runtime/tool-io.ts`, `tests/tool-registry.test.ts` | Implemented in this commit; see verification below |
+| 3 — registry and runner | `src/lib/tool-registry.ts`, catalog/profile loading, render closure → projection → runner config, `src/runtime/tool-io.ts`, `tests/tool-registry.test.ts` | Implemented in `87d38b9`; see continuation below |
 | 4 — initial server descriptors | Bash operations, filesystem text reads and GitHub search; provenance in `plans/results/tool-schema-sources.md` | Implemented; client mappings need captures |
 | 5 — captured catalog shapes | No new catalog shapes or live mappings claimed | Pending; needs live captures |
 | 6 — documentation propagation | Definition, transform, architecture, directory README, composition and changelog updates accompany phases 2–3 | Complete for implemented behavior; ADR 0018 records ownership and mapping limits |
@@ -64,7 +64,8 @@ Phase 3 details verified against source:
 - Whole-argument input mapping is implemented as `tools.mcp.io.inputRoot`, with explicit field mappings overriding root lookup. String-array paths such as `content[*].text` join all string leaves with a newline. Rewrites normalize multiple matching blocks into the first matching block, preserve other content and metadata, and require an original string block. Synthetic tests cover nested/direct arguments, overrides, mixed content, round trips, missing required fields and invalid roots. Live profile mappings still need captured payloads.
 
 
-Verification: `npm run build` and `npm run check` passed (140 bundled definitions, 3 profiles; generated catalog and tool-name docs current). `npm test` passed all 354 tests (0 failed, skipped or cancelled). `git diff --check` passed. No `tests/golden` changes in phase 3; no golden diff to approve in this working tree. Existing tests using real profiles remain tracked by [the fake-profile migration plan](test-fake-profile-migration-plan.md).
+Latest verification (2026-11-01, `bc1f91a`): `npm run build` and `npm run check` passed (140 bundled definitions, 3 profiles, isolated installation checks, 69 native-profile/source regressions; generated catalog and tool-name docs current). `npm test` passed all 288 unit tests with no failures/skips/cancellations. `git diff --check` passed. The user-approved synthetic golden replacement and the fake-profile migration are complete. The original phase-three checkpoint had no golden diff; later migration work replaced the per-client goldens with explicit user approval.
+
 
 ## Risks
 
@@ -84,3 +85,5 @@ The isolated OpenCode attempt also returned a provider usage limit (HTTP 429) be
 Test migration follow-up is complete under ADR-0019: all unit suites use invented data, the reviewed single synthetic golden is committed, boundary guards are in place, and 69 preserved native-profile/source regressions run from the default package check. The current unit count is 288, all passing. The only remaining extension phases are live-captured catalog/profile mappings (5) and the dependent consumer handoff (7).
 
 Final consistency fix: catalog and profile-defined side mappings reject missing required canonical fields at profile parsing, and their rewrite checks require a complete declared result mapping, matching MCP completeness semantics. Optional fields remain optional.
+
+User-requested stopping point: all implementation changes and this progress record are committed on `codex/canonical-tools-completion`. Start the next chat from [canonical-tools-completion-handoff.md](canonical-tools-completion-handoff.md), which records the worktree, validation, capture blockers, consumer decisions and ordered resume steps.
