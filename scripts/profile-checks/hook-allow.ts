@@ -1,20 +1,20 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { HookEffect } from '../src/definitions/index.js';
-import { createProjectorRegistry } from '../src/hooks/index.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { render } from '../src/lib/render.js';
-import { select } from '../src/lib/selection.js';
-import { loadSource } from '../src/lib/source.js';
-import type { DataMap } from '../src/types.js';
-import { fixture, writeEntity } from './helpers.js';
+import type { HookEffect } from '../../src/definitions/index.js';
+import { createProjectorRegistry } from '../../src/hooks/index.js';
+import { loadHarness } from '../../src/lib/harness.js';
+import { render } from '../../src/lib/render.js';
+import { select } from '../../src/lib/selection.js';
+import { loadSource } from '../../src/lib/source.js';
+import type { DataMap } from '../../src/types.js';
+import { fixture, writeEntity } from '../../tests/helpers.js';
 
 interface Fixture { events: Record<'permission.request', { stdin: DataMap; decisionOutputs: Record<string, { stdout?: unknown }> }> }
-const fixtureOf = async (): Promise<Fixture> => JSON.parse(await readFile(new URL('../../tests/fixtures/hooks/claude-code.permission-subagent.json', import.meta.url), 'utf8')) as Fixture;
+const fixtureOf = async (): Promise<Fixture> => JSON.parse(await readFile(new URL('../../../tests/fixtures/hooks/claude-code.permission-subagent.json', import.meta.url), 'utf8')) as Fixture;
 
 type Decision = 'allow' | 'deny';
 interface Hook { name: string; effects: HookEffect[]; says: Decision; onError?: 'allow' | 'deny' }

@@ -1,18 +1,18 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { HookDefinition, HookEffect, HookOutcome } from '../src/definitions/index.js';
-import { createHookValidator, createProjectorRegistry } from '../src/hooks/index.js';
-import { StrictCompatibility } from '../src/hooks/projection/compatibility.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { render } from '../src/lib/render.js';
-import { select } from '../src/lib/selection.js';
-import { loadSource } from '../src/lib/source.js';
-import type { DataMap, Projection } from '../src/types.js';
-import { fixture, writeEntity } from './helpers.js';
+import type { HookDefinition, HookEffect, HookOutcome } from '../../src/definitions/index.js';
+import { createHookValidator, createProjectorRegistry } from '../../src/hooks/index.js';
+import { StrictCompatibility } from '../../src/hooks/projection/compatibility.js';
+import { loadHarness } from '../../src/lib/harness.js';
+import { render } from '../../src/lib/render.js';
+import { select } from '../../src/lib/selection.js';
+import { loadSource } from '../../src/lib/source.js';
+import type { DataMap, Projection } from '../../src/types.js';
+import { fixture, writeEntity } from '../../tests/helpers.js';
 
 const OUTCOMES: HookOutcome[] = ['success', 'failure', 'any'];
 const EFFECTS: HookEffect[] = ['observe', 'rewrite-output', 'add-context'];
@@ -34,7 +34,7 @@ const definition = (cell: Cell): HookDefinition => ({
 });
 interface AfterFixture { stdin: DataMap; event: ToolEvent; errorEvent: ToolEvent; decisionOutputs: Record<string, { stdout: unknown }> }
 interface ToolEvent { tool: string; status: string; sessionID: string; input: Record<string, unknown>; result?: unknown; error?: unknown }
-const fixtureOf = async (name: string): Promise<AfterFixture> => JSON.parse(await readFile(new URL(`../../tests/fixtures/hooks/${name}.tool-after.json`, import.meta.url), 'utf8')) as AfterFixture;
+const fixtureOf = async (name: string): Promise<AfterFixture> => JSON.parse(await readFile(new URL(`../../../tests/fixtures/hooks/${name}.tool-after.json`, import.meta.url), 'utf8')) as AfterFixture;
 
 test('tool.after allows observe, rewrite-output and add-context but not tool.before effects', () => {
   const validator = createHookValidator();

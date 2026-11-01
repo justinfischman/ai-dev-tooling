@@ -13,7 +13,7 @@ Node's built-in test runner over the compiled output. `npm test` runs `npm run b
 
 `fakeHarness(overrides)` in `helpers.ts` starts from `fixtures/profiles/synthetic.yaml`, completes its tool coverage and deeply merges overrides. Arrays replace defaults; use names such as `alpha` and `beta` for multi-profile behavior. Native-name overrides clear an inherited unmapped note; note overrides clear native names. Each call creates an independent `Harness` with a digest of its data. `fakeProfiles({alpha: overrides, beta: overrides})` supplies those names to CLI and installer operations through `ProfileProvider`. `installationWith(provider)` binds every lifecycle function to that provider, including nested lookups. `fixtures/cli.ts` invokes production CLI dispatch in a subprocess with invented profiles. Tests cover generic behavior and contracts with these fixtures, never real profiles.
 
-Real-profile validation belongs in `npm run check` and `npm run check:profiles -- --profile /path/to/profile.yaml` (or `--harness <name>`), which perform isolated install, idempotence and removal checks. Existing real-profile tests and per-client goldens below are being migrated under `plans/test-fake-profile-migration-plan.md`; their presence does not authorize adding new ones.
+Real-profile validation belongs in `npm run check` and `npm run check:profiles -- --profile /path/to/profile.yaml` (or `--harness <name>`), which perform isolated install, idempotence and removal checks. Remaining real-profile tests below are being migrated under `plans/test-fake-profile-migration-plan.md`; their presence does not authorize adding new ones.
 
 ## Suites
 
@@ -24,8 +24,8 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `hook-profile.test.ts` | The profile `hooks` block: schema and mode rules with named errors, synthetic config/file profiles, `HookProfile`, `EventBinding`, `SelectorMapper`, `Matcher`, scope path remapping and advisory fields, using the invented-client fixture `fixtures/profiles/synthetic.yaml` (config mode; file mode derived in the test). |
 | `merge-contract.test.ts` | Contract over `EntryMerge` and `GroupMerge` (idempotent apply, removal restores the rest, unrelated entries untouched) and group conflict rules. |
 | `hook-install.test.ts` | Hook lifecycle on synthetic config profiles: connect into a target with the user's own hooks, idempotent reconnect, update, modified-owned-group conflict, removal; creating and removing the file; unmanaged identical group. |
-| `hook-bundled.test.ts` | The bundled `block-dotenv-reads` hook: the guard's pure detector, the compiled guard through the handler protocol, and rendering on every profile. |
-| `hook-emitters.test.ts` | Emitters and runner installation: the emitter contract (config, file, a test double), `hook.json` accepted by the runtime parser, group and file emission with the invented-client profile, and end to end renders for every bundled profile (the rendered registration is run with the fixture payloads and must answer with the fixture's native decisions; the generated plugin is loaded and exercised). |
+| `hook-bundled.test.ts` | Guard detector, canonical handler protocol and symlink invocation; real-profile rendering is checked by the package script. |
+| `hook-emitters.test.ts` | Generic emitter contract, synthetic config/file emission, runner installation and parser acceptance. Native runner/plugin regressions are in the CLI profile checks. |
 | `hook-projection.test.ts` | The hook projection seam: compatibility policies (supported, unsupported event/effect/selector/mode, skip), `RegistrationBuilder` with the invented-client profile and the bundled profiles' tool ids, `HookProjector` with a fake `OutputSink` and emitters, `ProjectorRegistry`, and `render` routing hooks through an injected registry. |
 | `hook-runner.test.ts` | The runner in `src/runtime`: envelope mapping and truncation, handler exit/JSON handling, output mapping, `onError` policies, `hook.json` validation, `SpawnProcessHost` bounds, and an end-to-end run of the compiled runner with a real handler script. |
 | `error-policy-contract.test.ts` | Contract assertions over every `ErrorPolicy` (`FailOpen`, `FailClosed`, a test double). |
@@ -55,3 +55,5 @@ git diff tests/golden
 ```
 
 An unintended diff is a bug in the change. Adding a real profile does not add a golden: use `npm run check:profiles` for its isolated install validation. File/none hook modes remain covered by synthetic behavioral tests.
+
+Recorded native payload regressions are registered under `scripts/profile-checks/` and run by the default package check. Their preserved assertions are no longer unit tests; see `scripts/profile-checks/README.md` for scope and limits. `profile-check-runner.test.ts` checks cleanup and failure reporting with synthetic cases.

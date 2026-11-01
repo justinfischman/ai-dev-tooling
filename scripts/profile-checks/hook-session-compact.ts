@@ -1,24 +1,24 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { HookDefinition, HookEventName } from '../src/definitions/index.js';
-import { createProjectorRegistry } from '../src/hooks/index.js';
-import { StrictCompatibility } from '../src/hooks/projection/compatibility.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { render } from '../src/lib/render.js';
-import { select } from '../src/lib/selection.js';
-import { loadSource } from '../src/lib/source.js';
-import type { DataMap } from '../src/types.js';
-import { fixture, writeEntity } from './helpers.js';
+import type { HookDefinition, HookEventName } from '../../src/definitions/index.js';
+import { createProjectorRegistry } from '../../src/hooks/index.js';
+import { StrictCompatibility } from '../../src/hooks/projection/compatibility.js';
+import { loadHarness } from '../../src/lib/harness.js';
+import { render } from '../../src/lib/render.js';
+import { select } from '../../src/lib/selection.js';
+import { loadSource } from '../../src/lib/source.js';
+import type { DataMap } from '../../src/types.js';
+import { fixture, writeEntity } from '../../tests/helpers.js';
 
 type SessionEvent = 'session.end' | 'compact.before' | 'compact.after';
 const EVENTS: SessionEvent[] = ['session.end', 'compact.before', 'compact.after'];
 interface NativeEvent { stdin: DataMap; reason: string }
 interface ClientFixture { nativeEvents: Record<SessionEvent, string>; unconfirmed: string[]; events: Record<SessionEvent, NativeEvent> }
-const fixtureOf = async (name: string): Promise<ClientFixture> => JSON.parse(await readFile(new URL(`../../tests/fixtures/hooks/${name}.session-compact.json`, import.meta.url), 'utf8')) as ClientFixture;
+const fixtureOf = async (name: string): Promise<ClientFixture> => JSON.parse(await readFile(new URL(`../../../tests/fixtures/hooks/${name}.session-compact.json`, import.meta.url), 'utf8')) as ClientFixture;
 
 const definition = (event: HookEventName, effects: HookDefinition['effects']): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'sc', description: 'Sc', version: '1.0.0',
@@ -87,7 +87,7 @@ test('opencode: session.end fails planning with a named reason; compact.* is obs
 interface StreamEvent { type: string; data: { sessionID: string; reason?: string } }
 interface OpenCodeFixture { stream: StreamEvent[]; expected: Record<'compact.before' | 'compact.after', { sessionId: string; reason?: string }[]> }
 for (const event of ['compact.before', 'compact.after'] as const) test(`opencode: ${event} observes the compaction events and hands only its own to the runner`, async t => {
-  const expected = JSON.parse(await readFile(new URL('../../tests/fixtures/hooks/opencode-v2.session-compact.json', import.meta.url), 'utf8')) as OpenCodeFixture;
+  const expected = JSON.parse(await readFile(new URL('../../../tests/fixtures/hooks/opencode-v2.session-compact.json', import.meta.url), 'utf8')) as OpenCodeFixture;
   const { target } = await renderEvent(t, 'opencode', event);
   const module = path.join(target, '.opencode/plugins/sc.mjs');
   await writeFile(module, await readFile(path.join(target, '.opencode/plugins/sc.ts'), 'utf8'));

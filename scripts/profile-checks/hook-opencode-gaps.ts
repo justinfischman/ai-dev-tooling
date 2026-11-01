@@ -1,16 +1,16 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { HookEffect, HookEventName } from '../src/definitions/index.js';
-import { createProjectorRegistry } from '../src/hooks/index.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { render } from '../src/lib/render.js';
-import { select } from '../src/lib/selection.js';
-import { loadSource } from '../src/lib/source.js';
-import type { DataMap } from '../src/types.js';
-import { fixture, writeEntity } from './helpers.js';
+import type { HookEffect, HookEventName } from '../../src/definitions/index.js';
+import { createProjectorRegistry } from '../../src/hooks/index.js';
+import { loadHarness } from '../../src/lib/harness.js';
+import { render } from '../../src/lib/render.js';
+import { select } from '../../src/lib/selection.js';
+import { loadSource } from '../../src/lib/source.js';
+import type { DataMap } from '../../src/types.js';
+import { fixture, writeEntity } from '../../tests/helpers.js';
 
 /** Regression tests for the OpenCode 2.1.0 capture gaps; native events come from real captured payloads. */
 interface NativeToolEvent { tool: string; sessionID: string; agent: string; id: string; input: Record<string, unknown>; status?: string; result?: unknown; error?: unknown }
@@ -25,7 +25,7 @@ interface Ctx {
 interface Plugin { setup(ctx: Ctx): void }
 interface Installed { plugin: Plugin; project: string; seen(): Promise<Seen[]> }
 
-const native = async <T>(name: string): Promise<T> => JSON.parse(await readFile(new URL(`../../tests/fixtures/envelopes/opencode/${name}.json`, import.meta.url), 'utf8')) as T;
+const native = async <T>(name: string): Promise<T> => JSON.parse(await readFile(new URL(`../../../tests/fixtures/envelopes/opencode/${name}.json`, import.meta.url), 'utf8')) as T;
 
 let counter = 0;
 async function install(t: Parameters<typeof fixture>[0], event: HookEventName, effects: HookEffect[], reply: string, selector: DataMap = { kind: 'all' }): Promise<Installed> {

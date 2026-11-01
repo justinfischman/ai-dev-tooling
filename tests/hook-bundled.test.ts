@@ -6,13 +6,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findDotenvAccess } from '../bundled/hooks/block-dotenv-reads/scripts/guard.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { render } from '../src/lib/render.js';
-import { select } from '../src/lib/selection.js';
-import { loadSource } from '../src/lib/source.js';
 
 type Input = Parameters<typeof findDotenvAccess>[0];
-const bundled = fileURLToPath(new URL('../../bundled/', import.meta.url));
 
 test('findDotenvAccess flags dotenv secrets in any tool input and ignores templates and lookalikes', () => {
   const secret: Input[] = [{ file_path: '/work/.env' }, { path: '.env.local' }, { command: 'cat .env' }, { command: 'grep KEY ./.env.production | head' }, { nested: [{ a: 'x=.env' }] }];
@@ -42,19 +37,6 @@ test('the bundled guard script denies through the canonical handler protocol', a
   assert.deepEqual(await run({}), { code: 0, stdout: '' });
   const opaque = await run({ tool: { nativeName: 'FancySearch', native: { input: { query: 'cat .env' } } } });
   assert.equal((JSON.parse(opaque.stdout) as { decision: string }).decision, 'deny');
-});
-
-for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: the bundled hook renders with its runner, a resolved handler path and a registration`, async () => {
-  const profile = await loadHarness(name);
-  const projection = render(select(await loadSource(bundled), ['hook:block-dotenv-reads']), profile, '/dest');
-  const config = projection.files.find(file => file.path.endsWith('/runner/hook.json'));
-  assert.ok(config);
-  const parsed = JSON.parse(config.bytes.toString('utf8')) as { hookId: string; handler: { args: string[]; onError: string } };
-  assert.equal(parsed.hookId, 'hook:block-dotenv-reads');
-  assert.equal(parsed.handler.onError, 'deny');
-  assert.match(parsed.handler.args[0], /^\/dest\/.+\/scripts\/guard\.js$/);
-  assert.ok(projection.files.some(file => file.path.endsWith('/scripts/guard.js')));
-  assert.ok(projection.configs.length > 0 || projection.files.some(file => file.path.includes('plugins/')));
 });
 
 test('the bundled guard still denies when it is started through a symlinked directory', async t => {

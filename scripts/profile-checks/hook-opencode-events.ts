@@ -1,19 +1,19 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createProjectorRegistry } from '../src/hooks/index.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { render } from '../src/lib/render.js';
-import { select } from '../src/lib/selection.js';
-import { loadSource } from '../src/lib/source.js';
-import { fixture, writeEntity } from './helpers.js';
+import { createProjectorRegistry } from '../../src/hooks/index.js';
+import { loadHarness } from '../../src/lib/harness.js';
+import { render } from '../../src/lib/render.js';
+import { select } from '../../src/lib/selection.js';
+import { loadSource } from '../../src/lib/source.js';
+import { fixture, writeEntity } from '../../tests/helpers.js';
 
 type Observed = 'turn.end' | 'subagent.start' | 'subagent.stop';
 interface StreamEvent { type: string; data: { sessionID: string; parentID?: string; agent?: string } }
 interface SessionEventsFixture { stream: StreamEvent[]; expected: Record<Observed, { sessionId: string; agentType?: string }[]> }
-const fixtureOf = async (): Promise<SessionEventsFixture> => JSON.parse(await readFile(new URL('../../tests/fixtures/hooks/opencode-v2.session-events.json', import.meta.url), 'utf8')) as SessionEventsFixture;
+const fixtureOf = async (): Promise<SessionEventsFixture> => JSON.parse(await readFile(new URL('../../../tests/fixtures/hooks/opencode-v2.session-events.json', import.meta.url), 'utf8')) as SessionEventsFixture;
 
 interface Plugin { setup(ctx: { event: { subscribe(options: { signal: AbortSignal }): AsyncIterable<StreamEvent> } }): void }
 

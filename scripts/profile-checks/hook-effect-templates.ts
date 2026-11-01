@@ -1,12 +1,12 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
-import { createEventCatalog } from '../src/hooks/index.js';
-import { harnessNames, loadHarness } from '../src/lib/harness.js';
-import { OutputMapper } from '../src/runtime/output-mapper.js';
-import { isObject, type JsonObject, type JsonValue } from '../src/runtime/json.js';
-import { parseRunnerConfig } from '../src/runtime/runner-config.js';
-import type { Decision, OutputAction, RunnerConfig } from '../src/runtime/types.js';
-import type { HookEffect } from '../src/definitions/index.js';
+import { createEventCatalog } from '../../src/hooks/index.js';
+import { harnessNames, loadHarness } from '../../src/lib/harness.js';
+import { OutputMapper } from '../../src/runtime/output-mapper.js';
+import { isObject, type JsonObject, type JsonValue } from '../../src/runtime/json.js';
+import { parseRunnerConfig } from '../../src/runtime/runner-config.js';
+import type { Decision, OutputAction, RunnerConfig } from '../../src/runtime/types.js';
+import type { HookEffect } from '../../src/definitions/index.js';
 
 /** The decision a handler returns for each effect, with every field that effect's template must carry. */
 const DECISIONS: Partial<Record<HookEffect, { action: OutputAction; decision: Decision; carries: string }>> = {

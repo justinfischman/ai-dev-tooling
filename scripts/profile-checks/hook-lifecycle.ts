@@ -1,18 +1,18 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { HookDefinition, HookEffect, HookEventName } from '../src/definitions/index.js';
-import { createProjectorRegistry } from '../src/hooks/index.js';
-import { StrictCompatibility } from '../src/hooks/projection/compatibility.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { render } from '../src/lib/render.js';
-import { select } from '../src/lib/selection.js';
-import { loadSource } from '../src/lib/source.js';
-import type { DataMap } from '../src/types.js';
-import { fixture, writeEntity } from './helpers.js';
+import type { HookDefinition, HookEffect, HookEventName } from '../../src/definitions/index.js';
+import { createProjectorRegistry } from '../../src/hooks/index.js';
+import { StrictCompatibility } from '../../src/hooks/projection/compatibility.js';
+import { loadHarness } from '../../src/lib/harness.js';
+import { render } from '../../src/lib/render.js';
+import { select } from '../../src/lib/selection.js';
+import { loadSource } from '../../src/lib/source.js';
+import type { DataMap } from '../../src/types.js';
+import { fixture, writeEntity } from '../../tests/helpers.js';
 
 type LifecycleEvent = 'prompt.submit' | 'session.start' | 'turn.end';
 interface Cell { event: LifecycleEvent; effect: HookEffect }
@@ -35,7 +35,7 @@ const HANDLER_OUTPUT: Record<HookEffect, string> = {
 
 interface NativeEvent { stdin: DataMap; decisionOutputs: Record<string, { stdout?: unknown; exitCode?: number; stderr?: string }> }
 interface LifecycleFixture { events: Record<LifecycleEvent, NativeEvent>; event: { sessionID: string; prompt: { text: string } } }
-const fixtureOf = async (name: string): Promise<LifecycleFixture> => JSON.parse(await readFile(new URL(`../../tests/fixtures/hooks/${name}.prompt-session-turn.json`, import.meta.url), 'utf8')) as LifecycleFixture;
+const fixtureOf = async (name: string): Promise<LifecycleFixture> => JSON.parse(await readFile(new URL(`../../../tests/fixtures/hooks/${name}.prompt-session-turn.json`, import.meta.url), 'utf8')) as LifecycleFixture;
 
 const definition = (cell: Cell): HookDefinition => ({
   schemaVersion: 1, kind: 'hook', name: 'life', description: 'Life', version: '1.0.0',

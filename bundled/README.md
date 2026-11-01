@@ -28,7 +28,7 @@ Which folders and files a package may contain is defined by the kind's contract 
 ## Plugins that carry hooks
 
 A plugin's `components` may include a `hook:<name>` entry; installing the plugin then registers that hook like a standalone one. No bundled
-plugin carries a hook (`block-dotenv-reads` is installed on its own as `hook:block-dotenv-reads`). `tests/hook-plugin.test.ts` builds a temporary
+plugin carries a hook (`block-dotenv-reads` is installed on its own as `hook:block-dotenv-reads`). `scripts/profile-checks/hook-plugin.ts` builds a temporary
 collection with a plugin that lists the bundled hook and installs its closure into a temporary root for every bundled profile.
 
 ## Counts

@@ -5,6 +5,7 @@ import { loadSource } from '../src/lib/source.js';
 import { ToolRegistry } from '../src/lib/tool-registry.js';
 import { agentTools } from '../src/lib/capabilities.js';
 import { nativeToolNames, toolCoverageProblems, toolLiteralProblems, unknownToolReferences } from '../src/lib/tool-names.js';
+import { profileChecks } from './profile-check-runner.js';
 import { checkProfileInstallation } from './profile-install-check.js';
 import { harnessNames, loadHarnessFile, loadHarness } from '../src/lib/harness.js';
 
@@ -44,3 +45,18 @@ for (const selector of unknownToolReferences(selectors, ToolRegistry.of((await P
 if (problems.length) throw new Error(`Tool coverage:\n${problems.join('\n')}`);
 for (const profile of loaded) await checkProfileInstallation(profile);
 console.log(`Validated ${collection.items.size} bundled definitions and ${loaded.length} harness profiles, including isolated install/idempotence/remove checks`);
+
+if (!args.length) {
+  await import('./profile-checks/hook-allow.js');
+  await import('./profile-checks/hook-effect-templates.js');
+  await import('./profile-checks/hook-lifecycle.js');
+  await import('./profile-checks/hook-opencode-events.js');
+  await import('./profile-checks/hook-opencode-gaps.js');
+  await import('./profile-checks/hook-session-compact.js');
+  await import('./profile-checks/hook-structural.js');
+  await import('./profile-checks/hook-tool-after.js');
+  await import('./profile-checks/hook-plugin.js');
+  await import('./profile-checks/hook-emitters.js');
+  await import('./profile-checks/hook-bundled.js');
+  console.log(`Validated ${await profileChecks.run()} recorded native-profile regressions`);
+}

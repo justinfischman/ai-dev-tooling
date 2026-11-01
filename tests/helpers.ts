@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { stringify } from 'yaml';
-import type { TestContext } from 'node:test';
+export interface CleanupContext { after(callback: () => unknown): void }
 import * as installation from '../src/lib/installation.js';
 import { Harness } from '../src/models/harness.js';
 import { type ProfileProvider, parseHarnessDefinition } from '../src/lib/harness.js';
@@ -10,7 +10,7 @@ import { canonicalTools } from '../src/lib/tool-catalog.js';
 import { digest, yamlMap } from '../src/lib/validation.js';
 import { kindFolder, type DataMap, type Kind } from '../src/types.js';
 
-export async function fixture(t: TestContext) {
+export async function fixture(t: CleanupContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'ai-dev-tooling-test-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const source = path.join(root, 'collection');

@@ -1,14 +1,14 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyPlan, installationStatus, planInstall, planRemove, readInstallation } from '../src/lib/installation.js';
-import { loadSource } from '../src/lib/source.js';
-import { fixture } from './helpers.js';
+import { applyPlan, installationStatus, planInstall, planRemove, readInstallation } from '../../src/lib/installation.js';
+import { loadSource } from '../../src/lib/source.js';
+import { fixture } from '../../tests/helpers.js';
 
-const bundled = fileURLToPath(new URL('../../bundled/', import.meta.url));
+const bundled = fileURLToPath(new URL('../../../bundled/', import.meta.url));
 /** Everything the closure of the plugin must install: the hook and its runner. */
 const CLOSURE = ['block-dotenv-reads'];
 /** A temporary collection holding a plugin that carries the bundled hook; no bundled plugin ships a hook. */

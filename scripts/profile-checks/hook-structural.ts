@@ -1,18 +1,18 @@
-import test from 'node:test';
+import { profileCheck as test } from '../profile-check-runner.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { HookDefinition, HookEffect, HookSelector } from '../src/definitions/index.js';
-import { createProjectorRegistry } from '../src/hooks/index.js';
-import { StrictCompatibility } from '../src/hooks/projection/compatibility.js';
-import { loadHarness } from '../src/lib/harness.js';
-import { render } from '../src/lib/render.js';
-import { select } from '../src/lib/selection.js';
-import { loadSource } from '../src/lib/source.js';
-import type { DataMap } from '../src/types.js';
-import { fixture, writeEntity } from './helpers.js';
+import type { HookDefinition, HookEffect, HookSelector } from '../../src/definitions/index.js';
+import { createProjectorRegistry } from '../../src/hooks/index.js';
+import { StrictCompatibility } from '../../src/hooks/projection/compatibility.js';
+import { loadHarness } from '../../src/lib/harness.js';
+import { render } from '../../src/lib/render.js';
+import { select } from '../../src/lib/selection.js';
+import { loadSource } from '../../src/lib/source.js';
+import type { DataMap } from '../../src/types.js';
+import { fixture, writeEntity } from '../../tests/helpers.js';
 
 type StructuralEvent = 'permission.request' | 'subagent.start' | 'subagent.stop';
 interface Cell { event: StructuralEvent; effect: HookEffect }
@@ -29,7 +29,7 @@ const HANDLER_OUTPUT: Partial<Record<HookEffect, string>> = {
 };
 interface NativeEvent { stdin: DataMap; decisionOutputs: Record<string, { stdout?: unknown }> }
 interface StructuralFixture { events: Record<StructuralEvent, NativeEvent>; event: { sessionID: string; action: string; resources: string[]; effect: string } }
-const fixtureOf = async (name: string): Promise<StructuralFixture> => JSON.parse(await readFile(new URL(`../../tests/fixtures/hooks/${name}.permission-subagent.json`, import.meta.url), 'utf8')) as StructuralFixture;
+const fixtureOf = async (name: string): Promise<StructuralFixture> => JSON.parse(await readFile(new URL(`../../../tests/fixtures/hooks/${name}.permission-subagent.json`, import.meta.url), 'utf8')) as StructuralFixture;
 const selectorFor = (event: StructuralEvent): HookSelector => event === 'permission.request' ? { kind: 'tools', tools: ['$tools.shell'] } : { kind: 'all' };
 const reasonFor = (cell: Cell): string => `effect ${cell.effect} is not supported on ${cell.event} (supported: observe)`;
 const definition = (cell: Cell, selector: HookSelector): HookDefinition => ({
