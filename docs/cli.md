@@ -15,6 +15,8 @@ ai-dev-tooling list --bundled
 ai-dev-tooling harnesses
 ai-dev-tooling tools --harness codex shell          # native names, canonical fields and io mapping of catalog tools (all when none given)
 ai-dev-tooling tools --harness codex --reverse Bash  # the canonical id the hook runner gives a native name (null when opaque)
+
+The same data for every client is in the generated [tool-names.md](tool-names.md).
 ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts --dry-run
 ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts
 ai-dev-tooling connect --home ./artifacts --target ./project --dry-run --harness codex

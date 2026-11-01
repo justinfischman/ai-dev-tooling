@@ -74,7 +74,7 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 
 ## Phase 6: generated reference
 
-- [ ] 20. Generate `docs/tool-names.md` (names and io mappings per client) from profile data, with a `--check` mode so a stale table fails the build.
+- [x] 20. Generate `docs/tool-names.md` (names and io mappings per client) from profile data, with a `--check` mode so a stale table fails the build.
 
 ## Phase 7: documentation and requirement propagation
 

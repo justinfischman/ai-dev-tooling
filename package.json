@@ -11,7 +11,8 @@
   "scripts": {
     "build": "tsc && node dist/scripts/build-assets.js",
     "generate:tools": "node dist/scripts/generate-tools.js",
-    "check": "tsc --noEmit && node dist/scripts/check-package.js && node dist/scripts/generate-tools.js --check",
+    "generate:tool-names": "node dist/scripts/generate-tool-names.js",
+    "check": "tsc --noEmit && node dist/scripts/check-package.js && node dist/scripts/generate-tools.js --check && node dist/scripts/generate-tool-names.js --check",
     "test": "npm run build && node --test dist/tests/*.test.js",
     "validate": "npm run check",
     "prepack": "npm run build && npm run check"
