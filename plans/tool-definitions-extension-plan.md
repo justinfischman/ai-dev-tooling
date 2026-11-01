@@ -95,3 +95,5 @@ Configured-provider breakthrough: OpenCode 2.2.5 with `myprovider/auto` successf
 OpenCode Read mapping is now enabled after a successful model-visible rewrite through the generic translator (both `output.content` and `content[*].text`). Capture and rewrite evidence are retained under `results/`, with a native CLI regression. Phase 5 remains partial: other clients and Grep/delegation/MCP still need evidence and mappings.
 
 Read-mapping checkpoint validation: `npm run build`, `npm run check` (70 recorded native/profile regressions), `npm test` (288 passed), and `git diff --check` all passed. Generated tool-name documentation is current; no golden diff.
+
+Grep continuation: successful matched and no-match fixture payloads are recorded in `results/opencode-2.2.5-grep-cases.json`. No-match display text is a real string; structured matches/counts require cleanup on rewrite. The mapping remains gated on live rewrite acceptance.
