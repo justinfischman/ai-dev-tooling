@@ -85,6 +85,15 @@ definition:
                 $ref: common.yaml#/$defs/toolIoSide
               result:
                 $ref: common.yaml#/$defs/toolIoSide
+              unmapped:
+                type: array
+                minItems: 1
+                uniqueItems: true
+                description: Sides (input, result) the client does not expose or that no payload has captured yet. The coverage check requires each canonical side of a mapped tool to be mapped or listed here.
+                items:
+                  enum:
+                    - input
+                    - result
         mcp:
           type: object
           additionalProperties: false

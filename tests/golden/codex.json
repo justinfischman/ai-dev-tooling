@@ -232,6 +232,12 @@
       "content": "<compiled runner file>"
     },
     {
+      "path": ".codex/hook-resources/audit/runner/tool-name.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
       "path": ".codex/hook-resources/audit/runner/types.js",
       "executable": false,
       "managedBlock": false,
@@ -311,6 +317,12 @@
     },
     {
       "path": ".codex/hook-resources/guard/runner/tool-io.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".codex/hook-resources/guard/runner/tool-name.js",
       "executable": false,
       "managedBlock": false,
       "content": "<compiled runner file>"

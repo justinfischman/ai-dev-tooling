@@ -12,6 +12,7 @@ import { createEntity } from './lib/authoring.js';
 import { entityId } from './lib/validation.js';
 import { applyPlan, checkUpdates, installationStatus, installationStatuses, listInstallations, planConnect, planInstall, planRemove, planUpdate, summarizePlan, type Plan } from './lib/installation.js';
 import { recoverInstallation } from './lib/storage.js';
+import { describeTools, reverseTool, toolCoverageProblems } from './lib/tool-names.js';
 import { reportUsage } from './lib/usage.js';
 import type { SourceSpec } from './types.js';
 
@@ -19,6 +20,7 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
 
   harnesses
   describe <${[...KINDS, 'harness'].join('|')}>
+  tools --harness <name> [<tool-id>...] [--reverse <native-name>] [--check]
   create <source-root> <kind:name> --description <text> [--body-file <file>]
   list <source> [--source-root <subdirectory>] [--ref <git-ref>]
   install <source> <kind:name...> --harness <name> [--all] [--dry-run]
@@ -47,10 +49,10 @@ Authoring contract and lifecycle guide: ${fileURLToPath(new URL('./README.md', i
 `;
 
 interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[] }
-const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top'];
-const flagOptions = ['json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
+const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top', 'reverse'];
+const flagOptions = ['check', 'json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
 const allowed: Record<string, string[]> = {
-  harnesses: [], describe: [], create: ['description', 'body-file', 'dependency', 'version'],
+  harnesses: [], describe: [], tools: ['harness', 'reverse', 'check'], create: ['description', 'body-file', 'dependency', 'version'],
   list: ['bundled', 'source-root', 'ref'],
   install: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
   status: ['home', 'scope', 'target', 'harness', 'check-updates'], update: ['home', 'scope', 'target', 'harness', 'dry-run'], remove: ['home', 'scope', 'target', 'harness', 'all', 'dry-run'],
@@ -112,7 +114,7 @@ export async function main(argv: string[]): Promise<void> {
     if (installed.length === 1) harnessOption = installed[0].harness;
   }
   const harnessFree = ['harnesses', 'describe', 'create', 'list'].includes(args.command);
-  const needsHarness = !harnessFree && (harnessOption !== undefined || !args.values.has('home') || ['install', 'usage'].includes(args.command)
+  const needsHarness = !harnessFree && (harnessOption !== undefined || !args.values.has('home') || ['install', 'usage', 'tools'].includes(args.command)
     || args.values.has('scope') || args.values.has('target'));
   if (needsHarness && harnessOption === undefined) throw new Error('--harness <name> is required (see the harnesses command)');
   const harness = harnessOption ?? '';
@@ -140,6 +142,19 @@ export async function main(argv: string[]): Promise<void> {
       const kind = args.positionals[0];
       if (kind !== 'harness' && !KINDS.includes(kind as Kind)) throw new Error('describe requires a definition kind or harness');
       result = kind === 'harness' ? { schemaVersion: 1, kind, definition: await loadHarnessSchema() } : await loadContract(kind as Kind);
+      break;
+    }
+    case 'tools': {
+      const profile = await loadHarness(harness);
+      const reverse = args.values.get('reverse');
+      if (args.flags.has('check')) {
+        const problems = toolCoverageProblems(harness, profile.tools);
+        if (problems.length) throw new Error(`Tool coverage of ${harness}:\n${problems.join('\n')}`);
+        result = { harness, covered: true };
+        break;
+      }
+      if (reverse !== undefined && args.positionals.length) throw new Error('tools: --reverse takes no tool ids');
+      result = reverse === undefined ? describeTools(profile, args.positionals) : reverseTool(profile, reverse);
       break;
     }
     case 'create': {

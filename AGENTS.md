@@ -11,7 +11,7 @@ One universal installer that renders agents, skills, rules, MCPs, plugins and co
 - **Dependencies are typed.** Installing a selection installs its full transitive closure. Plugins reference components. Agents and hooks refer to tools only as `$tools.<id>` or `$tools.mcp.<server>.<operation>`, never by native name.
 - **Skills and actors.** Skills describe procedures, neutral about who runs them. Do not bind bundled skills to catalog actor IDs. Reusable knowledge goes in skill references and constraints in rule capsules.
 - **Strict TypeScript.** No `any`, no `@ts-ignore`, no untyped JavaScript implementations. Fix code rather than weakening a contract.
-- **Tests** use temporary roots, never `~/.agents`. Never publish, run MCP services, or change client configuration during installation.
+- **Tests** cover generic code and contracts with the fake profile `tests/fixtures/profiles/synthetic.yaml` or inline data, never a real harness profile; validating a real profile is a CLI check (`tools --harness <name> --check`, `npm run check`). Tests use temporary roots, never `~/.agents`. Never publish, run MCP services, or change client configuration during installation.
 
 ## Documentation must stay current
 

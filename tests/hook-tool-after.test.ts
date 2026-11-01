@@ -155,11 +155,3 @@ for (const name of ['claude-code', 'codex', 'opencode']) test(`${name}: unsuppor
     assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /not supported (?:on|with outcome \w+ on) tool\.after/, `${name} ${cell.outcome}/${cell.effect}`);
   }
 });
-
-for (const name of ['claude-code', 'opencode']) test(`${name}: rewrite-output on a tool whose result the profile cannot rebuild fails planning`, async t => {
-  const f = await fixture(t);
-  await writeEntity(f.source, 'hook', 'after', { events: [{ name: 'tool.after', outcome: 'success' }], effects: ['rewrite-output'], selector: { kind: 'tools', tools: ['$tools.shell', '$tools.read'] } });
-  const selected = select(await loadSource(f.source), ['hook:after']);
-  const harness = await loadHarness(name);
-  assert.throws(() => render(selected, harness, f.target, createProjectorRegistry()), /rewrite-output on tool\.after needs a result mapping for \$tools\.read/);
-});

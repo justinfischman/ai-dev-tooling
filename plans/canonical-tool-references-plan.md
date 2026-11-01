@@ -10,6 +10,7 @@ Execution rules (repository and standing rules):
 - Gate for every phase that changes code: `npm run build`, `npm run check`, `npm test`.
 - No harness names in `src/` (`tests/harness-agnostic.test.ts`). Strict TypeScript, no `any`, no `@ts-ignore`. Tests use temp roots, never `~/.agents`. Do not relax a contract to fit old data.
 - Any `tests/golden` diff needs the user's review before it is accepted.
+- Tests cover the generic code and the contracts, never a real harness: no test loads `src/harnesses/*.yaml`, names a harness, a native tool name or a captured client payload. Tests use the fake profile `tests/fixtures/profiles/synthetic.yaml` (or inline data) so the setup is controlled. Whether a real profile is correct is a CLI/`npm run check` validation (`ai-dev-tooling tools --harness <name> --check`, `npm run check`), not a test (user direction, 2026-11-01). Captured fixtures stay evidence for writing profiles, not a test matrix.
 - Docs ride with the change that alters behaviour (`docs/`, `CHANGELOG.md`, `docs/ARCHITECTURE.md`, directory READMEs). Accepted ADRs are never rewritten.
 - Commits end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Breaking phases use a `!` commit with a `BREAKING CHANGE` footer.
 - Line numbers come from a read before this plan was written; re-check each before editing.
@@ -64,12 +65,12 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 
 ## Phase 5: command and guards
 
-- [ ] 15. CLI `tools` command: `--harness`, one or more catalog ids, `--reverse <native>`, `--json`. Generic code in `src/lib/tool-names.ts`; `tests/tools-command.test.ts`.
-- [ ] 16. Coverage test plus an `npm run check` step: every tool used by bundled definitions is mapped or `null` in every profile; every catalog tool has an `io` mapping or is declared opaque; unknown entries fail.
-- [ ] 17. Literal guard in `tests/harness-agnostic.test.ts`: fail on native tool names or old selector strings in `src/`, `bundled/` and plugin code outside profile YAML.
-- [ ] 18. Conformance test: one canonical hook fixture through all three profiles gives identical envelopes except `native` and `nativeName`.
-- [ ] 19. Round-trip tests for `io` against `tests/fixtures/hooks/*.json`.
-- [ ] Gate: build, check, test.
+- [x] 15. CLI `tools` command: `--harness`, one or more catalog ids, `--reverse <native>`, `--json`. Generic code in `src/lib/tool-names.ts`; `tests/tools-command.test.ts`.
+- [x] 16. Coverage check, run by `npm run check` and `tools --harness <name> --check` (`toolCoverageProblems`, unit-tested with inline data): every tool used by bundled definitions is mapped or `null` in every profile; every catalog tool has an `io` mapping or is declared opaque; unknown entries fail.
+- [x] 17. Literal guard, run by `npm run check` over the profiles (`toolLiteralProblems`, unit-tested with the fake profile): fail on native tool names or old selector strings in `src/`, `bundled/` and plugin code outside profile YAML.
+- [x] 18. Conformance: generic tests with synthetic profile data prove the same canonical envelope comes out whatever the profile maps (no per-harness test; see execution rules).
+- [x] 19. Round-trip tests for `io` with synthetic profile data (the generic `ToolTranslator`), not per-client fixtures.
+- [x] Gate: build, check, test.
 
 ## Phase 6: generated reference
 
@@ -107,3 +108,5 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 - 2026-11-01, Phase 3 step 8: the runner derives `tool.name` from `tool.nativeName` using a `tools` table in `hook.json` (`ToolCatalog.nativeNames()`); profiles no longer map `tool.name`. The envelope `schemaVersion` bump (step 13) waits for steps 9, 11 and 12 so the phase breaks once. Known limits: a native name shared equally by two ids (Codex `apply_patch`) is opaque; OpenCode's MCP template `{server}_{operation}` also matches any unlisted native name shaped `a_b`, which would be named `mcp.a.b`. Steps 9, 11 and 12 need captured result payloads that the fixtures hold only for `shell` and `read`, so the schemas cover those first and everything else stays opaque.
 - 2026-11-01, Phase 3 steps 9, 11-13: canonical schemas exist for `shell` (`command`; `output`, `stderr?`, `exitCode?`) and `read` (`path`; result `text`, unmapped because no read result was captured). Profiles declare `tools.io` (canonical field to native paths; `$` is the whole value; a list is kept consistent on rewrite). Tools without `io` are opaque: `tool.input`/`tool.result` absent, the client values in `tool.native`. `tool.error` is text (string, an object's `message`, else JSON). The hook's `updatedOutput` is canonical and rebuilt natively from the original result; the compatibility check rejects `rewrite-output` on a selected tool with no `io.<id>.result`. `hook.json` keeps `schemaVersion` 1 (additive); the envelope is 2. `block-dotenv-reads` (selector `all`) now scans `tool.native.input` too. Removed three stray `*.test.ts-E` files from an earlier `sed -i`. Gate open: the `tests/golden` diff (`hook.json` gains `tools.io`; new runner file `tool-io.js`) awaits the user's review.
 - 2026-11-01, Phase 4: the generated `Tools.<id>` carries `id` (the envelope's `tool.name`) and `reference` (`$tools.<id>`), not a single `name`, because the two differ. The generated file is committed and `npm run check` fails when it is stale (`scripts/generate-tools.ts --check`); `TOOL_IDS` now comes from it, so `CanonicalTools` no longer checks ids against a hand list.
+- 2026-11-01, Phase 5: user direction that tests cover generic code and contracts, not profile implementations, so there are no per-harness tests. Steps 18 and 19 are met by synthetic-data tests of the runner (`tests/hook-runner.test.ts`), plus `tests/tool-names.test.ts` and `tests/tool-literals.test.ts`, which iterate whatever profiles exist. `io.<id>.unmapped` was added so the coverage rule can distinguish a side a client lacks from one not yet mapped. Codex's twelve unmapped ids got notes; Claude Code maps `question` to `AskUserQuestion`.
+- 2026-11-01, Phase 5 (revised): user direction that no test uses a real harness. Removed the tests that loaded real profiles; coverage and literal checks moved to `npm run check` and `tools --check`, with their logic unit-tested on the fake profile. Existing tests that still load real profiles (golden tests, `hook-tool-after`, `hook-bundled`, `hook-plugin`, `hook-emitters`, `cli`, `tool-catalog` shipped-profile check) predate this direction and are reported as stale, not rewritten here.

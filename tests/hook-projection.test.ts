@@ -117,13 +117,30 @@ test('RegistrationBuilder uses the profile-driven tool ids of each bundled profi
   }
 });
 
-test('OpenCode ids come from the profile (shell, read) and a tool a profile cannot name fails compatibility', async () => {
-  const opencode = (await loadHarness('opencode')).hookProfile;
-  const [registration] = new RegistrationBuilder(new ResourceRunnerLocator()).build(hook({ selector: tools('$tools.shell', '$tools.read') }), opencode, '/r');
-  assert.equal(registration.matcher.text(), 'shell|read');
-  const codex = (await loadHarness('codex')).hookProfile;
-  const result = new StrictCompatibility().check(hook({ selector: tools('$tools.read') }), codex);
-  assert.match(result.status === 'unsupported' ? result.reason : '', /selector is not representable on tool\.before: .*Unmapped value: \$tools\.read/);
+test('selector ids come from the profile, and a tool the profile cannot name fails compatibility', async () => {
+  const profile = (await synthetic()).hookProfile;
+  const [registration] = new RegistrationBuilder(new ResourceRunnerLocator()).build(hook({ selector: tools('$tools.shell', '$tools.read') }), profile, '/r');
+  assert.equal(registration.matcher.text(), 'CmdRun,CmdRunAlt,FileFetch');
+  const result = new StrictCompatibility().check(hook({ selector: tools('$tools.write') }), profile);
+  assert.match(result.status === 'unsupported' ? result.reason : '', /selector is not representable on tool\.before: .*Unmapped value: \$tools\.write/);
+});
+
+const withAfter = (io?: DataMap) => (raw: DataMap): DataMap => {
+  const hooks = raw.hooks as DataMap;
+  const events = { ...(hooks.events as DataMap), 'tool.after': { native: 'AfterInvoke', outcomes: { success: ['AfterInvoke'], failure: ['AfterInvoke'], any: ['AfterInvoke'] }, effects: ['observe', 'rewrite-output'], matcherJoin: ',', selector: { $from: '$hook.selector.tools[].native.default[]', $unique: true } } };
+  return { ...raw, ...io ? { tools: { ...(raw.tools as DataMap), io } } : {}, hooks: { ...hooks, events } };
+};
+
+test('rewrite-output needs a result mapping for every selected tool; planning names the tool that has none', async () => {
+  const after = (selector: HookDefinition['selector']): HookDefinition => hook({ events: [{ name: 'tool.after', outcome: 'success' }], effects: ['rewrite-output'], selector });
+  const strict = new StrictCompatibility();
+  const io = { shell: { input: { command: 'cmd' }, result: { output: 'out' } }, read: { input: { path: 'p' }, unmapped: ['result'] } };
+  const profile = (await synthetic(withAfter(io))).hookProfile;
+  assert.deepEqual(strict.check(after(tools('$tools.shell')), profile), { status: 'supported' });
+  const mixed = strict.check(after(tools('$tools.shell', '$tools.read')), profile);
+  assert.match(mixed.status === 'unsupported' ? mixed.reason : '', /rewrite-output on tool\.after needs a result mapping for \$tools\.read/);
+  const none = strict.check(after(tools('$tools.shell')), (await synthetic(withAfter())).hookProfile);
+  assert.match(none.status === 'unsupported' ? none.reason : '', /needs a result mapping for \$tools\.shell/);
 });
 
 test('RegistrationBuilder requires compatibility to have passed; the runner locator refuses unquotable paths', async () => {

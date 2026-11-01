@@ -130,6 +130,7 @@ tools:
   without `io` is opaque: the envelope has `tool.native` and no canonical `tool.input`/`tool.result`. A hook that
   rewrites a tool's result (`rewrite-output`) can only select tools whose `io.<id>.result` the profile declares; planning
   rejects the rest.
+- `io.<id>.unmapped: [input|result]` lists a side the client does not expose or that no payload has captured. `npm run check` requires every profile to map or note every catalog tool and every canonical side of a mapped tool to be mapped or listed `unmapped`.
 - A selector that names no canonical id fails with the list of known ids; a canonical id the profile does not map fails
   with `Unmapped value`.
 

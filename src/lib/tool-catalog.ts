@@ -85,6 +85,11 @@ function ioSide(value: unknown, known: ToolFields | undefined, context: string):
   return side;
 }
 
+function unmappedSides(value: unknown, context: string): ('input' | 'result')[] {
+  if (!Array.isArray(value) || !value.length || value.some(side => side !== 'input' && side !== 'result')) throw new Error(`${context}: expected a list of input and/or result`);
+  return [...new Set(value as ('input' | 'result')[])];
+}
+
 function ioProfile(value: unknown, canonical: CanonicalTools, operations: ToolsProfile['operations']): Record<string, ToolIoProfile> {
   const io: Record<string, ToolIoProfile> = {};
   for (const [id, raw] of Object.entries(dataMap(value, 'tools.io'))) {
@@ -92,8 +97,11 @@ function ioProfile(value: unknown, canonical: CanonicalTools, operations: ToolsP
     if (!canonical.has(id)) throw new Error(`${context}: not a canonical tool id (known: ${canonical.ids().join(', ')})`);
     if (operations[id]?.native === undefined) throw new Error(`${context}: the tool has no native names in this profile`);
     const entry = dataMap(raw, context);
-    for (const key of Object.keys(entry)) if (key !== 'input' && key !== 'result') throw new Error(`${context}: unknown field ${key}`);
+    for (const key of Object.keys(entry)) if (!['input', 'result', 'unmapped'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
+    const unmapped = entry.unmapped === undefined ? undefined : unmappedSides(entry.unmapped, `${context}.unmapped`);
+    for (const side of unmapped ?? []) if (entry[side] !== undefined) throw new Error(`${context}: ${side} is both mapped and listed as unmapped`);
     io[id] = {
+      ...unmapped ? { unmapped } : {},
       ...entry.input === undefined ? {} : { input: ioSide(entry.input, canonical.fields(id, 'input'), `${context}.input`) },
       ...entry.result === undefined ? {} : { result: ioSide(entry.result, canonical.fields(id, 'result'), `${context}.result`) },
     };

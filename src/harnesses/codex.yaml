@@ -13,7 +13,7 @@ plugin:
   mode: bundle
   resourcePath: .codex/bundles/{name}
 tools:
-  # Native names for the canonical tools (src/contracts/tools.yaml). Only tools a hook selector can match are mapped so far.
+  # Native names for the canonical tools (src/contracts/tools.yaml). Only tools a hook can match are mapped; the rest carry a note.
   operations:
     shell:
       native: [Bash]
@@ -21,6 +21,30 @@ tools:
       native: [apply_patch]
     edit:
       native: [apply_patch]
+    read:
+      note: No dedicated file-read tool is exposed to hooks; Codex reads files through shell commands.
+    glob:
+      note: No dedicated file-search tool is exposed to hooks; Codex searches through shell commands.
+    grep:
+      note: No dedicated content-search tool is exposed to hooks; Codex searches through shell commands.
+    webfetch:
+      note: "No native tool name is documented for hooks (plans/hooks/research/codex.md); not mapped until captured."
+    websearch:
+      note: "Hosted tools such as web search are not covered by hooks (plans/hooks/research/codex.md)."
+    skill:
+      note: No native tool name is documented for hooks; not mapped until captured.
+    discover_tools:
+      note: No native tool name is documented for hooks; not mapped until captured.
+    read_resource:
+      note: No native tool name is documented for hooks; MCP resources are not mapped until captured.
+    delegate_agent:
+      note: "No native tool name is documented for hooks; subagents are hook events (SubagentStart), not tool calls."
+    send_agent_message:
+      note: No native tool name is documented for hooks; not mapped until captured.
+    wait_agent_result:
+      note: No native tool name is documented for hooks; not mapped until captured.
+    question:
+      note: No native tool name is documented for hooks; not mapped until captured.
   # Codex reports a shell result as one string (tests/fixtures/hooks/codex.tool-after.json); read has no native tool here.
   io:
     shell:

@@ -202,6 +202,12 @@
       "content": "<compiled runner file>"
     },
     {
+      "path": ".opencode/hook-resources/audit/runner/tool-name.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
       "path": ".opencode/hook-resources/audit/runner/types.js",
       "executable": false,
       "managedBlock": false,
@@ -281,6 +287,12 @@
     },
     {
       "path": ".opencode/hook-resources/guard/runner/tool-io.js",
+      "executable": false,
+      "managedBlock": false,
+      "content": "<compiled runner file>"
+    },
+    {
+      "path": ".opencode/hook-resources/guard/runner/tool-name.js",
       "executable": false,
       "managedBlock": false,
       "content": "<compiled runner file>"
