@@ -122,8 +122,8 @@ for (const phase of ['tool.before', 'tool.after'] as const) test(`opencode: ${ph
   if (phase === 'tool.after') for (const event of after) await fire(tools.get(name), event);
   const calls = (await seen()).map(call => call.tool);
   assert.deepEqual(calls.map(call => [call?.name, call?.callId === before[0].id, call?.wrapper]), phase === 'tool.before'
-    ? [['execute', true, undefined], ['capstub_echo_big', true, 'execute']]
-    : [['capstub_echo_big', true, 'execute'], ['execute', true, undefined]]);
+    ? [['discover_tools', true, undefined], ['mcp.capstub.echo_big', true, 'execute']]
+    : [['mcp.capstub.echo_big', true, 'execute'], ['discover_tools', true, undefined]]);
 });
 
 test('opencode: handler output without schemaVersion stays allowed but is reported on stderr', async t => {

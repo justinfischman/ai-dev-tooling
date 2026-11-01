@@ -68,7 +68,6 @@ hooks:
         agent: agent
         tool.callId: id
         tool.wrapper: wrapper
-        tool.name: tool
         tool.nativeName: tool
         tool.input: args
       # The generated plugin reads this canonical-shaped JSON from the runner's stdout.
@@ -117,7 +116,6 @@ hooks:
         agent: agent
         tool.callId: id
         tool.wrapper: wrapper
-        tool.name: tool
         tool.nativeName: tool
         tool.input: args
         tool.result: result
@@ -278,7 +276,6 @@ hooks:
       input:
         sessionId: sessionID
         cwd: cwd
-        tool.name: action
         tool.nativeName: action
         tool.input: resources
       output:

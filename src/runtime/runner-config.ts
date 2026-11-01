@@ -51,11 +51,19 @@ export function parseRunnerConfig(source: string): RunnerConfig {
   }
   const rawEffects = raw.effects ?? [];
   if (!Array.isArray(rawEffects) || !rawEffects.every((effect): effect is string => typeof effect === 'string')) throw new Error('hook.json: effects must be strings');
+  let tools: RunnerConfig['tools'];
+  if (raw.tools !== undefined) {
+    const table = raw.tools;
+    if (!isObject(table) || !isObject(table.names) || typeof table.mcp !== 'string' || !table.mcp.includes('{server}') || !table.mcp.includes('{operation}')) throw new Error('hook.json: tools must be {names, mcp}');
+    const names: Record<string, string> = {};
+    for (const [native, id] of Object.entries(table.names)) names[native] = text(id, `tools.names.${native}`);
+    tools = { names, mcp: table.mcp };
+  }
   const maxInput = raw.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
   if (typeof maxInput !== 'number' || !Number.isInteger(maxInput) || maxInput < 1024) throw new Error('hook.json: maxInputBytes must be an integer of at least 1024');
   return {
     schemaVersion: 1, hookId: text(raw.hookId, 'hookId'), event: text(raw.event, 'event'), harness: text(raw.harness, 'harness'),
     handler: { command: text(handler.command, 'handler.command'), args: handler.args, cwd: handler.cwd, timeoutSeconds: handler.timeoutSeconds, onError: handler.onError },
-    input, output, effects: rawEffects, maxInputBytes: maxInput,
+    input, ...tools ? { tools } : {}, output, effects: rawEffects, maxInputBytes: maxInput,
   };
 }

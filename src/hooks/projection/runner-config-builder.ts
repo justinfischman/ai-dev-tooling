@@ -1,4 +1,4 @@
-import type { Data } from '../../types.js';
+import type { Data, DataMap } from '../../types.js';
 import type { EmitContext } from './hook-emitter.js';
 import type { HookRegistration } from './hook-registration.js';
 
@@ -20,7 +20,7 @@ export class RunnerConfigBuilder {
     const binding = context.profile.binding(registration.canonicalEvent);
     if (!binding) throw new Error(`hook:${context.definition.name}: event ${registration.canonicalEvent} has no binding; run compatibility first`);
     const handler = context.handler;
-    const document: Data = {
+    const document: DataMap = {
       schemaVersion: 1,
       hookId: `hook:${context.definition.name}`,
       event: registration.canonicalEvent,
@@ -30,6 +30,8 @@ export class RunnerConfigBuilder {
       input: toData(binding.input() ?? {}, 'input'),
       output: toData(binding.output() ?? {}, 'output'),
     };
+    const tools = context.profile.toolNames();
+    if (tools) document.tools = toData(tools, 'tools');
     return `${JSON.stringify(document, null, 2)}\n`;
   }
 }

@@ -87,7 +87,7 @@ const shell = (command: string, stdin: string, cwd: string): Promise<{ code: num
   child.stdin.end(stdin);
 });
 interface Group { matcher?: string; hooks: { command: string }[] }
-interface Seen { event: string; tool?: { name?: string }; continuation?: boolean; agentType?: string }
+interface Seen { event: string; tool?: { name?: string; nativeName?: string }; continuation?: boolean; agentType?: string }
 
 for (const name of ['claude-code', 'codex']) test(`${name}: every supported permission and subagent cell registers the native event and answers with the fixture's output`, async t => {
   const expected = await fixtureOf(name);
@@ -105,7 +105,7 @@ for (const name of ['claude-code', 'codex']) test(`${name}: every supported perm
     else assert.deepEqual(JSON.parse(result.stdout), native.decisionOutputs[cell.effect].stdout, label);
     const seen = JSON.parse(await readFile(path.join(target, 'seen.json'), 'utf8')) as Seen;
     assert.equal(seen.event, cell.event, label);
-    if (cell.event === 'permission.request') assert.equal(seen.tool?.name, 'Bash', label);
+    if (cell.event === 'permission.request') { assert.equal(seen.tool?.name, 'shell', label); assert.equal(seen.tool?.nativeName, 'Bash', label); }
     if (cell.event === 'subagent.stop') assert.equal(seen.continuation, true, label);
     if (cell.event !== 'permission.request') assert.equal(seen.agentType, native.stdin.agent_type, label);
   }
@@ -127,7 +127,7 @@ test('opencode: the generated plugin evaluates permissions through the runner an
     await handler(event);
     assert.deepEqual({ effect: event.effect, message: event.message }, effect === 'deny' ? { effect: 'deny', message: 'blocked by policy' } : { effect: expected.event.effect, message: undefined }, effect);
     const seen = JSON.parse(await readFile(path.join(target, 'seen.json'), 'utf8')) as Seen;
-    assert.deepEqual({ event: seen.event, tool: seen.tool?.name }, { event: 'permission.request', tool: expected.event.action });
+    assert.deepEqual({ event: seen.event, tool: seen.tool?.nativeName }, { event: 'permission.request', tool: expected.event.action });
   }
 });
 

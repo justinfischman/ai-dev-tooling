@@ -15,11 +15,12 @@ import { fixture } from './helpers.js';
 const config = (change: Partial<RunnerConfig> = {}): RunnerConfig => ({
   schemaVersion: 1, hookId: 'hook:guard', event: 'tool.before', harness: 'synthetic',
   handler: { command: 'node', args: ['guard.js'], cwd: 'project', timeoutSeconds: 5, onError: 'allow' },
-  input: { sessionId: 'sess', cwd: 'where', 'tool.name': 'tool.id', 'tool.nativeName': 'tool.id', 'tool.input': 'tool.args' },
+  input: { sessionId: 'sess', cwd: 'where', 'tool.nativeName': 'tool.id', 'tool.input': 'tool.args' },
   output: {
     deny: { exitCode: 0, stdout: { verdict: 'no', why: '$reason' } },
     'rewrite-input': { stdout: { verdict: 'edit', args: '$updatedInput' } },
   },
+  tools: { names: { CmdRun: 'shell' }, mcp: 'ext::{server}::{operation}' },
   effects: [], maxInputBytes: 1024 * 1024, ...change,
 });
 const environment: RunnerEnvironment = { cwd: '/work', packageRoot: '/res', env: { PATH: '/bin' } };
@@ -44,7 +45,7 @@ test('InputMapper builds the canonical envelope from mapping data and keeps the 
   assert.equal(envelope.sessionId, 's1');
   assert.equal(envelope.cwd, '/work/sub');
   assert.equal(envelope.projectRoot, '/work/sub');
-  assert.deepEqual(envelope.tool, { name: 'CmdRun', nativeName: 'CmdRun', input: { command: 'ls' } });
+  assert.deepEqual(envelope.tool, { name: 'shell', nativeName: 'CmdRun', input: { command: 'ls' } });
   assert.deepEqual(envelope.native, JSON.parse(native));
   assert.equal(envelope.truncated, undefined);
   assert.equal('prompt' in envelope, false);
@@ -60,7 +61,7 @@ test('InputMapper truncates oversize input and flags it', () => {
   const slim: Envelope = mapper.map(big);
   assert.equal(slim.truncated, true);
   assert.equal(slim.native, null);
-  assert.deepEqual(slim.tool, { name: 'T', nativeName: 'T' });
+  assert.deepEqual(slim.tool, { nativeName: 'T' });
   const mid = new InputMapper(config({ maxInputBytes: 5000 }), environment).map(big);
   assert.equal(mid.truncated, true);
   assert.deepEqual((mid.tool as { input?: unknown }).input, { blob: 'x'.repeat(4000) });
@@ -237,4 +238,13 @@ test('onError allow on permission.request yields no output (the normal prompt), 
 test('deny wins over allow in the same decision when a handler returns both through exit 2', async () => {
   const result = await run(allowing(), ok({ exitCode: 2, stderr: 'no' }));
   assert.deepEqual(JSON.parse(result.output.stdout), { verdict: 'no', why: 'no' });
+});
+
+test('InputMapper names tools canonically: catalog id, MCP form, or opaque with nativeName only', () => {
+  const mapper = new InputMapper(config(), environment);
+  const name = (id: string): unknown => (mapper.map(JSON.stringify({ sess: 's', tool: { id, args: {} } })).tool as { name?: string }).name;
+  assert.equal(name('CmdRun'), 'shell');
+  assert.equal(name('ext::docs::search.v2'), 'mcp.docs.search.v2');
+  assert.equal(name('Unlisted'), undefined);
+  assert.equal(new InputMapper(config({ tools: undefined }), environment).map(JSON.stringify({ sess: 's', tool: { id: 'CmdRun' } })).tool?.name, undefined);
 });

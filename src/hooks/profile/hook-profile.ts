@@ -1,6 +1,7 @@
 import type { ConfigFileValue, ConfigValueTemplate } from '../../config-types.js';
 import type { HookEventName } from '../../definitions/hook.js';
 import type { DataMap, HookConfigTarget, HookFileTarget, HookProfileDefinition } from '../../types.js';
+import type { ToolNameTable } from '../../definitions/tools.js';
 import type { DirectiveEvaluator } from './directive-evaluator.js';
 import { EventBinding } from './event-binding.js';
 import type { ToolResolver } from './selector-mapper.js';
@@ -12,7 +13,7 @@ const DEFAULT_JOIN = '|';
 export class HookProfile {
   private readonly bindings = new Map<string, EventBinding>();
 
-  constructor(private readonly definition: HookProfileDefinition, private readonly evaluator: DirectiveEvaluator, tools?: ToolResolver) {
+  constructor(private readonly definition: HookProfileDefinition, private readonly evaluator: DirectiveEvaluator, private readonly tools?: ToolResolver) {
     if (definition.mode === 'none') return;
     for (const [event, profile] of Object.entries(definition.events)) {
       this.bindings.set(event, new EventBinding(event as HookEventName, profile, new SelectorMapper(profile.selector, profile.matcherJoin ?? DEFAULT_JOIN, evaluator, tools)));
@@ -24,6 +25,8 @@ export class HookProfile {
   resourcePath(): string | undefined { return this.definition.mode === 'none' ? undefined : this.definition.resourcePath; }
   notes(): string | undefined { return this.definition.notes; }
   /** The binding for a canonical event; undefined when the client does not support it. */
+  /** The profile's native-to-canonical tool names, for the runner; undefined when the profile has no tool catalog. */
+  toolNames(): ToolNameTable | undefined { return this.tools?.nativeNames(); }
   binding(event: string): EventBinding | undefined { return this.bindings.get(event); }
   eventNames(): string[] { return [...this.bindings.keys()].sort(); }
   /** Evaluates one of this profile's templates (for example the registration group) with the existing directive engine. */

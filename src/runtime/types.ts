@@ -1,11 +1,14 @@
 import type { JsonObject, JsonValue } from './json.js';
 
 /** Envelope fields a profile `input` mapping may fill from the native payload. */
-export const MAPPABLE_ENVELOPE_FIELDS = ['sessionId', 'cwd', 'prompt', 'source', 'continuation', 'agentType', 'agent', 'reason', 'tool.callId', 'tool.wrapper', 'tool.name', 'tool.nativeName', 'tool.input', 'tool.result', 'tool.error'] as const;
+export const MAPPABLE_ENVELOPE_FIELDS = ['sessionId', 'cwd', 'prompt', 'source', 'continuation', 'agentType', 'agent', 'reason', 'tool.callId', 'tool.wrapper', 'tool.nativeName', 'tool.input', 'tool.result', 'tool.error'] as const;
 
 export type OutputAction = 'deny' | 'rewrite-input' | 'rewrite-output' | 'add-context' | 'continue-turn' | 'allow';
 /** What one decision becomes natively. Strings and nested values may use `$reason`, `$updatedInput`, ... and `{reason}`. */
 export interface OutputRule { exitCode?: number; stdout?: JsonValue; stderr?: string }
+
+/** The profile's tool names as data: `names` maps a native name to a catalog id; `mcp` is a template with `{server}` and `{operation}`. */
+export interface ToolNames { names: Record<string, string>; mcp: string }
 
 /** Contents of `hook.json`: pure data, emitted next to the runner from the hook definition and the profile mapping templates. */
 export interface RunnerConfig {
@@ -17,6 +20,8 @@ export interface RunnerConfig {
   handler: { command: string; args: string[]; cwd: 'project' | 'package'; timeoutSeconds: number; onError: 'allow' | 'deny' };
   /** Envelope field to dotted native payload path. */
   input: Partial<Record<typeof MAPPABLE_ENVELOPE_FIELDS[number], string>>;
+  /** Native tool name to canonical id, and the client's MCP name template; the runner derives `tool.name` from `tool.nativeName` with it. */
+  tools?: ToolNames;
   output: Partial<Record<OutputAction, OutputRule>>;
   /** Effects the hook declared; a decision outside them is a handler error (today only `allow` needs the check). */
   effects: readonly string[];
@@ -28,7 +33,7 @@ export interface RunnerConfig {
  * harness profile does not map it. `callId` and `wrapper` are harness-neutral: present only when the profile maps them.
  */
 export interface EnvelopeTool {
-  /** Canonical tool name, absent when the client does not name the tool. */
+  /** Canonical tool id from the catalog (for example `shell`), or `mcp.<server>.<operation>` for an MCP tool. Absent for a tool the catalog does not know (see `nativeName`). Never a client's own name. */
   name?: string;
   /** The client's own tool name, absent when the client cannot supply it. */
   nativeName?: string;

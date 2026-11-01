@@ -12,6 +12,9 @@ export type ToolId = typeof TOOL_IDS[number];
 /** One catalog entry: the id and what the tool does. */
 export interface ToolDescriptor { id: ToolId; description: string }
 
+/** Native tool name to canonical id for one client, plus the client's MCP name template (`{server}` and `{operation}`). */
+export interface ToolNameTable { names: Record<string, string>; mcp: string }
+
 export function isToolId(value: string): value is ToolId {
   return (TOOL_IDS as readonly string[]).includes(value);
 }

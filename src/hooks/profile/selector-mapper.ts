@@ -3,11 +3,13 @@ import type { DataMap } from '../../types.js';
 import type { HookSelector } from '../../definitions/hook.js';
 import type { DirectiveEvaluator } from './directive-evaluator.js';
 import { Matcher } from './matcher.js';
+import type { ToolNameTable } from '../../definitions/tools.js';
 import { toolRef } from './tool-ref.js';
 
 /** Resolves a tool selector to the view templates read, including `native.<context>` names; implemented by the profile's tool catalog. */
 export interface ToolResolver {
   resolve(selector: string): DataMap;
+  nativeNames(): ToolNameTable;
 }
 
 /**

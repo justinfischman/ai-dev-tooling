@@ -178,10 +178,10 @@ appended to `entries[<native event>]` of a `ConfigOutput` with `merge: groups`. 
 has the tokens `{name}` and `{digest}` (plain text tokens), and `{$matcherNames}` (JSON array of native tool names, empty for every
 tool), `{$runnerArgv}`, `{$runnerTimeoutMs}` and `{$failClosed}` (code literals, JSON-encoded, with the `$` marker); the
 profile template itself decides how the names are compared with the client's event, and other braces are left alone. `input` maps envelope
-fields (`sessionId`, `cwd`, `prompt`, `source`, `continuation`, `agentType`, `agent`, `reason`, `tool.callId`, `tool.wrapper`, `tool.name`, `tool.nativeName`, `tool.input`, `tool.result`,
+fields (`sessionId`, `cwd`, `prompt`, `source`, `continuation`, `agentType`, `agent`, `reason`, `tool.callId`, `tool.wrapper`, `tool.nativeName`, `tool.input`, `tool.result`,
 `tool.error`) to dotted paths in the client's native payload; `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context`, `output.continue-turn` and `output.allow`
 are `{exitCode?, stdout?, stderr?}` templates in which `$reason`, `$updatedInput`, `$updatedOutput` and `$additionalContext` (whole value) and `{reason}` (text)
-are filled by the runner. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
+are filled by the runner. `tool.name` is not mapped: the runner derives it from `tool.nativeName` with the `tools` table in `hook.json` (generated from the profile's `tools` block: native name to catalog id, plus the MCP template), giving a catalog id such as `shell`, `mcp.<server>.<operation>` for an MCP tool, or no name for a tool the profile does not know. A native name that two ids share equally (Codex `apply_patch` serves `write` and `edit`) is left out, so that tool is opaque. Both are copied verbatim into the hook's `runner/hook.json`. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
 advisory fields. `hooks.config.otherSources` (optional list of `{path, format, section, ignoreKeys?}`) names other native files the client also loads hooks from; planning and connect add a note when such a file already holds entries in that section (apart from `ignoreKeys`, for example trust state), because the client then loads both files. Hook paths, including `otherSources` paths, follow the scope's `pathMappings` like other outputs.
 
 ## Other field templates

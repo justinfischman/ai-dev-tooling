@@ -1,11 +1,29 @@
 import { isObject, readPath, writePath, type JsonObject, type JsonValue } from './json.js';
 import type { Envelope, EnvelopeTool, RunnerConfig, RunnerEnvironment } from './types.js';
 
+const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The canonical name of a native tool: the catalog id its native name maps to, `mcp.<server>.<operation>` when it matches
+ * the client's MCP template, otherwise undefined (the tool stays opaque, identified by `nativeName`). An MCP server name is
+ * `[a-z0-9-]+`, so the first separator after it ends the server.
+ */
+function canonicalName(nativeName: string, tools: RunnerConfig['tools']): string | undefined {
+  if (!tools) return undefined;
+  if (Object.hasOwn(tools.names, nativeName)) return tools.names[nativeName];
+  const pattern = escape(tools.mcp).replace('\\{server\\}', '([a-z0-9-]+)').replace('\\{operation\\}', '(.+)');
+  const match = new RegExp(`^${pattern}$`).exec(nativeName);
+  return match ? `mcp.${match[1]}.${match[2]}` : undefined;
+}
+
 /** Keep string identity fields and pass input, result and error through; anything else mapped under `tool` is not part of the envelope. */
-function toEnvelopeTool(mapped: JsonObject): EnvelopeTool {
+function toEnvelopeTool(mapped: JsonObject, tools: RunnerConfig['tools']): EnvelopeTool {
   const tool: EnvelopeTool = {};
-  if (typeof mapped.name === 'string') tool.name = mapped.name;
-  if (typeof mapped.nativeName === 'string') tool.nativeName = mapped.nativeName;
+  if (typeof mapped.nativeName === 'string') {
+    tool.nativeName = mapped.nativeName;
+    const name = canonicalName(mapped.nativeName, tools);
+    if (name !== undefined) tool.name = name;
+  }
   if (typeof mapped.callId === 'string') tool.callId = mapped.callId;
   if (typeof mapped.wrapper === 'string') tool.wrapper = mapped.wrapper;
   if (mapped.input !== undefined) tool.input = mapped.input;
@@ -39,7 +57,7 @@ export class InputMapper {
     if (typeof mapped.agentType === 'string') envelope.agentType = mapped.agentType;
     if (typeof mapped.agent === 'string') envelope.agent = mapped.agent;
     if (typeof mapped.reason === 'string') envelope.reason = mapped.reason;
-    if (isObject(mapped.tool)) envelope.tool = toEnvelopeTool(mapped.tool);
+    if (isObject(mapped.tool)) envelope.tool = toEnvelopeTool(mapped.tool, this.config.tools);
     return this.bounded(envelope);
   }
 

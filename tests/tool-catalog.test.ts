@@ -80,3 +80,12 @@ test('$tools.<id> resolves in profile templates; an unknown id or removed alias 
   assert.throws(() => run('$tools.bash'), /Unknown tools reference: \$tools\.(bash|nope)/);
   assert.throws(() => run('$tools.nope.native'), /Unknown tools reference: \$tools\.(bash|nope)/);
 });
+
+test('native names map back to one id; a name no single id owns stays out', () => {
+  const table = new ToolCatalog(parseToolsProfile(profile({
+    write: { native: ['write', 'edit'] }, edit: { native: ['edit'] }, read_resource: { native: ['A', 'B'] },
+    shell: { native: ['apply'] }, grep: { native: ['apply'] }, question: { note: 'none' },
+  }), canonicalTools())).nativeNames();
+  assert.deepEqual(table.names, { write: 'write', edit: 'edit', A: 'read_resource', B: 'read_resource' });
+  assert.equal(table.mcp, 'm__{server}__{operation}');
+});

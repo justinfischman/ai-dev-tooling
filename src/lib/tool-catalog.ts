@@ -2,7 +2,7 @@ import type { DataMap, ToolOperationProfile, ToolsProfile } from '../types.js';
 import { readFileSync } from 'node:fs';
 import { dataMap, yamlMap } from './validation.js';
 import { parseTool } from './capabilities.js';
-import { isToolId, type ToolDescriptor } from '../definitions/tools.js';
+import { isToolId, type ToolDescriptor, type ToolNameTable } from '../definitions/tools.js';
 
 /** The base native context every tool view carries; profiles may add named contexts (for example a permission key). */
 export const DEFAULT_CONTEXT = 'default';
@@ -125,6 +125,22 @@ export class ToolCatalog {
       const base = entry?.native;
       return [id, { id, description: this.canonical.describe(id), ...base ? { native: this.nativeView(entry!, base) } : {} }];
     }));
+  }
+
+  /**
+   * The native-to-canonical table the hook runner uses. A native name maps to the one id that lists it, or, when several
+   * list it, to the id that has it first; a name no single id owns (for example one native tool serving `write` and `edit`)
+   * is left out, so that tool arrives as opaque rather than as a guess. `mcp` is the profile's MCP name template.
+   */
+  nativeNames(): ToolNameTable {
+    const listed = new Map<string, string[]>();
+    for (const [id, entry] of Object.entries(this.profile.operations)) for (const name of entry.native ?? []) listed.set(name, [...listed.get(name) ?? [], id]);
+    const names: Record<string, string> = {};
+    for (const [name, ids] of listed) {
+      const owners = ids.length === 1 ? ids : ids.filter(id => this.profile.operations[id]?.native?.[0] === name);
+      if (owners.length === 1) names[name] = owners[0];
+    }
+    return { names, mcp: this.profile.mcp.native };
   }
 
   /** The note recorded for a selector the client cannot express, or undefined when it maps. */
