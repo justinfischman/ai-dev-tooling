@@ -149,3 +149,30 @@ test('a required unmapped MCP field keeps the side opaque and prevents partial r
   assert.equal(catalog.rewritesResult('$tools.mcp.docs.find', registry), false);
   assert.throws(() => translator.nativeResult('mcp.docs.find', { text: 'partial' }, { value: 'old' }), /complete result mapping/);
 });
+
+
+test('result rewrites discard declared stale object properties, preserving originals, unrelated metadata and non-text blocks', () => {
+  const owner = profile({ defined: { widget: { ...widget, io: { result: { text: 'blocks[*].value' }, resultOmit: ['structured', 'meta.total'] } } } });
+  const table = new ToolCatalog(owner).nativeNames();
+  const config = parseRunnerConfig(JSON.stringify({ schemaVersion: 1, hookId: 'x', event: 'tool.after', harness: 'fake', handler: { command: 'node', args: [], cwd: 'project', timeoutSeconds: 5, onError: 'allow' }, input: {}, output: {}, effects: [], tools: table }));
+  const translator = new ToolTranslator(config.tools);
+  const original: JsonValue = { structured: [{ secret: 'old' }], blocks: [{ value: 'first' }, { image: 'pixels' }, { value: 'second' }], meta: { total: 2, stable: true } };
+  assert.deepEqual(translator.result('widget', original), { text: 'first\nsecond' });
+  assert.deepEqual(translator.nativeResult('widget', { text: 'replacement' }, original), { blocks: [{ value: 'replacement' }, { image: 'pixels' }], meta: { stable: true } });
+  assert.deepEqual(translator.nativeResult('widget', {}, original), original);
+  assert.ok('structured' in original);
+  assert.deepEqual(translator.nativeResult('widget', { text: '' }, { blocks: [{ value: 'empty' }] }), { blocks: [{ value: '' }] });
+  const mcp = new ToolCatalog(profile({}, { io: { result: { text: 'blocks[*].value' }, resultOmit: ['structured'] } }));
+  const mcpTranslator = new ToolTranslator(mcp.nativeNames(mcp.registry.withMcp([docs(search)])));
+  assert.deepEqual(mcpTranslator.nativeResult('mcp.docs.search', { text: 'replacement' }, original), { blocks: [{ value: 'replacement' }, { image: 'pixels' }], meta: { total: 2, stable: true } });
+});
+
+test('result omission rejects missing mappings, overlapping paths and unsafe/root/array paths at both configuration boundaries', () => {
+  for (const omitted of [[], ['$'], ['blocks'], ['blocks.0.value'], ['__proto__.x'], ['meta.constructor'], ['blocks[*].value']]) {
+    assert.throws(() => profile({ defined: { widget: { ...widget, io: { result: { text: 'blocks[*].value' }, resultOmit: omitted } } } }), /resultOmit/);
+    assert.throws(() => parseRunnerConfig(JSON.stringify({ schemaVersion: 1, hookId: 'x', event: 'tool.after', harness: 'fake', handler: { command: 'node', args: [], cwd: 'project', timeoutSeconds: 5, onError: 'allow' }, input: {}, output: {}, effects: [], tools: { names: {}, mcp: 'm__{server}__{operation}', io: { widget: { result: { text: { paths: ['blocks[*].value'], required: true } }, resultOmit: omitted } } } })), /resultOmit/);
+  }
+  assert.throws(() => profile({ defined: { widget: { ...widget, io: { resultOmit: ['structured'] } } } }), /requires a result mapping/);
+  assert.throws(() => profile({}, { io: { result: { text: '$' }, resultOmit: ['structured'] } }), /overlaps/);
+  assert.throws(() => profile({ io: { shell: { result: { output: 'text' }, resultOmit: ['text.nested'] } } }), /overlaps/);
+});

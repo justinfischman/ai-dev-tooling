@@ -85,6 +85,8 @@ definition:
                 $ref: common.yaml#/$defs/toolIoSide
               result:
                 $ref: common.yaml#/$defs/toolIoSide
+              resultOmit:
+                $ref: common.yaml#/$defs/toolResultOmit
               unmapped:
                 type: array
                 minItems: 1
@@ -124,6 +126,8 @@ definition:
                     $ref: common.yaml#/$defs/toolIoSide
                   result:
                     $ref: common.yaml#/$defs/toolIoSide
+                  resultOmit:
+                    $ref: common.yaml#/$defs/toolResultOmit
         mcp:
           type: object
           additionalProperties: false
@@ -141,6 +145,8 @@ definition:
                   $ref: common.yaml#/$defs/toolIoSide
                 result:
                   $ref: common.yaml#/$defs/toolIoSide
+                resultOmit:
+                  $ref: common.yaml#/$defs/toolResultOmit
             native:
               type: string
               description: Template for an MCP tool's native name, using {server} and {operation}.

@@ -31,6 +31,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Added
 
+- Generic profile `resultOmit` policy removes declared stale structured result properties after a canonical rewrite, with path validation and synthetic coverage.
+
 - Sanitized OpenCode Grep matched/no-match payload captures, documenting structured match/count copies that must be removed or updated during rewrites.
 
 - OpenCode Read result mapping, verified live on 2.2.5 with both raw/display text rewritten and model-visible replacement confirmed; preserved capture and CLI regression.

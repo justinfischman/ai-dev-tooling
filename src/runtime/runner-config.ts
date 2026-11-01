@@ -1,3 +1,4 @@
+import { resultOmitPaths } from './json.js';
 import { isObject, type JsonValue } from './json.js';
 import { MAPPABLE_ENVELOPE_FIELDS, type OutputAction, type OutputRule, type RunnerConfig, type ToolIo, type ToolIoField, type ToolNames } from './types.js';
 
@@ -44,7 +45,8 @@ function toolIo(value: JsonValue | undefined): ToolIo {
     if (!isObject(entry)) throw new Error(`hook.json: tools.io.${id} must be an object`);
     const input = ioSide(entry.input, `tools.io.${id}.input`);
     const result = ioSide(entry.result, `tools.io.${id}.result`);
-    io[id] = { ...input ? { input } : {}, ...result ? { result } : {} };
+    const resultOmit = resultOmitPaths(entry.resultOmit, Object.values(result ?? {}).flatMap(field => field.paths), `tools.io.${id}.resultOmit`);
+    io[id] = { ...input ? { input } : {}, ...result ? { result } : {}, ...resultOmit ? { resultOmit } : {} };
   }
   return io;
 }
@@ -66,7 +68,8 @@ function mcpIo(value: JsonValue | undefined): NonNullable<ToolNames['mcpIo']> {
   if (inputRoot !== undefined && (!Array.isArray(inputRoot) || !inputRoot.length || !inputRoot.every((entry): entry is string => typeof entry === 'string' && entry.length > 0))) throw new Error('hook.json: tools.mcpIo.inputRoot must be a non-empty list of paths');
   const input = pathList(value.input, 'tools.mcpIo.input');
   const result = pathList(value.result, 'tools.mcpIo.result');
-  return { ...inputRoot ? { inputRoot } : {}, ...input ? { input } : {}, ...result ? { result } : {} };
+  const resultOmit = resultOmitPaths(value.resultOmit, Object.values(result ?? {}).flat(), "tools.mcpIo.resultOmit");
+  return { ...inputRoot ? { inputRoot } : {}, ...input ? { input } : {}, ...result ? { result } : {}, ...resultOmit ? { resultOmit } : {} };
 }
 
 function declaredFields(value: JsonValue | undefined, label: string): Record<string, { optional?: boolean }> | undefined {

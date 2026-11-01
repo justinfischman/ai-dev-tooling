@@ -427,6 +427,14 @@ $defs:
           items:
             type: string
             minLength: 1
+  toolResultOmit:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    description: Existing native object properties removed after a nonempty canonical result rewrite, to discard stale structured copies. Requires a result mapping; paths cannot overlap mapped paths or address arrays, the root or prototype keys.
+    items:
+      type: string
+      minLength: 1
   toolFields:
     type: object
     minProperties: 1

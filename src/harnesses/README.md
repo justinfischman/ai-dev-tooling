@@ -22,8 +22,8 @@ and [ADR-0005](../../docs/adr/0005-declarative-profile-language.md). Fields a co
 ## Adding or changing a profile
 
 1. Write or edit `<name>.yaml`; the name must be a valid slug and the file the only change needed (no TypeScript).
-2. `npm run check` loads every profile; `npm test` compares rendered bytes with `tests/golden/<name>.json`.
-3. For an intended output change, regenerate with `UPDATE_GOLDEN=1 npm test` and review the golden diff ([../../tests/README.md](../../tests/README.md)). A new profile also needs a golden entry: see the loop over profile names in `tests/golden.test.ts`.
+2. `npm run check` loads every profile and runs isolated lifecycle/native regression checks. `npm test` exercises generic rendering with an invented profile and one synthetic golden.
+3. Add recorded native evidence to CLI checks for intended profile changes. A new real profile does not get a unit-test golden; intended synthetic golden changes require user review ([../../tests/README.md](../../tests/README.md)).
 4. Record the client format you targeted in [../../docs/client-compatibility.md](../../docs/client-compatibility.md) or [../../docs/harness-audit.md](../../docs/harness-audit.md).
 
-`npm run build` copies these files to `dist/src/harnesses/`. Collections cannot supply profiles; they are always loaded from the package.
+`npm run build` copies these files to `dist/src/harnesses/`. CLI installation uses package profiles by default; validation also accepts external profile files, and programmatic callers can supply a `ProfileProvider`.

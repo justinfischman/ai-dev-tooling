@@ -1,3 +1,4 @@
+import { omitResultPaths } from './json.js';
 import { isObject, readPath, writePath, type JsonObject, type JsonValue } from './json.js';
 import type { ToolIoField, ToolNames } from './types.js';
 
@@ -87,6 +88,8 @@ export class ToolTranslator {
         write(target as JsonObject, path, value);
       });
     }
+    const omitted = this.tools?.io?.[id]?.resultOmit ?? (id.startsWith('mcp.') ? this.tools?.mcpIo?.resultOmit : undefined);
+    if (Object.keys(canonical).length && omitted) omitResultPaths(target, omitted);
     return target;
   }
 

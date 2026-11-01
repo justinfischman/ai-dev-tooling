@@ -95,7 +95,7 @@ export type HookProfileDefinition =
 export interface ToolOperationProfile { native?: string[]; contexts?: Record<string, string[]>; note?: string }
 /** `operations` is keyed by canonical tool id; `mcp.native` is the template for `<server>`/`<operation>` tools, `mcp.overrides` is keyed by `<server>.<operation>`. */
 /** `unmapped` lists the sides the client does not expose or that no payload has captured yet; the coverage check requires every canonical side to be mapped or listed. */
-export interface ToolIoProfile { input?: Record<string, string[]>; result?: Record<string, string[]>; unmapped?: ('input' | 'result')[] }
+export interface ToolIoProfile { input?: Record<string, string[]>; result?: Record<string, string[]>; unmapped?: ('input' | 'result')[]; resultOmit?: string[] }
 /** A tool the client provides that the shared catalog lacks: its native names and its own canonical fields and their native paths. */
 export interface DefinedToolProfile extends ToolOperationProfile { description: string; input?: ToolFields; result?: ToolFields; io?: ToolIoProfile }
 /**

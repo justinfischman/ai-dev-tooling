@@ -11,14 +11,14 @@ export interface OutputRule { exitCode?: number; stdout?: JsonValue; stderr?: st
 export interface ToolNames {
   names: Record<string, string>; mcp: string; io?: ToolIo;
   /** The client's generic MCP mapping: canonical field to native paths, applied to any `mcp.<server>.<operation>` that `mcpTools` declares fields for. */
-  mcpIo?: { inputRoot?: string[]; input?: Record<string, string[]>; result?: Record<string, string[]> };
+  mcpIo?: { inputRoot?: string[]; input?: Record<string, string[]>; result?: Record<string, string[]>; resultOmit?: string[] };
   /** Canonical fields the installed MCP servers declare per `<server>.<operation>`; only `optional` matters to the runner. */
   mcpTools?: Record<string, { input?: Record<string, { optional?: boolean }>; result?: Record<string, { optional?: boolean }> }>;
 }
 /** Where a client keeps one canonical field: native paths (the first is read, all are kept consistent on rewrite); `$` is the whole value. */
 export interface ToolIoField { paths: string[]; required: boolean }
 /** Per canonical tool id: canonical input and result field to native location. A tool absent here is opaque. */
-export type ToolIo = Record<string, { input?: Record<string, ToolIoField>; result?: Record<string, ToolIoField> }>
+export type ToolIo = Record<string, { input?: Record<string, ToolIoField>; result?: Record<string, ToolIoField>; resultOmit?: string[] }>
 
 /** Contents of `hook.json`: pure data, emitted next to the runner from the hook definition and the profile mapping templates. */
 export interface RunnerConfig {

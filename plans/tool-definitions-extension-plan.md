@@ -97,3 +97,5 @@ OpenCode Read mapping is now enabled after a successful model-visible rewrite th
 Read-mapping checkpoint validation: `npm run build`, `npm run check` (70 recorded native/profile regressions), `npm test` (288 passed), and `git diff --check` all passed. Generated tool-name documentation is current; no golden diff.
 
 Grep continuation: successful matched and no-match fixture payloads are recorded in `results/opencode-2.2.5-grep-cases.json`. No-match display text is a real string; structured matches/counts require cleanup on rewrite. The mapping remains gated on live rewrite acceptance.
+
+Grep rewrite experiment accepted omission of structured `output` and `metadata.matches`, and the model returned both replacement markers for matched/no-match results. Implemented a generic `resultOmit` profile option to carry this policy through validated contracts and runner config. Synthetic tests cover cleanup, immutable originals, empty decisions, non-text preservation, MCP propagation and invalid paths. Real mapping and translator-based live confirmation follow in the next checkpoint. Also corrected stale per-real-profile golden guidance in the harness directory README.
