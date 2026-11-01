@@ -36,7 +36,7 @@ Follow-up to `canonical-tool-references-plan.md` (ADR-0017). Decisions by the us
 - [x] 1. **Profile file support.** `loadHarnessFile(path)` beside `loadHarness(name)`; `tools --profile <file> [--check]` (done); document in `docs/cli.md`. Tests use inline YAML in a temp dir. Gate: build, check, test.
 - [x] 2. **Contract and types.** `tools` field in `src/contracts/mcp.yaml` and `McpDefinition`; `tools.defined` in `src/contracts/harness.yaml` and `ToolsProfile`; `tools.mcp.io` in `src/contracts/harness.yaml` and `ToolsProfile`; parse and validate with fake-profile tests. Gate: build, check, test.
 - [x] 3. **Registry and runner.** `ToolRegistry` merging catalog, profile-defined and closure descriptors (identical duplicate definitions accepted, conflicting ones rejected); plan emits MCP descriptors into `hook.json` `tools`; `ToolTranslator` applies `mcp.io` to `mcp.*` names; `rewrite-output` planning check uses the registry. Gate: build, check, test; golden diff to review.
-- [ ] 4. **Bundled MCP definitions** declare `tools` for the operations hooks or agents need (start with `bash`, `filesystem` read, `github`), shape sourced from the server's published schema, not guessed.
+- [x] 4. **Bundled MCP definitions** declare `tools` for the operations hooks or agents need (start with `bash`, `filesystem` read, `github`), shape sourced from the server's published schema, not guessed.
 - [ ] 5. **Catalog extension** (`read` result, `grep`, `delegate_agent`): capture real payloads per client (live), add the fields to `tools.yaml`, map them under each profile's `io`, remove `unmapped` where mapped, regenerate `tools-catalog.ts` and `docs/tool-names.md`. Blocked on captures; record each capture in `plans/results/`.
 - [ ] 6. Docs: ADR 0018 (tools are defined by their owners; supersedes the catalog-only part of ADR-0017, which is not rewritten), `project.devlang` `canonical-contracts`, `composition.devlang` (mcp object gains `tools`), `docs/definitions.md`, `docs/harness-transforms.md`, `docs/tool-names.md`, CHANGELOG (additive; `!` only if an existing contract changes).
 - [ ] 7. Update `../agent-tool-caching/.plans/canonical-tool-shapes-migration-plan.md` decision 1 to "extended"; unblock its Phase 3.
@@ -50,7 +50,8 @@ Reviewed today’s commits through `6938932` and the phase 3 changes included in
 | 1 — external profile files | `a7976ed`; `loadHarnessFile`, `tests/tool-names.test.ts`, `docs/cli.md` | Implemented and committed |
 | 2 — contracts and types | `6938932`; MCP `tools`, profile `tools.defined` and `tools.mcp.io`, fake-profile contract tests | Implemented and committed |
 | 3 — registry and runner | `src/lib/tool-registry.ts`, catalog/profile loading, render closure → projection → runner config, `src/runtime/tool-io.ts`, `tests/tool-registry.test.ts` | Implemented in this commit; see verification below |
-| 4–5 — server descriptors and captured catalog shapes | No bundled MCP tool descriptors or new catalog shapes in this change | Pending; phase 5 needs live captures |
+| 4 — initial server descriptors | Bash operations, filesystem text reads and GitHub search; provenance in `plans/results/tool-schema-sources.md` | Implemented; client mappings need captures |
+| 5 — captured catalog shapes | No new catalog shapes or live mappings claimed | Pending; needs live captures |
 | 6 — documentation propagation | Definition, transform, architecture, directory README, composition and changelog updates accompany phases 2–3 | Partly done; ADR 0018 and remaining propagation still pending |
 | 7 — consumer migration | Separate repository work | Pending; not verified here |
 

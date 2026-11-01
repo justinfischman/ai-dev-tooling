@@ -7,6 +7,8 @@ The shipped canonical collection: every agent, skill, rule, MCP server, plugin, 
 set of examples. Field-level formats are in [../docs/definitions.md](../docs/definitions.md); the authoring
 summary is in [AGENTS.md](AGENTS.md) in this directory.
 
+MCP packages own optional operation descriptors in their `MCP.yaml` `tools` block. The initial set covers Bash process operations, filesystem text reads and GitHub searches; [source evidence and limits](../plans/results/tool-schema-sources.md) distinguish published server schemas from still-pending client captures. Profiles keep one generic mapping, never a per-server descriptor list.
+
 ## Layout
 
 ```text

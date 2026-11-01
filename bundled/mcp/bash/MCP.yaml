@@ -2,10 +2,39 @@ schemaVersion: 1
 kind: mcp
 name: bash
 description: MCP server bash
-version: 1.0.0
+version: 1.1.0
 transport:
   command: npx
   args:
     - -y
     - bash-mcp
   type: stdio
+
+# Published schema and text-result handlers: https://github.com/tinywind/bash-mcp/blob/main/index.js
+# Only the supported primitive subset is declared; timeout remains native (upstream type: number).
+tools:
+  run:
+    description: Run a foreground shell command.
+    input:
+      command: {type: string, description: Shell expression to run.}
+      cwd: {type: string, description: Directory for the command., optional: true}
+    result:
+      text: {type: string, description: Server response as text; may contain serialized JSON.}
+  run_background:
+    description: Start a named background command.
+    input:
+      command: {type: string, description: Shell expression to run.}
+      name: {type: string, description: Identifier for the background process.}
+      cwd: {type: string, description: Directory for the command., optional: true}
+    result:
+      text: {type: string, description: Server response as text.}
+  kill_background:
+    description: Stop a named background process.
+    input:
+      name: {type: string, description: Identifier of the process to stop.}
+    result:
+      text: {type: string, description: Server response as text.}
+  list_background:
+    description: Inspect tracked background processes.
+    result:
+      text: {type: string, description: Server response as text.}

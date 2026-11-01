@@ -15,6 +15,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Added
 
+- Bundled Bash, filesystem and GitHub MCP packages (1.1.0) carry initial canonical operation descriptors from published upstream schemas. Source provenance records the supported primitive subset; client payload mappings still await captures.
+
 - `npm run check:profiles -- --profile <file>` (or `--harness <name>`) validates profile coverage and an isolated install/idempotence/remove lifecycle. `npm run check` includes these checks for bundled profiles. Added the shared `fakeHarness(overrides)` fixture helper and testing guidance for migrating away from real-profile tests.
 
 - Generic MCP argument roots (`tools.mcp.io.inputRoot`) avoid repeating operation input field names in profiles. Text-array io paths (`blocks[*].value`) join all string blocks and normalize a rewrite into the first matching block while preserving other content. Required unmapped MCP fields now keep the side opaque and prevent partial result rewrites.
