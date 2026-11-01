@@ -1,0 +1,32 @@
+# Migrate tests off real harness profiles
+
+Status: Planned
+
+Origin: the testing rule in `AGENTS.md` ("Tests cover generic code and contracts with the fake profile `tests/fixtures/profiles/synthetic.yaml` or inline data, never a real harness profile"). The user approved migrating the existing tests after `canonical-tool-references-plan.md` finishes. Validating a real profile stays a CLI check (`tools --harness <name> --check`, `npm run check`, `check-package`), not a test.
+
+## Scope (measured 2026-11-01: test files that name a real harness or load `src/harnesses/*.yaml`)
+
+32 of the test files mention `claude-code`, `codex`, `opencode`, `loadHarness` or `harnessNames`. Largest: `multi-harness` (111 references), `installation` (57), `hook-structural` (22), `config-file` (21), `hook-tool-after` (20), `scopes` (20), `render` (19), `cli`, `contracts`, `hook-allow`, `hook-lifecycle` (14-18 each). The golden tests (`golden.test.ts`, `tests/golden/*.json`) render every real profile by design.
+
+## Approach
+
+1. **Fake profiles as a fixture helper.** Add `tests/fixtures/profiles/` variants built from `synthetic.yaml` by overriding fields (a `fakeHarness(overrides)` helper in `tests/helpers.ts`), so a test controls exactly the paths, transforms, hooks modes and tools it needs. Several named fakes (for example `alpha`, `beta`, `gamma`) replace the three real names in multi-harness tests. Real names must not appear in tests.
+2. **Order by dependence.** Start with tests that only need a name or path (`scopes`, `cli`, `contracts`, `source`, `usage`, `package`), then the hook tests (`hook-*`), then install/render (`installation`, `render`, `multi-harness`, `config-file`).
+3. **Contract coverage replaces profile coverage.** Where a test asserted a real profile's output, assert the generic behavior it exercised (for example "a profile with `hooks.mode: file` writes the file at `hooks.file.path`") against a fake that sets that field.
+4. **Goldens.** Replace the three per-client goldens with one golden for the synthetic profile, plus one golden per profile *shape* only if a shape (config/file/none hooks mode) is not covered by the synthetic one. Real-profile output is validated by `npm run check` and a CLI render check, not a golden. Per `AGENTS.md`, any `tests/golden` change needs the user's review before commit.
+5. **Retire the guard tests that read real profiles:** the "every shipped profile maps only canonical ids" case in `tool-catalog.test.ts` is already covered by `check-package`; remove it.
+
+## Phases
+
+- [ ] 1. Add `fakeHarness(overrides)` and the named fakes; document them in `tests/README.md` (create if absent).
+- [ ] 2. Migrate the name/path tests (`scopes`, `cli`, `contracts`, `source`, `usage`, `package`, `skill-directory`, `definition-preservation`, `generic-core-neutrality`, `tool-catalog`).
+- [ ] 3. Migrate the hook tests (`hook-*`). Gate: `npm test` green.
+- [ ] 4. Migrate install and render tests (`installation`, `render`, `config-file`, `multi-harness`). Gate: `npm test` green.
+- [ ] 5. Replace the goldens (needs user review of the diff).
+- [ ] 6. Add a guard: a test that fails if any test file under `tests/` mentions a name returned by `harnessNames()` or reads `src/harnesses/`. Gate: build, check, test.
+- [ ] 7. Update `AGENTS.md`/`docs/` only if the helper or golden description changes; report stale docs.
+
+## Decisions needed
+
+- Goldens: replace with one synthetic golden (recommended) or drop golden testing entirely and rely on the CLI render check.
+- Whether to keep an end-to-end install check for real profiles as a script run by `npm run check` (recommended: yes, `scripts/`, not a test).
