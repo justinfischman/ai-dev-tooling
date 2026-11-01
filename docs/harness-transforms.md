@@ -346,3 +346,5 @@ Generic MCP argument mapping supports `tools.mcp.io.inputRoot: ["$"]` (or paths 
 Tool io paths may select one array with `blocks[*].value` (equivalently `blocks.*.value`): string leaves join with a newline. Rewriting replaces the first matching block's string and removes subsequent matching string blocks, preserving nonmatching content, the first block's other fields and outer metadata. A joined rewrite requires an original matching block; it cannot synthesize an unknown native block format. Redundant mapped paths are kept consistent.
 
 Owner-defined tool shapes and registry behavior are recorded in [ADR-0018](adr/0018-tool-shapes-belong-to-their-owners.md), which supersedes the catalog-only ownership part of ADR-0017.
+
+A declared io side for a catalog or profile-defined tool must map every required canonical field; optional fields may be omitted, and an unsupported side stays explicitly unmapped/opaque. Generic MCP mappings are checked against each operation at translation/rewrite planning time.

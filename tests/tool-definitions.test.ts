@@ -41,3 +41,12 @@ test('an MCP definition carries the canonical fields of its operations', async (
   await assert.rejects(parseDefinition({ ...mcp, tools: { search: { input: {} } } }, 'mcp', 'docs'), /description|required/);
   await assert.rejects(parseDefinition({ ...mcp, tools: { search: { description: 'x', input: { query: { type: 'date', description: 'x' } } } } }, 'mcp', 'docs'));
 });
+
+
+test('mapped catalog and profile-defined sides must include every required canonical field', () => {
+  assert.throws(() => parse({ io: { shell: { result: { exitCode: 'code' } } } }), /tools\.io\.shell\.result\.output: required canonical field is not mapped/);
+  const complete = { ...widget, input: { ...widget.input, mode: { type: 'string', description: 'Mode.' } }, io: { input: { target: 'arg.target' }, result: { text: 'out' } } };
+  assert.throws(() => parse({ defined: { widget: complete } }), /tools\.defined\.widget\.io\.input\.mode: required canonical field is not mapped/);
+  const optional = { ...complete, input: { ...complete.input, mode: { ...complete.input.mode, optional: true } } };
+  assert.ok(parse({ defined: { widget: optional } }).defined?.widget);
+});

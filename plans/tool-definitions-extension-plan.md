@@ -81,4 +81,6 @@ Live capture prerequisites: the user confirmed authenticated Claude Code and Ope
 
 The isolated OpenCode attempt also returned a provider usage limit (HTTP 429) before any tool call. Both capture attempts and the exact resumption requirements are recorded in [results/canonical-capture-status.md](results/canonical-capture-status.md). Phase 5 remains pending; no shapes were guessed from failures.
 
-Test migration follow-up is complete under ADR-0019: all unit suites use invented data, the reviewed single synthetic golden is committed, boundary guards are in place, and 69 preserved native-profile/source regressions run from the default package check. The current unit count is 287, all passing. The only remaining extension phases are live-captured catalog/profile mappings (5) and the dependent consumer handoff (7).
+Test migration follow-up is complete under ADR-0019: all unit suites use invented data, the reviewed single synthetic golden is committed, boundary guards are in place, and 69 preserved native-profile/source regressions run from the default package check. The current unit count is 288, all passing. The only remaining extension phases are live-captured catalog/profile mappings (5) and the dependent consumer handoff (7).
+
+Final consistency fix: catalog and profile-defined side mappings reject missing required canonical fields at profile parsing, and their rewrite checks require a complete declared result mapping, matching MCP completeness semantics. Optional fields remain optional.

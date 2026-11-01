@@ -84,6 +84,9 @@ function ioSide(value: unknown, known: ToolFields | 'any' | undefined, context: 
     if (!Array.isArray(paths) || !paths.length || paths.some(path => typeof path !== 'string' || !path)) throw new Error(`${context}.${name}: expected a native path or a non-empty list of paths`);
     side[name] = paths as string[];
   }
+  if (known !== 'any') for (const [name, field] of Object.entries(known)) {
+    if (field.optional !== true && !Object.hasOwn(side, name)) throw new Error(`${context}.${name}: required canonical field is not mapped`);
+  }
   return side;
 }
 
@@ -255,7 +258,11 @@ export class ToolCatalog {
   /** Whether the profile maps a tool's result fields, so a rewritten canonical result can be rebuilt natively. MCP tools need `tools.mcp.io` and a declared result field it maps. */
   rewritesResult(selector: string, registry: ToolDescriptorSet = this.registry): boolean {
     const tool = parseTool(selector);
-    if (tool.type === 'client') return ioOf(this.profile, tool.operation)?.result !== undefined;
+    if (tool.type === 'client') {
+      const mapped = ioOf(this.profile, tool.operation)?.result;
+      const declared = this.registry.fields(tool.operation, 'result');
+      return mapped !== undefined && declared !== undefined && Object.keys(mapped).length > 0 && Object.entries(declared).every(([field, shape]) => shape.optional === true || Object.hasOwn(mapped, field));
+    }
     const mapped = this.profile.mcp.io?.result;
     const declared = registry.mcpFields(tool.server!, tool.operation, 'result');
     return mapped !== undefined && declared !== undefined && Object.keys(declared).some(field => Object.hasOwn(mapped, field)) && Object.entries(declared).every(([field, shape]) => shape.optional === true || Object.hasOwn(mapped, field));

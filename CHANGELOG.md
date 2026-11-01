@@ -56,6 +56,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Fixed
 
+- Catalog and client-defined io sides now reject omitted required canonical fields, and rewrite planning requires complete result mappings. This matches the MCP path and prevents partially canonical objects. Optional fields may still be omitted.
+
 - Importing CLI dispatch from an eval/programmatic host no longer throws when the host’s first argument is a URL or nonexistent path. Entrypoint detection tolerates non-file arguments; command failures keep their existing exit behavior.
 
 - OpenCode: `client:write` selected only `edit`; it now selects `write` and `edit`.
