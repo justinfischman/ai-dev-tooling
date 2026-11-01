@@ -26,7 +26,7 @@ Origin: the testing rule in `AGENTS.md` ("Tests cover generic code and contracts
 - [ ] 6. Add a guard: a test that fails if any test file under `tests/` mentions a name returned by `harnessNames()` or reads `src/harnesses/`. Gate: build, check, test.
 - [ ] 7. Update `AGENTS.md`/`docs/` only if the helper or golden description changes; report stale docs.
 
-## Decisions needed
+## Decisions (user, 2026-11-01)
 
-- Goldens: replace with one synthetic golden (recommended) or drop golden testing entirely and rely on the CLI render check.
-- Whether to keep an end-to-end install check for real profiles as a script run by `npm run check` (recommended: yes, `scripts/`, not a test).
+- Goldens: replace the per-client goldens with one golden for the fake profile.
+- Real profiles are validated by a CLI/script check that takes a profile name **or a file path**, so a profile written outside ai-dev-tooling gets the same check. That support is Phase 1 of `tool-definitions-extension-plan.md`; do it first, then add the end-to-end install check for real profiles as a `scripts/` check run by `npm run check` (not a test).
