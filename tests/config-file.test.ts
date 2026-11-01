@@ -220,7 +220,7 @@ test('generic YAML output and unsupported capability reports remain intact', asy
   assert.equal(parseYaml(result.files.find(file => file.path === '.custom/sample.yaml')!.bytes.toString()).title, 'sample');
   await writeEntity(f.source, 'agent', 'unknown', { capabilities: [{ tools: ['client:unknown_operation'] }] });
   const selected = select(await loadSource(f.source), ['agent:unknown']);
-  assert.throws(() => render(selected, base, f.target), /Unmapped value: client:unknown_operation/);
+  assert.throws(() => render(selected, base, f.target), /Unknown tool client:unknown_operation/);
 });
 
 test('entries, filters, assertions, pairs and string metadata reshape maps without converters', () => {

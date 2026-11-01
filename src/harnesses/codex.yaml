@@ -12,6 +12,17 @@ scopes:
 plugin:
   mode: bundle
   resourcePath: .codex/bundles/{name}
+tools:
+  # Native names for the canonical tools (src/contracts/tools.yaml). Only tools a hook selector can match are mapped so far.
+  operations:
+    shell:
+      native: [Bash]
+    write:
+      native: [apply_patch]
+    edit:
+      native: [apply_patch]
+  mcp:
+    native: "mcp__{server}__{operation}"
 hooks:
   mode: config
   resourcePath: .codex/hook-resources/{name}
@@ -23,14 +34,7 @@ hooks:
       effects: [observe, deny, rewrite-input]
       matcherJoin: "|"
       selector: &toolSelector
-        $from: $hook.selector.tools[]
-        $key: $selector
-        $map:
-          "client:bash": [Bash]
-          "client:shell": [Bash]
-          "client:write": [apply_patch]
-          "client:edit": [apply_patch]
-        $else: "mcp__{$server}__{$operation}"
+        $from: $hook.selector.tools[].native.default[]
         $unique: true
       # Native PreToolUse stdin (tests/fixtures/hooks/codex.tool-before.json) to canonical envelope fields.
       input:

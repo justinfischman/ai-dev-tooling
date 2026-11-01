@@ -11,6 +11,71 @@ scopes:
 plugin:
   mode: bundle
   resourcePath: .claude/bundles/{name}
+tools:
+  # Native names for the canonical tools (src/contracts/tools.yaml). `matcher` and `allow` read `default`; `allow` differs only
+  # where the agent allowlist must also grant the built-in the MCP operation stands in for.
+  operations:
+    read:
+      native: [Read]
+    write:
+      native: [Write]
+    edit:
+      native: [Edit]
+    shell:
+      native: [Bash]
+    glob:
+      native: [Glob]
+    grep:
+      native: [Grep]
+    webfetch:
+      native: [WebFetch]
+    websearch:
+      native: [WebSearch]
+    skill:
+      native: [Skill]
+    discover_tools:
+      native: [ToolSearch]
+    read_resource:
+      native: [ReadMcpResourceTool, ListMcpResourcesTool]
+    delegate_agent:
+      native: [Agent]
+    send_agent_message:
+      native: [SendMessage]
+    wait_agent_result:
+      note: No tool waits for a subagent's result; the result is returned to the caller.
+  mcp:
+    native: "mcp__{server}__{operation}"
+    overrides:
+      filesystem.read_text_file:
+        contexts:
+          allow: [mcp__filesystem__read_text_file, Read]
+      filesystem.read_multiple_files:
+        contexts:
+          allow: [mcp__filesystem__read_multiple_files, Read]
+      filesystem.list_directory:
+        contexts:
+          allow: [mcp__filesystem__list_directory, Glob]
+      filesystem.directory_tree:
+        contexts:
+          allow: [mcp__filesystem__directory_tree, Glob]
+      filesystem.search_files:
+        contexts:
+          allow: [mcp__filesystem__search_files, Glob]
+      filesystem.write_file:
+        contexts:
+          allow: [mcp__filesystem__write_file, Write]
+      filesystem.edit_file:
+        contexts:
+          allow: [mcp__filesystem__edit_file, Edit]
+      bash.run:
+        contexts:
+          allow: [mcp__bash__run, Bash]
+      bash.run_background:
+        contexts:
+          allow: [mcp__bash__run_background, Bash]
+      bash.kill_background:
+        contexts:
+          allow: [mcp__bash__kill_background, TaskStop]
 hooks:
   mode: config
   resourcePath: .claude/hook-resources/{name}
@@ -20,19 +85,7 @@ hooks:
       effects: [observe, deny, rewrite-input]
       matcherJoin: "|"
       selector: &toolSelector
-        $from: $hook.selector.tools[]
-        $key: $selector
-        $map:
-          "client:read": [Read]
-          "client:write": [Write]
-          "client:edit": [Edit]
-          "client:bash": [Bash]
-          "client:shell": [Bash]
-          "client:glob": [Glob]
-          "client:grep": [Grep]
-          "client:webfetch": [WebFetch]
-          "client:websearch": [WebSearch]
-        $else: "mcp__{$server}__{$operation}"
+        $from: $hook.selector.tools[].native.default[]
         $unique: true
       # Native PreToolUse stdin (tests/fixtures/hooks/claude-code.tool-before.json) to canonical envelope fields.
       input:
@@ -251,33 +304,8 @@ transforms:
       skills: $agent.preloadSkills
       # The tool allowlist. A subagent without one inherits every tool and re-sends all of their definitions on each call.
       tools:
-        $from: $agent.TOOLS[]
+        $from: $agent.TOOLS[].native.allow[]
         $unique: true
-        $key: $selector
-        $map:
-          "client:skill": [Skill]
-          "client:discover_tools": [ToolSearch]
-          "client:read_resource": [ReadMcpResourceTool, ListMcpResourcesTool]
-          "client:delegate_agent": [Agent]
-          "client:send_agent_message": [SendMessage]
-          "client:wait_agent_result": null
-          "client:grep": [Grep]
-          "client:read": [Read]
-          "client:write": [Write]
-          "client:edit": [Edit]
-          "client:shell": [Bash]
-          "client:glob": [Glob]
-          "mcp:filesystem.read_text_file": [mcp__filesystem__read_text_file, Read]
-          "mcp:filesystem.read_multiple_files": [mcp__filesystem__read_multiple_files, Read]
-          "mcp:filesystem.list_directory": [mcp__filesystem__list_directory, Glob]
-          "mcp:filesystem.directory_tree": [mcp__filesystem__directory_tree, Glob]
-          "mcp:filesystem.search_files": [mcp__filesystem__search_files, Glob]
-          "mcp:filesystem.write_file": [mcp__filesystem__write_file, Write]
-          "mcp:filesystem.edit_file": [mcp__filesystem__edit_file, Edit]
-          "mcp:bash.run": [mcp__bash__run, Bash]
-          "mcp:bash.run_background": [mcp__bash__run_background, Bash]
-          "mcp:bash.kill_background": [mcp__bash__kill_background, TaskStop]
-        $else: "mcp__{$server}__{$operation}"
     resourcePath: .claude/agent-resources/{name}
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.

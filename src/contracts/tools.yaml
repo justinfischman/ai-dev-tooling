@@ -1,0 +1,40 @@
+schemaVersion: 1
+kind: tools
+# The canonical tool catalog: the one list of tool ids every agent, hook and plugin refers to.
+# Harness profiles map each id to the client's native names under their `tools` block (src/harnesses/*.yaml).
+# `aliases` are deprecated spellings that resolve to the id; they exist only until `$tools.<id>` references replace
+# the `client:<operation>` selectors (plans/canonical-tool-references-plan.md, Phase 2).
+# Canonical input and result schemas per tool arrive with the canonical envelope (plan Phase 3).
+tools:
+  read:
+    description: Read a file's text.
+  write:
+    description: Create or overwrite a file.
+  edit:
+    description: Change part of an existing file.
+  shell:
+    description: Run a shell command.
+    aliases: [bash]
+  glob:
+    description: Find files by name pattern.
+  grep:
+    description: Search file contents.
+  webfetch:
+    description: Fetch a URL.
+  websearch:
+    description: Search the web.
+  skill:
+    description: Load a skill by name.
+  discover_tools:
+    description: Discover or search the tools a client defers.
+  read_resource:
+    description: Read or list MCP resources.
+  delegate_agent:
+    description: Start a subagent.
+    aliases: [subagent]
+  send_agent_message:
+    description: Send a message to a running agent.
+  wait_agent_result:
+    description: Wait for a delegated agent's result.
+  question:
+    description: Ask the user a question.

@@ -80,18 +80,50 @@ transforms:
       description: $agent.description
       model: $agent.model
       permissions:
-        $from: $agent.TOOLS[]
-        $key: $selector
-        $map:
-          "client:read": read
-          "client:wait_agent_result": null   # no native equivalent: noted, not granted
-        $else: "{$server}_{$operation}"
+        $from: $agent.TOOLS[].native.permission[]
         $use: { action: $this, resource: "*", effect: allow }
 ```
 
-`$map` translates each declared tool (`$agent.TOOLS` is the flat, deduplicated list, each with `selector`,
-`type`, `server`, `operation`, `qualified`) and `$else` handles the rest; `$use` then wraps each translated name
-in a native entry. See `src/harnesses/opencode.yaml` for the full table.
+`$agent.TOOLS` is the flat, deduplicated list of declared tools. Each carries `selector`, `type`, `server`, `operation`,
+`qualified`, its canonical `id` (client tools) and `native.<context>`: the native names the profile's `tools` block
+([below](#tools-block)) gives that tool in each context. A template reads the context it needs and never maps names itself;
+`$use` then wraps each native name in a native entry. A tool the client cannot express has no `native`, is left out, and is
+recorded as a "no native equivalent" note. A profile whose agent template does not read `$agent.TOOLS` does not resolve
+agent tools at all.
+
+## Tools block
+
+`tools` (required) is the one place a profile names native tools; the canonical ids come from
+[../src/contracts/tools.yaml](../src/contracts/tools.yaml) (`read`, `write`, `edit`, `shell`, `glob`, `grep`, `webfetch`,
+`websearch`, `skill`, `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_message`, `wait_agent_result`,
+`question`). Templates, hook selectors and permission maps all read it; none repeats a name table.
+
+```yaml
+tools:
+  operations:
+    write:
+      native: [write, edit]            # the default context, e.g. a hook matcher
+      contexts:
+        permission: [edit]             # a named context where this client needs different identifiers
+    wait_agent_result:
+      note: No tool waits for a subagent's result.   # no native equivalent: noted, not granted
+  mcp:
+    native: "{server}_{operation}"     # every MCP tool, unless overridden
+    overrides:
+      filesystem.read_text_file:       # keyed <server>.<operation>
+        contexts:
+          allow: [mcp__filesystem__read_text_file, Read]
+```
+
+- `operations` is keyed by canonical tool id. An alias (`bash`, `subagent`) is rejected: profiles map the id.
+- An entry has `native` (and optional `contexts`) or a `note`, never both. A context name is any lowercase identifier; a
+  context an entry does not override falls back to its `native` names.
+- `$agent.TOOLS[].native.<context>` and `$hook.selector.tools[].native.<context>` expose the result; `default` always exists.
+- A selector that names no canonical id fails with the list of known ids; a canonical id the profile does not map fails
+  with `Unmapped value`.
+
+`ai-dev-tooling describe harness` shows the schema. Definitions still refer to tools as `client:<operation>` and
+`mcp:<server>.<operation>`; `plans/canonical-tool-references-plan.md` replaces those with `$tools.<id>` references.
 
 An omitted capabilities property omits the native field; an empty array produces an
 empty array. This mapping grants the declared actions for all resources. It does not
@@ -121,15 +153,13 @@ hooks:
       native: BeforeTool
       effects: [observe, deny]
       selector:
-        $from: $hook.selector.tools[]
-        $key: $selector
-        $map: { "client:shell": [Shell] }
-        $else: "mcp__{$server}__{$operation}"
+        $from: $hook.selector.tools[].native.default[]
+        $unique: true
   config: { path: .example/hooks.json, format: json, section: hooks, group: { matcher: $matcher } }
 ```
 
-A selector template sees `$hook.selector.tools[]`, each tool with `selector`, `type`, `server`, `operation` and
-`qualified` (as `$agent.TOOLS[]` does), and is evaluated by the same directive engine; the joined result is the native
+A selector template sees `$hook.selector.tools[]`, each tool with `selector`, `type`, `server`, `operation`, `qualified`,
+`id` and `native.<context>` (as `$agent.TOOLS[]` does, resolved through the `tools` block), and is evaluated by the same directive engine; the joined result is the native
 matcher. In `mode: config` the `group` template is evaluated per registration with these bound objects: `$hook` (`name`,
 `effects`, `handler.command`/`args`/`cwd`/`timeoutSeconds`/`onError`), `$matcher` (the joined native matcher, empty for
 every tool), `$runner` (the command line that starts the runner) and `$event` (the native event name); the result is

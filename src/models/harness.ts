@@ -1,8 +1,11 @@
 import path from 'node:path';
 import { homedir } from 'node:os';
 import { relativePath } from '../lib/validation.js';
-import type { HarnessDefinition, InstallationScope } from '../types.js';
+import type { DataMap, HarnessDefinition, InstallationScope } from '../types.js';
 import { HookProfile } from '../hooks/profile/hook-profile.js';
+import { agentTools } from '../lib/capabilities.js';
+import { ToolCatalog } from '../lib/tool-catalog.js';
+import type { AgenticDevItemFile } from './agentic-dev-item-file.js';
 import { HarnessFile } from './harness-file.js';
 import { ConfigFileDirectiveEvaluator } from './config-file-directive-evaluator.js';
 
@@ -17,6 +20,11 @@ export class Harness extends HarnessFile implements HarnessDefinition {
   public readonly plugin: HarnessDefinition['plugin'];
   public readonly mcp: HarnessDefinition['mcp'];
   public readonly hooks: HarnessDefinition['hooks'];
+  public readonly tools: HarnessDefinition['tools'];
+  /** Resolves canonical tools to this client's native names. */
+  public readonly toolCatalog: ToolCatalog;
+  /** True when the agent transform reads `$agent.TOOLS`; only then are an agent's tools resolved and unmapped ones reported. */
+  public readonly consumesAgentTools: boolean;
   /** Read-only view of `hooks` for projection code. */
   public readonly hookProfile: HookProfile;
   public readonly usage?: HarnessDefinition['usage'];
@@ -31,9 +39,20 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     this.plugin = this.definition.plugin;
     this.mcp = this.definition.mcp;
     this.hooks = this.definition.hooks;
-    this.hookProfile = new HookProfile(this.hooks, new ConfigFileDirectiveEvaluator());
+    this.tools = this.definition.tools;
+    this.consumesAgentTools = /\$agent\.TOOLS\b/.test(JSON.stringify(this.transforms.agent));
+    this.toolCatalog = new ToolCatalog(this.definition.tools);
+    this.hookProfile = new HookProfile(this.hooks, new ConfigFileDirectiveEvaluator(), this.toolCatalog);
     if (this.definition.usage) this.usage = this.definition.usage;
   }
+  /** Binds the item as `$<kind>`; an agent's `TOOLS` gain the profile's native names (`$agent.TOOLS[].native.<context>`). */
+  public override forItem(item: AgenticDevItemFile, extra: DataMap = {}): HarnessFile {
+    const definition = item.definition;
+    if (!this.consumesAgentTools || definition.kind !== 'agent' || !definition.capabilities) return super.forItem(item, extra);
+    const catalog = this.toolCatalog;
+    return super.forItem(item, { TOOLS: agentTools(definition).map(tool => catalog.resolve(tool.selector)), ...extra });
+  }
+
   /** Resolve a declared root; target overrides do not change the selected layout. */
   public installationRoot(scope: InstallationScope, target?: string, home = homedir(), cwd = process.cwd()): string {
     if (target !== undefined) return path.resolve(cwd, target);

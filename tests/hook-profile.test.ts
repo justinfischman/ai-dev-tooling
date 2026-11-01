@@ -130,7 +130,7 @@ test('SelectorMapper maps selectors through the profile table', async () => {
   assert.equal(mapper.matcherFor(tools('client:question', 'client:read'), notes).text(), 'FileFetch');
   assert.deepEqual(notes, ['client:question: no native equivalent; remains an operation requirement.']);
   assert.throws(() => mapper.matcherFor(tools('client:question')), /selector maps to no native tool: client:question/);
-  assert.throws(() => mapper.matcherFor(tools('nonsense')), /Invalid tool selector/);
+  assert.throws(() => mapper.matcherFor(tools('nonsense')), /Invalid capability selector/);
 });
 
 test('SelectorMapper without a mapping rejects tool selectors but accepts all', () => {

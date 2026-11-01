@@ -11,6 +11,44 @@ scopes:
 plugin:
   mode: bundle
   resourcePath: .opencode/bundles/{name}
+tools:
+  # Native names for the canonical tools (src/contracts/tools.yaml). `default` is the tool id as seen by event.tool (hook matchers);
+  # `permission` is the key in the agent permission map, where writing is granted through `edit`.
+  operations:
+    read:
+      native: [read]
+    write:
+      native: [write, edit]
+      contexts:
+        permission: [edit]
+    edit:
+      native: [edit]
+    shell:
+      native: [shell]
+    glob:
+      native: [glob]
+    grep:
+      native: [grep]
+    webfetch:
+      native: [webfetch]
+    websearch:
+      native: [websearch]
+    skill:
+      native: [skill]
+    question:
+      native: [question]
+    discover_tools:
+      native: [execute]
+    read_resource:
+      native: [opencode_read_mcp_resource]
+    delegate_agent:
+      native: [subagent]
+    send_agent_message:
+      note: No tool sends a message to a running agent.
+    wait_agent_result:
+      note: No tool waits for a subagent's result; the result is returned to the caller.
+  mcp:
+    native: "{server}_{operation}"
 hooks:
   mode: file
   resourcePath: .opencode/hook-resources/{name}
@@ -21,19 +59,7 @@ hooks:
       matcherJoin: "|"
       # Tool ids as seen by event.tool in OpenCode 2.1.0: read, write, edit, shell, glob and grep were all observed (write and edit are separate tools).
       selector: &toolSelector
-        $from: $hook.selector.tools[]
-        $key: $selector
-        $map:
-          "client:read": [read]
-          "client:write": [write, edit]
-          "client:edit": [edit]
-          "client:bash": [shell]
-          "client:shell": [shell]
-          "client:glob": [glob]
-          "client:grep": [grep]
-          "client:webfetch": [webfetch]
-          "client:websearch": [websearch]
-        $else: "{$server}_{$operation}"
+        $from: $hook.selector.tools[].native.default[]
         $unique: true
       # The generated plugin builds this payload from the tool event and runs the runner with it on stdin.
       input:
@@ -347,27 +373,7 @@ transforms:
       description: $agent.description
       model: $agent.model
       permissions:
-        $from: $agent.TOOLS[]
-        $key: $selector
-        $map:
-          "client:discover_tools": execute
-          "client:read_resource": opencode_read_mcp_resource
-          "client:delegate_agent": subagent
-          "client:read": read
-          "client:write": edit
-          "client:edit": edit
-          "client:bash": shell
-          "client:shell": shell
-          "client:glob": glob
-          "client:grep": grep
-          "client:webfetch": webfetch
-          "client:websearch": websearch
-          "client:question": question
-          "client:skill": skill
-          "client:subagent": subagent
-          "client:send_agent_message": null
-          "client:wait_agent_result": null
-        $else: "{$server}_{$operation}"
+        $from: $agent.TOOLS[].native.permission[]
         $use:
           action: $this
           resource: "*"

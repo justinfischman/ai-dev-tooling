@@ -90,6 +90,10 @@ export type HookProfileDefinition =
   | { mode: 'config'; resourcePath: string; events: Partial<Record<HookEventName, HookEventProfile>>; config: HookConfigTarget; notes?: string }
   | { mode: 'file'; resourcePath: string; events: Partial<Record<HookEventName, HookEventProfile>>; file: HookFileTarget; notes?: string }
   | { mode: 'none'; notes?: string };
+/** How one canonical tool is named natively: `native` for every context unless `contexts` overrides it; `note` when the client has no equivalent. */
+export interface ToolOperationProfile { native?: string[]; contexts?: Record<string, string[]>; note?: string }
+/** `operations` is keyed by canonical tool id; `mcp.native` is the template for `<server>`/`<operation>` tools, `mcp.overrides` is keyed by `<server>.<operation>`. */
+export interface ToolsProfile { operations: Record<string, ToolOperationProfile>; mcp: { native: string; overrides?: Record<string, ToolOperationProfile> } }
 export interface HarnessDefinition {
   scopes: Record<InstallationScope, ScopeLayout>;
   schemaVersion: 1;
@@ -100,6 +104,7 @@ export interface HarnessDefinition {
   transforms: Record<ContentKind, FileTransform>;
   plugin: { mode: 'bundle'; resourcePath: string };
   hooks: HookProfileDefinition;
+  tools: ToolsProfile;
   mcp: { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }
 /** `sections` lists the rules of an aggregated managed block; `bytes` is their joined text. */

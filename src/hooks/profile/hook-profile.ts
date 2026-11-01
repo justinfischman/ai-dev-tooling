@@ -3,6 +3,7 @@ import type { HookEventName } from '../../definitions/hook.js';
 import type { DataMap, HookConfigTarget, HookFileTarget, HookProfileDefinition } from '../../types.js';
 import type { DirectiveEvaluator } from './directive-evaluator.js';
 import { EventBinding } from './event-binding.js';
+import type { ToolResolver } from './selector-mapper.js';
 import { SelectorMapper } from './selector-mapper.js';
 
 const DEFAULT_JOIN = '|';
@@ -11,10 +12,10 @@ const DEFAULT_JOIN = '|';
 export class HookProfile {
   private readonly bindings = new Map<string, EventBinding>();
 
-  constructor(private readonly definition: HookProfileDefinition, private readonly evaluator: DirectiveEvaluator) {
+  constructor(private readonly definition: HookProfileDefinition, private readonly evaluator: DirectiveEvaluator, tools?: ToolResolver) {
     if (definition.mode === 'none') return;
     for (const [event, profile] of Object.entries(definition.events)) {
-      this.bindings.set(event, new EventBinding(event as HookEventName, profile, new SelectorMapper(profile.selector, profile.matcherJoin ?? DEFAULT_JOIN, evaluator)));
+      this.bindings.set(event, new EventBinding(event as HookEventName, profile, new SelectorMapper(profile.selector, profile.matcherJoin ?? DEFAULT_JOIN, evaluator, tools)));
     }
   }
 

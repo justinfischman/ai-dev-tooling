@@ -6,6 +6,7 @@ import { dataMap, digest, nonempty, relativePath, slug, yamlMap } from './valida
 
 import { harnessNames, profileDirectory } from './harness-names.js';
 import { parseHookProfile } from './harness-hooks.js';
+import { canonicalTools, parseToolsProfile } from './tool-catalog.js';
 import { loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
 
 /** Hooks are excluded on purpose: they render through their own profile block, not `transforms`. */
@@ -115,6 +116,7 @@ export async function parseHarnessDefinition(value: unknown, expectedName?: stri
     ...(definition.usage === undefined ? {} : { usage: usageProfile(definition.usage) }),
     plugin: { mode: 'bundle', resourcePath: templatePath(plugin.resourcePath) },
     hooks: parseHookProfile(definition.hooks),
+    tools: parseToolsProfile(definition.tools, canonicalTools()),
     mcp: { ...(mcp.actions ? { actions: mcp.actions as Record<string, string | null> } : {}), ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) } };
 }
 

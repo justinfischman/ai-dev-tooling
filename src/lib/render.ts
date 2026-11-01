@@ -1,3 +1,4 @@
+import { agentTools } from './capabilities.js';
 import path from 'node:path';
 import { stringify as yaml } from 'yaml';
 import { stringify as toml } from 'smol-toml';
@@ -186,6 +187,13 @@ export function render(selection: Selection, harness: Harness, destination: stri
       blocks.push({ name: entity.definition.name, source: entity.digest, text: `## ${entity.definition.name}\n\n${body}\n` });
       aggregated.set(target, blocks);
     } else {
+      // A tool the client cannot express never reaches a native field; record it as an unmapped `$map` entry would.
+      if (harness.consumesAgentTools && entity.definition.kind === 'agent') {
+        for (const tool of agentTools(entity.definition)) {
+          const note = harness.toolCatalog.unmappedNote(tool.selector);
+          if (note !== undefined) projection.notes.push(note);
+        }
+      }
       const front = context(body).deriveFields(transform.fields, transform.defaults, options);
       const content = transform.encoding === 'toml' ? toml(front) : transform.encoding === 'json' ? `${JSON.stringify(front, null, 2)}\n` : transform.encoding === 'yaml' ? yaml(front, { lineWidth: 0 }) : transform.encoding === 'markdown' ?
         `${Object.keys(front).length ? `---\n${yaml(front, { lineWidth: 0 })}---\n` : ''}${body}\n` : `${body}\n`;

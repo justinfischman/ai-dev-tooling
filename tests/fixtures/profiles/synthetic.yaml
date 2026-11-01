@@ -14,6 +14,16 @@ scopes:
 plugin:
   mode: bundle
   resourcePath: .synth/bundles/{name}
+tools:
+  operations:
+    read:
+      native: [FileFetch]
+    shell:
+      native: [CmdRun, CmdRunAlt]
+    question:
+      note: Synthetic clients cannot ask questions.
+  mcp:
+    native: "ext::{server}::{operation}"
 hooks:
   mode: config
   resourcePath: .synth/hook-resources/{name}
@@ -24,13 +34,7 @@ hooks:
       effects: [observe, deny]
       matcherJoin: ","
       selector:
-        $from: $hook.selector.tools[]
-        $key: $selector
-        $map:
-          "client:read": [FileFetch]
-          "client:shell": [CmdRun, CmdRunAlt]
-          "client:question": null
-        $else: "ext::{$server}::{$operation}"
+        $from: $hook.selector.tools[].native.default[]
         $unique: true
   config:
     path: .synth/hooks.json

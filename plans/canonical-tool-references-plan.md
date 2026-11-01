@@ -1,6 +1,6 @@
 # Canonical tool references at contract boundaries
 
-Status: Planned
+Status: In progress
 
 Goal: every object has one canonical tool name, and anything that implements a contract (agent, hook, plugin, runner consumer) refers to tools only through a catalog, `$tools.<id>…`, and receives and returns canonical names and shapes. The runner translates to and from native names and shapes using profile data. Client-specific parsing exists only in `src/harnesses/*.yaml`.
 
@@ -34,10 +34,10 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 
 ## Phase 1: single source and catalog
 
-- [ ] 1. Add a required profile block `tools` in `src/contracts/harness.yaml`: `operations` (catalog id to native name(s), or `null` with a `note`), `mcp` (one native template), and named variants (matcher, permission key, agent allowlist) as explicit data.
-- [ ] 2. Add the catalog contract `src/contracts/tools.yaml` and `src/definitions/tools.ts`: ids, descriptions, input and result schema per tool. First scope: `read`, `write`, `edit`, `shell`, `grep`, `glob`, `webfetch`, `websearch`, `skill`, `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_message`, `wait_agent_result`, MCP text. Anything else is opaque (`{text}`).
-- [ ] 3. Make the directive engine resolve `$tools.…` in definitions and profile templates (same `$object.field` form as `$agent.model`).
-- [ ] 4. Rewrite the `$map`/`$else` blocks to reference the `tools` block. Pilot on one profile and compare with `tests/golden`; review any diff with the user. Then the other two.
+- [x] 1. Add a required profile block `tools` in `src/contracts/harness.yaml`: `operations` (catalog id to native name(s), or `null` with a `note`), `mcp` (one native template), and named variants (matcher, permission key, agent allowlist) as explicit data.
+- [ ] 2. (Partly done: `src/contracts/tools.yaml` has ids, descriptions and deprecated aliases, loaded by `src/lib/tool-catalog.ts`. Still open: the typed `src/definitions/tools.ts` and the input and result schemas.) Add the catalog contract `src/contracts/tools.yaml` and `src/definitions/tools.ts`: ids, descriptions, input and result schema per tool. First scope: `read`, `write`, `edit`, `shell`, `grep`, `glob`, `webfetch`, `websearch`, `skill`, `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_message`, `wait_agent_result`, MCP text. Anything else is opaque (`{text}`).
+- [ ] 3. (Partly done: tool objects in `$agent.TOOLS[]` and `$hook.selector.tools[]` carry `id` and `native.<context>` from the `tools` block. Still open: `$tools.<id>` references in definitions, which Phase 2 needs.) Make the directive engine resolve `$tools.…` in definitions and profile templates (same `$object.field` form as `$agent.model`).
+- [x] 4. Rewrite the `$map`/`$else` blocks to reference the `tools` block. Pilot on one profile and compare with `tests/golden`; review any diff with the user. Then the other two.
 - [ ] Gate: build, check, test.
 
 ## Phase 2: replace the string selectors (breaking)
@@ -98,3 +98,7 @@ An unknown tool or field fails planning. Names containing a dot, or any characte
 
 - Single catalog is the only source of tool names; `$tools.<id>` replaces `client:`/`mcp:` strings (user decision).
 - Contract implementers never branch on client and never name tools directly (user requirement).
+- 2026-11-01, Phase 1 pilot: Claude Code goldens were byte-identical after the rewrite, so Codex and OpenCode followed in the same change. Tool objects gained `id` and `native.<context>` rather than a separate `$tools` bound object, because the directive engine cannot look up a key chosen at run time. `$tools.<id>` syntax for definitions is Phase 2 work.
+- 2026-11-01: `bash` and `subagent` are deprecated aliases of `shell` and `delegate_agent` in `tools.yaml`, kept only so existing `client:` selectors resolve until Phase 2 removes them. Profiles may not map an alias.
+- 2026-11-01: Codex maps only `shell`, `write` and `edit`. The other ids stay unmapped (selectors for them fail as before) until the Phase 5 coverage test forces each to be mapped or marked with a note.
+- 2026-11-01: `tool-catalog.ts` reads `tools.yaml` synchronously once, so a loaded `Harness` can resolve tools without awaiting. This departs from the async-I/O rule; revisit if the catalog moves to an async load.

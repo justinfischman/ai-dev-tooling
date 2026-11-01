@@ -11,6 +11,7 @@ definition:
     - transforms
     - plugin
     - mcp
+    - tools
     - hooks
     - scopes
   properties:
@@ -61,6 +62,32 @@ definition:
         resourcePath:
           type: string
           minLength: 1
+    tools:
+      type: object
+      additionalProperties: false
+      description: Native names for the canonical tools (src/contracts/tools.yaml). Operation keys must be canonical tool ids; per-entry rules are enforced when the profile is loaded.
+      required:
+        - operations
+        - mcp
+      properties:
+        operations:
+          type: object
+          additionalProperties:
+            $ref: common.yaml#/$defs/toolOperation
+        mcp:
+          type: object
+          additionalProperties: false
+          required:
+            - native
+          properties:
+            native:
+              type: string
+              description: Template for an MCP tool's native name, using {server} and {operation}.
+              pattern: \{server\}.*\{operation\}|\{operation\}.*\{server\}
+            overrides:
+              type: object
+              additionalProperties:
+                $ref: common.yaml#/$defs/toolOperation
     hooks:
       type: object
       additionalProperties: false
