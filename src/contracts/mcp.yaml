@@ -53,6 +53,11 @@ definition:
       $ref: common.yaml#/$defs/dependencies
     disabledByDefault:
       type: boolean
+    tools:
+      type: object
+      description: The operations this server provides that hooks or agents need canonical fields for, keyed by operation name (referenced as $tools.mcp.<name>.<operation>). The shape comes from the server's published schema. Each client maps the fields once for all MCP tools under `tools.mcp.io` in its profile.
+      additionalProperties:
+        $ref: common.yaml#/$defs/toolShape
     annotations:
       type: object
       description: Optional opaque authoring/discovery metadata; never overrides typed fields.

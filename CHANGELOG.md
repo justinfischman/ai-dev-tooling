@@ -13,6 +13,7 @@ Every change updates this file in the same change (see the documentation rule in
 
 ### Added
 
+- MCP definitions may declare `tools` (canonical input and result fields per operation), and profiles may declare `tools.mcp.io` (one mapping for every MCP tool) and `tools.defined` (tools only that client provides). The contract and parsing are in place; the hook runner does not use them yet.
 - `ai-dev-tooling tools --harness <name> [<tool-id>...] [--reverse <native>]`: a profile's native names, canonical fields and `tools.io` mapping for catalog tools, and the reverse lookup the hook runner uses for `tool.name`.
 - Tool coverage check in `npm run check` (`toolCoverageProblems`): every profile maps or notes every catalog tool, and every canonical input and result side of a mapped tool is mapped under `tools.io` or listed in its new `unmapped` list. `npm run check` also fails on a native tool name or a `client:`/`mcp:` selector string quoted in `src/` or `bundled/` code, and `tools --harness <name> --check` validates one profile's coverage. Codex now carries notes for the tools it has no hook-visible name for; Claude Code maps `question` to `AskUserQuestion`.
 - Generated typed tool catalog `src/definitions/tools-catalog.ts` (`npm run generate:tools`, verified by `npm run check`): `TOOL_IDS`/`ToolId`, `Tools.<id>` (`id`, `reference`, `description`), `mcpTool(server, operation)` and the canonical `ToolInput<id>`/`ToolResult<id>` shapes, exported from `src/definitions/tools.ts`. Code imports these instead of writing tool names; the hand-kept id list is gone.

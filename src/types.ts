@@ -3,6 +3,7 @@ import type { ConfigValueTemplate } from './config-types.js';
 export type { Harness } from './models/harness.js';
 import type { Definition } from './definitions/index.js';
 import type { HookEffect, HookEventName, HookOutcome } from './definitions/hook.js';
+import type { ToolFields } from './definitions/tools.js';
 export const KINDS = ['agent', 'skill', 'rule', 'command', 'plugin', 'mcp', 'hook'] as const;
 export type Kind = typeof KINDS[number];
 /** Kinds rendered through a profile's `transforms` entry; plugin, mcp and hook have their own profile blocks. */
@@ -95,8 +96,18 @@ export interface ToolOperationProfile { native?: string[]; contexts?: Record<str
 /** `operations` is keyed by canonical tool id; `mcp.native` is the template for `<server>`/`<operation>` tools, `mcp.overrides` is keyed by `<server>.<operation>`. */
 /** `unmapped` lists the sides the client does not expose or that no payload has captured yet; the coverage check requires every canonical side to be mapped or listed. */
 export interface ToolIoProfile { input?: Record<string, string[]>; result?: Record<string, string[]>; unmapped?: ('input' | 'result')[] }
-/** `io` is keyed by canonical tool id: canonical field to native paths, relative to the native tool input or result value (`$` is the whole value). */
-export interface ToolsProfile { operations: Record<string, ToolOperationProfile>; io?: Record<string, ToolIoProfile>; mcp: { native: string; overrides?: Record<string, ToolOperationProfile> } }
+/** A tool the client provides that the shared catalog lacks: its native names and its own canonical fields and their native paths. */
+export interface DefinedToolProfile extends ToolOperationProfile { description: string; input?: ToolFields; result?: ToolFields; io?: ToolIoProfile }
+/**
+ * `io` is keyed by canonical tool id: canonical field to native paths, relative to the native tool input or result value (`$` is the whole value).
+ * `defined` holds client-provided tools by id (never a catalog id). `mcp.io` maps canonical fields of every MCP tool once for all servers.
+ */
+export interface ToolsProfile {
+  operations: Record<string, ToolOperationProfile>;
+  io?: Record<string, ToolIoProfile>;
+  defined?: Record<string, DefinedToolProfile>;
+  mcp: { native: string; overrides?: Record<string, ToolOperationProfile>; io?: ToolIoProfile };
+}
 export interface HarnessDefinition {
   scopes: Record<InstallationScope, ScopeLayout>;
   schemaVersion: 1;

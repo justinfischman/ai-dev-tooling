@@ -1,6 +1,6 @@
 # src/harnesses
 
-Profiles are the only place native tool names and native payload paths exist: `tools.operations` (names), `tools.mcp.native` (MCP template) and `tools.io` (canonical field to native path, `unmapped` for a side the client does not expose). Validate one with `ai-dev-tooling tools --harness <name> --check`; the result for all profiles is [../../docs/tool-names.md](../../docs/tool-names.md).
+Profiles are the only place native tool names and native payload paths exist: `tools.operations` (names), `tools.mcp.native` (MCP template) and `tools.io` (canonical field to native path, `unmapped` for a side the client does not expose), `tools.mcp.io` (one canonical-field mapping for every MCP tool; the shapes come from MCP definitions) and `tools.defined` (tools only this client provides, with their own fields and paths; an id other than a catalog id, and the same id in two profiles must be identical). Validate one with `ai-dev-tooling tools --harness <name> --check`; the result for all profiles is [../../docs/tool-names.md](../../docs/tool-names.md).
 
 One YAML profile per supported harness: `claude-code.yaml`, `codex.yaml`, `opencode.yaml`. A profile is
 the only place that may contain harness-specific knowledge ([ADR-0002](../../docs/adr/0002-harness-agnostic-core.md)).
