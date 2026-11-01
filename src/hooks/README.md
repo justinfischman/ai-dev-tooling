@@ -32,3 +32,5 @@ Hook objects. Definition side (the canonical event vocabulary and the validation
 - Depend only on `../definitions/` and the shared type files `../types.ts` and `../config-types.ts` (type imports); never import `../lib/` or `../models/` (dependency direction `lib` -> `hooks` -> `definitions`).
 - Classes take collaborators through their constructors; no mutable module state.
 - A change here updates [../../docs/definitions.md](../../docs/definitions.md), [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and the changelog.
+
+The synthetic integration in `tests/hook-projection.test.ts` exercises installation through the copied runner configuration, including closure-only MCP descriptors and rewrite compatibility.

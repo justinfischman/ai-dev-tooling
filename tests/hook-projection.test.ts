@@ -15,6 +15,9 @@ import type { HookRegistration } from '../src/hooks/projection/hook-registration
 import { ResourceRunnerLocator } from '../src/hooks/projection/runner-locator.js';
 import { loadHarness, parseHarnessDefinition } from '../src/lib/harness.js';
 import { render } from '../src/lib/render.js';
+import { applyPlan, planSnapshot } from '../src/lib/installation.js';
+import { parseRunnerConfig } from '../src/runtime/runner-config.js';
+import { ToolTranslator } from '../src/runtime/tool-io.js';
 import { select } from '../src/lib/selection.js';
 import { loadSource } from '../src/lib/source.js';
 import { yamlMap } from '../src/lib/validation.js';
@@ -260,4 +263,39 @@ test('render with an empty emitter registry rejects a supported hook with a name
   for (const name of Object.keys(profiles)) {
     assert.throws(() => render(selected, profiles[name], f.target, createProjectorRegistry(new EmitterRegistry())), /hook:guard: hook rendering is not implemented yet: no emitter registered for mode (config|file)/, name);
   }
+});
+
+
+test('install carries only selected MCP descriptors into the copied runner and enforces rewrite compatibility', async t => {
+  const f = await fixture(t);
+  const shape = { description: 'Lookup.', input: { query: { type: 'string', description: 'Query.' } }, result: { text: { type: 'string', description: 'Answer.' } } };
+  await writeEntity(f.source, 'mcp', 'lookup', { tools: { find: shape } });
+  await writeEntity(f.source, 'mcp', 'unused', { tools: { find: shape } });
+  await writeEntity(f.source, 'hook', 'guard', {
+    dependencies: ['mcp:lookup'], events: [{ name: 'tool.after', outcome: 'success' }],
+    selector: tools('$tools.mcp.lookup.find'), effects: ['rewrite-output'],
+  });
+  const harness = await synthetic(raw => {
+    const after = withAfter()(raw);
+    const names = after.tools as DataMap;
+    return { ...after, tools: { ...names, mcp: { ...(names.mcp as DataMap), io: { input: { query: 'args.q' }, result: { text: 'blocks.0.value' } } } } };
+  });
+  const collection = await loadSource(f.source);
+  const selected = select(collection, ['hook:guard']);
+  const plan = await planSnapshot(f.home, {
+    schemaVersion: 4, mode: 'artifact', harness: harness.name, profileDigest: harness.digest,
+    roots: selected.roots, items: new Map(selected.items.map(entity => [entity.id, { entity, source: collection.source }])), outputs: [],
+  }, null, harness);
+  assert.deepEqual(plan.conflicts, []);
+  await applyPlan(plan);
+  const config = parseRunnerConfig(await readFile(path.join(f.home, '.synth/hook-resources/guard/runner/hook.json'), 'utf8'));
+  assert.deepEqual(Object.keys(config.tools?.mcpTools ?? {}), ['lookup.find']);
+  const translator = new ToolTranslator(config.tools);
+  assert.deepEqual(translator.input('mcp.lookup.find', { args: { q: 'hello' } }), { query: 'hello' });
+  assert.deepEqual(translator.result('mcp.lookup.find', { blocks: [{ value: 'answer' }] }), { text: 'answer' });
+  assert.deepEqual(translator.nativeResult('mcp.lookup.find', { text: 'changed' }, { blocks: [{ value: 'answer', keep: true }] }), { blocks: [{ value: 'changed', keep: true }] });
+  assert.equal(translator.result('mcp.unused.find', { blocks: [{ value: 'hidden' }] }), undefined);
+  await readFile(path.join(f.home, '.synth/hook-resources/guard/runner/tool-io.js'));
+  const withoutMapping = await synthetic(withAfter());
+  assert.throws(() => render(selected, withoutMapping, f.target), /needs a result mapping/);
 });

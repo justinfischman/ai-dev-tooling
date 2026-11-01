@@ -126,6 +126,8 @@ profiles into `dist/src/`, copies each compiled bundled helper next to its sourc
 collection loads, required profiles load). `npm test` builds, then runs `node --test dist/tests/*.test.js`
 ([ADR-0011](adr/0011-golden-output-and-isolated-tests.md)). There is no CI workflow in the repository.
 
+The synthetic install-to-runner check in `tests/hook-projection.test.ts` installs a hook with an MCP dependency into a temporary root, reads the copied runner configuration, and verifies descriptor isolation and canonical translation/rewrite.
+
 ## 7. Out of scope
 
 - Running or configuring MCP services, authentication, project trust.
