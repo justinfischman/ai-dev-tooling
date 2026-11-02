@@ -42,3 +42,5 @@ Historical phase/capture details remain in the superseded plans and Git history.
 Final prepared-implementation checks: `npm run build`, `npm run check` (140 definitions, 3 profiles, 69 native regressions), `npm test` (272 passed; 0 failures/skips/cancellations), and `git diff --check` passed. Generated identities/docs are current. The test run used the prepared golden; the user approved it and its exact scope was verified. No runtime changes followed the passing checks.
 
 Local integration checkpoint: main fast-forwarded to `0e55684`; build/check/test passed in the main checkout (272 tests, 69 native checks). The clean completion worktree was removed. No push, publish or release was performed. The completion branch remains as a local reference.
+
+New scope clarification: the user wants hooks removed from this installer. Follow `plugin-to-bundle-plan.md` for the proposed six-kind boundary. The completed envelope-3 implementation is the current baseline, but not the future product boundary. The consumer must own native hook registration/transport as well as adapters; revise its implementation plan before proceeding. No hook deletion has shipped yet.

@@ -1,109 +1,110 @@
-# Replace plugin manifests with portable bundles
+# Portable bundles and removal of installer-owned hooks
 
 Status: Planned
 
-## Scope and intent
+## Decision and scope
 
-User approved keeping reusable component composition while dropping the expectation of portable native plugins. This plan changes the installer-owned kind `plugin` to **`bundle`** and adds a small authored guide skill for the bundled example. It does not implement the change, start a new native plugin abstraction, or change hook runtime/payload contracts. Continue from local main; no reset/revert, push or publication.
+The user clarified that **hooks are the client-specific capability to remove**. This replaces the previous revision, which incorrectly retained hook emission. Remove hooks as an installer kind and remove their runner, native registrations, event/effect profiles and payload contracts. Rename the existing composition-only `plugin` kind to `bundle`. Keep MCPs, skills, rules, agents and commands, with an optional concise guide skill for bundle discovery.
 
-This is primarily a rename/removal/migration, not a new composition engine. The current PluginDefinition already has only `components` plus base metadata; selection already installs the full transitive closure. Native hook emission must remain: an OpenCode hook may be implemented as a native plugin file, independently of whether a collection uses bundles.
+This is planning only: current main still ships plugin and hook kinds. No reset/revert, implementation, push or publication is authorized by this plan revision. Work proceeds forward from local main. The earlier ADR-0020 implementation remains historical evidence, not an obligation to keep a hook runtime in this repository.
 
-## Source-backed baseline
+## Baseline and source evidence
 
-Reviewed local main after integration of `0e55684` (handoff commit `d73246e`). Baseline implementation has 272 unit tests and 69 native CLI checks; those are existing results, not tests of this proposed change.
+Baseline: installer implementation `0e55684`, local integration/handoff `d73246e`, first bundle plan `b2cda29`. Current baseline previously passed 272 unit tests and 69 native checks; counts must change when removed features/tests are deleted.
 
-| Existing capability | Source | Implication |
+| Area | Evidence | Action |
 |---|---|---|
-| Composition manifest | src/definitions/plugin.ts, src/contracts/plugin.yaml | Plugin already means portable composition; no native runtime/marketplace definition exists |
-| Components enter normal dependency closure | src/lib/contracts.ts definitionDependencies; selection.ts select | Reuse dependency installation, deduplication, removal reachability and source handling |
-| Portable metadata output | render.ts entryTarget/resourceTarget/plugin branch | Current manifest output is a portable bundle, not a native plugin package |
-| Profile manifest locations | types.ts, models/harness.ts, harness YAML plugin block | Rename profile metadata block and remove the sole-value mode selector |
-| Lazy dependency instruction links | render.ts related instructions; SkillDefinition invocation | Normal authored skill can list entry procedures without concatenating all instructions |
-| Source inventory | cli.ts list returns id/version/description/dependencies | Already lists source availability; it does not prove those items are installed |
-| Installed inventory | installation.ts installationStatus returns selections/items/provenance | Already distinguishes roots and installed closure; do not invent an installed-bundle discovery service |
-| Working example | bundled/plugins/evidence-kit/PLUGIN.yaml | Rename one shipped composition manifest; components stay independently usable |
+| Composition already exists | definitions/plugin.ts; contracts/plugin.yaml; contracts.ts definitionDependencies; selection.ts | Reuse components and closure; rename kind/package/manifest |
+| Hook engine and runtime | src/hooks/, src/runtime/, definitions/hook.ts, contracts/hook.yaml, lib/harness-hooks.ts | Delete feature implementation and exports, retaining any still-used generic utilities elsewhere |
+| Coupling into core | types.ts; models/harness.ts; lib/render.ts, harness.ts, contracts.ts, installation.ts | Remove hook-specific types, projector/context/validator/wiring and hook ownership notes |
+| Shared utility exceptions | lib/tool-names.ts imports runtime/tool-name.ts; models/config-file-directive-evaluator.ts imports hooks/profile/directive-evaluator.ts | Move generic identity resolver/interface to core before deleting directories; preserve CLI tools --reverse and template evaluation |
+| Hook outputs | profile hooks blocks contain registrations, transports, skeletons and client event fields | Remove entire hooks blocks, including OpenCode native plugin templates; no installer hook output remains |
+| Build/package checks | scripts/build-assets.ts copies runtime/package.json; check-package.ts verifies runner and imports hook checks | Remove runner build/pack expectations and hook replay checks; keep generic definition/profile/install validation |
+| Small-context reuse | render.ts links dependency instructions; skill invocation metadata; bundled evidence-kit | Add ordinary guide skill, without a new loader or discovery service |
 
-## Target contract
+## Final product boundary
 
-- Exactly seven kinds remain: agent, skill, rule, command, mcp, hook, **bundle**. Replace plugin rather than adding an eighth kind.
-- `bundles/<name>/BUNDLE.yaml`, `kind: bundle`, base schemaVersion 1/name/description/version, nonempty unique `components: kind:name[]`; preserve ordinary optional dependencies and annotations. No copied definitions, tool schemas, native runtime/marketplace fields, auth or activation settings.
-- Components may include bundles. Reuse current closure cycle handling/deduplication; do not introduce a separate composition graph or change existing cycle semantics.
-- Type `BundleDefinition` replaces PluginDefinition; ContentKind excludes bundle as it excluded plugin. Use `bundle:<name>` selections/dependencies/wildcards.
-- Profile `bundle: {resourcePath: ...}` replaces `plugin: {mode: bundle, resourcePath: ...}`. Remove the redundant mode enum. Preserve current bundle destination roots to minimize relocation. Generated `BUNDLE.yaml` plus optional README/LICENSE are installer metadata, not native client plugins. Retain the existing byte-identical canonical copy mechanism.
-- Remove bundle `assets` allowance: runtime/procedure assets belong to the relevant component packages. Existing plugin assets need to move to an owning skill/command/etc. Do not discard an author's assets or silently install them as executable bundle behavior.
-- Preserve normal per-component profile rendering, capability diagnostics, dependency ownership and offline installation. No native plugin manager, marketplace registration, native package conversion or plugin execution.
+- Exactly **six kinds**: agent, skill, rule, command, mcp, bundle. Remove hook; replace plugin rather than adding another kind.
+- Bundle contract: bundles/<name>/BUNDLE.yaml; kind: bundle; schemaVersion 1; base name/description/version; nonempty unique components list; ordinary dependencies/annotations. Components reference the six retained kinds, including nested bundles. Existing closure deduplication/cycle semantics remain.
+- BundleDefinition replaces PluginDefinition. Profile bundle: {resourcePath: ...} replaces plugin: {mode: bundle, resourcePath: ...}; remove the redundant mode. Preserve current bundle destination roots; BUNDLE.yaml/canonical copies are installer metadata, never native plugin packages.
+- Optional README/LICENSE remain. Remove bundle assets allowance; procedural/runtime assets belong to component packages. Move legacy assets deliberately, never silently discard them.
+- **No HOOK.yaml, hook: selectors/dependencies, hook contract/types, hooks profile blocks, event/effect vocabulary, compatibility matrix, emitters, runner installation, native plugin hook skeletons, hook.json, envelope or handler-decision API.** Do not retain a deprecated internal runtime, no-op hook kind or an external-hook passthrough kind.
+- Canonical tool identities/references remain for agent capabilities, profile name/permission mappings and tools CLI/coverage/codegen. Remove their hook-only plumbing and claims about envelope tool.name. Move generic native-name reverse resolution out of the removed runtime. No tool payload schemas return.
+- Retain skill/agent/command transforms, rule activation/aggregation, MCP installation/transport configuration, generic config merge/storage/transactions and installation scope behavior. Deleting hook machinery must not delete generic template/codec/path/reference functions used by retained kinds.
+- Client-specific hook code/configuration belongs to the **consumer**, outside the installer. Skills/commands may explain supported consumer setup, but must not disguise automatic native hook installation inside a bundle, rule, script or MCP definition.
 
-## Discovery with small context
+## Small-context bundle discovery
 
-Use **one ordinary authored guide skill per bundle when useful**, not automatic guide generation, a new kind, or a requirement for every bundle. Initial example: `skill:use-evidence-kit`, included as a component of `bundle:evidence-kit`.
+Initial addition: ordinary **skill:use-evidence-kit** included in bundle:evidence-kit. No automatic guide generation, bundle entrypoint field or extra command framework.
 
-- Description: a short, specific trigger explaining that the skill selects evidence-kit procedures for the requested task. Keywords include the bundle name and relevant user intents. Use existing invocation metadata to allow discovery/user invocation without alwaysInPrompt; only claim automatic listing/invocation where the profile supports it. Do not promise equal client discovery behavior.
-- Body stays small (target <= 400 words, excluding renderer-added contract/link metadata): a few rows mapping intent to component id and when to use it, plus an instruction to open only the selected procedure. Example: recording verified observations -> skill:evidence-notes; constraints -> rule:cite-evidence; user-invoked capture -> command:record-evidence.
-- Guide dependencies name the relevant normal components so the renderer adds valid installed instruction links. Never make the guide depend on its containing bundle: that creates an unnecessary cycle. Bundle components may include both the guide and original components; closure deduplicates them.
-- The guide contains routing information, not copies of component instructions, native tool names or runtime payload contracts. Existing skills/commands remain the canonical procedure definitions. No hardcoded install paths or client-specific slash-command spellings.
-- An optional matching COMMAND.yaml may later depend on the guide and delegate `$ARGUMENTS` to it if actual client invocation needs it. **Initial scope adds the skill only**, avoiding a duplicate command when skill invocation suffices. Commands remain optional normal components, never required bundle metadata.
-- No global always-on rule or automatic “load every bundle” instruction. Opening the guide does not cause reading all linked files; preserve the renderer's existing “only when its procedure applies” behavior. Installation does not preload all guide dependencies into every agent's context.
-- Discovery versus availability: source `list` says available to install; `status --json` says installed. A guide must not describe an uninstalled component as usable. The guide's declared dependencies ensure its supported procedures install with it; missing tool/auth/runtime access remains an explicit capability limitation.
-- Context limit: installing the bundle still configures MCPs, registers hooks and activates rules according to their definitions. A guide does not make always-on rules, hooks or services lazy. Authors choose on-demand rules and narrowly scoped hooks where appropriate; no silent change of activation/permissions in this rename.
+- Short trigger description and keywords advertise when the bundle helps; use existing invocation flags, without forcing alwaysInPrompt or preloadSkills. Client-specific discovery guarantees are not promised.
+- Body target <=400 words excluding generated contract/link metadata: intent -> component -> when to open it. Evidence example routes to skill:evidence-notes, rule:cite-evidence and command:record-evidence. Do not copy procedure bodies into the guide.
+- Declare normal dependencies on relevant components so the existing renderer provides installed instruction links. Never depend on the containing bundle; component closure is deduplicated. Standalone guide installation also installs its dependencies.
+- Open only the procedure needed for the user's request. No global always-on “load every bundle” rule. Source list describes availability to install; status describes installed items. Tool/auth availability still needs checking when execution is requested.
+- A normal command delegating to the guide may be added later only if invocation evidence warrants it; initial scope adds the skill only.
+- Context saving does not alter rule activation or MCP configuration. Always-on rules still consume context; authors choose on-demand rules where appropriate. No hook activation exists in the final installer.
 
-## Compatibility choice
+## Breaking migration and ownership
 
-Prefer a clear **breaking authoring/layout rename**, not permanent plugin/bundle aliases or dual canonical definitions. Old source roots, profile plugin blocks, persisted plugin selections and snapshots must not be silently treated as native plugins or silently ignored.
+Avoid permanent plugin/bundle aliases and hook compatibility subsystems. Retain a known prior installer build for **legacy cleanup before upgrading**. Explain this prominently in release/migration documentation.
 
-Keep the previous compatible installer build available for legacy removal. Document **before upgrade**: inspect/dry-run and remove old plugin-root installations using that build, migrate source/profile references and assets, then install the bundle version using the new build. Independently selected/shared components remain protected by the existing closure ownership rules. Never manually rewrite state ids/digests or delete ownership records. If an automatic state migration becomes a requirement, design and test it separately; it is outside this deletion-focused plan.
+1. With the old build, inspect status/dry-run and remove legacy hook roots and plugin roots whose installed closure contains hooks. An agent/skill root can also depend on a hook: remove/reconfigure any such root. Preserve independently selected/shared retained components through existing ownership rules. Remove managed hook registrations/copied runners and connected outputs with the build that understands them, at every actual artifact/direct/connected destination; do not assume removing an artifact alone disconnects all projects.
+2. Preserve desired hook behavior in the consumer's explicit client-specific installation mechanism, with separately authorized setup and tests. No personal configuration changes occur during this installer implementation.
+3. Migrate source packages/profile fields and install hook-free bundles with the new installer. Do not delete user-authored native hooks or arbitrary native plugin directories. Unowned remnants need a documented manual review, not broad directory removal.
 
-New installer detects legacy plugins/PLUGIN.yaml and profile plugin declarations with actionable migration errors. For old persisted snapshots, detect legacy kind/ids before generic “invalid kind” parsing and point to the prior-build removal/reinstall procedure; status/update/remove must fail without writes. Do not bump unrelated envelope/config schemas for the kind rename. Select an actual release version later; no release/push is authorized here.
+New installer must reject legacy plugin/hook packages, removed profile fields and legacy snapshot kinds/ids with actionable prior-build cleanup/reinstall instructions **before writes**. Detect mixed new/legacy collections rather than silently ignoring legacy folders. Never rewrite state digests/ids by hand, hide registrations by deleting state, or silently drop hook dependencies. Clean snapshots of retained kinds must continue to load. No need to change unrelated definition/state versions unless a real retained schema change requires it; hook envelope/config versions disappear rather than gaining a new number.
 
 ## Ordered implementation and commits
 
-### 1. Decision, contract and source migration
+### 1. Architecture and migration contract
 
-- [ ] Add the next available ADR (currently 0021) recording portable bundles, explicit breaking migration and guide-skill choice; retain earlier accepted ADRs as history and update their index references.
-- [ ] Update composition.devlang/project.devlang kind/ownership descriptions. Native hook plugins stay an implementation detail of profiles, not an installer kind.
-- [ ] Rename src/definitions/plugin.ts -> bundle.ts and contracts/plugin.yaml -> bundle.yaml; update definition union/exports, KINDS, ContentKind, common.yaml id regex, authoring scaffold, descriptions/help and validation. Keep strict TypeScript and generic core.
-- [ ] Rename bundled/plugins/evidence-kit/PLUGIN.yaml to bundled/bundles/evidence-kit/BUNDLE.yaml and update canonical references. Preserve existing components and versions deliberately; document the authoring break.
-- [ ] Source loader rejects legacy plugin packages explicitly, including mixed old/new roots, instead of ignoring the old directory. Add obsolete-field errors for profile plugin/mode usage and removed assets layout.
-- [ ] Commit a coherent contract/source slice only once it builds and affected validation passes; combine with step 2 if needed to keep a working commit.
+- [ ] Add the next ADR (currently 0021): six kinds, lightweight bundles, no installer hooks/runtime, consumer-owned native integrations, concise guide skill and explicit breaking cleanup strategy. Mark hook portions of ADR-0012/0013/0017/0018/0020 and relevant later hook decisions superseded in the index; inspect all relevant ADRs, retain accepted historical text.
+- [ ] Update project.devlang/composition.devlang, README/architecture intent and breaking CHANGELOG. State that canonical identity is retained while the hook envelope/decision API is removed.
+- [ ] Before code deletion, review the old-build cleanup path against actual connected/direct/artifact ownership behavior; prove it in temporary fixture roots. Stop rather than invent destructive cleanup where ownership cannot be verified.
 
-### 2. Rendering, profiles, CLI and lifecycle
+### 2. Delete hooks and simplify the core
 
-- [ ] Rename profile `plugin` to `bundle`, remove mode, update harness contract/parser/model/mapped resource paths and all three shipped profiles plus synthetic fixture/helpers. Preserve existing destination roots and event-level hook templates.
-- [ ] Update render.ts manifest/resource branches, canonical copies, path-token mapping and notes for BUNDLE.yaml. Keep component rendering and native hook emitter code intact. Remove misleading native-plugin caveat prose; do not delete `.opencode/plugins/*.ts` hook outputs.
-- [ ] Update create/list/install/remove/describe/help messages, selectors and scaffolding; retain source/local/Git/--bundled behavior. Source list and installed status remain distinct. No new inventory CLI is needed for initial guide-skill scope.
-- [ ] Installation/state parser: legacy plugin diagnostics before current-kind parsing, no automatic state mutation. Test known old snapshot fixture behavior, source provenance/digests, shared components, nested bundles, updates/removal, conflict/drift, dry-run and multi-harness roots. Ensure errors do not strand undocumented destructive recovery steps.
-- [ ] Check every compiled-source consumer/export and external API rename; TypeScript source is authoritative, build generates JS. No blanket string replacement of the word plugin in native hook code or unrelated documentation.
-- [ ] Update temporary native CLI checks currently named hook-plugin.ts to describe bundle composition; keep real profile tests in CLI checks and generic units synthetic.
+- [ ] Remove HookDefinition/exports, hook kind/id regex/scaffold/instructions/dependency special cases, hooks contract and hook-only common schema definitions, HookProfileDefinition/types and hook profile validation. Reject obsolete profile hooks fields with migration guidance; do not silently ignore them.
+- [ ] Relocate shared identity resolution from runtime/tool-name.ts and shared DirectiveEvaluator typing from hooks/profile before deleting src/runtime/, src/hooks/ and lib/harness-hooks.ts. Audit all imports/callers; preserve generic JSON/path helpers only if still used. Keep core harness-agnostic.
+- [ ] Remove Harness.hooks/hookProfile, scope remapping of hook paths and advisory hook introspection; simplify render to retained content/MCP/bundle rendering without projector registry, hook sink, projection context or native registration branches. Preserve file/config collisions, canonical copies and resource/link mapping.
+- [ ] Remove all shipped profile hooks blocks and synthetic hook profile fixture variants; remove native event/permission/wrapper templates and hook-only notes. Preserve agent tool permission/name contexts when used by retained capabilities; do not confuse those with permission.request hooks.
+- [ ] Remove bundled/hooks/block-dotenv-reads and related hook resources. Audit bundled definitions for hook dependencies/components and remove/revise them explicitly, with diagnostic coverage for external legacy references. No hidden script-based replacement guard.
+- [ ] Audit GroupMerge/merge: groups, hook otherSources warnings and ownership paths. Delete group-merging strategy, types and hooks-only tests only after verifying no retained caller; preserve ordinary MCP config entry merge, managed instruction blocks, generic transactions/recovery and shared-rule composition.
+- [ ] Remove runtime asset copying/package requirements in build-assets/check-package and hook-only package checks. Verify dist cleanup removes orphan compiled hook/runtime files; packed package contains none. Remove no-longer-used dependencies only with evidence/lockfile update.
+- [ ] Keep tool registry/catalog/generated helpers and tools CLI; remove hook selector gathering and runner-table-only APIs where unused. Preserve native mapping/context coverage and generic source neutrality.
+- [ ] Commit a coherent buildable deletion slice, combining dependent core/schema/test changes as needed. No partial no-op hook behavior.
 
-### 3. Add the evidence-kit guide skill
+### 3. Rename composition and add the guide
 
-- [ ] Author bundled/skills/use-evidence-kit/SKILL.yaml with normal typed inputSchema, concise trigger metadata/invocation policy and task-routing body as specified above. No new guide/entrypoint field on BUNDLE.yaml.
-- [ ] Declare dependencies on the existing relevant component definitions; include guide id in evidence-kit components. Do not change existing rule activation or force preloadSkills/alwaysInPrompt.
-- [ ] Verify generated guide paths/links in invented layout variants and inspect the shipped profile outputs via CLI checks. Metadata-only discovery must not embed all procedure bodies or MCP credentials/config.
-- [ ] Document optional per-bundle guide authoring and when a normal command wrapper helps; defer such a wrapper unless invocation evidence warrants it.
+- [ ] Rename plugin.ts/plugin.yaml to bundle.ts/bundle.yaml, KINDS, definition union/exports, ContentKind exclusions, id patterns, authoring, source layouts, create/describe/list/install/remove help/messages and native profile metadata block. Update all references to bundle:<id> and BUNDLE.yaml; explicitly diagnose old forms.
+- [ ] Rename bundled/plugins/evidence-kit to bundled/bundles/evidence-kit and keep existing skill/rule/command components. Bundle cannot include hooks. Preserve resource relocation/canonical copy behavior for retained package resources.
+- [ ] Author bundled/skills/use-evidence-kit/SKILL.yaml and add it as a component, following the small-context contract above. No generated component wrappers or new runtime/inventory CLI.
+- [ ] Verify nested bundle selection, dependency closure, independent component installation, update/remove reachability and existing scope/multi-harness layouts.
 
-### 4. Tests and review
+### 4. Tests and validation
 
-- [ ] Synthetic contract tests: bundle identity/components requirements, kind rename/rejected old forms, scaffolds, package layout, no copied/native runtime fields, assets migration diagnostics.
-- [ ] Synthetic closure/lifecycle tests: nested composition, shared component deduplication, current cycle semantics, component dependency inclusion, roots versus dependencies, remove/reinstall/update without deleting separately selected content, profile scope mappings, state failure atomicity.
-- [ ] Synthetic guide rendering: contains concise routing and installed links, no full dependency bodies or automatic preload; standalone guide dependencies install correctly, no guide->bundle edge. Verify invocation metadata handling including unsupported-field diagnostics, not guaranteed universal invocation.
-- [ ] Preserve hook capability/native result checks and installed-runner semantics from ADR-0020. A bundle containing a hook behaves like selecting that hook directly.
-- [ ] Regenerate the single synthetic golden, inspect only intended kind/manifest/profile-guide changes, and obtain the existing required user review before accepting a golden diff. Keep real profiles/captures out of unit tests.
-- [ ] `npm run build`, `npm run check`, `npm test`, generated artifacts current and `git diff --check`; record actual counts. No MCP services, personal settings, global installations or publishing during validation.
+- [ ] Delete hook/runner unit suites, native replay checks and fixtures that solely exercise removed features; remove hook-only architecture guards. Keep historical captures/design/results under plans as historical records, with clear superseding pointers. Do not carry obsolete tests into a compatibility layer just to preserve counts.
+- [ ] Preserve/add synthetic retained-kind tests: contract/legacy errors, clean versus legacy installed state, failure-before-write, old-build cleanup fixture evidence, nested/shared bundle closure, roots/dependencies, dry-run, drift/conflicts/recovery, source provenance and multi-harness operation.
+- [ ] Remove imports of hook checks from check-package; retain source-neutrality/profile validation, temporary install/idempotence/remove checks and generated tool artifact checks. Delete/simplify profile-check runner infrastructure only if no remaining check needs it.
+- [ ] Guide tests verify concise routing, valid installed links, no procedure-body concatenation/preloading and no guide->bundle cycle; retain client invocation limitations. Real profile validation remains CLI work, not real-profile unit fixtures.
+- [ ] Prepare the new single synthetic golden: hook registrations/runners/configs disappear; bundle ids/manifests replace plugin ids; guide changes limited to intended outputs. Obtain the existing required user review before accepting golden changes. No per-client goldens.
+- [ ] Run npm run build/check/test, generated tools/docs checks, git diff --check and packed-artifact inspection. Audit src/build outputs for residual hook/runtime code and test retained CLI tools --reverse after relocating generic identity resolution. Record new counts; prior 272/69 counts are not acceptance targets.
 
-### 5. Documentation, external consumer and handoff
+### 5. Documentation and consumer handoff
 
-- [ ] Update README, CHANGELOG (breaking), docs/definitions/architecture/CLI/harness-transforms/hooks-design, kind/field coverage docs, src/contracts/lib/harnesses/hooks READMEs, bundled/scripts/tests indexes and affected plans. Distinguish native plugin terminology that remains correct from the removed canonical kind.
-- [ ] Update plans/README.md and the current handoff with implementation commits, migration prerequisites and validation. Do not describe the planned guide or bundle kind as shipped before implementation.
-- [ ] Record follow-up in the private agent-tool-caching migration plan: plugins/*/PLUGIN.yaml -> bundles/*/BUNDLE.yaml, kind/selection references and docs/install examples; preserve its native adapters and envelope-3 migration. Do not silently change consumer code during installer planning/implementation.
-- [ ] Document install/reinstall examples, legacy prior-build removal procedure, guide-only versus full-bundle install semantics, actual activation effects and context limits. Existing installations need a documented supported path before release.
-- [ ] Finish logical validated commits with a clean worktree; no push/publish/merge without separate authorization. Use an isolated worktree for implementation if requested or needed to preserve main.
+- [ ] Update current docs/READMEs/field coverage/kind diagrams, CLI examples, profile schema guidance and bundled/test/script indexes. Archive or label hooks-design/client hook matrices as historical; do not advertise unsupported installation, envelope or hook security enforcement.
+- [ ] Update repository AGENTS.md/authoring rules as needed so the supported kind list and tool-reference guidance no longer promise hooks. User/session instructions take precedence; documentation updates do not broaden implementation authorization.
+- [ ] Update the private agent-tool-caching plan before its implementation: its previous envelope-3/installer-hook migration is superseded. It must own native registration, transport/parsing, wrappers/results, errors, bounds/timeouts and client setup/cleanup, in addition to payload adapters. It may use this installer for hook-free skills/rules/agents/commands/MCP/bundle assets only. Do not pretend the new installer supplies any hook runner or normalized envelope.
+- [ ] Consumer integration requires its own revised plan and support validation; do not copy the entire deleted installer framework into it by default. Explicitly decide the smallest client-specific mechanism there. Consumer policy may keep canonical identity constants, but native name/event adapters are consumer-owned.
+- [ ] Update consumer plugin-to-bundle packaging/install examples as a separate repo change; do not silently modify its code or personal settings during this installer task.
+- [ ] Record commits, actual validations, legacy cleanup prerequisites, retained kind behavior, guide usage and remaining consumer/release work. Update plans index/handoff. No merge/push/publish without separate authorization.
 
-## Readiness and risks
+## Readiness and limits
 
-YELLOW: most engine capability is already implemented; the risk is the externally visible kind/profile/state rename, not native runtime complexity. The only additive feature is an ordinary short guide skill. No new generic discovery service, generated component wrappers, marketplace compatibility layer or payload schema abstraction is justified.
+Deletion-heavy and simpler at runtime, but broader than the earlier rename-only proposal. Main risks are stranding old managed registrations and deleting shared utilities still used by retained kinds. The cleanup-first breaking strategy and targeted utility relocation are part of the work, not optional polish.
 
-Plan is ready for implementation with the explicit breaking migration above. If preserving seamless in-place legacy-plugin upgrades is required, revise that choice before implementing state parsing; do not grow a hidden compatibility subsystem. The current repository still ships the plugin kind until this plan is executed.
+Ready to implement the six-kind boundary and guide skill after source-backed old-build cleanup verification. Seamless legacy in-place migration is intentionally out of scope; if required, revise this decision before implementation. Current repository behavior is unchanged by this planning revision.
 
-## Planning checkpoint validation
+## Revised planning checkpoint
 
-Source paths and current composition/discovery behavior were checked. This documentation-only checkpoint passed `npm run build`, `npm run check` (69 recorded native regressions), `npm test` (272 passed), and `git diff --check`. No runtime, golden, personal settings or consumer code changed. These checks validate the current baseline, not completion of the proposed bundle migration.
+Verified source/caller evidence, six-kind scope, retained utility locations and unchecked implementation steps. Documentation-only revision passed npm run build, npm run check (69 recorded native regressions), npm test (272 passed), and git diff --check. No runtime, golden or consumer code changed. Private consumer plan/index now warn that installer-envelope migration is superseded and native hook integration must be replanned. Current passing counts describe the existing hook-enabled baseline, not the future deletion.
