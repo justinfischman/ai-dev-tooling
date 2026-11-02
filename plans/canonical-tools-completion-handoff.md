@@ -8,11 +8,12 @@ User approved a forward simplification, with no revert. Follow [canonical-tool-i
 
 ## Workspace and commits
 
-- Worktree: `/Users/justinfischman/.codex/worktrees/canonical-tools-completion/ai-dev-tooling`.
-- Branch: `codex/canonical-tools-completion`; no reset, revert, merge or push.
+- Active checkout: `/Users/justinfischman/Documents/projects/ai-dev-tooling` on local `main`.
+- The user authorized merging the completion branch and removing its managed worktree. Use this main checkout for continuation; the former completion worktree was removed with Git after the app declined removal of its active checkout.
+- `codex/canonical-tools-completion` was fast-forwarded into local `main` at `0e55684`. No reset, revert, push or publication.
 - `83c7e94`: replacement plan and history assessment.
 - `886ca0c`: accepted ADR-0020 and revised requirements.
-- Coordinated runtime/contracts/tests/docs implementation and the user-approved golden are included in the completion commit. Use `git log -1` for its hash; `7355841` was the prior progress checkpoint.
+- Coordinated runtime/contracts/tests/docs implementation and the user-approved golden are included in the completion commit. Implementation commit: `0e55684`; `7355841` was the prior progress checkpoint.
 
 ## Implemented
 
@@ -39,3 +40,5 @@ Installer simplification is complete. Begin the consumer migration separately fr
 Historical phase/capture details remain in the superseded plans and Git history. The prior clean baseline at 43d4f77 had 290 tests and 73 native checks; the removed tests exercised features intentionally deleted by ADR-0020.
 
 Final prepared-implementation checks: `npm run build`, `npm run check` (140 definitions, 3 profiles, 69 native regressions), `npm test` (272 passed; 0 failures/skips/cancellations), and `git diff --check` passed. Generated identities/docs are current. The test run used the prepared golden; the user approved it and its exact scope was verified. No runtime changes followed the passing checks.
+
+Local integration checkpoint: main fast-forwarded to `0e55684`; build/check/test passed in the main checkout (272 tests, 69 native checks). The clean completion worktree was removed. No push, publish or release was performed. The completion branch remains as a local reference.
