@@ -26,7 +26,8 @@ Survey and proposal documents may use a descriptive value (for example `survey`,
 | [agents-skills-split-handoff.md](agents-skills-split-handoff.md) | Historical |
 | [docs-overhaul-survey.md](docs-overhaul-survey.md) | survey |
 | [multi-harness-install-root-plan.md](multi-harness-install-root-plan.md) | Complete |
-| [canonical-tools-completion-handoff.md](canonical-tools-completion-handoff.md) | In progress — latest resumable checkpoint |
+| [canonical-tools-completion-handoff.md](canonical-tools-completion-handoff.md) | Complete — installer simplification merged locally |
+| [plugin-to-bundle-plan.md](plugin-to-bundle-plan.md) | Planned — portable composition rename and concise guide skill |
 | [canonical-tool-references-plan.md](canonical-tool-references-plan.md) | Historical — unfinished work superseded |
 | [tool-definitions-extension-plan.md](tool-definitions-extension-plan.md) | Historical — payload normalization superseded |
 | [canonical-tool-identity-native-payloads-plan.md](canonical-tool-identity-native-payloads-plan.md) | Complete — identity/native payload contract; consumer remains separate |
@@ -34,4 +35,4 @@ Survey and proposal documents may use a descriptive value (for example `survey`,
 
 `plans/hooks/` holds the hooks design effort (Status: Implemented; the plan documents are kept as the record) and is maintained separately ([ADR-0012](../docs/adr/0012-hooks-as-seventh-kind.md)).
 
-Current decision: retain canonical tool identities, pass native payloads and let consumers own adapters. Capture expansion is stopped; the new plan includes the commit-history assessment and exact removal/migration steps. Current runtime still implements the previous contract.
+Current decision: retain canonical tool identities, pass native payloads and let consumers own adapters. Capture expansion is stopped; the new plan includes the commit-history assessment and exact removal/migration steps. Runtime now implements envelope 3/config 2 (ADR-0020); the next proposal replaces the plugin kind with portable bundles.
