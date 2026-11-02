@@ -13,7 +13,7 @@ export function isToolId(value: string): value is ToolId {
   return (TOOL_IDS as readonly string[]).includes(value);
 }
 
-/** One tool an agent or hook may use, parsed from `$tools.<id>` or `$tools.mcp.<server>.<operation>`. */
+/** One tool an agent may use, parsed from `$tools.<id>` or `$tools.mcp.<server>.<operation>`. */
 export interface Tool {
   /** The reference exactly as written. */
   selector: string;
@@ -25,7 +25,7 @@ export interface Tool {
   qualified: string;
 }
 
-/** The contracts (`common.yaml`, `hook.yaml`) carry the same pattern for validation. */
+/** The contract (`common.yaml`) carries the same pattern for validation. */
 const TOOL_REFERENCE = /^\$tools\.(?:mcp\.([a-z0-9][a-z0-9-]*)\.([^\s.][^\s]*)|([a-z][a-z0-9_]*))$/;
 
 /** What a removed `client:<id>` or `mcp:<server>.<operation>` selector is written as now; undefined for anything else. */

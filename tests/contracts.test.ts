@@ -11,8 +11,8 @@ import { select } from '../src/lib/selection.js';
 import { yamlMap } from '../src/lib/validation.js';
 import { fakeHarness, fixture, writeEntity } from './helpers.js';
 
-const requiredField: Record<Kind, string> = { skill: 'inputSchema', rule: 'activation', mcp: 'transport', plugin: 'components', command: 'prompt', agent: 'instructions', hook: 'events' };
-const wrongField: Record<Kind, string> = { skill: 'transport', rule: 'inputSchema', mcp: 'instructions', plugin: 'prompt', command: 'capabilities', agent: 'activation', hook: 'prompt' };
+const requiredField: Record<Kind, string> = { skill: 'inputSchema', rule: 'activation', mcp: 'transport', bundle: 'components', command: 'prompt', agent: 'instructions' };
+const wrongField: Record<Kind, string> = { skill: 'transport', rule: 'inputSchema', mcp: 'instructions', bundle: 'prompt', command: 'capabilities', agent: 'activation' };
 
 for (const kind of KINDS) {
   test(`${kind} contract drives its named entrypoint and validates kind-specific fields`, async t => {
@@ -22,7 +22,7 @@ for (const kind of KINDS) {
     assert.equal(contract.layout.type, 'directory');
     assert.equal(contract.layout.additionalEntries, kind === 'skill');
     assert.ok(contract.layout.entries.some(entry => entry.path === contract.layout.entrypoint && entry.required));
-    const main = await createEntity(f.source, `${kind}:example`, { description: 'Example', ...(kind === 'plugin' ? { dependencies: ['skill:component'] } : {}) });
+    const main = await createEntity(f.source, `${kind}:example`, { description: 'Example', ...(kind === 'bundle' ? { dependencies: ['skill:component'] } : {}) });
     const data = yamlMap(await readFile(main, 'utf8'), kind);
     assert.equal((await parseDefinition(data, kind, 'example')).kind, kind);
     const missing = { ...data }; delete missing[requiredField[kind]];
@@ -35,12 +35,14 @@ for (const kind of KINDS) {
 
   test(`${kind} follows its resource layout policy`, async t => {
     const f = await fixture(t);
-    if (kind === 'plugin') await writeEntity(f.source, 'skill', 'inspect');
+    if (kind === 'bundle') await writeEntity(f.source, 'skill', 'inspect');
     const directory = await writeEntity(f.source, kind, 'example');
     const contract = await loadContract(kind);
-    const optional = contract.layout.entries.find(entry => entry.type === 'directory' && !entry.required) ?? { path: 'any-folder' };
-    await mkdir(path.join(directory, optional.path, 'nested'), { recursive: true });
-    await writeFile(path.join(directory, optional.path, 'nested/example.txt'), 'Owned resource');
+    const optional = contract.layout.entries.find(entry => entry.type === 'directory' && !entry.required) ?? (kind === 'bundle' ? undefined : { path: 'any-folder' });
+    if (optional) {
+      await mkdir(path.join(directory, optional.path, 'nested'), { recursive: true });
+      await writeFile(path.join(directory, optional.path, 'nested/example.txt'), 'Owned resource');
+    }
     assert.ok((await loadSource(f.source)).items.has(`${kind}:example`));
     await mkdir(path.join(directory, 'unrecognized'));
     if (kind === 'skill') assert.ok((await loadSource(f.source)).items.has('skill:example'));
@@ -86,19 +88,19 @@ test('on-demand rules remain capsules and profiles choose native, rejected or ad
   assert.deepEqual(selected.items[0].definition, (await loadSource(f.source)).items.get('rule:scoped')!.definition);
 });
 
-test('MCP-owned executable resources translate and plugin-owned assets are retained', async t => {
+test('MCP-owned executable resources translate and a bundle assets folder is rejected', async t => {
   const f = await fixture(t);
   const mcp = await writeEntity(f.source, 'mcp', 'local', { transport: { type: 'stdio', command: 'python', args: ['${AI_DEV_TOOLING_HOME}/mcp/local/scripts/server.py'] } });
   await mkdir(path.join(mcp, 'scripts'));
   await writeFile(path.join(mcp, 'scripts/server.py'), 'print("fixture")');
-  const plugin = await writeEntity(f.source, 'plugin', 'kit', { components: ['mcp:local'] });
-  await mkdir(path.join(plugin, 'assets'));
-  await writeFile(path.join(plugin, 'assets/icon.svg'), '<svg/>');
-  const projection = render(select(await loadSource(f.source), ['plugin:kit']), await fakeHarness({ mcp: { transports: { stdio: { fields: { args: '$mcp.transport.args' } } } } }), f.target);
+  const bundle = await writeEntity(f.source, 'bundle', 'kit', { components: ['mcp:local'] });
+  const projection = render(select(await loadSource(f.source), ['bundle:kit']), await fakeHarness({ mcp: { transports: { stdio: { fields: { args: '$mcp.transport.args' } } } } }), f.target);
   assert.ok(projection.files.some(file => file.path === '.synth/mcp-resources/local/scripts/server.py'));
-  assert.ok(projection.files.some(file => file.path === '.synth/bundles/kit/assets/icon.svg'));
-  assert.ok(projection.files.some(file => file.path === '.synth/bundles/kit/PLUGIN.yaml'));
+  assert.ok(projection.files.some(file => file.path === '.synth/bundles/kit/BUNDLE.yaml'));
   assert.deepEqual((projection.configs[0].entries.local as DataMap).args, [path.join(f.target, '.synth/mcp-resources/local/scripts/server.py')]);
+  await mkdir(path.join(bundle, 'assets'));
+  await writeFile(path.join(bundle, 'assets/icon.svg'), '<svg/>');
+  await assert.rejects(loadSource(f.source), /bundles no longer carry assets.*migration-hooks-removal\.md/);
 });
 
 test('agent capabilities are optional in authoring, validation and every harness', async t => {

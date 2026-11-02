@@ -14,7 +14,7 @@
             - Be rendered by a harness profile into that harness's native Markdown, JSON or TOML. Native output is generated, never a parallel definition.
         </can>
         <detail name="kinds">
-            Exactly seven kinds: <ref id="obj__skill" />, <ref id="obj__rule" />, <ref id="obj__mcp" />, <ref id="obj__command" />, <ref id="obj__agent" />, <ref id="obj__hook" /> and <ref id="obj__plugin" />. A <ref id="obj__tool" /> is not a kind.
+            Exactly six kinds: <ref id="obj__skill" />, <ref id="obj__rule" />, <ref id="obj__mcp" />, <ref id="obj__command" />, <ref id="obj__agent" /> and <ref id="obj__bundle" />. A <ref id="obj__tool" /> is not a kind, and there is no hook kind: native hooks belong to the consumer (ADR-0021). Transition: until Phase 2 of plans/plugin-to-bundle-plan.md lands, the code still ships the former hook and plugin kinds.
         </detail>
     </object>
 
@@ -80,40 +80,15 @@
         </detail>
     </object>
 
-    <object name="hook" id="obj__hook" type="definition kind">
+    <object name="bundle" id="obj__bundle" type="definition kind">
         <has>
-            - Entrypoint hooks/&lt;name&gt;/HOOK.yaml with one or more <ref id="obj__event" /> entries, a selector, effects, a command handler and onUnsupported (fail or skip).
-            - Optional scripts, references, templates and assets folders.
+            - Entrypoint bundles/&lt;name&gt;/BUNDLE.yaml with a non-empty, unique components list that references other definitions by kind:name, including nested bundles. Optional README.md and LICENSE.
         </has>
         <can>
-            - Be triggered when one of its events occurs and, for tool events, when its selector matches: all tools, or a list of $tools.&lt;id&gt; references.
-            - Produce only the effects it declares: observe, deny, rewrite-input, rewrite-output, add-context, continue-turn or allow.
-            - Pull another object into its closure with a {path:&lt;folder&gt;/&lt;name&gt;/...} token in its handler.
+            - Compose any of the other five kinds, or other bundles, without copying them into the bundle folder. Installing the bundle installs the components and their closure.
         </can>
         <detail name="rule">
-            A profile that cannot represent an event, effect or selector fails the hook, or skips it with a note when onUnsupported is skip. One portable runner is the only command a client registers. Hooks are guardrails, not enforcement.
-        </detail>
-    </object>
-
-    <object name="event" id="obj__event" type="event">
-        <has>
-            - A canonical name from the closed event catalog: tool.before, tool.after, prompt.submit, session.start, session.end, compact.before, compact.after, turn.end, permission.request, subagent.start, subagent.stop.
-            - An optional outcome filter.
-        </has>
-        <can>
-            - Trigger any number of <ref id="obj__hook" /> definitions.
-        </can>
-    </object>
-
-    <object name="plugin" id="obj__plugin" type="definition kind">
-        <has>
-            - Entrypoint plugins/&lt;name&gt;/PLUGIN.yaml with a non-empty components list that references other definitions by kind:name. Optional assets folder.
-        </has>
-        <can>
-            - Compose any of the other six kinds, including a hook, without copying them into the plugin folder. Installing the plugin installs the components and their closure.
-        </can>
-        <detail name="rule">
-            A plugin carries no runtime code or marketplace code of its own.
+            A bundle carries no runtime code, assets, hook or native plugin package of its own; BUNDLE.yaml is installer metadata. It replaces the former plugin kind with no alias.
         </detail>
     </object>
 
@@ -123,15 +98,14 @@
         </has>
         <can>
             - Be granted to an <ref id="obj__agent" /> through its capabilities.
-            - Be matched by the selector of a <ref id="obj__hook" /> (catalog ids only).
         </can>
         <detail name="rule">
-            Harness profiles map canonical identities to native names and native event fields to the envelope. Consumer boundary adapters own payload interpretation and rebuilding; installer core never names a harness (ADR-0020).
+            Harness profiles map canonical identities to native names and permissions. There is no hook envelope or decision API; consumer boundary adapters own native payloads and hooks, and installer core never names a harness (ADR-0020, ADR-0021).
         </detail>
     </object>
 
     <world>
-        - Every kind accepts the same optional dependencies list, written kind:name. A plugin's components, an agent's mcp tools, a command's agent and a hook's path tokens add further edges to the closure.
+        - Every kind accepts the same optional dependencies list, written kind:name. A bundle's components, an agent's mcp tools and a command's agent add further edges to the closure.
         - Every collection must contain each definition it references. A collection cannot supply harness profiles or contracts.
     </world>
 </project>

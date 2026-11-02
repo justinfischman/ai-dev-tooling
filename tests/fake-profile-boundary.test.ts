@@ -24,7 +24,6 @@ test('unit sources use invented profiles and never load a shipped profile or rec
     for (const name of names) if (text.toLowerCase().includes(name.toLowerCase())) problems.push(`${path.relative(root, file)} names ${name}`);
     if (/\bloadHarness\s*(?:\(|,|}|as\b)/.test(text)) problems.push(`${path.relative(root, file)} imports or calls the package profile loader`);
     if (/src[\/]harnesses[\/]/.test(text)) problems.push(`${path.relative(root, file)} directly names a shipped profile path`);
-    if (/fixtures[\/](?:hooks|envelopes)[\/]/.test(text)) problems.push(`${path.relative(root, file)} reads recorded native payloads`);
   }
   assert.deepEqual(problems, []);
 });

@@ -24,7 +24,8 @@ Repository authoring policy for agents and contributors: [`AGENTS.md`](../AGENTS
 | [cli.md](cli.md) | Commands, options, exit codes | Current | `src/cli.ts`, `ai-dev-tooling --help` |
 | [harness-transforms.md](harness-transforms.md) | Profile language: references, directives, examples | Current | `src/models/config-file.ts`, `src/harnesses/` |
 | [client-compatibility.md](client-compatibility.md) | How definitions map to each harness | Current | `src/harnesses/` |
-| [hooks-design.md](hooks-design.md) | Pointer to where the implemented hooks design now lives | Current | [ADR-0012](adr/0012-hooks-as-seventh-kind.md) |
+| [migration-hooks-removal.md](migration-hooks-removal.md) | Cleanup-first migration from installer hooks and plugins to bundles | Current | [ADR-0021](adr/0021-six-kinds-bundles-no-installer-hooks.md) |
+| [hooks-design.md](hooks-design.md) | Superseded hooks design; short pointer to ADR-0021 and the migration guide | Superseded | [ADR-0021](adr/0021-six-kinds-bundles-no-installer-hooks.md) |
 | [definition-field-coverage.md](definition-field-coverage.md) | Bundled field coverage and cross-harness preservation | Audit | its collection counts are out of date (see below) |
 | [harness-audit.md](harness-audit.md) | Harness configuration and discovery audit | Audit | profiles in `src/harnesses/` |
 | [agent-equipment.md](agent-equipment.md) | Agent operation binding and sources audit | Audit | `bundled/agents/` |
@@ -54,4 +55,4 @@ Enforcement is by review today; automated checks are proposed in the survey and 
 
 ## Known stale items (outside the documentation overhaul; not fixed)
 
-- `definition-field-coverage.md` says "17 agents, 74 skills, 35 rules, 11 MCPs, one command, and one plugin (139 total)". On 2026-10-20 `bundled/` held 17 agents, 74 skills, 38 rules (35 named `rule-*` plus `agent-collaboration`, `cite-evidence`, `skill-execution`), 11 MCPs, 1 plugin and 1 command, 142 in total.
+- `definition-field-coverage.md` says "17 agents, 74 skills, 35 rules, 11 MCPs, one command, and one plugin (139 total)". On 2026-10-20 `bundled/` held 17 agents, 74 skills, 38 rules (35 named `rule-*` plus `agent-collaboration`, `cite-evidence`, `skill-execution`), 11 MCPs, 1 plugin and 1 command, 142 in total (2026-11-01: no hooks; `bundled/` is now 17 agents, 76 skills, 34 rules, 11 MCPs, 1 bundle and 1 command, 140 in total).

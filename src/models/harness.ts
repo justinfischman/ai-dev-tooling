@@ -2,13 +2,11 @@ import path from 'node:path';
 import { homedir } from 'node:os';
 import { relativePath } from '../lib/validation.js';
 import type { DataMap, HarnessDefinition, InstallationScope } from '../types.js';
-import { HookProfile } from '../hooks/profile/hook-profile.js';
 import { agentTools } from '../lib/capabilities.js';
 import { ToolCatalog } from '../lib/tool-catalog.js';
 import type { ToolRegistry } from '../lib/tool-registry.js';
 import type { AgenticDevItemFile } from './agentic-dev-item-file.js';
 import { HarnessFile } from './harness-file.js';
-import { ConfigFileDirectiveEvaluator } from './config-file-directive-evaluator.js';
 
 /** A loaded harness profile, its identity, and its reusable configuration file. */
 export class Harness extends HarnessFile implements HarnessDefinition {
@@ -18,16 +16,13 @@ export class Harness extends HarnessFile implements HarnessDefinition {
   public readonly canonicalPath: string;
   public readonly advisoryFields: HarnessDefinition['advisoryFields'];
   public readonly transforms: HarnessDefinition['transforms'];
-  public readonly plugin: HarnessDefinition['plugin'];
+  public readonly bundle: HarnessDefinition['bundle'];
   public readonly mcp: HarnessDefinition['mcp'];
-  public readonly hooks: HarnessDefinition['hooks'];
   public readonly tools: HarnessDefinition['tools'];
   /** Resolves canonical tools to this client's native names. */
   public readonly toolCatalog: ToolCatalog;
   /** True when the agent transform reads `$agent.TOOLS`; only then are an agent's tools resolved and unmapped ones reported. */
   public readonly consumesAgentTools: boolean;
-  /** Read-only view of `hooks` for projection code. */
-  public readonly hookProfile: HookProfile;
   public readonly usage?: HarnessDefinition['usage'];
   public constructor(definition: HarnessDefinition, public readonly digest: string, filePath = '', registry?: ToolRegistry) {
     super(definition, filePath);
@@ -37,13 +32,11 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     this.canonicalPath = this.definition.canonicalPath;
     this.advisoryFields = this.definition.advisoryFields;
     this.transforms = this.definition.transforms;
-    this.plugin = this.definition.plugin;
+    this.bundle = this.definition.bundle;
     this.mcp = this.definition.mcp;
-    this.hooks = this.definition.hooks;
     this.tools = this.definition.tools;
     this.consumesAgentTools = /\$agent\.TOOLS\b/.test(JSON.stringify(this.transforms.agent));
     this.toolCatalog = new ToolCatalog(this.definition.tools, registry);
-    this.hookProfile = new HookProfile(this.hooks, new ConfigFileDirectiveEvaluator({ tools: this.toolCatalog.reference() }), this.toolCatalog);
     if (this.definition.usage) this.usage = this.definition.usage;
   }
   /** Binds the item as `$<kind>`; an agent's `TOOLS` gain the profile's native names (`$agent.TOOLS[].native.<context>`). */
@@ -70,17 +63,10 @@ export class Harness extends HarnessFile implements HarnessDefinition {
       return relativePath(prefix ? path.posix.normalize(`${mappings[prefix]}${target.slice(prefix.length)}`) : target);
     };
     definition.canonicalPath = mapped(definition.canonicalPath);
-    definition.plugin.resourcePath = mapped(definition.plugin.resourcePath);
+    definition.bundle.resourcePath = mapped(definition.bundle.resourcePath);
     definition.mcp.path = mapped(definition.mcp.path);
     definition.mcp.resourcePath = mapped(definition.mcp.resourcePath);
     if (definition.mcp.alternatePaths) definition.mcp.alternatePaths = definition.mcp.alternatePaths.map(mapped);
-    if (definition.hooks.mode !== 'none') definition.hooks.resourcePath = mapped(definition.hooks.resourcePath);
-    if (definition.hooks.mode === 'config') {
-      definition.hooks.config.path = mapped(definition.hooks.config.path);
-      definition.hooks.config.otherSources = definition.hooks.config.otherSources?.map(other => ({ ...other, path: mapped(other.path) }));
-      if (definition.hooks.config.otherSources === undefined) delete definition.hooks.config.otherSources;
-    }
-    if (definition.hooks.mode === 'file') definition.hooks.file.path = mapped(definition.hooks.file.path);
     for (const transform of Object.values(definition.transforms)) {
       transform.path = mapped(transform.path);
       if (transform.resourcePath) transform.resourcePath = mapped(transform.resourcePath);

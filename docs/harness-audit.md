@@ -31,7 +31,7 @@ the destination blocks the operation. See [OpenCode configuration](https://dev.o
 | Skills | Retained all three documented package locations. OpenCode lists a skill only when Boolean `metadata.opencode/autoinvoke` is true, which the profile derives as `invocation.automatic && invocation.alwaysInPrompt`. Removed undocumented `opencode/slash`; `userInvocable` is explicitly advisory there. |
 | Commands | Retained native Markdown commands for Claude Code/OpenCode and the documented skill conversion for Codex. Added missing Claude Code `model`. Marked command fields without native bindings as advisory. Supporting files moved outside command discovery trees. |
 | Rules | Claude Code uses native rule files and path selectors; references now live outside `.claude/rules/`, where every Markdown file is otherwise discovered. Codex/OpenCode use managed `AGENTS.md` blocks. Unsupported path activation still fails. |
-| Plugins | Existing canonical plugins are component bundles. They are not registered as executable native plugins. Hook adapters proposed separately must not change that meaning. |
+| Bundles | Canonical bundles (formerly plugins) are component compositions. They are not registered as executable native plugins and carry no hooks. |
 
 Sources: [OpenCode agents](https://dev.opencode.ai/v2/docs/agents/),
 [commands](https://dev.opencode.ai/v2/docs/commands/),
@@ -58,4 +58,4 @@ nested JSONC connect/status/remove behavior, unmanaged collisions, malformed
 sections, V1 ownership migration, and installation/package lifecycles. Client
 startup, authentication and actual model behavior remain untested here.
 
-Hooks, the seventh definition, are not part of this audit; see [ADR-0012](adr/0012-hooks-as-seventh-kind.md).
+Installer hooks no longer exist ([ADR-0021](adr/0021-six-kinds-bundles-no-installer-hooks.md)); native hooks are the consumer's own.

@@ -14,12 +14,12 @@ export async function createEntity(root: string, id: EntityId, options: {
   const [kind, name] = id.split(':') as [Kind, string];
   const contract = await loadContract(kind);
   const dependencies = (options.dependencies ?? []).map(entityId);
-  if (kind === 'plugin' && !dependencies.length) throw new Error('Plugin bundles require at least one --dependency');
-  if (options.bodyFile && (kind === 'mcp' || kind === 'plugin' || kind === 'hook')) throw new Error(`${kind} has no instruction body`);
+  if (kind === 'bundle' && !dependencies.length) throw new Error('Bundles require at least one --dependency');
+  if (options.bodyFile && (kind === 'mcp' || kind === 'bundle')) throw new Error(`${kind} has no instruction body`);
   const instructions = options.bodyFile ? nonempty(await readFile(options.bodyFile, 'utf8'), 'body file') :
     '# Input\n\nDescribe the input.\n\n# Procedure\n\n1. Describe the procedure.\n\n# Output\n\nDescribe the output.\n';
   const base = { schemaVersion: 1, kind, name, description: nonempty(options.description, 'description'),
-    version: nonempty(options.version ?? '1.0.0', 'version'), ...(dependencies.length && kind !== 'plugin' ? { dependencies } : {}) };
+    version: nonempty(options.version ?? '1.0.0', 'version'), ...(dependencies.length && kind !== 'bundle' ? { dependencies } : {}) };
   let fields: DataMap;
   switch (kind) {
     case 'skill': fields = { instructions, inputSchema: { type: 'object' }, keywords: [], invocation: { automatic: false, alwaysInPrompt: false } }; break;
@@ -27,9 +27,7 @@ export async function createEntity(root: string, id: EntityId, options: {
     case 'agent': fields = { instructions, inputs: [], outputs: [], resourceRequirements: [], permissions: {} }; break;
     case 'command': fields = { prompt: instructions, arguments: [] }; break;
     case 'mcp': fields = { transport: { type: 'stdio', command: 'REPLACE_WITH_SERVER_EXECUTABLE', args: [] }, scope: [] }; break;
-    case 'hook': fields = { events: [{ name: 'tool.before' }], selector: { kind: 'all' }, effects: ['observe'],
-      handler: { type: 'command', command: 'REPLACE_WITH_HOOK_EXECUTABLE', args: [], cwd: 'project', timeoutSeconds: 10, onError: 'allow' }, onUnsupported: 'fail' }; break;
-    case 'plugin': fields = { components: dependencies }; break;
+    case 'bundle': fields = { components: dependencies }; break;
   }
   const definition = await parseDefinition({ ...base, ...fields }, kind, name);
   const directory = `${contract.directory}/${name}`;

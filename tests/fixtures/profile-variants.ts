@@ -10,7 +10,7 @@ export function lifecycleProfiles() {
     definitions[name] = {
       canonicalPath: `${prefix}/definitions/{kind}/{name}.yaml`,
       scopes: { global: { root: name === 'alpha' ? '~' : name === 'beta' ? '~/.beta' : '~/.config/gamma', pathMappings: name === 'alpha' ? {} : { [prefix]: '.', ...name === 'beta' ? { '.shared/skills': 'skills' } : {} } } },
-      plugin: { resourcePath: `${prefix}/bundles/{name}` },
+      bundle: { resourcePath: `${prefix}/bundles/{name}` },
       transforms: {
         skill: { path: `${skillRoot}/{name}/SKILL.md`, resourcePath: `${skillRoot}/{name}`, companions: [{ path: `${skillRoot}/{name}/ui.yaml`, fields: { title: '$skill.interface.displayName' } }] },
         command: { path: name === 'beta' ? `${skillRoot}/{name}/SKILL.md` : `${prefix}/commands/{name}.md`, resourcePath: name === 'beta' ? `${skillRoot}/{name}` : `${prefix}/command-resources/{name}` },

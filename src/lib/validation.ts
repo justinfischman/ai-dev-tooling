@@ -12,9 +12,18 @@ export function slug(value: unknown, context = 'name'): string {
   return value;
 }
 
+const migrationGuide = 'docs/migration-hooks-removal.md';
+
+/** Throws actionable text for a removed kind (`hook`, `plugin`); returns normally for any other kind name. */
+export function rejectLegacyKind(kind: unknown, context: string): void {
+  if (kind === 'hook') throw new Error(`${context}: hooks are no longer an installer kind. Remove the reference or reconfigure the root with the previous installer build; see ${migrationGuide}`);
+  if (kind === 'plugin') throw new Error(`${context}: the plugin kind was renamed to bundle. Clean up with the previous installer build, then migrate plugins/<name>/PLUGIN.yaml to bundles/<name>/BUNDLE.yaml (kind: bundle) and plugin:<name> to bundle:<name>; see ${migrationGuide}`);
+}
+
 export function entityId(value: unknown): EntityId {
   if (typeof value !== 'string') throw new Error('Expected kind:name');
   const parts = value.split(':');
+  rejectLegacyKind(parts[0], `Invalid item ID ${value}`);
   if (parts.length !== 2 || !KINDS.includes(parts[0] as Kind)) throw new Error(`Invalid item ID: ${value}`);
   slug(parts[1], 'item name');
   return value as EntityId;

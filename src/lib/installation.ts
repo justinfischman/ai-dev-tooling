@@ -5,7 +5,7 @@ import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { parse as parseJsonc, modify, applyEdits, type ParseError } from 'jsonc-parser';
 import { stringify as yaml } from 'yaml';
 import { isErrno, isRecord, type Collection, type DataMap, type Harness, type EntityId, type SourceSpec, type InstallationScope } from '../types.js';
-import { dataMap, digest, entityId, relativePath, slug, yamlMap } from './validation.js';
+import { dataMap, digest, entityId, rejectLegacyKind, relativePath, slug, yamlMap } from './validation.js';
 import { packageProfiles, type ProfileProvider } from './harness.js';
 import { expandSelectors, select } from './selection.js';
 import { render } from './render.js';
@@ -14,14 +14,13 @@ import { normalizeSource, withSource } from './source.js';
 import { KINDS, type Kind } from '../types.js';
 import { packageDefinition, parseDefinition } from './contracts.js';
 import { BLOCK_BEGIN, BLOCK_END, blockIntact, composeBlock, isSectionName, locateBlock, type BlockContributor, type BlockOwnership } from './instruction-block.js';
-import { defaultMergeStrategies, stable, type MergeContext, type MergeName } from './config-merge.js';
+import { defaultMergeStrategies, stable, type MergeContext } from './config-merge.js';
 
 const mergeStrategies = defaultMergeStrategies();
 
 export interface InstalledEntity { entity: AgenticDevItem; source: SourceSpec; revision?: string }
 interface FileOwnership { kind: 'file'; path: string; digest: string }
-/** `merge` is persisted only for `groups`; absent means `entries`, so states written before group ownership stay valid. */
-interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap; merge?: 'groups' }
+interface ConfigOwnership { kind: 'config'; path: string; format: 'json' | 'toml'; section: string; entries: DataMap }
 interface DirectoryOwnership { kind: 'directory'; path: string }
 type Ownership = FileOwnership | BlockOwnership | ConfigOwnership | DirectoryOwnership;
 export interface Installation {
@@ -81,6 +80,7 @@ async function parseState(root: string, relative: string, version: 3 | 4): Promi
     if (!isRecord(entry) || !isRecord(entry.entity) || !isRecord(entry.source)) throw new Error('Malformed installed object');
     const object = entry.entity;
     const id = entityId(object.id);
+    if (isRecord(object.definition)) rejectLegacyKind(object.definition.kind, `Installed definition ${id}`);
     if (!isRecord(object.definition) || !KINDS.includes(object.definition.kind as Kind) || !Array.isArray(object.resources)) throw new Error('Malformed installed definition');
     const definition = await parseDefinition(object.definition, object.definition.kind as Kind);
     if (id !== `${definition.kind}:${definition.name}`) throw new Error('Malformed installed definition identity');
@@ -115,8 +115,8 @@ async function parseState(root: string, relative: string, version: 3 | 4): Promi
       outputs.push({ kind: 'directory', path: target });
     } else if (output.kind === 'config') {
       if (!['json', 'toml'].includes(String(output.format)) || typeof output.section !== 'string' || !/^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$/.test(output.section) || output.section.split('.').some(key => ['__proto__', 'prototype', 'constructor'].includes(key))) throw new Error('Malformed config ownership');
-      if (output.merge !== undefined && output.merge !== 'groups') throw new Error('Malformed config ownership');
-      outputs.push({ kind: 'config', path: target, format: output.format as 'json' | 'toml', section: output.section, entries: dataMap(output.entries, 'owned entries'), ...(output.merge === 'groups' ? { merge: 'groups' as const } : {}) });
+      if (output.merge !== undefined) throw new Error(`Installation state records a legacy hook registration at ${target} (merge: ${JSON.stringify(output.merge)}); this installer no longer manages hooks. Remove it with the previous build before upgrading; see docs/migration-hooks-removal.md`);
+      outputs.push({ kind: 'config', path: target, format: output.format as 'json' | 'toml', section: output.section, entries: dataMap(output.entries, 'owned entries') });
     } else if (output.kind === 'block') {
       if (version === 3) {
         if (typeof output.content !== 'string' || typeof output.digest !== 'string' || !/^[a-f0-9]{64}$/.test(output.digest)) throw new Error('Malformed file ownership');
@@ -132,6 +132,7 @@ async function parseState(root: string, relative: string, version: 3 | 4): Promi
         outputs.push({ kind: 'block', path: target, sections });
       }
     } else {
+      if (typeof output.kind === 'string' && output.kind !== 'file') throw new Error(`Installation state records an unsupported output kind ${JSON.stringify(output.kind)} at ${target}; it may be a legacy hook output. Remove it with the previous installer build before upgrading; see docs/migration-hooks-removal.md`);
       if (output.kind !== 'file' || typeof output.digest !== 'string' || !/^[a-f0-9]{64}$/.test(output.digest)) throw new Error('Malformed file ownership');
       outputs.push({ kind: 'file', path: target, digest: output.digest });
     }
@@ -272,13 +273,6 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     const target = ownedPath ?? present[0] ?? config.path;
     if (desired.has(target) || directories.has(target)) throw new Error(`Harness config collision: ${target}`);
     configs.set(target, { ...config, path: target });
-    for (const other of config.otherSources ?? []) {
-      const file = await optionalFile(root, other.path);
-      if (!file || other.path === target) continue;
-      const section = configSection(parseConfig(file.bytes, other.format), other.section);
-      const entries = Object.keys(section).filter(key => !(other.ignoreKeys ?? []).includes(key));
-      if (entries.length) plan.notes.push(`${other.path} already holds entries in section ${other.section} (${entries.join(', ')}); the client loads both ${target} and ${other.path}, so hooks in either file take effect together`);
-    }
   }
   const old = new Map(previous?.outputs.map(output => [output.path, output]) ?? []);
   const targets = [...new Set([...desired.keys(), ...directories, ...configs.keys(), ...old.keys()])].sort();
@@ -311,9 +305,7 @@ export async function planSnapshot(root: string, next: Installation, previous: I
     if (config || owned?.kind === 'config') {
       const format = config?.format ?? (owned as ConfigOwnership).format;
       const section = config?.section ?? (owned as ConfigOwnership).section;
-      const mergeName: MergeName = config?.merge ?? (owned as ConfigOwnership | undefined)?.merge ?? 'entries';
-      if (owned?.kind === 'config' && config && (owned.merge ?? 'entries') !== (config.merge ?? 'entries')) throw new Error(`Config profile changed incompatibly: ${target}`);
-      const strategy = mergeStrategies.forName(mergeName);
+      const strategy = mergeStrategies.forName();
       const migration = owned?.kind === 'config' && owned.section !== section && (config?.previousSections ?? []).includes(owned.section);
       if (owned?.kind === 'config' && (owned.format !== format || (owned.section !== section && !migration))) throw new Error(`Config profile changed incompatibly: ${target}`);
       const document = parseConfig(existing?.bytes, format);
@@ -338,7 +330,7 @@ export async function planSnapshot(root: string, next: Installation, previous: I
         const key = sectionParts[depth - 1];
         if (isRecord(ancestor[key]) && Object.keys(ancestor[key]).length === 0) delete ancestor[key];
       }
-      if (config) plan.next.outputs.push({ kind: 'config', path: target, format, section, entries: config.entries, ...(mergeName === 'groups' ? { merge: 'groups' as const } : {}) });
+      if (config) plan.next.outputs.push({ kind: 'config', path: target, format, section, entries: config.entries });
       // Preserve exact existing bytes if the semantic configuration is unchanged.
       const original = parseConfig(existing?.bytes, format);
       let encoded = format === 'json' ? `${JSON.stringify(document, null, 2)}\n` : stringifyToml(document);
@@ -517,7 +509,7 @@ async function describeInstallation(root: string, installation: Installation | n
     } else if (owned.kind === 'config') {
       const document = parseConfig(current?.bytes, owned.format);
       const entries = configSection(document, owned.section);
-      for (const name of mergeStrategies.forName(owned.merge).drift(entries, owned.entries)) drift.push(`${owned.path}:${name}`);
+      for (const name of mergeStrategies.forName().drift(entries, owned.entries)) drift.push(`${owned.path}:${name}`);
     }
   }
   const profile = await profiles.load(installation.harness);

@@ -21,7 +21,7 @@ entrypoint and digest.
 
 A reference is `$name` followed by `.field` steps. The first name is either an
 object bound by the renderer, which is always `$<kind>` for the item being rendered
-(`$agent`, `$skill`, `$rule`, `$command`, `$mcp`, `$plugin`), or, inside a directive,
+(`$agent`, `$skill`, `$rule`, `$command`, `$mcp`, `$bundle`), or, inside a directive,
 a field of the value being processed.
 
 | Template | Result |
@@ -96,13 +96,13 @@ agent tools at all.
 `tools` (required) is the one place a profile names native tools; the canonical ids come from
 [../src/contracts/tools.yaml](../src/contracts/tools.yaml) (`read`, `write`, `edit`, `shell`, `glob`, `grep`, `webfetch`,
 `websearch`, `skill`, `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_message`, `wait_agent_result`,
-`question`). Templates, hook selectors and permission maps all read it; none repeats a name table.
+`question`). Templates and permission maps read it; none repeats a name table.
 
 ```yaml
 tools:
   operations:
     write:
-      native: [write, edit]            # the default context, e.g. a hook matcher
+      native: [write, edit]            # the default context
       contexts:
         permission: [edit]             # a named context where this client needs different identifiers
     wait_agent_result:
@@ -118,13 +118,13 @@ tools:
 - `operations` is keyed by canonical tool id. An alias (`bash`, `subagent`) is rejected: profiles map the id.
 - An entry has `native` (and optional `contexts`) or a `note`, never both. A context name is any lowercase identifier; a
   context an entry does not override falls back to its `native` names.
-- `$agent.TOOLS[].native.<context>` and `$hook.selector.tools[].native.<context>` expose the result; `default` always exists.
+- `$agent.TOOLS[].native.<context>` exposes the result; `default` always exists.
 - `defined` adds client-owned identities as `{description, native, contexts?}`. It cannot reuse a catalog or reserved id.
 - Provider payload schemas are not declared in profiles; coverage checks require each catalog identity to be mapped or noted.
 - A selector that names no canonical id fails with the list of known ids; a canonical id the profile does not map fails
   with `Unmapped value`.
 
-`ai-dev-tooling describe harness` shows the schema. Agents and hooks refer to tools as `$tools.<id>` and
+`ai-dev-tooling describe harness` shows the schema. Agents refer to tools as `$tools.<id>` and
 `$tools.mcp.<server>.<operation>` and never by native name.
 
 An omitted capabilities property omits the native field; an empty array produces an
@@ -137,52 +137,13 @@ policies. [OpenCode permissions](https://dev.opencode.ai/v2/docs/permissions/),
 
 ### `$tools` in templates
 
-Every profile template (item transforms and hook selectors) can read the bound object `$tools`: one entry per canonical id, each with `id`, `description` and, when the client maps it, `native.<context>`.
+Every profile template (item transforms) can read the bound object `$tools`: one entry per canonical id, each with `id`, `description` and, when the client maps it, `native.<context>`.
 
 ```yaml
 allow: { $from: $tools.shell.native.allow }     # the named context, falling back to the default names
 ```
 
-`$tools` is a closed object: `$tools.nope` (and a deprecated alias such as `$tools.bash`) fails planning with the list of known ids, rather than evaluating to nothing. A tool the profile marks with a `note` has no `native`, so a reference to its `native` is absent. MCP tools are open-ended and are not listed; agents and hooks reach them through their `mcp:` selector, which the catalog resolves. The ids are typed in [../src/definitions/tools.ts](../src/definitions/tools.ts) (`ToolId`); a test fails when that list and `tools.yaml` differ.
-
-## Hooks block
-
-`hooks` (required) declares how the client runs hooks; it is separate from `transforms`. `mode: config` merges
-registration groups into a native config file (`config.path`, `format`, `section`, `group`), `mode: file` writes one
-generated text file per hook (`file.path`, `template`), `mode: none` declares no hook support and allows nothing else.
-`events` maps a canonical event name to `native`, `effects` (a subset of what the event catalog allows), and optionally
-`outcomes`, `selector`, `matcherJoin` (default `|`), `denyPrecedence` (the client guarantees a deny beats another hook's allow; absent means planning refuses an allow hook next to a deny hook on the event), `input`, `output` and `snippet`. An event that is absent is unsupported.
-`outcomes` (only for events that carry a tool outcome, i.e. `tool.after`) maps `success`, `failure` and `any` to the list of native event names
-registered for that outcome; an outcome that is absent is unsupported and fails planning. `effectOutcomes` restricts an effect to the listed requested outcomes (`any` must be
-listed to allow a hook that requests `any`); an effect that is absent works with every supported outcome, and a violation fails planning with "effect X is not supported with outcome Y". In `mode: file`, the extra tokens `{$nativeEvent}`,
-`{$outcome}` (JSON literals) and `{$snippet}` (the event's profile `snippet`, filled with the same tokens and indented to the token's line) are available.
-
-```yaml
-hooks:
-  mode: config
-  resourcePath: .example/hook-resources/{name}
-  events:
-    tool.before:
-      native: BeforeTool
-      effects: [observe, deny]
-      selector:
-        $from: $hook.selector.tools[].native.default[]
-        $unique: true
-  config: { path: .example/hooks.json, format: json, section: hooks, group: { matcher: $matcher } }
-```
-
-A selector template sees `$hook.selector.tools[]`, each tool with `selector`, `type`, `server`, `operation`, `qualified`,
-`id` and `native.<context>` (as `$agent.TOOLS[]` does, resolved through the `tools` block), and is evaluated by the same directive engine; the joined result is the native
-matcher. In `mode: config` the `group` template is evaluated per registration with these bound objects: `$hook` (`name`,
-`effects`, `handler.command`/`args`/`cwd`/`timeoutSeconds`/`onError`), `$matcher` (the joined native matcher, empty for
-every tool), `$runner` (the command line that starts the runner) and `$event` (the native event name); the result is
-appended to `entries[<native event>]` of a `ConfigOutput` with `merge: groups`. In `mode: file` the `file.template` text
-has the tokens `{name}` and `{digest}` (plain text tokens), and `{$matcherNames}` (JSON array of native tool names, empty for every
-tool), `{$runnerArgv}`, `{$runnerTimeoutMs}` and `{$failClosed}` (code literals, JSON-encoded, with the `$` marker); the
-profile template itself decides how the names are compared with the client's event, and other braces are left alone. `input` maps envelope
-fields (`sessionId`, `cwd`, `prompt`, `source`, `continuation`, `agentType`, `agent`, `reason`, `tool.callId`, `tool.wrapper`, `tool.nativeName`, `tool.input`, `tool.result`,
-`tool.error`) to dotted paths in the client's native event. Values are native JSON, copied without coercion or field filtering. `output.deny`, `output.rewrite-input`, `output.rewrite-output`, `output.add-context`, `output.continue-turn` and `output.allow` are `{exitCode?, stdout?, stderr?}` templates filled using `$reason`, `$updatedInput`, `$updatedOutput` and `$additionalContext`. `updatedOutput` is the complete native replacement result, constructed by the consumer. `tool.name` is derived from `tool.nativeName` and the identity table, not mapped; unknown/ambiguous identities still carry native payloads. Both event mappings are copied into runner config schemaVersion 2. The envelope is schemaVersion 3. The runner enforces `handler.timeoutSeconds`, `onError` and `cwd` for every harness, so the hook contract lists no
-advisory fields. `hooks.config.otherSources` (optional list of `{path, format, section, ignoreKeys?}`) names other native files the client also loads hooks from; planning and connect add a note when such a file already holds entries in that section (apart from `ignoreKeys`, for example trust state), because the client then loads both files. Hook paths, including `otherSources` paths, follow the scope's `pathMappings` like other outputs.
+`$tools` is a closed object: `$tools.nope` (and a deprecated alias such as `$tools.bash`) fails planning with the list of known ids, rather than evaluating to nothing. A tool the profile marks with a `note` has no `native`, so a reference to its `native` is absent. MCP tools are open-ended and are not listed; agents reach them through their `mcp:` selector, which the catalog resolves. The ids are typed in [../src/definitions/tools.ts](../src/definitions/tools.ts) (`ToolId`); a test fails when that list and `tools.yaml` differ.
 
 ## Other field templates
 
@@ -332,4 +293,4 @@ and [Codex user skill examples](https://developers.openai.com/blog/eval-skills).
 
 Shared payload normalization from ADR-0018 is superseded by ADR-0020; the registry now aggregates identities only.
 
-Canonical tool identities are stable references; providers own argument/result schemas. Envelope schemaVersion 3 carries native JSON in `tool.input`, `tool.result` and `tool.error`, including unknown tool identities. Consumer boundary adapters interpret payloads and construct complete native `updatedOutput` replacements. The runner transports replacements without rebuilding fields. Runner config schemaVersion 2 requires reinstalling hooks together with compatible handlers. Event/outcome/effect support checks remain in force. See [ADR-0020](adr/0020-canonical-identity-native-payloads.md).
+Canonical tool identities are stable references; providers own argument/result schemas ([ADR-0020](adr/0020-canonical-identity-native-payloads.md)).

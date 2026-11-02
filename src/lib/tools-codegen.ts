@@ -2,7 +2,7 @@ import type { CanonicalTools } from './tool-catalog.js';
 
 /**
  * The text of `src/definitions/tools-catalog.ts`: the typed ids, the `Tools`
- * catalog that code (hooks, plugins, runner consumers) imports instead of writing tool names. Pure; the script writes it.
+ * catalog that code (bundles and consumers) imports instead of writing tool names. Pure; the script writes it.
  */
 export function renderToolsCatalog(tools: CanonicalTools): string {
   const ids = tools.ids();

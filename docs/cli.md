@@ -2,24 +2,24 @@
 
 The executable is `ai-dev-tooling`, built from strict TypeScript. Requires Node.js
 20+; Git URL sources also require Git. See [definition contracts](definitions.md)
-for the seven package layouts and [the runtime guide](../src/README.md) for ownership,
+for the six package layouts and [the runtime guide](../src/README.md) for ownership,
 updates, recovery, and native transformation limits.
 
 ```sh
 ai-dev-tooling describe skill
-ai-dev-tooling describe hook
+ai-dev-tooling describe bundle
 ai-dev-tooling describe harness
 ai-dev-tooling create ./collection skill:inspect --description 'Inspect changes'
 ai-dev-tooling list ./collection
 ai-dev-tooling list --bundled
 ai-dev-tooling harnesses
 ai-dev-tooling tools --harness codex shell          # native names and availability of catalog identities (all when none given)
-ai-dev-tooling tools --harness codex --reverse Bash  # the canonical id the hook runner gives a native name (null when opaque)
+ai-dev-tooling tools --harness codex --reverse Bash  # the canonical id for a native name (null when opaque)
 ai-dev-tooling tools --profile ./my-client.yaml --check  # validate a profile file written outside the package (same checks as --harness)
 
 The same data for every client is in the generated [tool-names.md](tool-names.md).
-ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts --dry-run
-ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts
+ai-dev-tooling install --bundled bundle:evidence-kit --harness codex --home ./artifacts --dry-run
+ai-dev-tooling install --bundled bundle:evidence-kit --harness codex --home ./artifacts
 ai-dev-tooling connect --home ./artifacts --target ./project --dry-run --harness codex
 ai-dev-tooling connect --home ./artifacts --target ./project --harness codex
 ai-dev-tooling status --home ./artifacts --check-updates
@@ -33,8 +33,8 @@ ai-dev-tooling usage --harness claude-code --top 5
 `describe <kind>` returns the actual layout object and YAML document schema.
 `describe harness` returns the common schema used by all harness profiles.
 `create` accepts optional `--version`, `--body-file`, and repeated `--dependency`;
-plugins require at least one component supplied through `--dependency`. A body file
-is not valid for MCP/plugin manifests. Optional resource directories are added by
+bundles require at least one component supplied through `--dependency`. A body file
+is not valid for MCP/bundle manifests. Optional resource directories are added by
 the author as needed; existing packages are never overwritten.
 
 Use a local source root, `--bundled`, or a Git URL with `--source-root` and `--ref`.
@@ -70,6 +70,8 @@ It is read-only and fails for a harness whose profile has no `usage` section.
 Structured results are JSON (`--json` is accepted). Exit 0 means success, exit 1
 an invalid request or runtime error, and exit 2 reported mutation conflicts.
 `install --dry-run` produces no destination writes. No services, native plugin
-code, or package dependencies are launched during definition installation.
+code, native hooks, or package dependencies are launched during definition installation.
 
 Profile authors can run `npm run check:profiles -- --profile /absolute/path/profile.yaml` after building, or `--harness <name>`, for package coverage plus an isolated install/idempotence/remove check. With no selector, all bundled profiles are checked. `tools --profile <file> --check` remains the lighter tool-mapping check. These checks never launch MCP services or connect personal client settings.
+
+The installer neither installs, interprets nor deletes native hooks. Hooks you write in a client's own settings stay yours; old `plugin:` ids, `PLUGIN.yaml` packages, `hook:` selectors and legacy installation state are rejected before any write with a pointer to [migration-hooks-removal.md](migration-hooks-removal.md).

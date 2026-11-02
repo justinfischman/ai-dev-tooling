@@ -38,9 +38,7 @@ async function collection(source: string, sse: boolean, scoped: boolean): Promis
   await writeEntity(source, 'mcp', 'bash', { transport: { type: 'stdio', command: 'bash-mcp' } });
   await writeEntity(source, 'mcp', 'remote', { transport: { type: 'http', url: 'https://example.test/mcp', headers: { Authorization: '${API_TOKEN}', 'X-Static': 'one', 'X-Key': '${KEY}' } } });
   if (sse) await writeEntity(source, 'mcp', 'stream', { transport: { type: 'sse', url: 'https://example.test/sse', headers: { 'X-Key': '${KEY}' } } });
-  await writeEntity(source, 'hook', 'guard', { selector: { kind: 'tools', tools: ['$tools.shell'] }, effects: ['observe', 'deny'], handler: { type: 'command', command: 'node', args: ['{path:skills/plain/scripts/run.sh}'], cwd: 'project', timeoutSeconds: 20, onError: 'deny' }, dependencies: ['skill:plain'] });
-  await writeEntity(source, 'hook', 'audit');
-  await writeEntity(source, 'plugin', 'kit', { components: ['command:run', 'skill:manual', ...scoped ? ['rule:scoped'] : [], 'rule:ondemand', 'mcp:remote', ...sse ? ['mcp:stream'] : []] });
+  await writeEntity(source, 'bundle', 'kit', { components: ['command:run', 'skill:manual', ...scoped ? ['rule:scoped'] : [], 'rule:ondemand', 'mcp:remote', ...sse ? ['mcp:stream'] : []] });
 }
 
 test('synthetic profile renders the golden collection byte for byte', async t => {

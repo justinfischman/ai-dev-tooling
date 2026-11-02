@@ -1,6 +1,6 @@
 # Architecture
 
-Status: current. Verified against `src/` on 2026-10-22. Decisions behind this design are in
+Status: current. Verified against `src/` on 2026-11-01 (six kinds, no installer hooks: [ADR-0021](adr/0021-six-kinds-bundles-no-installer-hooks.md)). Decisions behind this design are in
 [adr/](adr/README.md); requirements are in [`project.devlang`](../project.devlang) and the definition kinds in [`composition.devlang`](../composition.devlang). Field-level formats are in
 [definitions.md](definitions.md), command behavior in [cli.md](cli.md), lifecycle details in
 [`src/README.md`](../src/README.md).
@@ -8,7 +8,7 @@ Status: current. Verified against `src/` on 2026-10-22. Decisions behind this de
 ## 1. Purpose
 
 `ai-dev-tooling` keeps one canonical collection of agent tooling (agents, skills, rules, MCP servers,
-plugins, commands, hooks) and installs it into the native project or global configuration of a coding-agent
+bundles, commands) and installs it into the native project or global configuration of a coding-agent
 harness. It is a CLI and library (`package.json` `bin` = `dist/src/cli.js`; `exports` = `dist/src/lib/source.js`).
 
 ## 2. Context
@@ -32,11 +32,11 @@ harness. It is a CLI and library (`package.json` `bin` = `dist/src/cli.js`; `exp
 
 External inputs: a collection (never supplies profiles or contracts), the package-owned harness profiles and
 contracts, and CLI arguments. Outputs: files and merged configuration entries under a chosen root. The tool never starts MCP
-services, installs packages, runs plugin code or edits authentication or trust.
+services, installs packages, runs plugin code, manages native hooks or edits authentication or trust.
 
 ## 3. Module map
 
-Dependency direction is `cli` -> `lib` -> (`models`, `hooks`, `definitions`, `contracts`, `harnesses` data); `hooks` imports only `definitions` and the shared type files (`types.ts`, `config-types.ts`); it never imports `lib` or `models`.
+Dependency direction is `cli` -> `lib` -> (`models`, `definitions`, `contracts`, `harnesses` data).
 
 MCP providers supply operation schemas at runtime; installer definitions configure transport and dependencies without mirroring those schemas.
 
@@ -49,8 +49,6 @@ Tool names: the shared identity catalog `src/contracts/tools.yaml` generates typ
 | `src/definitions/` | One TypeScript interface per kind plus `Definition` union, base and JSON Schema types. |
 | `src/contracts/` | YAML contracts: one per kind (layout + document schema), `harness.yaml`, `common.yaml`. See [src/contracts/README.md](../src/contracts/README.md). |
 | `src/harnesses/` | YAML profiles for the supported harnesses. See [src/harnesses/README.md](../src/harnesses/README.md). |
-| `src/hooks/` | Hook objects, injected and wired only in `src/hooks/index.ts`: `EventCatalog` of `EventSpec`s (the closed canonical event vocabulary; `tool.before`, `tool.after` (whose per-outcome native events come from the profile's `outcomes`), `prompt.submit`, `session.start`, `session.end`, `compact.before`, `compact.after`, `turn.end`, `permission.request` and `subagent.*`; effects include `allow`, valid only on `permission.request`; `KindProjector.checkSelection` runs cross-hook checks such as the allow/deny refusal driven by the profile's `denyPrecedence`), one `HookRule` class per cross-field rule, `HookValidator` (the only class `parseDefinition` calls for hooks), and the factories `createEventCatalog` and `createHookValidator`. `profile/` holds the read-only view of a profile's `hooks` block (`HookProfile`, `EventBinding`, `SelectorMapper`, `Matcher`) behind the `DirectiveEvaluator` interface, which `src/models/config-file-directive-evaluator.ts` implements with the existing `ConfigFile` directive engine; `Harness` builds the `HookProfile` (`hookProfile`). Profile parsing and validation are in `src/lib/harness-hooks.ts`. `projection/` is the seam between `render` and hooks: `KindProjector` and `ProjectorRegistry` (render consults the registry once per item before its per-kind branches; only `hook` has a projector), `OutputSink` and `ProjectionContext` (the narrow interfaces `render` implements so this directory never imports it), `CompatibilityPolicy` (`StrictCompatibility`, decorated by `SkipAwareCompatibility`), `HookRegistration`, `RegistrationBuilder` (one registration per native event of the requested outcome), `RunnerLocator`, the `HookEmitter` and `EmitterLookup` interfaces with `EmitterRegistry`, and `HookProjector`; wired by `createHookProjector` and `createProjectorRegistry`. `RunnerInstaller` (with `RunnerAssets`/`DirectoryRunnerAssets` and `RunnerConfigBuilder`) writes the compiled runner, a `package.json` and `hook.json` into `<resourceDirectory>/runner/`; `ConfigGroupEmitter` (`mode: config`: evaluates the profile group template through `HookProfile.evaluate` into a `ConfigOutput` with `merge: 'groups'`), `GeneratedFileEmitter` (`mode: file`: fills the profile template tokens, including the event's `snippet`) and `NullEmitter` (`mode: none`) are registered by `createEmitterRegistry`. `HookProjector` resolves `{path:}` tokens in the handler and adds the profile's `hooks.notes` (for example a trust-review remark) as a note per hook. `render` combines group outputs of several hooks that share a native file and section. See [src/hooks/README.md](../src/hooks/README.md). |
-| `src/runtime/` | The portable hook runner, compiled to `dist/src/runtime/*.js` and copied as a unit into each installed hook (`<resourceRoot>/runner/`, next to `hook.json` and a `{"type":"module"}` `package.json`). Imports only itself and `node:` builtins (never `lib`, `hooks` or `models`; `tests/architecture.test.ts`). `HookRunner` composes `InputMapper` (native payload to canonical `Envelope`, driven by `hook.json` `input`), `ProcessHost`/`SpawnProcessHost` (argument vector, no shell, timeout and 64 KiB/8 KiB bounds), `DecisionParser` (exit 0 / 2 / JSON / error), `ErrorPolicy` (`FailOpen`, `FailClosed` from `onError`) and `OutputMapper` (canonical `Decision` to native stdout/exit code, driven by `hook.json` `output`); `compose.ts` is its composition root and `run.ts` the entry point. See [src/runtime/README.md](../src/runtime/README.md). |
 | `src/models/` | `ConfigFile` (document, references, template handlers, `deriveValue`), `HarnessFile`, `AgenticDevItemFile` subclasses, and the loaded `Harness` and `AgenticDevItem` objects. |
 | `src/lib/` | Loading, selection, rendering, installation, storage, usage, profile discovery (`harness-names.ts`). See [src/lib/README.md](../src/lib/README.md). |
 | `bundled/` | The shipped canonical collection. See [bundled/README.md](../bundled/README.md). |
@@ -73,8 +71,8 @@ disposable checkout with hooks disabled (`core.hooksPath=/dev/null`) and submodu
 
 `select` (`src/lib/selection.ts`) expands `kind:name` selectors, quoted wildcards or `--all`, then visits
 `item.dependencies` depth-first, pushing each item after its dependencies; visited items are skipped so cycles end.
-`definitionDependencies` (`src/lib/contracts.ts`) supplies the dependency list: explicit `dependencies`, plugin
-`components`, a command's `agent`, the MCP server of each `mcp:` agent tool, and `{path:<folder>/<name>/...}` references in an MCP transport or a hook handler's `command`/`args`. The folder is mapped to a kind from each loaded contract's `directory:` (the function is async for that reason); unknown folders are ignored and a hook's own folder is not a dependency.
+`definitionDependencies` (`src/lib/contracts.ts`) supplies the dependency list: explicit `dependencies`, bundle
+`components`, a command's `agent`, the MCP server of each `mcp:` agent tool, and `{path:<folder>/<name>/...}` references in an MCP transport. The folder is mapped to a kind from each loaded contract's `directory:` (the function is async for that reason); unknown folders are ignored.
 
 ### Render
 
@@ -109,14 +107,14 @@ sources and compares digests; `usage` reads session transcripts as described by 
 1. **Harness-agnostic core.** Harness facts live only in profile YAML ([ADR-0002](adr/0002-harness-agnostic-core.md)).
    `--harness` is required (no default), help text names no harness, reserved metadata key prefixes come from
    `harnessNames()` (`src/lib/harness-names.ts`), and `tests/harness-agnostic.test.ts` forbids profile names in `src/**/*.ts`.
-2. **One canonical definition per item**, in one of seven kinds (`KINDS` in `src/types.ts`, the single source for every TypeScript kind list), with a YAML entrypoint, TypeScript interface and contract
-   ([ADR-0003](adr/0003-six-canonical-definitions.md) records the original six; `hook` is the seventh, see [ADR-0012](adr/0012-hooks-as-seventh-kind.md)).
+2. **One canonical definition per item**, in one of six kinds (`KINDS` in `src/types.ts`, the single source for every TypeScript kind list), with a YAML entrypoint, TypeScript interface and contract
+   ([ADR-0003](adr/0003-six-canonical-definitions.md) records the original six. The seventh kind, `hook` ([ADR-0012](adr/0012-hooks-as-seventh-kind.md)), was removed by [ADR-0021](adr/0021-six-kinds-bundles-no-installer-hooks.md), and `plugin` was renamed `bundle`).
 3. **Native output is generated** and each harness also receives the byte-identical canonical copy
    ([ADR-0006](adr/0006-native-output-is-generated.md)).
 4. **Closure install.** Selecting an item installs everything it depends on; removal prunes orphans
    ([ADR-0004](adr/0004-dependency-closure-and-capability-groups.md)).
 5. **Collections cannot override** contracts or profiles (`loadSource`, `loadHarness`).
-6. **No execution during install.** Source code, MCP servers, hooks and package installers are not run.
+6. **No execution during install.** Source code, MCP servers and package installers are not run. User-owned native hooks are never interpreted, adopted or deleted.
 7. **Ownership before overwrite.** Only managed files, blocks and entries are replaced or deleted; unmanaged files are never adopted.
 8. **Strict TypeScript only** ([ADR-0009](adr/0009-typescript-only-strict.md)).
 
@@ -124,12 +122,12 @@ sources and compares digests; `usage` reads session transcripts as described by 
 
 `npm run build` runs `tsc` and `scripts/build-assets.ts`, which removes orphan emitted files, copies contracts and profiles into `dist/src/`, copies compiled bundled helpers next to their sources, marks the CLI executable and copies `src/README.md`. `npm run check` runs type checking, package/profile coverage, isolated install/idempotence/remove and recorded native-profile/source checks, then verifies both generated tool artifacts. `npm test` builds and runs the synthetic unit suites under `dist/tests/`, including the single synthetic golden and a boundary guard against real-profile/payload dependencies ([ADR-0019](adr/0019-synthetic-unit-tests-and-profile-validation.md)). There is no CI workflow in the repository.
 
-The synthetic install-to-runner check in `tests/hook-projection.test.ts` installs a hook with an MCP dependency into a temporary root, reads the copied runner configuration, and verifies native JSON preservation and complete native replacement through the installed/copied runtime.
+`tests/bundle-migration.test.ts` covers legacy rejection before any write, nested bundle closure, update/remove reachability and user-owned native hooks coexisting with install, update and remove.
 
 ## 7. Out of scope
 
 - Running or configuring MCP services, authentication, project trust.
-- Native plugin runtime hooks and marketplace registration (plugins are portable bundles).
+- Native hooks, plugin packages and marketplace registration (bundles are portable component compositions; hooks belong to the consumer).
 - Automatic or background update checks.
 - Migration of installation state older than schema 3 (schema 3 migrates to per-harness schema 4).
 
@@ -141,16 +139,16 @@ Golden rendering uses one invented profile (`tests/golden/synthetic.json`); addi
 
 Shared payload normalization from ADR-0018 is superseded by ADR-0020; the registry now aggregates identities only.
 
-Contract-preservation and hook-profile suites now use explicit synthetic format, activation and selector variants. `assertCanonicalAnnotations` accepts profile names as data so its reserved-prefix behavior is tested without naming a shipped profile.
+Contract-preservation suites now use explicit synthetic format, and activation variants. `assertCanonicalAnnotations` accepts profile names as data so its reserved-prefix behavior is tested without naming a shipped profile.
 
 CLI `main` and installation planning/status operations accept an optional `ProfileProvider` (`list`, `load`), defaulting to `packageProfiles`. The same provider flows through connect, updates, status and cross-profile rule rendering; tests inject `fakeProfiles` so discovery and lifecycle behavior can be checked without client YAML. This is an API seam, not a new CLI installation flag.
 
 Synthetic lifecycle tests bind installation functions through `installationWith(fakeProfiles(...))`; CLI subprocess tests run `tests/fixtures/cli.ts` against the same production `main` function. Renderer checks explicitly construct Markdown/TOML/JSON, transport, resource and activation shapes. Actual CLI entrypoint/package behavior remains covered by packaging validation.
 
-Recorded native-profile payload regressions run as CLI validation from `scripts/profile-checks/` during the default `npm run check`; their assertions are preserved. The typed runner reports the number executed and cleans temporary roots on success/failure. Generic behavior remains in synthetic unit suites. Explicit named/external profile checks perform schema, tool coverage and isolated installation validation; the additional historical native-fixture matrix is package-specific.
+Native source-neutrality checks run as CLI validation from `scripts/profile-checks/` during the default `npm run check`; the typed runner reports the number executed and cleans temporary roots.
 
 CLI module entrypoint detection treats a non-file host argument as an import, so a packed package can expose `main` to a programmatic host without executing dispatch or throwing during import. The offline package check exercises that path with a supplied synthetic profile.
 
 `source-neutrality.ts` is a pure scanner over caller-supplied patterns and justified exceptions. Actual native constraints belong to CLI profile checks; unit tests use invented patterns. Profile-name guards enumerate filenames only and do not open real profiles. Packed tests verify every compiled source module has a source file, preventing stale modules from shipping.
 
-Canonical tool identities are stable references; providers own argument/result schemas. Envelope schemaVersion 3 carries native JSON in `tool.input`, `tool.result` and `tool.error`, including unknown tool identities. Consumer boundary adapters interpret payloads and construct complete native `updatedOutput` replacements. The runner transports replacements without rebuilding fields. Runner config schemaVersion 2 requires reinstalling hooks together with compatible handlers. Event/outcome/effect support checks remain in force. See [ADR-0020](adr/0020-canonical-identity-native-payloads.md).
+Canonical tool identities are stable references; providers own argument/result schemas ([ADR-0020](adr/0020-canonical-identity-native-payloads.md)).

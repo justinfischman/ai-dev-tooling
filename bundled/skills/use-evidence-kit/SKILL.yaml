@@ -1,0 +1,47 @@
+schemaVersion: 1
+kind: skill
+name: use-evidence-kit
+description: Guide to the evidence-kit bundle; use when recording, citing, or checking evidence for a claim.
+version: 1.0.0
+dependencies:
+  - skill:evidence-notes
+  - rule:cite-evidence
+  - command:record-evidence
+inputSchema:
+  type: object
+  properties:
+    request:
+      type: string
+      description: What the user wants to do with evidence.
+  required:
+    - request
+keywords:
+  - evidence
+  - citation
+  - verify claims
+  - record observations
+invocation:
+  automatic: true
+  alwaysInPrompt: false
+instructions: |
+  # Use the evidence kit
+
+  Route the request to one component and open only that one. Do not load the others unless the request needs them.
+
+  ## Input
+
+  The user's request about claims, observations, sources, or citations.
+
+  ## Procedure
+
+  | If the user wants to | Use | Open it when |
+  |---|---|---|
+  | Turn observations into organized, verifiable notes | [evidence-notes](<../evidence-notes/SKILL.yaml>) | You must separate verified facts, inferences, and unknowns, with a source for each |
+  | Know how to cite support for a technical claim | [cite-evidence](<../../rules/cite-evidence/RULE.yaml>) | You are about to state a material technical claim and need the citation standard |
+  | Record observations quickly from one request | [record-evidence](<../../commands/record-evidence/COMMAND.yaml>) | The user supplies observations and wants a single recorded result |
+
+  Example: asked to "write up what we found about the failing build", open evidence-notes to structure the findings and apply cite-evidence when stating each claim.
+
+  ## Output
+
+  Say which component you used and why, then follow that component's own instructions. Check tool and credential availability before any step that executes something; this guide grants none.

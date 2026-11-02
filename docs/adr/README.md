@@ -16,15 +16,16 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0009](0009-typescript-only-strict.md) | Strict TypeScript only; no untyped JavaScript implementations | Accepted |
 | [0010](0010-token-reduction.md) | Token reduction: on-demand skills, contract-free always-on rules, usage report | Accepted |
 | [0011](0011-golden-output-and-isolated-tests.md) | Golden output per profile; tests use temporary roots and fixtures | Accepted |
-| [0012](0012-hooks-as-seventh-kind.md) | Hooks as a seventh canonical kind | Accepted |
-| [0013](0013-permission-and-subagent-events.md) | Permission and subagent hook events | Accepted |
-| [0015](0015-permission-allow-effect.md) | Canonical allow effect on permission.request | Accepted |
+| [0012](0012-hooks-as-seventh-kind.md) | Hooks as a seventh canonical kind | Superseded by ADR-0021 |
+| [0013](0013-permission-and-subagent-events.md) | Permission and subagent hook events | Superseded by ADR-0021 |
+| [0015](0015-permission-allow-effect.md) | Canonical allow effect on permission.request | Superseded by ADR-0021 |
 | [0016](0016-per-harness-install-state.md) | Per-harness install state and composed AGENTS.md block | Accepted |
-| [0017](0017-canonical-tool-references-and-shapes.md) | Canonical tool references and shapes at contract boundaries | Accepted |
-| [0018](0018-tool-shapes-belong-to-their-owners.md) | Tool shapes belong to their owners | Payload portions superseded by ADR-0020 |
+| [0017](0017-canonical-tool-references-and-shapes.md) | Canonical tool references and shapes at contract boundaries | Hook portions superseded by ADR-0021; payload portions by ADR-0020 |
+| [0018](0018-tool-shapes-belong-to-their-owners.md) | Tool shapes belong to their owners | Payload portions superseded by ADR-0020; hook portions by ADR-0021 |
 | [0019](0019-synthetic-unit-tests-and-profile-validation.md) | Synthetic unit tests and native-profile CLI validation | Accepted |
-| [0020](0020-canonical-identity-native-payloads.md) | Canonical tool identity and provider-owned payloads | Accepted |
-| [0014](0014-additional-handler-types.md) | Additional hook handler types | Deferred |
+| [0020](0020-canonical-identity-native-payloads.md) | Canonical tool identity and provider-owned payloads | Hook envelope portions superseded by ADR-0021 |
+| [0021](0021-six-kinds-bundles-no-installer-hooks.md) | Six kinds, portable bundles and no installer-owned hooks | Accepted |
+| [0014](0014-additional-handler-types.md) | Additional hook handler types | Deferred; superseded by ADR-0021 |
 
 Statuses: Proposed, Accepted, Deferred, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR
 supersedes it. ADRs 0002 to 0011 were recorded retroactively on 2026-10-20 from `AGENTS.md`, the source and git history.

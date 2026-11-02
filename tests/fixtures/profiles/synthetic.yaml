@@ -11,8 +11,7 @@ scopes:
     root: ~/.synth
     pathMappings:
       .synth: .
-plugin:
-  mode: bundle
+bundle:
   resourcePath: .synth/bundles/{name}
 tools:
   operations:
@@ -24,27 +23,6 @@ tools:
       note: Synthetic clients cannot ask questions.
   mcp:
     native: "ext::{server}::{operation}"
-hooks:
-  mode: config
-  resourcePath: .synth/hook-resources/{name}
-  notes: Synthetic clients require a manual trust step.
-  events:
-    tool.before:
-      native: BeforeInvoke
-      effects: [observe, deny]
-      matcherJoin: ","
-      selector:
-        $from: $hook.selector.tools[].native.default[]
-        $unique: true
-  config:
-    path: .synth/hooks.json
-    format: json
-    section: triggers
-    group:
-      when: $matcher
-      run:
-        - command: $runner
-          limit: $hook.handler.timeoutSeconds
 transforms:
   skill:
     path: .synth/skills/{name}/SKILL.md

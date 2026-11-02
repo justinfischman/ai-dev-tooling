@@ -6,16 +6,15 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | Module | Responsibility |
 |---|---|
 | `source.ts` | `loadSource` (validate and load a collection), `withSource` (local root or disposable Git checkout), link and resource reference validation. Package entry point (`exports` in `package.json`); also re-exports the model classes. |
-| `contracts.ts` | Load kind contracts, validate data against them (`validateContractData`), `parseDefinition`, `validateLayout`, `definitionDependencies` (async; resolves `{path:}` folders from contracts), `packageDefinition` (async), `loadHarnessSchema`. Delegates hook cross-field checks to `src/hooks`. |
+| `contracts.ts` | Load kind contracts, validate data against them (`validateContractData`), `parseDefinition`, `validateLayout`, `definitionDependencies` (async; resolves `{path:}` folders from contracts), `packageDefinition` (async), `loadHarnessSchema`. |
 | `selection.ts` | Expand selectors (`kind:name`, quoted wildcards, `--all`) and compute the transitive dependency closure. |
 | `tool-catalog.ts` | The canonical tool catalog (`../contracts/tools.yaml`), validation of a profile's `tools` block, and `ToolCatalog`, which resolves a tool selector to its canonical id and `native.<context>` names, and builds the closed `$tools` object for templates (catalog ids and the tools the profile defines). |
 | `tool-registry.ts` | Aggregates catalog and profile-owned identity descriptions; payload schemas belong to providers. |
 | `capabilities.ts` | Parse agent tool references (`$tools.<id>`, `$tools.mcp.<server>.<operation>`) and validate capability groups. |
 | `harness-names.ts` | `profileDirectory` and `harnessNames()`: the single source of truth for which harnesses exist (the `*.yaml` files in `src/harnesses/`). Also used to derive reserved `annotations.metadata` key prefixes in `contracts.ts`. |
 | `harness.ts` | Load package or external profile files; validate identity mappings and transforms; inject `ProfileProvider` through CLI and installer. |
-| `harness-hooks.ts` | `parseHookProfile`: builds the typed `hooks` block of a profile, enforces what each `mode` requires or forbids and validates events and effects against the `EventCatalog`. |
-| `config-merge.ts` | `ConfigMergeStrategy` (`conflicts`, `apply`, `drift`, `editJson`) with `EntryMerge` (whole top-level entries, e.g. MCP servers) and `GroupMerge` (individual groups inside shared arrays, identity by canonical value, element-level JSON edits), `MergeStrategyRegistry` (`ConfigOutput.merge`, default `entries`) and `stable`. |
-| `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. Consults a `ProjectorRegistry` (default `createProjectorRegistry()`) once per item before its per-kind branches and implements `OutputSink`/`ProjectionContext` for it; `hook` items are projected by `HookProjector`, which emits the runner, `hook.json` and the client registration (or fails with the unmet requirement); config outputs with `merge: 'groups'` from several hooks are combined per native file and section. |
+| `config-merge.ts` | `ConfigMergeStrategy` (`conflicts`, `apply`, `drift`, `editJson`) with `EntryMerge` (whole top-level entries, e.g. MCP servers), `MergeStrategyRegistry` (resolves the entry strategy) and `stable`. |
+| `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. |
 | `actions.ts` | `{name:arg}` runtime actions in canonical strings: normalize legacy spellings, render per profile. |
 | `references.ts` | Rewrite Markdown link destinations, leaving fenced code alone. |
 | `instruction-block.ts` | Composed managed instruction block: marker pair, `<!--adt-->` rule sections sorted by name, section parsing, `composeBlock` (primary contributor, digests, conflicts, rebased digests). |

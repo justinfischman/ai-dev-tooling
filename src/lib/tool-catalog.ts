@@ -152,7 +152,7 @@ export class ToolCatalog {
   }
 
   /**
-   * The native-to-canonical table the hook runner uses. A native name maps to the one id that lists it, or, when several
+   * The native-to-canonical table behind `tools --reverse`. A native name maps to the one id that lists it, or, when several
    * list it, to the id that has it first; a name no single id owns (for example one native tool serving `write` and `edit`)
    * is left out rather than guessed. Unknown identity does not suppress native payloads.
    */

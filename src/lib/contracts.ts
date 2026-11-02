@@ -2,11 +2,10 @@ import { AgenticDevItem } from '../models/agentic-dev-item.js';
 import { readFile } from 'node:fs/promises';
 import type { Definition } from '../definitions/index.js';
 import { KINDS, isRecord, type Data, type DataMap, type EntityId, type Kind, type Resource } from '../types.js';
-import { dataMap, digest, entityId, relativePath, yamlMap } from './validation.js';
+import { dataMap, digest, entityId, rejectLegacyKind, relativePath, yamlMap } from './validation.js';
 import { harnessNames } from './harness-names.js';
 import { normalizeDeep } from './actions.js';
 import { agentTools, validateCapabilities } from './capabilities.js';
-import { createHookValidator } from '../hooks/index.js';
 
 export interface LayoutEntry { path: string; type: 'file' | 'directory'; required: boolean; recursive?: boolean }
 export interface PackageLayout { type: 'directory'; entrypoint: string; additionalEntries: boolean; entries: LayoutEntry[] }
@@ -121,6 +120,11 @@ export function assertCanonicalAnnotations(annotations: DataMap, kind: Kind, pro
 /** The same contract validates source YAML, scaffolds and persisted definitions. */
 export async function parseDefinition(value: unknown, kind: Kind, expectedName?: string): Promise<Definition> {
   const data = dataMap(value, kind);
+  rejectLegacyKind(data.kind, `${kind} definition`);
+  for (const field of ['components', 'dependencies']) {
+    const references = data[field];
+    if (Array.isArray(references)) for (const reference of references) if (typeof reference === 'string') rejectLegacyKind(reference.split(':')[0], `${kind}.${field} entry ${reference}`);
+  }
   if (kind === 'mcp' && data.tools !== undefined) throw new Error('MCP.yaml tools was removed; tool providers own payload schemas');
   await validateContractData(data, (await loadContract(kind)).definition, kind);
   if (expectedName !== undefined && data.name !== expectedName) throw new Error(`${kind}:${expectedName}: name must match package directory`);
@@ -128,7 +132,6 @@ export async function parseDefinition(value: unknown, kind: Kind, expectedName?:
   const definition = data as unknown as Definition;
   assertCanonicalAnnotations(definition.annotations ?? {}, kind, await harnessNames());
   if (definition.kind === 'agent') validateCapabilities(definition);
-  if (definition.kind === 'hook') createHookValidator().assertValid(definition);
   if (definition.kind === 'skill') for (const icon of [definition.interface?.iconSmall, definition.interface?.iconLarge]) {
     if (icon) relativePath(icon.replace(/^\.\//, ''));
   }
@@ -139,7 +142,7 @@ export async function loadHarnessSchema(): Promise<DataMap> {
   return dataMap((await document('harness')).definition, 'harness.definition');
 }
 
-/** Package folder (`skills`, `hooks`, ...) to kind, read from each loaded contract's `directory:`. */
+/** Package folder (`skills`, `rules`, ...) to kind, read from each loaded contract's `directory:`. */
 async function kindsByFolder(): Promise<Map<string, Kind>> {
   const folders = new Map<string, Kind>();
   for (const kind of KINDS) folders.set((await loadContract(kind)).directory, kind);
@@ -148,10 +151,10 @@ async function kindsByFolder(): Promise<Map<string, Kind>> {
 
 export async function definitionDependencies(definition: Definition): Promise<EntityId[]> {
   const result = [...definition.dependencies ?? []];
-  if (definition.kind === 'plugin') result.push(...definition.components);
+  if (definition.kind === 'bundle') result.push(...definition.components);
   if (definition.kind === 'command' && definition.agent) result.push(entityId(`agent:${definition.agent}`));
   if (definition.kind === 'agent') for (const tool of agentTools(definition)) if (tool.server) result.push(entityId(`mcp:${tool.server}`));
-  const executable = definition.kind === 'mcp' ? definition.transport : definition.kind === 'hook' ? [definition.handler.command, ...definition.handler.args] : undefined;
+  const executable = definition.kind === 'mcp' ? definition.transport : undefined;
   if (executable !== undefined) {
     const folders = await kindsByFolder();
     for (const match of JSON.stringify(executable).matchAll(/\{path:([a-z0-9-]+)\/([a-z0-9-]+)\//g)) {
@@ -159,8 +162,7 @@ export async function definitionDependencies(definition: Definition): Promise<En
       if (kind) result.push(entityId(`${kind}:${match[2]}`));
     }
   }
-  // A hook always calls its own scripts; that is not a dependency. Other kinds keep their recorded dependency lists.
-  return [...new Set(result)].filter(id => definition.kind !== 'hook' || id !== `hook:${definition.name}`).sort();
+  return [...new Set(result)].sort();
 }
 
 export async function packageDefinition(definition: Definition, resources: Resource[], entryPath: string, resourceBase: string, directories: string[] = []): Promise<AgenticDevItem> {

@@ -34,7 +34,7 @@ test('every harness preserves identical canonical definitions, including rich ne
     permissions: { read: 'Assigned project', write: 'Forbidden', execute: 'Read-only checks', delegate: 'Forbidden' },
   });
   const collection = await loadSource(f.source);
-  const selected = select(collection, ['plugin:review-kit']);
+  const selected = select(collection, ['bundle:review-kit']);
   const before = JSON.stringify(selected.items.map(entity => entity.definition));
   const canonicalBytes = new Map<string, Buffer>();
   for (const name of ['alpha', 'beta', 'gamma']) {

@@ -13,7 +13,7 @@ import { AgenticDevItem } from '../src/models/agentic-dev-item.js';
 import { Harness } from '../src/models/harness.js';
 import { atomic, commit, recoverInstallation, withLock } from '../src/lib/storage.js';
 
-async function install(source: string, home: string, harness = 'beta', roots = ['plugin:review-kit']) {
+async function install(source: string, home: string, harness = 'beta', roots = ['bundle:review-kit']) {
   const plan = await planInstall(await loadSource(source), roots, { root: home, harness });
   await applyPlan(plan); return plan;
 }
@@ -21,12 +21,12 @@ async function install(source: string, home: string, harness = 'beta', roots = [
 test('planning is read-only, installation is idempotent, shared dependency pruning is exact', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const collection = await loadSource(f.source);
-  const plan = await planInstall(collection, ['plugin:review-kit', 'skill:inspect'], { root: f.home, harness: 'beta' });
+  const plan = await planInstall(collection, ['bundle:review-kit', 'skill:inspect'], { root: f.home, harness: 'beta' });
   await assert.rejects(lstat(f.home), { code: 'ENOENT' });
   await applyPlan(plan);
   assert.equal((await installationStatus(f.home)).items.length, 6);
-  assert.equal((await planInstall(collection, ['plugin:review-kit', 'skill:inspect'], { root: f.home, harness: 'beta' })).changes.length, 0);
-  await applyPlan(await planRemove(f.home, ['plugin:review-kit']));
+  assert.equal((await planInstall(collection, ['bundle:review-kit', 'skill:inspect'], { root: f.home, harness: 'beta' })).changes.length, 0);
+  await applyPlan(await planRemove(f.home, ['bundle:review-kit']));
   const status = await installationStatus(f.home);
   assert.deepEqual(status.items.map(item => item.id), ['skill:inspect']);
   assert.deepEqual(status.drift, []);
@@ -64,7 +64,7 @@ test('unmanaged files/config keys block the whole transaction, including state',
   const f = await fixture(t); await completeCollection(f.source);
   await mkdir(path.join(f.home, '.beta/agents'), { recursive: true });
   await writeFile(path.join(f.home, '.beta/agents/reviewer.toml'), 'personal');
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
+  const plan = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'beta' });
   assert.ok(plan.conflicts.some(conflict => conflict.includes('Unmanaged file')));
   await assert.rejects(applyPlan(plan), /Conflicts/);
   assert.equal(await readInstallation(f.home), null);
@@ -99,13 +99,13 @@ test('updates detect content changes even with the same version and prune stale 
 
 test('updates preserve explicitly selected dependencies and require source replacement authorization', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await install(f.source, f.home, 'beta', ['plugin:review-kit', 'agent:reviewer']);
-  await writeEntity(f.source, 'plugin', 'review-kit', { components: ['skill:inspect'] });
+  await install(f.source, f.home, 'beta', ['bundle:review-kit', 'agent:reviewer']);
+  await writeEntity(f.source, 'bundle', 'review-kit', { components: ['skill:inspect'] });
   await applyPlan(await planUpdate(f.home));
   assert.ok((await readInstallation(f.home))?.items.has('agent:reviewer'));
   const other = path.join(f.root, 'other'); await mkdir(other); await completeCollection(other);
-  await assert.rejects(planInstall(await loadSource(other), ['plugin:review-kit'], { root: f.home, harness: 'beta' }), /different source/);
-  const second = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'gamma' });
+  await assert.rejects(planInstall(await loadSource(other), ['bundle:review-kit'], { root: f.home, harness: 'beta' }), /different source/);
+  const second = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'gamma' });
   assert.deepEqual(second.conflicts, [], 'a second harness may share the root');
   assert.equal(second.next.harness, 'gamma');
 });
@@ -136,7 +136,7 @@ test('updated artifact connections require --update and resolve paths against th
 
 test('stale plans fail; ordinary failures restore bytes and interrupted operations recover', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
+  const plan = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'beta' });
   await assert.rejects(applyPlan(plan, { failAfter: 2 }), /Injected/);
   assert.equal(await readInstallation(f.home), null);
   await assert.rejects(applyPlan(plan, { failAfter: 3, simulateCrash: true }), /Injected/);
@@ -150,7 +150,7 @@ test('stale plans fail; ordinary failures restore bytes and interrupted operatio
 
 test('rollback never discards edits made after an interrupted transaction', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
+  const plan = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'beta' });
   const firstIndex = plan.changes.findIndex(change => change.kind !== 'directory');
   await assert.rejects(applyPlan(plan, { failAfter: firstIndex + 1, simulateCrash: true }), /Injected/);
   const first = plan.changes[firstIndex];
@@ -163,7 +163,7 @@ test('destination symlinks and malformed journals cannot redirect writes or dele
   const f = await fixture(t); await completeCollection(f.source);
   await mkdir(f.home); await mkdir(path.join(f.root, 'personal'));
   await symlink(path.join(f.root, 'personal'), path.join(f.home, '.beta'));
-  await assert.rejects(planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' }), /symlink/);
+  await assert.rejects(planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'beta' }), /symlink/);
   await rm(path.join(f.home, '.beta'));
   await atomic(f.home, '.ai-dev-tooling/journal.json', Buffer.from(JSON.stringify({ schemaVersion: 1, committed: false, changes: [
     { path: '../personal', before: null, after: null, beforeMode: null, afterMode: null },
@@ -225,10 +225,10 @@ test('resource executable-bit updates work without changing resource bytes', asy
 
 test('removal wildcards match explicit selections and retain other selections dependencies', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await install(f.source, f.home, 'beta', ['plugin:review-kit', 'skill:inspect']);
+  await install(f.source, f.home, 'beta', ['bundle:review-kit', 'skill:inspect']);
   await applyPlan(await planRemove(f.home, ['skill:*']));
   const state = await readInstallation(f.home);
-  assert.deepEqual(state?.roots, ['plugin:review-kit']);
+  assert.deepEqual(state?.roots, ['bundle:review-kit']);
   assert.ok(state?.items.has('skill:inspect'));
 });
 
@@ -306,7 +306,7 @@ test('nested JSON fixture rejects malformed nested sections and ambiguous JSON/J
 
 test('nested JSON fixture updates owned V1 MCP entries to V2 without adopting personal legacy servers', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  const preview = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'gamma' });
+  const preview = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'gamma' });
   const harness = await profiles.load('gamma');
   await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.mcp, section: 'mcp' } }, harness.digest)));
   const filename = path.join(f.home, 'gamma.json');

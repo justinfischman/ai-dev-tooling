@@ -11,7 +11,7 @@ import { render } from '../src/lib/render.js';
 for (const encoding of ['markdown', 'toml', 'json'] as const) test(`${encoding} transforms the full six-type closure`, async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const profile = await fakeHarness({ transforms: { agent: { encoding, path: `.synth/agents/{name}.${encoding === 'markdown' ? 'md' : encoding}`, fields: { instructions: '$agent.BODY' } } }, mcp: { actions: { env: '${<arg>}' }, transports: { stdio: { fields: { command: '$mcp.transport.command', args: '$mcp.transport.args', environment: '$mcp.transport.env' } } } } });
-  const projection = render(select(await loadSource(f.source), ['plugin:review-kit']), profile, f.target);
+  const projection = render(select(await loadSource(f.source), ['bundle:review-kit']), profile, f.target);
   assert.ok(projection.files.some(file => file.path.endsWith('SKILL.md')));
   assert.ok(projection.files.some(file => file.path.endsWith('references/details.md')));
   assert.equal(projection.configs.length, 1);

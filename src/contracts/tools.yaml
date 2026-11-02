@@ -1,6 +1,6 @@
 schemaVersion: 1
 kind: tools
-# The canonical tool catalog: the one list of tool ids every agent, hook and plugin refers to.
+# The canonical tool catalog: the one list of tool ids every agent and bundle refers to.
 # Harness profiles map each id to the client's native names under their `tools` block (src/harnesses/*.yaml).
 # References are written `$tools.<id>` (and `$tools.mcp.<server>.<operation>` for MCP tools); there are no aliases.
 # Providers own payload schemas; this catalog declares identities only.

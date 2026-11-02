@@ -23,16 +23,9 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `generic-core-neutrality.test.ts` | Pure source scanner with caller-supplied patterns and exception validation; actual native constraints run in CLI checks. |
 | `profile-install-check.test.ts` | Synthetic fixture isolation/coverage and the isolated profile-install checker. |
 | `harness-agnostic.test.ts` | `src/**/*.ts` never names a harness profile (names come from `src/harnesses/`; empty allowlist). |
-| `hook-profile.test.ts` | The profile `hooks` block: schema and mode rules with named errors, synthetic config/file profiles, `HookProfile`, `EventBinding`, `SelectorMapper`, `Matcher`, scope path remapping and advisory fields, using the invented-client fixture `fixtures/profiles/synthetic.yaml` (config mode; file mode derived in the test). |
-| `merge-contract.test.ts` | Contract over `EntryMerge` and `GroupMerge` (idempotent apply, removal restores the rest, unrelated entries untouched) and group conflict rules. |
-| `hook-install.test.ts` | Hook lifecycle on synthetic config profiles: connect into a target with the user's own hooks, idempotent reconnect, update, modified-owned-group conflict, removal; creating and removing the file; unmanaged identical group. |
-| `hook-bundled.test.ts` | Guard detector, canonical handler protocol and symlink invocation; real-profile rendering is checked by the package script. |
-| `hook-emitters.test.ts` | Generic emitter contract, synthetic config/file emission, runner installation and parser acceptance. Native runner/plugin regressions are in the CLI profile checks. |
-| `hook-projection.test.ts` | The hook projection seam: compatibility policies (supported, unsupported event/effect/selector/mode, skip), `RegistrationBuilder` with invented profiles with different native ids/separators, `HookProjector` with a fake `OutputSink` and emitters, `ProjectorRegistry`, and `render` routing hooks through an injected registry. |
-| `hook-runner.test.ts` | The runner in `src/runtime`: envelope mapping and truncation, handler exit/JSON handling, output mapping, `onError` policies, `hook.json` validation, `SpawnProcessHost` bounds, and an end-to-end run of the compiled runner with a real handler script. |
-| `error-policy-contract.test.ts` | Contract assertions over every `ErrorPolicy` (`FailOpen`, `FailClosed`, a test double). |
-| `architecture.test.ts` | `src/hooks` imports only `definitions`, shared type files and itself, has no import cycles, the projection seam never imports `render.ts`, and `src/runtime` imports only itself and `node:` builtins. |
-| `hook-rules.test.ts` | The `hook` kind: event catalog, one test per validation rule and every illegal effect/event/selector combination, contract shapes, scaffold, `{path:}` closure, kind lists derived from `KINDS`, render rejection. Flat file because `npm test` globs `dist/tests/*.test.js`. |
+| `merge-contract.test.ts` | Contract over `EntryMerge` (idempotent apply, removal restores the rest, unrelated entries untouched). |
+| `hook-removal.test.ts` | Hooks are not a kind; obsolete profile `hooks` block and legacy `hooks/` folder are rejected with migration guidance. |
+| `bundle-migration.test.ts` | Legacy plugin/hook forms rejected before any write (source, profile, installation state), nested and shared bundle closure, independent install, update/remove reachability, the `use-evidence-kit` guide, and user-owned native hooks coexisting through install, update and remove. |
 | `contracts.test.ts` | Kind contracts: named entrypoints, kind-specific fields, resource layout policy, rule activation and MCP transport shapes, optional agent capabilities. |
 | `definition-preservation.test.ts` | Canonical definitions are preserved identically across invented format/layout variants; one harness schema; capability, input-schema and icon validation. |
 | `source.test.ts` | Transitive closure and cycles, missing dependencies, rejected collection overrides and legacy entrypoints, `create` scaffolding, Git sources, resource link validation. |
@@ -57,8 +50,8 @@ UPDATE_GOLDEN=1 npm test
 git diff tests/golden
 ```
 
-An unintended diff is a bug in the change. Adding a real profile does not add a golden: use `npm run check:profiles` for its isolated install validation. File/none hook modes remain covered by synthetic behavioral tests.
+An unintended diff is a bug in the change. Adding a real profile does not add a golden: use `npm run check:profiles` for its isolated install validation.
 
-Recorded native payload regressions are registered under `scripts/profile-checks/` and run by the default package check. Their preserved assertions are no longer unit tests; see `scripts/profile-checks/README.md` for scope and limits. `profile-check-runner.test.ts` checks cleanup and failure reporting with synthetic cases.
+`scripts/profile-checks/` holds the remaining native source-neutrality check run by `npm run check`; see its README. `profile-check-runner.test.ts` checks cleanup and failure reporting with synthetic cases.
 
 Native payload transport tests cover unknown identities, all JSON value forms, null versus absence, errors, bounds and complete replacements. The installed/copied runner integration verifies schemaVersion 3 envelopes and native MCP rewrites without operation schemas. Normalization-only tests were removed with ADR-0020.

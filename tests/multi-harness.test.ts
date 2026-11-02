@@ -15,7 +15,7 @@ import { recoverInstallation } from '../src/lib/storage.js';
 import type { Harness } from '../src/models/harness.js';
 
 async function install(source: string, root: string, harness: string): Promise<void> {
-  await applyPlan(await planInstall(await loadSource(source), ['plugin:review-kit'], { root, harness }));
+  await applyPlan(await planInstall(await loadSource(source), ['bundle:review-kit'], { root, harness }));
 }
 const exists = (file: string): Promise<boolean> => readFile(file).then(() => true, () => false);
 const stateDirectory = (root: string): string => path.join(root, '.ai-dev-tooling/state');
@@ -57,7 +57,7 @@ test('a path owned by another harness state is a conflict naming that harness', 
   const text = (await readFile(path.join(states, 'beta.yaml'), 'utf8')).replace('harness: beta', 'harness: other-tool');
   await rm(path.join(states, 'beta.yaml'));
   await writeFile(path.join(states, 'other-tool.yaml'), text);
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
+  const plan = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'beta' });
   assert.ok(plan.conflicts.some(conflict => conflict === 'Path owned by harness other-tool: .beta/agents/reviewer.toml'), plan.conflicts.join('\n'));
   await assert.rejects(applyPlan(plan), /Conflicts/);
 });
@@ -66,7 +66,7 @@ test('an interrupted second-harness install recovers without touching the first 
   const f = await fixture(t); await completeCollection(f.source);
   await install(f.source, f.home, 'beta');
   const state = await readFile(path.join(stateDirectory(f.home), 'beta.yaml'));
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'alpha' });
+  const plan = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'alpha' });
   assert.deepEqual(plan.conflicts, []);
   await assert.rejects(applyPlan(plan, { failAfter: plan.changes.length - 1, simulateCrash: true }), /Injected/);
   assert.equal(await recoverInstallation(f.home), true);
@@ -100,7 +100,7 @@ test('a legacy state is read for its harness and migrated by the next install of
   assert.equal(await readInstallation(f.home, 'alpha'), null);
   assert.equal((await installationStatus(f.home, 'beta')).installed, true);
   assert.equal((await installationStatus(f.home)).installed, true);
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
+  const plan = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'beta' });
   assert.ok(plan.changes.some(change => change.path === '.ai-dev-tooling/state/beta.yaml' && change.before === null));
   assert.ok(plan.changes.some(change => change.path === '.ai-dev-tooling/state.yaml' && change.after === null));
   await applyPlan(plan);
@@ -121,7 +121,7 @@ test('removing the last selection of a legacy state deletes both state files', a
 test('a different harness refuses to install over a legacy state and names the legacy harness', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await legacyRoot(f.source, f.home);
-  await assert.rejects(planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'alpha' }), /legacy installation for beta/);
+  await assert.rejects(planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'alpha' }), /legacy installation for beta/);
   assert.equal(await exists(path.join(f.home, '.ai-dev-tooling/state.yaml')), true);
 });
 
@@ -178,10 +178,10 @@ test('rules unique to one harness appear once and leave with it; order is by rul
   const f = await fixture(t); await completeCollection(f.source);
   await writeEntity(f.source, 'rule', 'alpha'); await writeEntity(f.source, 'rule', 'zeta');
   const other = path.join(f.root, 'reverse');
-  await installRoots(f.source, f.home, 'beta', ['plugin:review-kit', 'rule:zeta']);
-  await installRoots(f.source, f.home, 'gamma', ['plugin:review-kit', 'rule:alpha']);
-  await installRoots(f.source, other, 'gamma', ['plugin:review-kit', 'rule:alpha']);
-  await installRoots(f.source, other, 'beta', ['plugin:review-kit', 'rule:zeta']);
+  await installRoots(f.source, f.home, 'beta', ['bundle:review-kit', 'rule:zeta']);
+  await installRoots(f.source, f.home, 'gamma', ['bundle:review-kit', 'rule:alpha']);
+  await installRoots(f.source, other, 'gamma', ['bundle:review-kit', 'rule:alpha']);
+  await installRoots(f.source, other, 'beta', ['bundle:review-kit', 'rule:zeta']);
   const text = await instructionsOf(f.home);
   assert.deepEqual(sectionNames(text), ['alpha', 'quality', 'zeta']);
   assert.equal(await instructionsOf(other), text);
@@ -208,7 +208,7 @@ test('an interrupted shared-block install recovers to the first harness block', 
   await writeEntity(f.source, 'rule', 'alpha');
   await install(f.source, f.home, 'beta');
   const first = await instructionsOf(f.home);
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit', 'rule:alpha'], { root: f.home, harness: 'gamma' });
+  const plan = await planInstall(await loadSource(f.source), ['bundle:review-kit', 'rule:alpha'], { root: f.home, harness: 'gamma' });
   assert.deepEqual(plan.conflicts, []);
   await assert.rejects(applyPlan(plan, { failAfter: plan.changes.length - 1, simulateCrash: true }), /Injected/);
   assert.equal(await recoverInstallation(f.home), true);
@@ -235,12 +235,12 @@ test('config entries owned by another harness state are a conflict, other entrie
   const text = (await readFile(path.join(states, 'beta.yaml'), 'utf8')).replace('harness: beta', 'harness: other-tool');
   await rm(path.join(states, 'beta.yaml'));
   await writeFile(path.join(states, 'other-tool.yaml'), text);
-  const plan = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
+  const plan = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'beta' });
   assert.ok(plan.conflicts.includes('Configuration entries owned by harness other-tool: .beta/config.toml:search'), plan.conflicts.join('\n'));
   const reduced = parseYaml(text) as { outputs: { kind: string; entries?: Record<string, unknown> }[] };
   for (const output of reduced.outputs) if (output.kind === 'config') output.entries = { unrelated: output.entries?.search };
   await writeFile(path.join(states, 'other-tool.yaml'), stringifyYaml(reduced));
-  const again = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'beta' });
+  const again = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'beta' });
   assert.ok(!again.conflicts.some(conflict => conflict.startsWith('Configuration entries owned')), again.conflicts.join('\n'));
 });
 
@@ -263,8 +263,8 @@ test('removing a harness re-renders a shared section from the one remaining cont
   const f = await fixture(t); await completeCollection(f.source);
   await writeEntity(f.source, 'rule', 'linked', { dependencies: ['skill:inspect'] });
   const linked = async (root: string, dir: string): Promise<boolean> => (await instructionsOf(root)).includes(`${dir}/skills/inspect/SKILL.md`);
-  await installRoots(f.source, f.home, 'beta', ['plugin:review-kit', 'rule:linked']);
-  await installRoots(f.source, f.home, 'gamma', ['plugin:review-kit', 'rule:linked']);
+  await installRoots(f.source, f.home, 'beta', ['bundle:review-kit', 'rule:linked']);
+  await installRoots(f.source, f.home, 'gamma', ['bundle:review-kit', 'rule:linked']);
   assert.equal(await linked(f.home, '.shared'), true, 'the first owner text wins while two harnesses list the rule');
   assert.equal(await linked(f.home, '.gamma'), false);
   await applyPlan(await planRemove(f.home, [], true, 'beta'));
@@ -277,7 +277,7 @@ test('removing a harness re-renders a shared section from the one remaining cont
 test('the primary contributor (first harness by name) refreshes a shared section; install order does not change the block', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await writeEntity(f.source, 'rule', 'linked', { dependencies: ['skill:inspect'] });
-  const roots = ['plugin:review-kit', 'rule:linked'];
+  const roots = ['bundle:review-kit', 'rule:linked'];
   const reversed = path.join(f.root, 'reversed');
   await installRoots(f.source, f.home, 'beta', roots); await installRoots(f.source, f.home, 'gamma', roots);
   await installRoots(f.source, reversed, 'gamma', roots); await installRoots(f.source, reversed, 'beta', roots);
@@ -303,7 +303,7 @@ test('the primary contributor (first harness by name) refreshes a shared section
 test('a concurrent edit to a state that planning would rewrite fails the plan', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await writeEntity(f.source, 'rule', 'linked', { dependencies: ['skill:inspect'] });
-  const roots = ['plugin:review-kit', 'rule:linked'];
+  const roots = ['bundle:review-kit', 'rule:linked'];
   await installRoots(f.source, f.home, 'beta', roots); await installRoots(f.source, f.home, 'gamma', roots);
   const previous = (await readInstallation(f.home, 'beta'))!;
   const profile = await profiles.load('beta');

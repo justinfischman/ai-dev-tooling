@@ -65,7 +65,7 @@ test('CLI lists profiles and reads version from package', async () => {
   const help = await run(process.execPath, [executable, '--help']); assert.match(help.stdout, /Installation only builds artifacts/);
   assert.ok(help.stdout.includes(`Kinds: ${KINDS.join(', ')}.`), 'help lists every kind from KINDS');
   assert.ok(help.stdout.includes(`describe <${[...KINDS, 'harness'].join('|')}>`));
-  assert.equal((await cli('describe', 'hook')).kind, 'hook');
+  assert.equal((await cli('describe', 'skill')).kind, 'skill');
 });
 
 const failure = async (...args: string[]): Promise<string> => {
@@ -81,9 +81,9 @@ test('plan, validate and disconnect are removed; their replacements do the same 
   const help = (await run(process.execPath, [executable, '--help'])).stdout;
   assert.doesNotMatch(help, /deprecated|\bplan <|\bvalidate <|\bdisconnect --/);
   const args = ['--home', f.home, '--harness', 'alpha'];
-  const dry = await cli('install', f.source, 'plugin:review-kit', ...args, '--dry-run');
+  const dry = await cli('install', f.source, 'bundle:review-kit', ...args, '--dry-run');
   assert.equal(dry.applied, false); await assert.rejects(lstat(f.home), { code: 'ENOENT' });
-  await cli('install', f.source, 'plugin:review-kit', ...args);
+  await cli('install', f.source, 'bundle:review-kit', ...args);
   await cli('connect', '--home', f.home, '--target', f.target);
   const preview = await cli('remove', '--all', '--target', f.target, '--harness', 'alpha', '--dry-run');
   assert.equal(preview.applied, false);
@@ -93,26 +93,26 @@ test('plan, validate and disconnect are removed; their replacements do the same 
 
 test('--home is rejected by commands that have no artifact directory and accepted by the rest', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  for (const args of [['harnesses'], ['describe', 'hook'], ['list', f.source], ['usage', '--harness', 'alpha'], ['create', f.source, 'skill:x', '--description', 'd']]) {
+  for (const args of [['harnesses'], ['describe', 'skill'], ['list', f.source], ['usage', '--harness', 'alpha'], ['create', f.source, 'skill:x', '--description', 'd']]) {
     assert.match(await failure(...args, '--home', f.home), /--home is not supported by/);
   }
-  await cli('install', f.source, 'plugin:review-kit', '--home', f.home, '--harness', 'alpha');
+  await cli('install', f.source, 'bundle:review-kit', '--home', f.home, '--harness', 'alpha');
   for (const args of [['status'], ['update', '--dry-run'], ['remove', '--all', '--dry-run'], ['recover']]) await cli(...args, '--home', f.home);
 });
 
 test('connect infers the harness from the one state in --home', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await cli('install', f.source, 'plugin:review-kit', '--home', f.home, '--harness', 'alpha');
+  await cli('install', f.source, 'bundle:review-kit', '--home', f.home, '--harness', 'alpha');
   const connected = await cli('connect', '--home', f.home, '--target', f.target);
   assert.equal(connected.harness, 'alpha'); assert.equal(connected.applied, true);
   assert.equal((await cli('remove', '--all', '--target', f.target, '--harness', 'alpha')).applied, true);
-  await cli('install', f.source, 'plugin:review-kit', '--home', f.home, '--harness', 'beta');
+  await cli('install', f.source, 'bundle:review-kit', '--home', f.home, '--harness', 'beta');
   assert.match(await failure('connect', '--home', f.home, '--target', f.target), /--harness <name> is required/);
   assert.match(await failure('connect', '--target', f.target), /--harness <name> is required/);
 });
 
 test('connect without a destination names both options', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await cli('install', f.source, 'plugin:review-kit', '--home', f.home, '--harness', 'alpha');
+  await cli('install', f.source, 'bundle:review-kit', '--home', f.home, '--harness', 'alpha');
   assert.match(await failure('connect', '--home', f.home, '--harness', 'alpha'), /connect requires --target or --scope/);
 });

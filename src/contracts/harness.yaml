@@ -9,10 +9,9 @@ definition:
     - name
     - canonicalPath
     - transforms
-    - plugin
+    - bundle
     - mcp
     - tools
-    - hooks
     - scopes
   properties:
     scopes:
@@ -50,15 +49,12 @@ definition:
           $ref: common.yaml#/$defs/harnessTransform
         command:
           $ref: common.yaml#/$defs/harnessTransform
-    plugin:
+    bundle:
       type: object
       additionalProperties: false
       required:
-        - mode
         - resourcePath
       properties:
-        mode:
-          const: bundle
         resourcePath:
           type: string
           minLength: 1
@@ -106,166 +102,6 @@ definition:
               type: object
               additionalProperties:
                 $ref: common.yaml#/$defs/toolOperation
-    hooks:
-      type: object
-      additionalProperties: false
-      description: How this client runs hooks. `mode` selects the strategy; mode-specific requirements are enforced when the profile is loaded.
-      required:
-        - mode
-      properties:
-        mode:
-          description: config merges registration groups into a native config file; file writes one generated file per hook; none means the client cannot run hooks.
-          enum:
-            - config
-            - file
-            - none
-        resourcePath:
-          type: string
-          minLength: 1
-        notes:
-          type: string
-          minLength: 1
-        events:
-          type: object
-          description: Canonical event name to its native binding. An absent event is unsupported on this client.
-          additionalProperties: false
-          patternProperties:
-            ^[a-z]+(\.[a-z]+)*$:
-              type: object
-              additionalProperties: false
-              required:
-                - native
-                - effects
-              properties:
-                native:
-                  type: string
-                  minLength: 1
-                effects:
-                  type: array
-                  uniqueItems: true
-                  items:
-                    type: string
-                    minLength: 1
-                selector:
-                  $ref: common.yaml#/$defs/configValue
-                matcherJoin:
-                  type: string
-                  minLength: 1
-                denyPrecedence:
-                  type: boolean
-                  description: True when the client guarantees that a deny from any hook on this event beats an allow from another hook. Planning refuses an allow hook next to a deny hook on an event without it.
-                input:
-                  $ref: common.yaml#/$defs/harnessFields
-                output:
-                  $ref: common.yaml#/$defs/harnessFields
-                snippet:
-                  type: string
-                  minLength: 1
-                outcomes:
-                  type: object
-                  description: Native event names per tool outcome (only for events that carry an outcome). An absent outcome is unsupported on this client.
-                  additionalProperties: false
-                  properties:
-                    success:
-                      type: array
-                      minItems: 1
-                      uniqueItems: true
-                      items:
-                        type: string
-                        minLength: 1
-                    failure:
-                      type: array
-                      minItems: 1
-                      uniqueItems: true
-                      items:
-                        type: string
-                        minLength: 1
-                    any:
-                      type: array
-                      minItems: 1
-                      uniqueItems: true
-                      items:
-                        type: string
-                        minLength: 1
-                effectOutcomes:
-                  type: object
-                  description: Restricts an effect to the listed requested outcomes (only for events that carry an outcome). An effect that is absent here works with every supported outcome; `any` must be listed to allow a hook that requests it.
-                  additionalProperties: false
-                  properties:
-                    observe: &outcomeList
-                      type: array
-                      minItems: 1
-                      uniqueItems: true
-                      items:
-                        enum: [success, failure, any]
-                    deny: *outcomeList
-                    rewrite-input: *outcomeList
-                    rewrite-output: *outcomeList
-                    add-context: *outcomeList
-                    continue-turn: *outcomeList
-        config:
-          type: object
-          additionalProperties: false
-          required:
-            - path
-            - format
-            - section
-            - group
-          properties:
-            path:
-              type: string
-              minLength: 1
-            format:
-              enum:
-                - json
-                - toml
-            section:
-              type: string
-              pattern: ^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$
-            group:
-              $ref: common.yaml#/$defs/configValue
-            otherSources:
-              type: array
-              description: Other native files the client also loads hooks from. Installing warns when one of them already holds hook entries, because the client then loads both files.
-              items:
-                type: object
-                additionalProperties: false
-                required:
-                  - path
-                  - format
-                  - section
-                properties:
-                  path:
-                    type: string
-                    minLength: 1
-                  format:
-                    enum:
-                      - json
-                      - toml
-                  section:
-                    type: string
-                    pattern: ^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$
-                  ignoreKeys:
-                    type: array
-                    uniqueItems: true
-                    items:
-                      type: string
-                      minLength: 1
-        file:
-          type: object
-          additionalProperties: false
-          required:
-            - path
-            - template
-          properties:
-            path:
-              type: string
-              minLength: 1
-            encoding:
-              const: text
-            template:
-              type: string
-              minLength: 1
     mcp:
       type: object
       additionalProperties: false

@@ -26,7 +26,7 @@ for (const name of ['beta', 'alpha', 'gamma']) {
     assert.equal(harness.installationRoot('global', './override', f.home, f.target), path.join(f.target, 'override'));
     for (const scope of ['project', 'global'] as const) {
       const target = path.join(f.root, scope);
-      const initial = await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: target, harness: name, scope, mode: 'direct' });
+      const initial = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: target, harness: name, scope, mode: 'direct' });
       await applyPlan(initial);
       assert.equal((await readInstallation(target))!.scope, scope);
       const layout = harness.forScope(scope);
@@ -48,7 +48,7 @@ for (const name of ['beta', 'alpha', 'gamma']) {
 
 test('nested JSON fixture global connections merge JSONC and preserve personal configuration', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await applyPlan(await planInstall(await loadSource(f.source), ['plugin:review-kit'], { root: f.home, harness: 'gamma' }));
+  await applyPlan(await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'gamma' }));
   await mkdir(f.target);
   await writeFile(path.join(f.target, 'gamma.jsonc'), '// personal\n{"theme":"mine", "mcp":{"servers":{"personal":{"type":"local","command":["keep"]}}}}\n');
   await applyPlan(await planConnect(f.home, f.target, false, 'global'));

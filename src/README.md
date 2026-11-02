@@ -1,8 +1,8 @@
 # Portable definition runtime
 
-The canonical source model has seven distinct interfaces in `src/definitions/`:
-`SkillDefinition`, `RuleDefinition`, `MCPDefinition`, `PluginDefinition`,
-`CommandDefinition`, `AgentDefinition`, and `HookDefinition`. Their union is `Definition`. Nested
+The canonical source model has six distinct interfaces in `src/definitions/`:
+`SkillDefinition`, `RuleDefinition`, `MCPDefinition`, `BundleDefinition`,
+`CommandDefinition`, and `AgentDefinition`. Their union is `Definition`. Nested
 agent requirements, permissions, invocation policies, UI metadata, discovery scopes,
 and recursive JSON Schema values are first-class types, not annotations.
 `EntityPackage<D>` adds loaded resources, source-relative paths, dependency closure
@@ -21,10 +21,9 @@ loading, scaffolding, introspection, and installed-snapshot validation.
 - [Skill contract](contracts/skill.yaml): `skills/<name>/SKILL.yaml`
 - [Rule contract](contracts/rule.yaml): `rules/<name>/RULE.yaml`
 - [MCP contract](contracts/mcp.yaml): `mcp/<name>/MCP.yaml`
-- [Plugin contract](contracts/plugin.yaml): `plugins/<name>/PLUGIN.yaml`
+- [Bundle contract](contracts/bundle.yaml): `bundles/<name>/BUNDLE.yaml`
 - [Command contract](contracts/command.yaml): `commands/<name>/COMMAND.yaml`
 - [Agent contract](contracts/agent.yaml): `agents/<name>/AGENT.yaml`
-- [Hook contract](contracts/hook.yaml): `hooks/<name>/HOOK.yaml` (each profile's `hooks` block decides how a client runs it)
 
 Shared schema fragments live in `contracts/common.yaml`. The contract evaluator
 supports the vocabulary used in these package-owned schemas. It does not execute
@@ -60,11 +59,11 @@ JSON are rejected. Native Markdown, JSON, and TOML are generated outputs.
 
 Sources may be local collection roots or HTTPS/SSH/file Git URLs. `--source-root`
 selects a relative collection root; `--ref` selects a branch, tag, or commit. Git
-checkouts are disposable, record their commit, and run no hooks or submodules.
+checkouts are disposable, record their commit, and run no repository hooks or submodules.
 Collections cannot override package-owned schemas or harness profiles.
 
 `selection.ts` expands typed selectors and resolves transitive dependencies.
-Explicit dependencies, plugin components, a command's named agent, qualified agent
+Explicit dependencies, bundle components, a command's named agent, qualified agent
 capabilities, and installer-owned MCP resource references participate in the closure.
 Cycles terminate. Multiple collections can contribute distinct IDs; replacing an
 existing ID's provenance requires `--replace`.
@@ -83,8 +82,8 @@ Codex commands become invocable skills; same-name native collisions fail. Rules
 activate always, on demand, or by path. On-demand rules remain capsules rather than
 always-loaded instructions. Path rules are enforced by Claude Code, installed as general instructions by
 OpenCode, and rejected by Codex. Agents' capabilities describe required operations,
-not inferred permission grants. Plugins compose separately owned definitions, with a
-generated bundle manifest and optional assets; native plugin runtime hooks and
+not inferred permission grants. Bundles compose separately owned definitions, with a
+generated bundle manifest; native plugin packages, installer-managed hooks and
 marketplace registration are outside this contract. MCPs may own helper scripts;
 the reserved installer path token resolves to their rendered resource locations.
 Unsupported transport or environment transformations fail or produce explicit notes.
@@ -134,8 +133,7 @@ is explicit status checks; no background watcher is installed.
 
 ## Implementation and verification
 
-- `definitions/`: seven public document interfaces and their discriminated union.
-- `hooks/`: hook vocabulary (`EventCatalog`), validation rules, the read-only view of a profile's `hooks` block (`profile/`), projection (compatibility, registration, emitters, runner installation; `projection/`) and the composition root; see [hooks/README.md](hooks/README.md).
+- `definitions/`: six public document interfaces and their discriminated union.
 - `contracts/`, `lib/contracts.ts`: document schemas, layout contracts, validation,
   scaffolding inputs, and package dependency extraction.
 - `lib/source.ts`, `lib/selection.ts`: source snapshots, references, closure.
@@ -144,7 +142,6 @@ is explicit status checks; no background watcher is installed.
 - `models/harness-file.ts`, `models/agentic-dev-item-file.ts`: configuration subclasses.
 - `models/harness.ts`, `models/agentic-dev-item.ts`: loaded harness/item objects.
 - `config-types.ts`, `lib/actions.ts`: typed templates and the `{name:arg}` runtime actions.
-- `runtime/`: the portable hook runner, compiled and copied into each installed hook; see [runtime/README.md](runtime/README.md).
 - `lib/config-merge.ts`: entry and group ownership strategies for shared native config files.
 - `lib/installation.ts`, `lib/storage.ts`: planning, ownership, updates, recovery.
 - `lib/authoring.ts`, `cli.ts`: validated authoring and CLI commands.

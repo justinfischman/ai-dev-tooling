@@ -1,18 +1,12 @@
 # Definition types and package layouts
 
-Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); definitions use canonical tool references; consumer boundary adapters own native payload interpretation (ADR-0020).
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); definitions use canonical tool references; providers own payload schemas (ADR-0020).
 
-A **definition** is a skill, rule, MCP, plugin, command, agent, or hook. Each has a
+A **definition** is a skill, rule, MCP, bundle, command, or agent. Each has a
 separate TypeScript interface, a YAML document schema, and a package layout.
 `EntityPackage<Definition>` adds source paths, resource bytes, dependencies, and a
-content digest for installation; it does not replace those seven distinct types.
-The `hook` kind loads, validates, scaffolds, joins dependency closures and renders. `render` projects hooks through the
-`HookProjector`, which checks compatibility first: an event, effect or selector the profile cannot represent fails with
-the unmet requirement (or is skipped with a note when the hook sets `onUnsupported: skip`). A supported hook produces the
-portable runner and its `hook.json` under the profile's hook `resourcePath` (`runner/`) plus the client registration: a
-config group in the client's hook file or a generated plugin file, depending on the profile `mode`. Config groups are merged
-into a shared native file during `connect` per group: the user's own groups stay, only identical-to-recorded groups are
-owned, a hand-edited owned group or an identical unmanaged one is a conflict, and removal deletes only owned groups.
+content digest for installation; it does not replace those six distinct types.
+Hooks are not an installer kind ([ADR-0021](adr/0021-six-kinds-bundles-no-installer-hooks.md)). Native hooks are written by the consumer in the client's own settings; the installer neither interprets, adopts nor deletes them and never claims their files or settings entries. Old `plugin:`/`hook:` ids, `PLUGIN.yaml` and `HOOK.yaml` packages, and legacy installation state are rejected before any write; see [migration-hooks-removal.md](migration-hooks-removal.md).
 
 The machine-readable contracts are in `src/contracts/<kind>.yaml`. Each contains
 `layout` (required/optional files and folders) and `definition` (a JSON Schema,
@@ -25,10 +19,9 @@ contracts; it is not an arbitrary user-supplied JSON Schema execution engine.
 ai-dev-tooling describe skill
 ai-dev-tooling describe rule
 ai-dev-tooling describe mcp
-ai-dev-tooling describe plugin
+ai-dev-tooling describe bundle
 ai-dev-tooling describe command
 ai-dev-tooling describe agent
-ai-dev-tooling describe hook
 ai-dev-tooling describe harness
 ```
 
@@ -53,10 +46,9 @@ Symlinks, special files, and directories where required files belong are rejecte
 | Skill | `skills/<name>/SKILL.yaml` | Any discovered subdirectories | `instructions`, `inputSchema`, `keywords` |
 | Rule | `rules/<name>/RULE.yaml` | `references`, `templates`, `scripts`, `assets` | `instructions`, `activation` |
 | MCP | `mcp/<name>/MCP.yaml` | `scripts`, `assets` | `transport` |
-| Plugin | `plugins/<name>/PLUGIN.yaml` | `assets` | `components` |
+| Bundle | `bundles/<name>/BUNDLE.yaml` | none (optional `README.md`, `LICENSE`) | `components` |
 | Command | `commands/<name>/COMMAND.yaml` | `references`, `templates`, `scripts`, `assets` | `prompt` |
 | Agent | `agents/<name>/AGENT.yaml` | `references`, `assets` | `instructions` |
-| Hook | `hooks/<name>/HOOK.yaml` | `scripts`, `references`, `templates`, `assets` | `events`, `selector`, `effects`, `handler`, `onUnsupported` |
 
 ## Skill
 
@@ -183,18 +175,21 @@ Type: `src/definitions/mcp.ts`. Actual package:
 Native MCP JSON/TOML is generated from this definition, not maintained as a second
 canonical server record. Repeated skill-owned MCP declarations were consolidated.
 
-## Plugin
+## Bundle
 
-A plugin is a portable composition manifest. Its nonempty `components` array
-references canonical definitions elsewhere in the collection, without copying
-those definitions into the plugin folder. `assets/` is optional. The plugin's
-components and their dependency closure are translated for the target harness.
-The current contract does not represent native runtime hooks or marketplace code. A plugin may list a canonical `hook:<name>` component:
-it is installed with the same closure and per-harness registration as a standalone hook, so installing the plugin registers that hook.
+A bundle is a portable composition manifest (formerly `plugin`). Its nonempty `components` array
+references canonical definitions elsewhere in the collection, including other bundles, without copying
+those definitions into the bundle folder. The components and their dependency closure are translated
+for the target harness. A bundle carries no assets: procedural or runtime files belong to component
+packages. It cannot list `hook:` components and does not represent native plugin packages, marketplace code or hooks.
+
+Small-context discovery uses an ordinary guide skill inside the bundle, for example `skill:use-evidence-kit`. It
+declares normal dependencies on the components it routes to (never on the containing bundle), is not forced into the
+prompt, and gives only an intent to component to when-to-open table of at most 400 words.
 
 ```yaml
 schemaVersion: 1
-kind: plugin
+kind: bundle
 name: evidence-kit
 description: Portable evidence recording procedures, constraints, and command.
 version: 1.0.0
@@ -202,10 +197,11 @@ components:
   - skill:evidence-notes
   - rule:cite-evidence
   - command:record-evidence
+  - skill:use-evidence-kit
 ```
 
-Type: `src/definitions/plugin.ts`. Actual package:
-[`bundled/plugins/evidence-kit/PLUGIN.yaml`](../bundled/plugins/evidence-kit/PLUGIN.yaml).
+Type: `src/definitions/bundle.ts`. Actual package:
+[`bundled/bundles/evidence-kit/BUNDLE.yaml`](../bundled/bundles/evidence-kit/BUNDLE.yaml).
 
 ## Command
 
@@ -233,61 +229,6 @@ prompt: |
 
 Type: `src/definitions/command.ts`. Actual package:
 [`bundled/commands/record-evidence/COMMAND.yaml`](../bundled/commands/record-evidence/COMMAND.yaml).
-
-## Hook
-
-A hook runs a command when a client reaches a canonical event. The definition is
-client-neutral; profiles will choose each client's native registration (a later step).
-Type: `src/definitions/hook.ts`; contract: `src/contracts/hook.yaml`.
-
-```yaml
-schemaVersion: 1
-kind: hook
-name: guard-secret-reads
-description: Deny reads of dotenv files.
-version: 1.0.0
-events:
-  - name: tool.before
-selector:
-  kind: tools
-  tools: ["$tools.read", "$tools.mcp.filesystem.read_text_file"]
-effects: [deny]
-handler:
-  type: command
-  command: node
-  args: ["{path:hooks/guard-secret-reads/scripts/guard.js}"]
-  cwd: project
-  timeoutSeconds: 10
-  onError: allow
-onUnsupported: fail
-```
-
-- `events`: one or more `{name, outcome?}`. Names come from the closed event catalog
-  (`src/hooks/vocabulary/event-catalog.ts`); `tool.before`, `tool.after`, `prompt.submit`, `session.start`, `session.end`, `compact.before`, `compact.after` and `turn.end` are registered, plus `permission.request`, `subagent.start` and `subagent.stop`, anything
-  else fails validation with the list of known events. `outcome` (`success|failure|any`, default `any`) is
-  accepted only on `tool.after`; a client that cannot tell the requested outcome apart fails planning.
-- `selector`: `{kind: all}` or `{kind: tools, tools: [...]}` with at least one tool reference,
-  `$tools.<id>` or `$tools.mcp.<server>.<operation>` (the same vocabulary as agent capabilities). Tool selectors
-  are accepted only on events that take one.
-- `effects`: at least one of `observe`, `deny`, `rewrite-input`, `rewrite-output`, `add-context`,
-  `continue-turn`, `allow` (only on `permission.request`, never implied, see [ADR-0015](adr/0015-permission-allow-effect.md)), each of which must be legal for every listed event (for `tool.before`: `observe`,
-  `deny`, `rewrite-input`; for `tool.after`: `observe`, `rewrite-output`, `add-context`). A handler returns
-  `updatedOutput` to rewrite a tool result or `additionalContext` to add context. Non-tool events (`prompt.submit`, `session.start`, `turn.end`) take only `selector: {kind: all}`;
-  their effects are `prompt.submit`: `observe`, `deny`, `add-context`; `session.start`: `observe`, `add-context`; `turn.end`: `observe`, `continue-turn`;
-  `permission.request` takes a tool selector and the effects `observe`, `deny`, `allow` (the generated `hook.json` carries the declared `effects`; `HookProjector.checkSelection` refuses an allow hook next to a deny hook on this event where the profile lacks `denyPrecedence`); `subagent.start`: `observe`, `add-context`; `subagent.stop`: `observe`, `continue-turn`
-  (the handler returns `continueTurn: true` and a non-empty `reason`, the continuation text; without a reason the decision is invalid and `onError` applies). `envelope.agentType` carries the client's subagent kind on `subagent.start` and `subagent.stop` (Claude Code and Codex send `agent_type`). `envelope.tool.callId`, `envelope.tool.wrapper` and `envelope.agent` are harness-neutral optional fields: each is present only when the harness profile maps it and absent when the client cannot supply it. `envelope.agent` is the name of the agent an event happened in, so a hook can tell a subagent from the main agent (example: OpenCode sends it on tool events); `envelope.tool.callId` is the client's tool call id, shared by the before and after event of one call, and `envelope.tool.wrapper` names a wrapper tool when the call was made through it (example: OpenCode code mode, `execute`). On OpenCode `session.start` is emulated on the first prompt of each session (see [client compatibility](client-compatibility.md)). `envelope.reason` is the exit reason of `session.end` and the trigger (`manual` or `auto`) of `compact.before` and `compact.after`; those three events are observe-only. `envelope.continuation` is true when the client reports the turn already continued (Stop `stop_hook_active`).
-- `handler`: the only variant is `type: command`, all of `command`, `args`, `cwd` (`project|package`),
-  `timeoutSeconds` (integer >= 1) and `onError` (`allow` = fail open, `deny` = fail closed) are required.
-  Literal secret-like values in `command` or `args` are rejected; reference credentials by environment variable.
-- `onUnsupported`: `fail` or `skip`, explicit per hook.
-- `{path:<folder>/<name>/...}` tokens in `handler.command` and `handler.args` add the named object to the
-  dependency closure (a hook calling a skill-owned script pulls that skill in). The folder is mapped to a
-  kind from each contract's `directory:`; a hook's references to its own folder are not dependencies.
-- `nativeFields` (profiles may map them natively; unreferenced ones become advisory notes):
-  `handler.timeoutSeconds`, `handler.onError`, `handler.cwd`.
-- Cross-field rules live in `src/hooks/validation/` (one class per rule, aggregated by `HookValidator`).
-  `create <root> hook:<name>` scaffolds a minimal `tool.before` observer whose handler command is the
-  placeholder `REPLACE_WITH_HOOK_EXECUTABLE`.
 
 ## Agent
 
@@ -345,10 +286,9 @@ The flow is: **package layout validation → definition schema validation → ty
 package → dependency closure → harness profile → managed native files**.
 Every file in `src/harnesses/` conforms to the same `HarnessDefinition` and
 `src/contracts/harness.yaml` schema. It owns target paths, field mappings, object/property templates and reusable conversions,
-resource locations, companion files, the `hooks` block (how the client runs hooks; see
-[harness-transforms.md](harness-transforms.md)), and explicit advisory-field declarations.
+resource locations, companion files, and explicit advisory-field declarations.
 `describe harness` exposes that shared schema. A profile changes representation;
-it does not define another version of the skill, rule, MCP, plugin, command, or agent.
+it does not define another version of the skill, rule, MCP, bundle, command, or agent.
 Every output retains a byte-identical derivative canonical YAML record, and
 instruction-based definitions include their structured contract in native instructions unless the profile sets `embedContract: false` for that kind (rules, in the shipped profiles). Canonical instruction text remains inside YAML; translation emits the
 Markdown/TOML/JSON the selected harness consumes. Owned resource links are
@@ -358,8 +298,8 @@ Always-on rules become native rule files or managed instruction blocks. On-deman
 rules remain separate capsules, reachable from dependency instructions. Path-scoped
 rules use Claude Code's native paths and fail explicitly for unsupported harnesses.
 MCP-owned helpers are placed at the profile's resource path, and reserved installer
-references resolve against the target directory. Plugins retain a generated bundle
-manifest and assets while their components are rendered individually.
+references resolve against the target directory. Bundles retain a generated bundle
+manifest while their components are rendered individually.
 
 `create <collection> kind:name --description ...` writes that kind's named YAML
 entrypoint and validates it before writing. Optional directories are created by the
@@ -388,4 +328,4 @@ The catalog defines delegation input `{prompt, agent?, description?}` and result
 
 MCP definitions configure provider installation and transport; they do not duplicate operation schemas. Profile-owned tool definitions declare identity, description and native names/contexts only.
 
-Canonical tool identities are stable references; providers own argument/result schemas. Envelope schemaVersion 3 carries native JSON in `tool.input`, `tool.result` and `tool.error`, including unknown tool identities. Consumer boundary adapters interpret payloads and construct complete native `updatedOutput` replacements. The runner transports replacements without rebuilding fields. Runner config schemaVersion 2 requires reinstalling hooks together with compatible handlers. Event/outcome/effect support checks remain in force. See [ADR-0020](adr/0020-canonical-identity-native-payloads.md).
+Canonical tool identities are stable references; providers own argument/result schemas ([ADR-0020](adr/0020-canonical-identity-native-payloads.md)).

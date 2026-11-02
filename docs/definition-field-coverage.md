@@ -1,11 +1,11 @@
 # Bundled field coverage and cross-harness preservation
 
-Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); definitions use canonical references; consumer boundary adapters may interpret native payloads (ADR-0020).
+Tools are referenced only as `$tools.<id>` or `$tools.mcp.<server>.<operation>` ([ADR-0017](adr/0017-canonical-tool-references-and-shapes.md), names per client in [tool-names.md](tool-names.md)); definitions use canonical references; payload schemas belong to providers (ADR-0020).
 
-This audit covers every current canonical package: 17 agents, 75 skills, 34 rules,
-11 MCPs, one command, and one plugin (counts and the hook and profile rows re-checked against the tree on 2026-10-22), plus the bundled hook `block-dotenv-reads` (not part of the field audit), plus the owned Devlang UI sidecar
+This audit covers every current canonical package: 17 agents, 76 skills, 34 rules,
+11 MCPs, one command, and one bundle (counts re-checked against the tree on 2026-11-01), plus the owned Devlang UI sidecar
 and the bundled actor/skill/rule generation examples. It describes the observed
-collection, not every conceivable external native plugin or harness extension.
+collection, not every conceivable external native bundle or harness extension.
 
 ## Promoted structures
 
@@ -25,10 +25,9 @@ explicit canonical fields with matching TypeScript and YAML validation:
 | Skill UI display name, description and prompt | `interface.displayName/shortDescription/defaultPrompt` | Devlang |
 | Rule client-scoped on-demand/path flags | `activation.mode` and `activation.paths` | All 34 rules; duplicate flags removed |
 | MCP discovery scope | `scope` | Five MCPs |
-| Nested workflow input and result shapes | Recursive `JsonSchema` / `inputSchema` | All 75 skill schemas |
+| Nested workflow input and result shapes | Recursive `JsonSchema` / `inputSchema` | All 76 skill schemas |
 | Command argument entries | `arguments[].name/description/required` | The bundled command |
-| Plugin component references | `components[]` | The bundled plugin |
-| Hook `events[].name/outcome`, `selector`, `effects` (seven values), `handler.type/command/args/cwd/timeoutSeconds/onError`, `onUnsupported` | `HOOK.yaml` | `block-dotenv-reads`; every event and effect cell by `tests/hook-*.test.ts` |
+| Bundle component references | `components[]` | The bundled bundle |
 
 Every required or conditional agent selector must also be declared in its
 `capabilities` list. Nested requirements and permission strings are validated.
@@ -58,8 +57,7 @@ Each profile declares the same sections:
 
 - `schemaVersion`, `name`, and `canonicalPath`.
 - `transforms.skill/rule/agent/command`, using the same transform schema.
-- `plugin` and `mcp`, using shared section schemas.
-- `hooks`: `mode`, `resourcePath`, `notes`, `config` (with `otherSources`) or `file`, and per event `native`, `effects`, `outcomes`, `effectOutcomes`, `selector`, `matcherJoin`, `denyPrecedence`, `input`, `output`, `snippet`.
+- `bundle` (`resourcePath`) and `mcp`, using shared section schemas.
 
 Mappings can select canonical nested fields, construct lists and objects, select reusable
 conversions, and emit constants. See [harness transforms](harness-transforms.md). Codex skill companions and Claude Code frontmatter derive from
@@ -78,7 +76,7 @@ rendering never mutates the source.
 Skills, agents, rules, and commands also include the structured canonical contract
 in their active native instructions. Inputs, outputs, resource requirements,
 conditional limits, permission scopes, nested schemas, and command arguments remain
-visible to the executing actor. Native mappings supplement this portable contract. Hooks carry no `nativeFields`: the portable runner enforces `timeoutSeconds`, `onError` and `cwd` on every client (regression tests: `tests/hook-*.test.ts`).
+visible to the executing actor. Native mappings supplement this portable contract.
 
 Descriptive permissions are not native permission grants. MCP `scope` values are
 discovery categories, not an installation scope or access policy. Fields that lack

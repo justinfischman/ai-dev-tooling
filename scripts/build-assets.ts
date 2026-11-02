@@ -30,8 +30,8 @@ await mkdir(destination, { recursive: true });
 for (const profile of await readdir(path.join(root, 'src/harnesses'))) {
   if (profile.endsWith('.yaml')) await copyFile(path.join(root, 'src/harnesses', profile), path.join(destination, profile));
 }
-// The hook runner is copied as a unit; its package.json marks the copied *.js files as ES modules outside this package.
-await copyFile(path.join(root, 'src/runtime/package.json'), path.join(root, 'dist/src/runtime/package.json'));
+// Hook machinery was removed (ADR-0021). Drop any compiled output of the deleted source folders from an older build.
+for (const removed of ['src/hooks', 'src/runtime']) await rm(path.join(root, 'dist', removed), { recursive: true, force: true });
 const contracts = path.join(root, 'dist/src/contracts');
 await rm(contracts, { recursive: true, force: true });
 await mkdir(contracts, { recursive: true });

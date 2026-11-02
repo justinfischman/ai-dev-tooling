@@ -1,0 +1,50 @@
+schemaVersion: 1
+kind: bundle
+directory: bundles
+layout:
+  type: directory
+  entrypoint: BUNDLE.yaml
+  additionalEntries: false
+  entries:
+    - path: BUNDLE.yaml
+      type: file
+      required: true
+    - path: README.md
+      type: file
+      required: false
+    - path: LICENSE
+      type: file
+      required: false
+definition:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  additionalProperties: false
+  required:
+    - schemaVersion
+    - kind
+    - name
+    - description
+    - version
+    - components
+  properties:
+    schemaVersion:
+      const: 1
+    kind:
+      const: bundle
+    name:
+      $ref: common.yaml#/$defs/slug
+    description:
+      $ref: common.yaml#/$defs/text
+    version:
+      $ref: common.yaml#/$defs/text
+    dependencies:
+      $ref: common.yaml#/$defs/dependencies
+    annotations:
+      type: object
+      description: Optional opaque authoring/discovery metadata; never overrides typed fields.
+    components:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/$defs/id

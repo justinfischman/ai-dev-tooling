@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSource } from '../src/lib/source.js';
@@ -21,10 +21,10 @@ async function typescriptFiles(directory: string, skip: string[]): Promise<strin
 
 const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')) as { private?: boolean; bin?: Record<string, string> };
 if (pkg.private || pkg.bin?.['ai-dev-tooling'] !== 'dist/src/cli.js' || Object.keys(pkg.bin).length !== 1) throw new Error('Expected one publishable CLI');
-const runtime = new URL('../src/runtime/', import.meta.url);
-const runtimePackage = JSON.parse(await readFile(new URL('package.json', runtime), 'utf8')) as { type?: string };
-if (runtimePackage.type !== 'module') throw new Error('dist/src/runtime/package.json must declare {"type":"module"}');
-await readFile(new URL('run.js', runtime));
+for (const removed of ['../src/hooks/', '../src/runtime/']) {
+  try { await stat(new URL(removed, import.meta.url)); throw new Error(`dist/src/${removed.slice(7)} must not ship: hooks are not installer content`); }
+  catch (error) { if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error; }
+}
 const collection = await loadSource(fileURLToPath(new URL('../../bundled/', import.meta.url)));
 const profiles = await harnessNames();
 if (!['claude-code', 'codex', 'opencode'].every(profile => profiles.includes(profile))) throw new Error('Missing required harness profile');
@@ -39,7 +39,7 @@ problems.push(...toolLiteralProblems(nativeToolNames(loaded.map(profile => profi
 const selectors = [...collection.items.values()].flatMap(item => {
   const definition = item.definition;
   if (definition.kind === 'agent') return agentTools(definition).map(tool => tool.selector);
-  return definition.kind === 'hook' && definition.selector.kind === 'tools' ? definition.selector.tools : [];
+  return [];
 });
 for (const selector of unknownToolReferences(selectors, ToolRegistry.of((await Promise.all(profiles.map(profile => loadHarness(profile)))).concat(loaded).map(profile => ({ name: profile.name, tools: profile.tools }))))) problems.push(`bundled definitions use ${selector}, which neither the tool catalog nor a profile defines`);
 if (problems.length) throw new Error(`Tool coverage:\n${problems.join('\n')}`);
@@ -48,16 +48,5 @@ console.log(`Validated ${collection.items.size} bundled definitions and ${loaded
 
 if (!args.length) {
   await import('./profile-checks/source-neutrality.js');
-  await import('./profile-checks/hook-allow.js');
-  await import('./profile-checks/hook-effect-templates.js');
-  await import('./profile-checks/hook-lifecycle.js');
-  await import('./profile-checks/hook-opencode-events.js');
-  await import('./profile-checks/hook-opencode-gaps.js');
-  await import('./profile-checks/hook-session-compact.js');
-  await import('./profile-checks/hook-structural.js');
-  await import('./profile-checks/hook-tool-after.js');
-  await import('./profile-checks/hook-plugin.js');
-  await import('./profile-checks/hook-emitters.js');
-  await import('./profile-checks/hook-bundled.js');
   console.log(`Validated ${await profileChecks.run()} recorded native-profile regressions`);
 }

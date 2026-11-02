@@ -2,11 +2,10 @@ import type { AgenticDevItem } from './models/agentic-dev-item.js';
 import type { ConfigValueTemplate } from './config-types.js';
 export type { Harness } from './models/harness.js';
 import type { Definition } from './definitions/index.js';
-import type { HookEffect, HookEventName, HookOutcome } from './definitions/hook.js';
-export const KINDS = ['agent', 'skill', 'rule', 'command', 'plugin', 'mcp', 'hook'] as const;
+export const KINDS = ['agent', 'skill', 'rule', 'command', 'bundle', 'mcp'] as const;
 export type Kind = typeof KINDS[number];
-/** Kinds rendered through a profile's `transforms` entry; plugin, mcp and hook have their own profile blocks. */
-export type ContentKind = Exclude<Kind, 'plugin' | 'mcp' | 'hook'>;
+/** Kinds rendered through a profile's `transforms` entry; bundle and mcp have their own profile blocks. */
+export type ContentKind = Exclude<Kind, 'bundle' | 'mcp'>;
 export type EntityId = `${Kind}:${string}`;
 export const kindFolder = (kind: Kind): string => kind === 'mcp' ? 'mcp' : `${kind}s`;
 export type Data = null | boolean | number | string | Data[] | DataMap;
@@ -56,40 +55,6 @@ export interface UsageProfile {
   sources: { label: string; glob: string }[];
   call: { match: Record<string, string>; dedupeBy?: string; contextTokens: string[]; cachedTokens?: string[]; outputTokens?: string[] };
 }
-/** One canonical event as a client supports it. Absent from `HookProfileDefinition.events` means unsupported. */
-export interface HookEventProfile {
-  /** The client's name for the event. */
-  native: string;
-  /** Effects the client can honour on this event. */
-  effects: HookEffect[];
-  /** Directive template turning a canonical tool selector into native matcher names (`$hook.selector.tools[]`). */
-  selector?: ConfigValueTemplate;
-  /** Separator placed between mapped matcher names; defaults to `|`. */
-  matcherJoin?: string;
-  /** The client guarantees a deny from any hook beats another hook's allow on this event; absent means it does not (checked at planning). */
-  denyPrecedence?: boolean;
-  /** Native payload to canonical envelope mapping, consumed by the runner. */
-  input?: Record<string, ConfigValueTemplate>;
-  /** Canonical decision to native output mapping, consumed by the runner. */
-  output?: Record<string, ConfigValueTemplate>;
-  /** Per-event code fragment for generated-file mode. */
-  snippet?: string;
-  /** Native event names per tool outcome, for events that carry an outcome; an absent outcome is unsupported. */
-  outcomes?: Partial<Record<HookOutcome, string[]>>;
-  /** Requested outcomes each effect is honoured with; an effect that is absent works with every supported outcome. */
-  effectOutcomes?: Partial<Record<HookEffect, HookOutcome[]>>;
-}
-/** `mode: config`: registrations are groups merged into a native config file section. */
-/** Another native file the client also loads for the same kind of entries; `ignoreKeys` names section keys that are not entries (for example trust state). */
-export interface ConfigOtherSource { path: string; format: 'json' | 'toml'; section: string; ignoreKeys?: string[] }
-export interface HookConfigTarget { path: string; format: 'json' | 'toml'; section: string; group: ConfigValueTemplate; otherSources?: ConfigOtherSource[] }
-/** `mode: file`: one generated text file per hook. */
-export interface HookFileTarget { path: string; encoding: 'text'; template: string }
-/** Discriminated on `mode`; `none` declares that the client cannot run hooks. */
-export type HookProfileDefinition =
-  | { mode: 'config'; resourcePath: string; events: Partial<Record<HookEventName, HookEventProfile>>; config: HookConfigTarget; notes?: string }
-  | { mode: 'file'; resourcePath: string; events: Partial<Record<HookEventName, HookEventProfile>>; file: HookFileTarget; notes?: string }
-  | { mode: 'none'; notes?: string };
 /** How one canonical tool is named natively: `native` for every context unless `contexts` overrides it; `note` when the client has no equivalent. */
 export interface ToolOperationProfile { native?: string[]; contexts?: Record<string, string[]>; note?: string }
 /** `operations` is keyed by canonical tool id; `mcp.native` is the template for `<server>`/`<operation>` tools, `mcp.overrides` is keyed by `<server>.<operation>`. */
@@ -109,15 +74,13 @@ export interface HarnessDefinition {
   advisoryFields: Record<Kind, string[]>;
   usage?: UsageProfile;
   transforms: Record<ContentKind, FileTransform>;
-  plugin: { mode: 'bundle'; resourcePath: string };
-  hooks: HookProfileDefinition;
+  bundle: { resourcePath: string };
   tools: ToolsProfile;
   mcp: { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }
 /** `sections` lists the rules of an aggregated managed block; `bytes` is their joined text. */
 export interface OutputFile { managedBlock?: boolean; sections?: { name: string; text: string; source?: string }[]; path: string; bytes: Buffer; executable: boolean }
-/** `merge: 'groups'` marks entries whose values are arrays of registration groups shared with other owners. */
-export interface ConfigOutput { merge?: 'entries' | 'groups'; alternatePaths?: string[]; otherSources?: ConfigOtherSource[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
+export interface ConfigOutput { alternatePaths?: string[]; previousSections?: string[]; path: string; format: 'json' | 'toml'; entries: DataMap; section: string }
 export interface Projection { directories: string[]; files: OutputFile[]; configs: ConfigOutput[]; notes: string[] }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {

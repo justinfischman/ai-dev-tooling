@@ -1,5 +1,5 @@
 import type { Harness } from '../models/harness.js';
-import { canonicalToolName } from '../runtime/tool-name.js';
+import { canonicalToolName } from './tool-name-resolver.js';
 import { canonicalTools } from './tool-catalog.js';
 import { operationOf, ToolRegistry } from './tool-registry.js';
 import { parseTool } from './capabilities.js';
@@ -33,7 +33,7 @@ export function describeTools(profile: Harness, ids: readonly string[]): { harne
   return { harness: profile.name, tools: (ids.length ? ids : known).map(id => describeTool(profile, id)) };
 }
 
-/** The canonical id (a catalog or profile-defined id, or `mcp.<server>.<operation>`) of a native name, exactly as the hook runner derives `tool.name`; null when the name is opaque. */
+/** The canonical id (a catalog or profile-defined id, or `mcp.<server>.<operation>`) of a native name, the reverse of the profile's tool mapping; null when the name is opaque. */
 export function reverseTool(profile: Harness, native: string): { harness: string; native: string; id: string | null } {
   return { harness: profile.name, native, id: canonicalToolName(native, profile.toolCatalog.nativeNames()) ?? null };
 }

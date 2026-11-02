@@ -5,7 +5,7 @@
     <stack>
         - TypeScript (strict) compiled by tsc to dist/; the published CLI is dist/src/cli.js, binary name ai-dev-tooling
         - Node.js 20 or newer; Git is needed only for Git URL sources
-        - Runtime libraries: fflate, jsonc-parser, smol-toml, yaml
+        - Runtime libraries: jsonc-parser, smol-toml, yaml
         - Canonical definitions, document schemas (src/contracts) and harness profiles (src/harnesses) are YAML
         - No untyped JavaScript implementations; helper scripts inside bundled packages are TypeScript compiled to portable JavaScript during the build
     </stack>
@@ -34,8 +34,8 @@
     </requirements>
     <requirements id="canonical-contracts">
         - Tool identities belong to the shared catalog or client profile tools.defined; MCP references are resolved by server and operation. Providers own payload schemas; the installer does not mirror them
-        - Definitions and hooks reference tools only as $tools.&lt;id&gt; or $tools.mcp.&lt;server&gt;.&lt;operation&gt;; the client: and mcp: strings do not exist
-        - Target contract (ADR-0020): canonical tool.name with native JSON input, result and error; native updatedOutput is transported without payload normalization
+        - Definitions reference tools only as $tools.&lt;id&gt; or $tools.mcp.&lt;server&gt;.&lt;operation&gt;; the client: and mcp: strings do not exist
+        - Canonical tool identity is retained; providers own payload schemas and consumers own native payload and hook adapters (ADR-0020, ADR-0021)
         - npm run check fails on an unmapped tool, a stale generated file, or a native tool name quoted in src or bundled code
     </requirements>
     <requirements id="canonical-definitions">
@@ -48,7 +48,7 @@
         - Connections preserve unrelated settings and reject collisions and edited managed files
         - Update tracking: recorded sources and content digests are compared on request (status --check-updates); no background watcher
         - Writes are transactional with a rollback journal and explicit recovery
-        - Installation never runs MCP services, package installers or plugin code, and never changes authentication or project trust
+        - Installation never runs MCP services, package installers or bundle code, and never changes authentication or project trust
         - Several harnesses can be installed side by side in one directory, each with its own state, and added, updated or removed independently
         - Instruction text shared by harnesses (the AGENTS.md block) is composed once from all installed harnesses, deduplicated and kept small
     </requirements>
@@ -56,11 +56,12 @@
         - Always-on instruction text is kept small: rules do not repeat their contract, agents load skills on demand unless they opt in with preloadSkills
         - A usage command reports context growth from the session transcripts of any harness whose profile describes them
     </requirements>
-    <requirements id="hooks">
-        - Hooks and events are defined in composition.devlang (see also docs/adr/0012-hooks-as-seventh-kind.md); a profile `hooks` block decides how each client runs them, in config or generated-file mode
-        - One portable runner (src/runtime) is the only command a client registers; it never names a client
-        - Hook registrations in shared native config files are owned per group; a user's own hooks are never removed
-        - Hooks are guardrails: installed hooks may need user review in the client and are not claimed to be enforcement
+    <requirements id="no-installer-hooks">
+        - The installer owns no hooks, hook runner, event vocabulary, envelope or handler-decision API (ADR-0021, superseding the hook portions of ADR-0012, 0013, 0014, 0015, 0017, 0018 and 0020)
+        - Client-specific hook code and configuration belong to the consumer; the installer never installs them and never interprets, adopts, replaces or deletes a user's native hooks, scripts or settings
+        - Canonical tool identity (ADR-0020) is retained; only the hook envelope and decision plumbing goes
+        - Upgrade is cleanup-first: remove legacy hook and plugin roots with the last hook-enabled build (docs/migration-hooks-removal.md); the new installer rejects legacy forms before writing
+        - Transition: the code ships the hook and plugin kinds until Phase 2 of plans/plugin-to-bundle-plan.md lands
     </requirements>
     <requirements id="documentation">
         - Every change updates the affected documents in the same change: architecture, ADRs, changelog, READMEs and definition docs

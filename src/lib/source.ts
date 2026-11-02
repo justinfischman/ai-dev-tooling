@@ -11,7 +11,7 @@ import { loadContract, packageDefinition, parseDefinition, validateLayout } from
 import { mapMarkdownLinks } from './references.js';
 import { select } from './selection.js';
 
-export type { SkillDefinition, RuleDefinition, MCPDefinition, PluginDefinition, CommandDefinition, AgentDefinition, Definition, JsonSchema, JsonSchemaObject, CapabilityGroup, AgentPermissions, InvocationPolicy, SkillInterface } from '../definitions/index.js';
+export type { SkillDefinition, RuleDefinition, MCPDefinition, BundleDefinition, CommandDefinition, AgentDefinition, Definition, JsonSchema, JsonSchemaObject, CapabilityGroup, AgentPermissions, InvocationPolicy, SkillInterface } from '../definitions/index.js';
 export type { DirectoryPackage, EntityPackage, EntityId, Collection, HarnessDefinition, InstallationScope, ScopeLayout } from '../types.js';
 export { loadContract, parseDefinition } from './contracts.js';
 
@@ -50,6 +50,8 @@ export async function loadSource(directory: string, source?: SourceSpec, revisio
   for (const reserved of ['harnesses', 'harness', 'contracts']) {
     if ((await directoryEntries(path.join(root, reserved))).length) throw new Error(`Collections cannot supply ${reserved} configurations`);
   }
+  if ((await directoryEntries(path.join(root, 'hooks'))).length) throw new Error('Collection contains a legacy hooks/ folder: hooks are no longer an installer kind. Move client-specific hook code to the consumer and remove hooks/; see docs/migration-hooks-removal.md');
+  if ((await directoryEntries(path.join(root, 'plugins'))).length) throw new Error('Collection contains a legacy plugins/ folder: the plugin kind was renamed to bundle. Move plugins/<name>/PLUGIN.yaml to bundles/<name>/BUNDLE.yaml (kind: bundle), drop hook components, and move any bundle assets into component packages; see docs/migration-hooks-removal.md');
   const items = new Map<EntityId, AgenticDevItem>();
   for (const kind of KINDS) {
     const contract = await loadContract(kind);
@@ -58,6 +60,10 @@ export async function loadSource(directory: string, source?: SourceSpec, revisio
       const name = slug(entry, `${kind} package directory`);
       const directory = path.join(folder, name);
       const contents = await packageContents(directory);
+      if (kind === 'bundle') {
+        if (contents.entries.some(entry => entry.path === 'PLUGIN.yaml')) throw new Error(`bundle:${name}: legacy PLUGIN.yaml found; rename it to BUNDLE.yaml with kind: bundle; see docs/migration-hooks-removal.md`);
+        if (contents.entries.some(entry => entry.path === 'assets' || entry.path.startsWith('assets/'))) throw new Error(`bundle:${name}: bundles no longer carry assets/; move procedural or runtime assets into a component package (skill, command, rule, MCP); see docs/migration-hooks-removal.md`);
+      }
       validateLayout(contract, contents.entries);
       const main = contents.files.find(resource => resource.path === contract.layout.entrypoint)!;
       const definition = await parseDefinition(yamlMap(main.bytes.toString('utf8'), `${directory}/${main.path}`), kind, name);

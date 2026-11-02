@@ -9,7 +9,7 @@ $defs:
     pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
   id:
     type: string
-    pattern: ^(skill|rule|mcp|plugin|command|agent|hook):[a-z0-9]+(?:-[a-z0-9]+)*$
+    pattern: ^(skill|rule|mcp|bundle|command|agent):[a-z0-9]+(?:-[a-z0-9]+)*$
   strings:
     type: array
     items:

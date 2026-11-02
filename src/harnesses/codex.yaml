@@ -9,11 +9,10 @@ scopes:
     pathMappings:
       .codex: .
       .agents/skills: skills
-plugin:
-  mode: bundle
+bundle:
   resourcePath: .codex/bundles/{name}
 tools:
-  # Native names for the canonical tools (src/contracts/tools.yaml). Only tools a hook can match are mapped; the rest carry a note.
+  # Native names for the canonical tools (src/contracts/tools.yaml). Tools without a documented native name carry a note.
   operations:
     shell:
       native: [Bash]
@@ -22,215 +21,31 @@ tools:
     edit:
       native: [apply_patch]
     read:
-      note: No dedicated file-read tool is exposed to hooks; Codex reads files through shell commands.
+      note: No dedicated file-read tool is exposed; Codex reads files through shell commands.
     glob:
-      note: No dedicated file-search tool is exposed to hooks; Codex searches through shell commands.
+      note: No dedicated file-search tool is exposed; Codex searches through shell commands.
     grep:
-      note: No dedicated content-search tool is exposed to hooks; Codex searches through shell commands.
+      note: No dedicated content-search tool is exposed; Codex searches through shell commands.
     webfetch:
-      note: "No native tool name is documented for hooks (plans/hooks/research/codex.md); not mapped until captured."
+      note: "No native tool name is documented; not mapped until captured."
     websearch:
-      note: "Hosted tools such as web search are not covered by hooks (plans/hooks/research/codex.md)."
+      note: "Hosted tools such as web search are not exposed as tools."
     skill:
-      note: No native tool name is documented for hooks; not mapped until captured.
+      note: No native tool name is documented; not mapped until captured.
     discover_tools:
-      note: No native tool name is documented for hooks; not mapped until captured.
+      note: No native tool name is documented; not mapped until captured.
     read_resource:
-      note: No native tool name is documented for hooks; MCP resources are not mapped until captured.
+      note: No native tool name is documented; MCP resources are not mapped until captured.
     delegate_agent:
-      note: "No native tool name is documented for hooks; subagents are hook events (SubagentStart), not tool calls."
+      note: "No native tool name is documented; subagents are not tool calls."
     send_agent_message:
-      note: No native tool name is documented for hooks; not mapped until captured.
+      note: No native tool name is documented; not mapped until captured.
     wait_agent_result:
-      note: No native tool name is documented for hooks; not mapped until captured.
+      note: No native tool name is documented; not mapped until captured.
     question:
-      note: No native tool name is documented for hooks; not mapped until captured.
+      note: No native tool name is documented; not mapped until captured.
   mcp:
     native: "mcp__{server}__{operation}"
-hooks:
-  mode: config
-  resourcePath: .codex/hook-resources/{name}
-  # Codex lists a hook as untrusted until the user reviews it, and a changed hook needs a new review.
-  notes: Hooks stay inactive until reviewed in /hooks; updating a hook requires re-review.
-  events:
-    tool.before:
-      native: PreToolUse
-      effects: [observe, deny, rewrite-input]
-      matcherJoin: "|"
-      selector: &toolSelector
-        $from: $hook.selector.tools[].native.default[]
-        $unique: true
-      # Native PreToolUse stdin (tests/fixtures/hooks/codex.tool-before.json) to canonical envelope fields.
-      input:
-        sessionId: session_id
-        cwd: cwd
-        tool.nativeName: tool_name
-        tool.input: tool_input
-      # Canonical decision to native result; `$reason` and `$updatedInput` are filled by the runner.
-      output:
-        deny:
-          exitCode: 0
-          stdout:
-            hookSpecificOutput:
-              permissionDecision: deny
-              permissionDecisionReason: $reason
-        rewrite-input:
-          exitCode: 0
-          stdout:
-            hookSpecificOutput:
-              permissionDecision: allow
-              updatedInput: $updatedInput
-    tool.after:
-      # Codex has PostToolUse only: no failure event, and updatedMCPToolOutput is unsupported, so rewrite-output is not offered.
-      native: PostToolUse
-      outcomes:
-        success: [PostToolUse]
-        any: [PostToolUse]
-      effects: [observe, add-context]
-      matcherJoin: "|"
-      selector: *toolSelector
-      input:
-        sessionId: session_id
-        cwd: cwd
-        tool.nativeName: tool_name
-        tool.input: tool_input
-        tool.result: tool_response
-      output:
-        add-context:
-          exitCode: 0
-          stdout:
-            hookSpecificOutput:
-              hookEventName: PostToolUse
-              additionalContext: $additionalContext
-    prompt.submit:
-      # deny has no output mapping: the runner's default is exit 2 with the reason on stderr, which blocks the prompt.
-      native: UserPromptSubmit
-      effects: [observe, deny, add-context]
-      input:
-        sessionId: session_id
-        cwd: cwd
-        prompt: prompt
-      output:
-        add-context:
-          exitCode: 0
-          stdout:
-            hookSpecificOutput:
-              hookEventName: UserPromptSubmit
-              additionalContext: $additionalContext
-    session.start:
-      native: SessionStart
-      effects: [observe, add-context]
-      input:
-        sessionId: session_id
-        cwd: cwd
-        source: source
-      output:
-        add-context:
-          exitCode: 0
-          stdout:
-            hookSpecificOutput:
-              hookEventName: SessionStart
-              additionalContext: $additionalContext
-    turn.end:
-      # A Stop hook continues the turn with `decision: block`; the reason becomes the continuation text.
-      native: Stop
-      effects: [observe, continue-turn]
-      input:
-        sessionId: session_id
-        cwd: cwd
-        continuation: stop_hook_active
-      output:
-        continue-turn:
-          exitCode: 0
-          stdout:
-            decision: block
-            reason: $reason
-    permission.request:
-      # Only deny is offered: PermissionRequest never fired under codex exec, so allow (ADR-0015) stays unconfirmed and unsupported.
-      native: PermissionRequest
-      effects: [observe, deny]
-      matcherJoin: "|"
-      selector: *toolSelector
-      input:
-        sessionId: session_id
-        cwd: cwd
-        tool.nativeName: tool_name
-        tool.input: tool_input
-      output:
-        deny:
-          exitCode: 0
-          stdout:
-            hookSpecificOutput:
-              hookEventName: PermissionRequest
-              decision:
-                behavior: deny
-                message: $reason
-    subagent.start:
-      native: SubagentStart
-      effects: [observe, add-context]
-      input:
-        sessionId: session_id
-        cwd: cwd
-        agentType: agent_type
-      output:
-        add-context:
-          exitCode: 0
-          stdout:
-            hookSpecificOutput:
-              hookEventName: SubagentStart
-              additionalContext: $additionalContext
-    subagent.stop:
-      # Like Stop, `decision: block` continues the subagent with the reason as its next prompt.
-      native: SubagentStop
-      effects: [observe, continue-turn]
-      input:
-        sessionId: session_id
-        cwd: cwd
-        agentType: agent_type
-        continuation: stop_hook_active
-      output:
-        continue-turn:
-          exitCode: 0
-          stdout:
-            decision: block
-            reason: $reason
-    session.end:
-      native: SessionEnd
-      effects: [observe]
-      input:
-        sessionId: session_id
-        cwd: cwd
-        reason: reason
-    compact.before:
-      native: PreCompact
-      effects: [observe]
-      input:
-        sessionId: session_id
-        cwd: cwd
-        reason: trigger
-    compact.after:
-      native: PostCompact
-      effects: [observe]
-      input:
-        sessionId: session_id
-        cwd: cwd
-        reason: trigger
-  config:
-    path: .codex/hooks.json
-    format: json
-    section: hooks
-    # Codex also loads inline [[hooks.<Event>]] tables from config.toml (live check: both files load, merged); [hooks.state.*] holds trust hashes, not hooks.
-    otherSources:
-      - path: .codex/config.toml
-        format: toml
-        section: hooks
-        ignoreKeys: [state]
-    group:
-      matcher: $matcher
-      hooks:
-        - type: command
-          command: $runner
-          timeout: $hook.handler.timeoutSeconds
 transforms:
   skill:
     path: .agents/skills/{name}/SKILL.md

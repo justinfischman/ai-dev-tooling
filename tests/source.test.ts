@@ -16,9 +16,9 @@ test('six canonical types share one model and transitive closure', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const collection = await loadSource(f.source);
   assert.equal(collection.items.size, 6);
-  const selected = select(collection, ['plugin:review-kit']);
+  const selected = select(collection, ['bundle:review-kit']);
   assert.equal(selected.items.length, 6);
-  assert.deepEqual(selected.roots, ['plugin:review-kit']);
+  assert.deepEqual(selected.roots, ['bundle:review-kit']);
   assert.deepEqual(select(collection, ['skill:in*']).roots, ['skill:inspect']);
   assert.throws(() => select(collection, ['skill:none*']), /No objects match/);
   assert.throws(() => select(collection, [], false), /Select/);
@@ -75,12 +75,12 @@ test('legacy generic and Markdown entrypoints are rejected in canonical packages
 
 test('create scaffolds each canonical type and refuses overwrite', async t => {
   const f = await fixture(t);
-  for (const id of ['skill:task', 'agent:actor', 'rule:guard', 'command:run', 'mcp:server', 'plugin:kit'] as const) {
-    await createEntity(f.source, id, { description: 'Created definition', ...(id === 'plugin:kit' ? { dependencies: ['skill:task'] } : {}) });
+  for (const id of ['skill:task', 'agent:actor', 'rule:guard', 'command:run', 'mcp:server', 'bundle:kit'] as const) {
+    await createEntity(f.source, id, { description: 'Created definition', ...(id === 'bundle:kit' ? { dependencies: ['skill:task'] } : {}) });
   }
   assert.equal((await loadSource(f.source)).items.size, 6);
   await assert.rejects(createEntity(f.source, 'skill:task', { description: 'Overwrite' }), /already exists/);
-  await assert.rejects(createEntity(f.source, 'plugin:empty', { description: 'Empty' }), /at least one/);
+  await assert.rejects(createEntity(f.source, 'bundle:empty', { description: 'Empty' }), /at least one/);
 });
 
 test('Git sources use explicit roots, pinned refs and disposable snapshots', async t => {

@@ -1,6 +1,6 @@
 # AI developer tooling
 
-One canonical collection of skills, rules, MCPs, plugins, commands, agents, and hooks,
+One canonical collection of skills, rules, MCPs, bundles, commands and agents,
 translated into native project configurations for Codex, Claude Code, and OpenCode.
 Each definition has its own TypeScript type, YAML schema, and validated package
 layout. All harness profiles share one configuration schema and preserve the same
@@ -32,8 +32,8 @@ Install a portable evidence bundle into an artifact directory, then explicitly
 connect the generated files to a project:
 
 ```sh
-ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts --dry-run
-ai-dev-tooling install --bundled plugin:evidence-kit --harness codex --home ./artifacts
+ai-dev-tooling install --bundled bundle:evidence-kit --harness codex --home ./artifacts --dry-run
+ai-dev-tooling install --bundled bundle:evidence-kit --harness codex --home ./artifacts
 ai-dev-tooling connect --home ./artifacts --target ./my-project --dry-run --harness codex
 ai-dev-tooling connect --home ./artifacts --target ./my-project --harness codex
 ai-dev-tooling status --home ./artifacts --check-updates
@@ -67,7 +67,7 @@ Use the same destination options for status, update, remove, and recover.
 `--home` remains the artifact option and cannot be combined with a direct install.
 
 Use a collection root in place of `--bundled`, or a Git URL with optional `--ref`
-and `--source-root`. Plugins currently represent portable component bundles.
+and `--source-root`. Bundles (formerly plugins) are portable component compositions.
 Unsupported native transformations produce explicit errors. Generic legacy source
 formats and previous installer state require migration or a fresh artifact root.
 
@@ -97,4 +97,4 @@ The [bundled field-coverage audit](docs/definition-field-coverage.md) records th
 agent requirement/permission structures, invocation/UI metadata, nested schemas,
 and cross-harness preservation checks for the complete collection.
 
-Tool references use canonical identities; provider schemas remain authoritative. Hooks carry native JSON payloads in envelope version 3, and consumers own result adapters/replacements. See [ADR-0020](docs/adr/0020-canonical-identity-native-payloads.md) for the contract and upgrade requirements.
+Tool references use canonical identities; provider schemas remain authoritative. The installer owns no hooks: [ADR-0021](docs/adr/0021-six-kinds-bundles-no-installer-hooks.md) removes the hook kind, runner and envelope and renames `plugin` to `bundle`, while [ADR-0020](docs/adr/0020-canonical-identity-native-payloads.md) canonical tool identity stays. Hooks and plugins are gone from this build. Before upgrading from a build that had them, clean up with that old build per [the migration guide](docs/migration-hooks-removal.md). Native hooks you write yourself stay yours: the installer neither interprets nor deletes them.

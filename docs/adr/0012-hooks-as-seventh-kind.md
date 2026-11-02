@@ -1,6 +1,6 @@
 # ADR-0012: Hooks as a seventh canonical kind
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0021](0021-six-kinds-bundles-no-installer-hooks.md)
 - **Date:** 2026-10-22 (proposed 2026-10-20)
 - **Authors:** Justin Fischman
 

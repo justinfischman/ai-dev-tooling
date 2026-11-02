@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { canonicalTools, parseToolsProfile, ToolCatalog } from '../src/lib/tool-catalog.js';
 import { ToolRegistry } from '../src/lib/tool-registry.js';
 import { unknownToolReferences } from '../src/lib/tool-names.js';
-import { canonicalToolName } from '../src/runtime/tool-name.js';
+import { canonicalToolName } from '../src/lib/tool-name-resolver.js';
 
 test('registry aggregates client-owned identities without requiring shared payload schemas', () => {
   const a = parseToolsProfile({ operations: {}, defined: { widget: { description: 'Widget.', native: ['WidgetA'] } }, mcp: { native: 'm__{server}__{operation}' } }, canonicalTools());

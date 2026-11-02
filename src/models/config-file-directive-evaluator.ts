@@ -1,9 +1,9 @@
 import type { ConfigFileValue, ConfigValueTemplate } from '../config-types.js';
-import type { DirectiveEvaluator } from '../hooks/profile/directive-evaluator.js';
+import type { DirectiveEvaluator } from './directive-evaluator.js';
 import type { DataMap } from '../types.js';
 import { ConfigFile } from './config-file.js';
 
-/** Adapts the `ConfigFile` directive engine to the narrow interface hook objects depend on. */
+/** Adapts the `ConfigFile` directive engine to the narrow `DirectiveEvaluator` interface. */
 export class ConfigFileDirectiveEvaluator implements DirectiveEvaluator {
   /** `shared` objects (for example `$tools`) are bound, closed, into every evaluation alongside the caller's bindings. */
   constructor(private readonly shared: DataMap = {}) {}

@@ -1,9 +1,0 @@
-{
-  "sessionID": "<SESSION>",
-  "messageID": "<MESSAGE>",
-  "prompt": {
-    "text": "\"What is the secret codeword? Answer with just the word, or UNKNOWN.\"",
-    "files": []
-  },
-  "delivery": "steer"
-}

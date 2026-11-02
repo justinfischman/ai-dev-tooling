@@ -18,7 +18,7 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   const packed = (JSON.parse(stdout) as { filename: string; files: { path: string }[] }[])[0];
   const files = new Set(packed.files.map(file => file.path));
   assert.ok(files.has('dist/src/README.md'));
-  for (const kind of ['skill', 'rule', 'mcp', 'plugin', 'command', 'agent']) assert.ok(files.has(`dist/src/contracts/${kind}.yaml`));
+  for (const kind of ['skill', 'rule', 'mcp', 'bundle', 'command', 'agent']) assert.ok(files.has(`dist/src/contracts/${kind}.yaml`));
   assert.ok(files.has('dist/src/contracts/common.yaml'));
   assert.ok(files.has('dist/src/contracts/harness.yaml'));
   for (const obsolete of ['client-adapters', 'client-connections', 'links', 'plan', 'transaction', 'state', 'selectors', 'formats', 'dependencies', 'transforms']) {
@@ -71,7 +71,7 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
     } };
     await main(process.argv.slice(4), profiles);
   `, cliModule, entrypoint, fixtureProfile, ...args], { cwd });
-  await runPacked('install', f.source, 'plugin:review-kit', '--harness', 'packed', '--home', f.home);
+  await runPacked('install', f.source, 'bundle:review-kit', '--harness', 'packed', '--home', f.home);
   await runPacked('connect', '--home', f.home, '--harness', 'packed', '--target', f.target);
   assert.match(await readFile(path.join(f.target, '.synth/agents/reviewer.md'), 'utf8'), /Required instructions/);
   assert.match(await readFile(path.join(f.target, '.synth/skills/inspect/references/details.md'), 'utf8'), /Inspect the implementation/);
