@@ -82,7 +82,9 @@ async function parseState(root: string, relative: string, version: 3 | 4): Promi
     const id = entityId(object.id);
     if (isRecord(object.definition)) rejectLegacyKind(object.definition.kind, `Installed definition ${id}`);
     if (!isRecord(object.definition) || !KINDS.includes(object.definition.kind as Kind) || !Array.isArray(object.resources)) throw new Error('Malformed installed definition');
-    const definition = await parseDefinition(object.definition, object.definition.kind as Kind);
+    const definition = await parseDefinition(object.definition, object.definition.kind as Kind).catch((error: unknown) => {
+      throw new Error(`Recorded definition ${id} no longer satisfies the current definition contract, so this state was written by an older build (${(error instanceof Error ? error.message : String(error)).split('\n')[0]}). Remove the files this state owns, delete the state file, and reinstall`, { cause: error });
+    });
     if (id !== `${definition.kind}:${definition.name}`) throw new Error('Malformed installed definition identity');
     const entryPath = relativePath(object.entryPath);
     const resourceBase = relativePath(object.resourceBase);

@@ -115,7 +115,7 @@ snapshots; re-run `connect --update` to refresh a project, or explicitly `update
 `.ai-dev-tooling/state/<harness>.yaml` (one per harness; lock and journal stay per root) uses schema version 4, storing each validated typed
 definition and its owned resource snapshot, provenance, explicit roots, profile
 hash, and output ownership. A legacy `.ai-dev-tooling/state.yaml` (schema 3) is read and migrated on the next write of the same harness; a
-different harness is refused naming the legacy one. Other versions are rejected. An emptied state file is deleted. Unmanaged files are never adopted implicitly; an unmanaged config entry identical to the desired entry is adopted, a differing one is a conflict.
+different harness is refused naming the legacy one. Other versions are rejected. A version 4 file whose recorded definitions fail the current contract is rejected naming the object and the remedy (remove its owned files, delete the state file, reinstall). An emptied state file is deleted. Unmanaged files are never adopted implicitly; an unmanaged config entry identical to the desired entry is adopted, a differing one is a conflict.
 
 Ownership is per generated file, managed instruction block section, or MCP configuration
 entry. The `AGENTS.md` block is composed (`src/lib/instruction-block.ts`): one begin/end marker pair, rule sections each

@@ -336,3 +336,13 @@ test('a missing or foreign section is named in the conflict', async t => {
   await writeFile(path.join(f.home, 'AGENTS.md'), text.replace(/<!--adt-->\n## quality[\s\S]*<!-- ai-dev-tooling:end -->/, '<!--adt-->\n## other\nx\n<!-- ai-dev-tooling:end -->'));
   assert.match((await planRemove(f.home, [], true, 'beta')).conflicts[0], /section other was edited \(listed by no harness\); section quality is missing \(listed by beta\); restore/);
 });
+
+test('a state recorded under an older definition contract is reported as such with the remedy', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await install(f.source, f.home, 'beta');
+  const file = path.join(stateDirectory(f.home), 'beta.yaml');
+  const text = await readFile(file, 'utf8');
+  assert.match(text, /\n {8}kind: skill\n/);
+  await writeFile(file, text.replace(/\n( {8})kind: skill\n/, '\n$1kind: skill\n$1bogusField: old\n'));
+  await assert.rejects(listInstallations(f.home), /Recorded definition skill:.* older build .*delete the state file, and reinstall/);
+});
