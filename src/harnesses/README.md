@@ -13,7 +13,7 @@ All profiles are validated against one schema, [../contracts/harness.yaml](../co
 - `transforms.<agent|skill|rule|command>`: output `path`, optional `encoding` (inferred from the path extension when omitted), `fields` (the native field mapping), `defaults`, `resourcePath`, `resourceMappings`, `aggregate`, `embedContract`, `onDemandPath`, `companions`, `supportedActivations`.
 - `tools` (required): the native names of the canonical tools (`operations` keyed by canonical id, with optional named `contexts` or a `note` when the client has no equivalent; `mcp.native` template and `mcp.overrides`). Agent permission or allowlist templates read it as `native.<context>`; they do not repeat name tables. Details in [../../docs/harness-transforms.md](../../docs/harness-transforms.md#tools-block).
 - `bundle` (`resourcePath`) and `mcp` (output file, format, section, transports, `actions`, `alternatePaths`).
-- Optional `usage`: transcript globs and JSON field paths for the `usage` command. Present in `claude-code.yaml` and `codex.yaml` only.
+- Optional `usage`: transcript globs and JSON field paths for the `usage` command, plus an optional `session` block (timestamp and project paths) for its time and project filters. Present in `claude-code.yaml` and `codex.yaml` only.
 
 Values use the directive syntax: [../../docs/harness-transforms.md](../../docs/harness-transforms.md)
 and [ADR-0005](../../docs/adr/0005-declarative-profile-language.md). Fields a contract marks as natively mappable that a profile never references are reported as advisory notes automatically.

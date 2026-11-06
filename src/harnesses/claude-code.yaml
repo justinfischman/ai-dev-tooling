@@ -158,3 +158,7 @@ usage:
       - message.usage.cache_read_input_tokens
     outputTokens:
       - message.usage.output_tokens
+  session:
+    timestamp: timestamp
+    project:
+      path: cwd

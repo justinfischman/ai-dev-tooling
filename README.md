@@ -75,6 +75,7 @@ Report session context growth for a harness whose profile describes its transcri
 
 ```sh
 ai-dev-tooling usage --harness claude-code --top 5
+ai-dev-tooling usage --harness claude-code --project ~/work/app --since 7d
 ```
 
 An interrupted transaction is recovered with `ai-dev-tooling recover --home <directory>` (or the same

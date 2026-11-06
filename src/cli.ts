@@ -14,6 +14,7 @@ import { applyPlan, checkUpdates, installationStatus, installationStatuses, list
 import { recoverInstallation } from './lib/storage.js';
 import { describeTools, reverseTool, toolCoverageProblems } from './lib/tool-names.js';
 import { reportUsage } from './lib/usage.js';
+import { UsageFilter } from './lib/usage-filter.js';
 import type { SourceSpec } from './types.js';
 
 const HELP = `ai-dev-tooling — portable coding-agent tooling
@@ -29,7 +30,7 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
   remove [--harness <name>] <kind:name...> [--all] [--dry-run]
   connect --target <project-directory> [--update] [--dry-run]
   recover
-  usage [--harness <name>] [--target <root>] [--top <n>]
+  usage [--harness <name>] [--target <root>] [--top <n>] [--since <time>] [--project <dir>]
 
 Kinds: ${KINDS.join(', ')}. Quote wildcards: 'skill:*'.
 Harnesses: one per profile (list them with the harnesses command); each has project and global layouts.
@@ -49,14 +50,14 @@ Authoring contract and lifecycle guide: ${fileURLToPath(new URL('./README.md', i
 `;
 
 interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[] }
-const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top', 'reverse', 'profile'];
+const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top', 'since', 'project', 'reverse', 'profile'];
 const flagOptions = ['check', 'json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
 const allowed: Record<string, string[]> = {
   harnesses: [], describe: [], tools: ['harness', 'profile', 'reverse', 'check'], create: ['description', 'body-file', 'dependency', 'version'],
   list: ['bundled', 'source-root', 'ref'],
   install: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
   status: ['home', 'scope', 'target', 'harness', 'check-updates'], update: ['home', 'scope', 'target', 'harness', 'dry-run'], remove: ['home', 'scope', 'target', 'harness', 'all', 'dry-run'],
-  connect: ['home', 'scope', 'harness', 'target', 'update', 'dry-run'], recover: ['home', 'scope', 'target', 'harness'], usage: ['harness', 'target', 'top'],
+  connect: ['home', 'scope', 'harness', 'target', 'update', 'dry-run'], recover: ['home', 'scope', 'target', 'harness'], usage: ['harness', 'target', 'top', 'since', 'project'],
 };
 
 function parse(args: string[]): Arguments {
@@ -205,7 +206,8 @@ export async function main(argv: string[], profiles: ProfileProvider = packagePr
       if (!profile.usage) throw new Error(`Harness ${harness} does not describe its session transcripts`);
       const top = Number(args.values.get('top') ?? 10);
       if (!Number.isInteger(top) || top < 1) throw new Error('--top must be a positive integer');
-      result = await reportUsage(profile.usage, profile.installationRoot('global', args.values.get('target')), top);
+      const filter = UsageFilter.parse(args.values.get('since'), args.values.get('project'));
+      result = await reportUsage(profile.usage, profile.installationRoot('global', args.values.get('target')), top, filter);
       break;
     }
     case 'recover': noArguments(args); result = { recovered: await recoverInstallation(home) }; break;

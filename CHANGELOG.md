@@ -7,6 +7,7 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- `usage` gains `--since <time>` (ISO date/date-time or relative age such as `7d`) and `--project <dir>`, each session reports `project`, `firstAt` and `lastAt`, and the report echoes `filters`. Driven by a new optional harness `usage.session` section (`timestamp`, `project.path`, `project.match`) declared for the two profiles that already describe transcripts; no harness-specific code. Sessions lacking the data are never excluded and report `null`.
 - Added bundled `rule:rule-large-writes-stay-out-of-context`, a client-neutral rule that keeps large authored content out of the main conversation (delegate files over about 150 lines, write with the file-write tool not shell content, write once then edit minimally, no duplicate content, no read-back, write small files directly).
 
 - A state file whose recorded definitions no longer satisfy the current contract (for example an agent still using `client:`/`mcp:` tool selectors from before `$tools` references) is now reported as written by an older build, naming the object and the remedy (remove owned files, delete the state file, reinstall), instead of only "Fix or remove that file". The state schema stays 4. Added a test.
