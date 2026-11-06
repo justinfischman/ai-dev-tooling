@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: rule
+name: rule-large-writes-stay-out-of-context
+description: Keep large authored content out of the main conversation by delegating big files, writing once, editing minimally and not reading back.
+version: 1.0.0
+activation:
+  mode: always
+keywords:
+  - tokens
+  - context
+  - writes
+  - delegation
+instructions: |
+  Everything you write in a tool call (file content, edit strings, shell commands containing content) stays in the conversation and is re-sent on every later call. Keep large authored content out of the main thread.
+  - Delegate authoring to a subagent or delegate when a new file or plan is over about 150 lines (a default threshold), or when a task writes several files. The brief gives the goal, target paths, acceptance criteria and the source paths to read. The delegate writes the files and returns the paths plus a summary of 20 lines or fewer, not the content.
+  - Create files with the file-write tool, never by embedding content in a shell command (heredoc or echo redirection).
+  - Write a file once. Change it afterwards with a minimal edit on the smallest unique string, not by writing the whole file again. If a plan changes, edit the changed section.
+  - Do not write the same content twice (for example a plan in two files); write it once and point to it by path.
+  - Do not read a file back after writing it unless a check needs the content. Verify with a search, a line count or the tests.
+  - Small edits and files under about 150 lines you write directly.
