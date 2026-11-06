@@ -24,7 +24,7 @@ export interface MergeContext {
 
 /** How one kind of config entry is owned inside a shared native file. */
 export interface ConfigMergeStrategy {
-  /** Messages for owned data that was modified and desired data that collides with unmanaged data; empty means mergeable. */
+  /** Messages for owned data that was modified and desired data that collides with different unmanaged data; unmanaged data identical to the desired data is adopted, so empty means mergeable. */
   conflicts(context: MergeContext): string[];
   /** The new section content: unrelated entries untouched, previously owned data replaced by the desired data. */
   apply(context: MergeContext): DataMap;
@@ -44,7 +44,7 @@ export class EntryMerge implements ConfigMergeStrategy {
       if (stable(context.ownedEntries[key]) !== stable(value)) messages.push(`Modified managed configuration: ${context.target}:${key}`);
     }
     for (const key of Object.keys(context.desired)) {
-      if (Object.hasOwn(context.entries, key) && (context.migration || !Object.hasOwn(context.previousEntries, key))) messages.push(`Unmanaged configuration: ${context.target}:${key}`);
+      if (Object.hasOwn(context.entries, key) && stable(context.entries[key]) !== stable(context.desired[key]) && (context.migration || !Object.hasOwn(context.previousEntries, key))) messages.push(`Unmanaged configuration: ${context.target}:${key}`);
     }
     return messages;
   }

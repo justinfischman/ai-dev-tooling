@@ -32,3 +32,10 @@ test('MergeStrategyRegistry defaults to entries and rejects a missing strategy',
   assert.ok(registry.forName() instanceof EntryMerge);
   assert.throws(() => new MergeStrategyRegistry(new Map()).forName(), /No config merge strategy/);
 });
+
+test('EntryMerge adopts an unmanaged entry identical to the desired one and refuses a different one', () => {
+  const strategy = new EntryMerge();
+  const desired = { server: { command: 'a', args: ['x'] } };
+  assert.deepEqual(strategy.conflicts(ctx({ entries: { server: { args: ['x'], command: 'a' } }, desired })), []);
+  assert.deepEqual(strategy.conflicts(ctx({ entries: { server: { command: 'mine' } }, desired })), ['Unmanaged configuration: t.json:server']);
+});

@@ -115,7 +115,7 @@ sources and compares digests; `usage` reads session transcripts as described by 
    ([ADR-0004](adr/0004-dependency-closure-and-capability-groups.md)).
 5. **Collections cannot override** contracts or profiles (`loadSource`, `loadHarness`).
 6. **No execution during install.** Source code, MCP servers and package installers are not run. User-owned native hooks are never interpreted, adopted or deleted.
-7. **Ownership before overwrite.** Only managed files, blocks and entries are replaced or deleted; unmanaged files are never adopted.
+7. **Ownership before overwrite.** Only managed files, blocks and entries are replaced or deleted; unmanaged files are never adopted. An unmanaged config entry whose content is identical to the entry the installer would write is adopted (it becomes owned and removable); a differing one is a conflict.
 8. **Strict TypeScript only** ([ADR-0009](adr/0009-typescript-only-strict.md)).
 
 ## 6. Build and verification
