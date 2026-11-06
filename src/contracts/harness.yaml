@@ -226,3 +226,27 @@ definition:
               items:
                 type: string
                 minLength: 1
+        session:
+          type: object
+          additionalProperties: false
+          description: Optional per-session metadata paths for the usage time and project filters.
+          properties:
+            timestamp:
+              type: string
+              minLength: 1
+              description: Dotted path of a timestamp (ISO 8601 string or epoch milliseconds) read from every record; the earliest and latest become firstAt and lastAt.
+            project:
+              type: object
+              additionalProperties: false
+              required:
+                - path
+              description: Where the session records its project directory.
+              properties:
+                path:
+                  type: string
+                  minLength: 1
+                  description: Dotted path of the project directory, read from the first record that satisfies match.
+                match:
+                  type: object
+                  additionalProperties:
+                    type: string

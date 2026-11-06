@@ -2,12 +2,20 @@ import { createReadStream } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
-import { isErrno, isRecord, type UsageProfile } from '../types.js';
+import { isErrno, type UsageProfile } from '../types.js';
+import { matchesAll, sumAt, valueAt } from './record-path.js';
+import { SessionMeta } from './session-meta.js';
+import { UsageFilter } from './usage-filter.js';
 
 export interface CallJump { call: number; added: number; context: number }
 export interface SessionUsage {
   file: string;
   source: string;
+  /** Project directory the transcript records, or null when the profile does not say or the field is absent. */
+  project: string | null;
+  /** Earliest and latest record timestamps (ISO 8601, UTC), or null when absent or unparseable. */
+  firstAt: string | null;
+  lastAt: string | null;
   calls: number;
   firstContext: number;
   lastContext: number;
@@ -19,25 +27,9 @@ export interface SessionUsage {
   largestJumps: CallJump[];
 }
 export interface SourceTotals { sessions: number; calls: number; contextTokensSent: number; cachedTokensSent: number; outputTokens: number; baselineShare: number }
-export interface UsageReport { root: string; sources: Record<string, SourceTotals>; sessions: SessionUsage[]; skippedLines: number }
+export interface UsageReport { root: string; filters: { since: string | null; project: string | null }; sources: Record<string, SourceTotals>; sessions: SessionUsage[]; skippedLines: number }
 
 interface Call { id?: string; context: number; cached: number; output: number }
-
-function valueAt(record: unknown, dotted: string): unknown {
-  let current: unknown = record;
-  for (const key of dotted.split('.')) {
-    if (!isRecord(current) || !Object.hasOwn(current, key)) return undefined;
-    current = current[key];
-  }
-  return current;
-}
-
-function sumAt(record: unknown, paths: readonly string[] = []): number {
-  return paths.reduce((total, dotted) => {
-    const value = valueAt(record, dotted);
-    return total + (typeof value === 'number' && Number.isFinite(value) ? value : 0);
-  }, 0);
-}
 
 function segmentPattern(segment: string): RegExp {
   return new RegExp(`^${segment.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('[^/]*')}$`);
@@ -70,7 +62,8 @@ export async function expandGlob(root: string, pattern: string): Promise<string[
   return [...found].sort();
 }
 
-async function readCalls(file: string, profile: UsageProfile['call']): Promise<{ calls: Call[]; skipped: number }> {
+async function readCalls(file: string, profile: UsageProfile): Promise<{ calls: Call[]; skipped: number; meta: SessionMeta }> {
+  const meta = new SessionMeta(profile.session);
   const calls: Call[] = [];
   const byId = new Map<string, number>();
   let skipped = 0;
@@ -78,21 +71,22 @@ async function readCalls(file: string, profile: UsageProfile['call']): Promise<{
     if (!line.trim()) continue;
     let record: unknown;
     try { record = JSON.parse(line); } catch { skipped++; continue; }
-    if (!Object.entries(profile.match).every(([dotted, expected]) => valueAt(record, dotted) === expected)) continue;
-    const context = sumAt(record, profile.contextTokens);
+    meta.observe(record);
+    if (!matchesAll(record, profile.call.match)) continue;
+    const context = sumAt(record, profile.call.contextTokens);
     if (context <= 0) continue;
-    const idValue = profile.dedupeBy ? valueAt(record, profile.dedupeBy) : undefined;
-    const call: Call = { ...(typeof idValue === 'string' ? { id: idValue } : {}), context, cached: sumAt(record, profile.cachedTokens), output: sumAt(record, profile.outputTokens) };
+    const idValue = profile.call.dedupeBy ? valueAt(record, profile.call.dedupeBy) : undefined;
+    const call: Call = { ...(typeof idValue === 'string' ? { id: idValue } : {}), context, cached: sumAt(record, profile.call.cachedTokens), output: sumAt(record, profile.call.outputTokens) };
     const existing = call.id === undefined ? undefined : byId.get(call.id);
     if (existing === undefined) {
       if (call.id !== undefined) byId.set(call.id, calls.length);
       calls.push(call);
     } else calls[existing] = call;
   }
-  return { calls, skipped };
+  return { calls, skipped, meta };
 }
 
-function summarize(file: string, source: string, calls: Call[]): SessionUsage {
+function summarize(file: string, source: string, calls: Call[]): Omit<SessionUsage, 'project' | 'firstAt' | 'lastAt'> {
   const sent = calls.reduce((total, call) => total + call.context, 0);
   const jumps = calls.slice(1).map((call, index) => ({ call: index + 2, added: call.context - calls[index].context, context: call.context }));
   return {
@@ -104,7 +98,7 @@ function summarize(file: string, source: string, calls: Call[]): SessionUsage {
 }
 
 /** Report per-session context growth from the transcripts a harness profile describes. */
-export async function reportUsage(profile: UsageProfile, root: string, top: number): Promise<UsageReport> {
+export async function reportUsage(profile: UsageProfile, root: string, top: number, filter: UsageFilter = UsageFilter.NONE): Promise<UsageReport> {
   const sessions: SessionUsage[] = [];
   let skippedLines = 0;
   const seen = new Set<string>();
@@ -112,9 +106,10 @@ export async function reportUsage(profile: UsageProfile, root: string, top: numb
     for (const file of await expandGlob(root, source.glob)) {
       if (seen.has(file)) continue;
       seen.add(file);
-      const { calls, skipped } = await readCalls(file, profile.call);
+      const { calls, skipped, meta } = await readCalls(file, profile);
       skippedLines += skipped;
-      if (calls.length) sessions.push(summarize(path.relative(root, file), source.label, calls));
+      if (!calls.length || !filter.admits(meta)) continue;
+      sessions.push({ ...summarize(path.relative(root, file), source.label, calls), project: meta.project, firstAt: meta.firstAt, lastAt: meta.lastAt });
     }
   }
   const sources: Record<string, SourceTotals> = {};
@@ -129,5 +124,5 @@ export async function reportUsage(profile: UsageProfile, root: string, top: numb
     };
   }
   sessions.sort((a, b) => b.contextTokensSent - a.contextTokensSent);
-  return { root, sources, sessions: sessions.slice(0, top), skippedLines };
+  return { root, filters: { since: filter.sinceIso, project: filter.project }, sources, sessions: sessions.slice(0, top), skippedLines };
 }

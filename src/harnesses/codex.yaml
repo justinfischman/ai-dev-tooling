@@ -144,3 +144,9 @@ usage:
       - payload.info.last_token_usage.cached_input_tokens
     outputTokens:
       - payload.info.last_token_usage.output_tokens
+  session:
+    timestamp: timestamp
+    project:
+      match:
+        type: session_meta
+      path: payload.cwd

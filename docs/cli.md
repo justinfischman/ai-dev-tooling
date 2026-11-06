@@ -28,6 +28,7 @@ ai-dev-tooling connect --home ./artifacts --target ./project --update --harness 
 ai-dev-tooling remove --all --target ./project --harness codex
 ai-dev-tooling remove --all --home ./artifacts
 ai-dev-tooling usage --harness claude-code --top 5
+ai-dev-tooling usage --harness claude-code --project ~/work/app --since 7d
 ```
 
 `describe <kind>` returns the actual layout object and YAML document schema.
@@ -65,6 +66,12 @@ number of model calls, the first and last context size, total context tokens sen
 (with the cached portion), output tokens, the share of tokens that is the first call's
 fixed prefix re-sent on every call (`baselineShare`), and the three largest context jumps.
 `--target` overrides the root searched and `--top` limits the sessions listed (default 10).
+`--since <time>` keeps sessions whose last record is not before the time: an ISO 8601 date or
+date-time (`2026-11-01`, `2026-11-01T09:30:00Z`; no zone means UTC) or a relative age
+`<n>s|m|h|d|w` (`90m`, `7d`). `--project <dir>` keeps sessions recorded for exactly that
+directory. Each session also reports `project`, `firstAt` and `lastAt` (ISO UTC, or `null`),
+and the report echoes `filters`. A session whose profile or transcript lacks the timestamp or
+project is never excluded by that filter. Invalid values fail with a non-zero exit.
 It is read-only and fails for a harness whose profile has no `usage` section.
 
 Structured results are JSON (`--json` is accepted). Exit 0 means success, exit 1

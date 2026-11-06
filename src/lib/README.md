@@ -22,6 +22,9 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `storage.ts` | Safe paths, exclusive lock, atomic replacement, rollback journal, recovery. |
 | `authoring.ts` | `createEntity`: scaffold a validated package for `create`. |
 | `usage.ts` | Read-only session transcript reader driven by a profile's `usage` block. |
+| `usage-filter.ts` | `UsageFilter`: parses `--since`/`--project` and decides which sessions to keep. |
+| `session-meta.ts` | `SessionMeta`: collects a transcript's first/last timestamp and project directory from the profile's `session` paths. |
+| `record-path.ts` | Dotted-path reads, equality matching and numeric sums over parsed JSON records. |
 | `validation.ts` | Small shared validators: `slug`, `entityId`, `relativePath`, `dataMap`, `yamlMap`, `nonempty`, `digest`. |
 
 ## Rules for this directory

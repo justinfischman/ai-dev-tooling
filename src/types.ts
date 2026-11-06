@@ -54,6 +54,8 @@ export interface ScopeLayout { root: string; pathMappings: Record<string, string
 export interface UsageProfile {
   sources: { label: string; glob: string }[];
   call: { match: Record<string, string>; dedupeBy?: string; contextTokens: string[]; cachedTokens?: string[]; outputTokens?: string[] };
+  /** Optional: `timestamp` is read from every record; `project.path` from the first record satisfying `project.match`. */
+  session?: { timestamp?: string; project?: { path: string; match?: Record<string, string> } };
 }
 /** How one canonical tool is named natively: `native` for every context unless `contexts` overrides it; `note` when the client has no equivalent. */
 export interface ToolOperationProfile { native?: string[]; contexts?: Record<string, string[]>; note?: string }

@@ -247,7 +247,17 @@ directories; symbolic links are not followed) relative to the profile's global s
 root. `call.match` selects one record per model call by dotted path equality,
 `call.dedupeBy` merges records that repeat the same call (the last wins), and
 `contextTokens` lists the paths summed into the context size sent on that call;
-`cachedTokens` and `outputTokens` are optional. A harness whose transcript is not a
+`cachedTokens` and `outputTokens` are optional. The optional `session` section feeds the
+`--since` and `--project` filters and the per-session `firstAt`, `lastAt` and `project`
+fields: `session.timestamp` is the dotted path of a timestamp (ISO 8601 string or epoch
+milliseconds) read from every record, and the earliest and latest become `firstAt` and
+`lastAt`; `session.project.path` is the dotted path of the project directory, read from the
+first record that satisfies the optional `session.project.match` (needed when only a header
+record carries it). Missing or unparseable values yield `null` and never fail the report.
+Filter rule: `--since` drops a session only when it has a `lastAt` earlier than the cut-off;
+`--project` drops a session only when it has a project directory that, after path
+normalization, differs from the given directory (exact match, subdirectories do not match).
+A session without the data, or a profile without `session`, is always kept. A harness whose transcript is not a
 JSON-lines file omits the section and the command reports that it is not described.
 
 ## Installation scopes
