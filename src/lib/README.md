@@ -17,7 +17,7 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. |
 | `actions.ts` | `{name:arg}` runtime actions in canonical strings: normalize legacy spellings, render per profile. |
 | `references.ts` | Rewrite Markdown link destinations, leaving fenced code alone. |
-| `instruction-block.ts` | Composed managed instruction block: marker pair, `<!--adt-->` rule sections sorted by name, section parsing, `composeBlock` (primary contributor, digests, conflicts, rebased digests). |
+| `instruction-block.ts` | Composed managed instruction block: marker pair, `<!--adt-->` rule sections sorted by name, section parsing, `composeBlock` (primary contributor, digests, conflicts, rebased digests), `blockDriftReason` (why a recorded block differs on disk, including missing markers). |
 | `installation.ts` | Per-harness installation state (schema 4, `state/<harness>.yaml`; legacy schema 3 migrated), ownership, plans for install, remove, connect and update, status and update checks, applying a plan. |
 | `storage.ts` | Safe paths, exclusive lock, atomic replacement, rollback journal, recovery. |
 | `authoring.ts` | `createEntity`: scaffold a validated package for `create`. |
