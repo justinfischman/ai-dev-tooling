@@ -13,7 +13,7 @@ import { change, commit, directoryChange, directoryTree, optionalDirectory, file
 import { normalizeSource, withSource } from './source.js';
 import { KINDS, type Kind } from '../types.js';
 import { packageDefinition, parseDefinition } from './contracts.js';
-import { BLOCK_BEGIN, BLOCK_END, blockIntact, composeBlock, isSectionName, locateBlock, type BlockContributor, type BlockOwnership } from './instruction-block.js';
+import { BLOCK_BEGIN, BLOCK_END, blockDriftReason, composeBlock, isSectionName, locateBlock, type BlockContributor, type BlockOwnership } from './instruction-block.js';
 import { defaultMergeStrategies, stable, type MergeContext } from './config-merge.js';
 
 const mergeStrategies = defaultMergeStrategies();
@@ -496,8 +496,9 @@ export async function installationStatuses(root: string, profiles: ProfileProvid
 }
 
 async function describeInstallation(root: string, installation: Installation | null, profiles: ProfileProvider) {
-  if (!installation) return { root: path.resolve(root), installed: false, items: [], drift: [] as string[] };
+  if (!installation) return { root: path.resolve(root), installed: false, items: [], drift: [] as string[], driftReasons: [] as string[] };
   const drift: string[] = [];
+  const driftReasons: string[] = [];
   for (const owned of installation.outputs) {
     if (owned.kind === 'directory') {
       if (!await optionalDirectory(root, owned.path)) drift.push(owned.path);
@@ -507,7 +508,11 @@ async function describeInstallation(root: string, installation: Installation | n
     if (owned.kind === 'file') {
       if (!current || fileDigest(current.bytes, (current.mode & 0o111) !== 0) !== owned.digest) drift.push(owned.path);
     } else if (owned.kind === 'block') {
-      if (!blockIntact(owned, current?.bytes.toString('utf8') ?? '')) drift.push(owned.path);
+      const reason = blockDriftReason(owned, current?.bytes.toString('utf8') ?? '');
+      if (reason !== null) {
+        drift.push(owned.path);
+        driftReasons.push(`${owned.path}: ${reason}`);
+      }
     } else if (owned.kind === 'config') {
       const document = parseConfig(current?.bytes, owned.format);
       const entries = configSection(document, owned.section);
@@ -517,7 +522,7 @@ async function describeInstallation(root: string, installation: Installation | n
   const profile = await profiles.load(installation.harness);
   return { root: path.resolve(root), installed: true, mode: installation.mode, scope: installation.scope ?? 'project', harness: installation.harness,
     profileChanged: profile.digest !== installation.profileDigest, selections: installation.roots,
-    items: [...installation.items.values()].map(({ entity, source, revision }) => ({ id: entity.id, version: entity.definition.version, digest: entity.digest, source, revision })), drift };
+    items: [...installation.items.values()].map(({ entity, source, revision }) => ({ id: entity.id, version: entity.definition.version, digest: entity.digest, source, revision })), drift, driftReasons };
 }
 
 export async function checkUpdates(root: string, harness?: string, profiles: ProfileProvider = packageProfiles) {

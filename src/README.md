@@ -120,7 +120,7 @@ different harness is refused naming the legacy one. Other versions are rejected.
 Ownership is per generated file, managed instruction block section, or MCP configuration
 entry. The `AGENTS.md` block is composed (`src/lib/instruction-block.ts`): one begin/end marker pair, rule sections each
 introduced by a `<!--adt-->` line and sorted by rule name; a rule several harnesses install appears once, and state records
-per-rule `{name, digest}`. An edited section is a conflict for every harness that lists it. Personal surrounding instructions and unrelated config settings remain.
+per-rule `{name, digest}`. An edited section is a conflict for every harness that lists it; a file whose markers are gone (rewritten by another tool) is reported as that, not as every section missing. Personal surrounding instructions and unrelated config settings remain.
 Actual config edits may normalize formatting; semantic no-ops retain exact bytes.
 Edited managed files, modes, blocks, or config entries block overwrite and removal.
 

@@ -203,6 +203,26 @@ test('an edited section is a conflict for every harness that lists it', async t 
   }
 });
 
+test('a block whose markers were rewritten away is reported as such by status and as a conflict by remove', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await install(f.source, f.home, 'beta');
+  const instructions = path.join(f.home, 'AGENTS.md');
+  const rewritten = (await instructionsOf(f.home)).replace('<!-- ai-dev-tooling:begin -->', '<!-- other-tool:start -->').replace('<!-- ai-dev-tooling:end -->', '');
+  await writeFile(instructions, rewritten);
+  const status = await installationStatus(f.home, 'beta');
+  assert.deepEqual(status.drift, ['AGENTS.md']);
+  assert.match(status.driftReasons[0], /^AGENTS\.md: the <!-- ai-dev-tooling:begin --> and <!-- ai-dev-tooling:end --> markers were not found; the file was likely rewritten by another tool$/);
+  const [message] = (await planRemove(f.home, [], true, 'beta')).conflicts;
+  assert.match(message, /^Modified or unmanaged instruction block: AGENTS\.md \(the <!-- ai-dev-tooling:begin --> and <!-- ai-dev-tooling:end --> markers were not found; .*restore the markers/);
+});
+
+test('an edited section is named in the status drift reasons', async t => {
+  const f = await fixture(t); await completeCollection(f.source);
+  await install(f.source, f.home, 'beta');
+  await writeFile(path.join(f.home, 'AGENTS.md'), (await instructionsOf(f.home)).replace('Verify observable behavior.', 'Personal changed rule.'));
+  assert.deepEqual((await installationStatus(f.home, 'beta')).driftReasons, ['AGENTS.md: section quality was edited']);
+});
+
 test('an interrupted shared-block install recovers to the first harness block', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   await writeEntity(f.source, 'rule', 'alpha');

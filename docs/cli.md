@@ -53,7 +53,8 @@ with several states lists them all (`installations`). `--home` is rejected by `h
 
 `plan`, `validate` and `disconnect` were removed in 0.3.0; use `install --dry-run`, `list` and `remove --all`.
 
-`status` reads local provenance and drift; `--check-updates` also reads upstream
+`status` reads local provenance and drift; `drift` lists the drifted paths and `driftReasons` says why
+(for an instruction file: markers not found, section edited or missing); `--check-updates` also reads upstream
 sources. `update` compares content hashes, refreshes roots, and prunes orphan
 dependencies. `install --update` accepts changed same-source records; `--replace`
 explicitly accepts changed provenance. Existing connected snapshots require

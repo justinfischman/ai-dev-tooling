@@ -76,6 +76,7 @@ export async function composeBlock(input: { harness: string; text: string; mine?
     }
     const recorded = new Map<string, Set<string>>();
     for (const owner of owners) for (const section of owner.sections) recorded.set(section.name, (recorded.get(section.name) ?? new Set()).add(section.digest));
+    if (!current && recorded.size) return conflict(`the ${BLOCK_BEGIN} and ${BLOCK_END} markers were not found; the file was likely rewritten by another tool; restore the markers around the installed sections, then retry`);
     const listedBy = (name: string): string => [...(mine?.sections.some(section => section.name === name) ? [input.harness] : []), ...others.filter(other => other.ownership.sections.some(section => section.name === name)).map(other => other.harness)].sort().join(', ');
     const edited = [...disk].filter(([name, text]) => !recorded.get(name)?.has(digest(text))).map(([name]) => name);
     const missing = [...recorded.keys()].filter(name => !disk.has(name));
@@ -127,10 +128,15 @@ export async function composeBlock(input: { harness: string; text: string; mine?
   return { content: names.length ? `\n${names.map(name => `${SECTION_DELIMITER}${final.get(name)!}`).join('')}` : null, sections: own, rebased, notes };
 }
 
-/** Whether every section this state records is still on disk exactly as recorded. */
-export function blockIntact(owner: BlockOwnership, text: string): boolean {
+/** Why the block on disk differs from what this state recorded, or null when every recorded section is intact. */
+export function blockDriftReason(owner: BlockOwnership, text: string): string | null {
   const current = locateBlock(text);
-  if (owner.content !== undefined) return current?.content === owner.content;
-  const disk = current ? parseSections(current.content) : null;
-  return disk !== null && owner.sections.every(section => digest(disk.get(section.name) ?? '\0missing') === section.digest);
+  if (!current) return `the ${BLOCK_BEGIN} and ${BLOCK_END} markers were not found; the file was likely rewritten by another tool`;
+  if (owner.content !== undefined) return current.content === owner.content ? null : 'the block content was changed';
+  const disk = parseSections(current.content);
+  if (!disk) return 'the block holds text that is not a rule section';
+  const changed = owner.sections
+    .filter(section => digest(disk.get(section.name) ?? '\0missing') !== section.digest)
+    .map(section => `section ${section.name} ${disk.has(section.name) ? 'was edited' : 'is missing'}`);
+  return changed.length ? changed.join('; ') : null;
 }
