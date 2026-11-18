@@ -21,7 +21,7 @@ Every actor imports `mcp-tool-discovery` and `agent-collaboration`; `read_resour
 
 ## Per-role requirements
 
-| Actor | Procedures | Direct work / conditional execution | Declared delegates |
+| Actor | Procedures | Direct work and execution | Declared delegates |
 | --- | --- | --- | --- |
 | agent-author | project-advisor-generator, improve-agents | Assigned actor, skill, rule, template and collection documentation paths only. Collection/schema/link/dependency validation only; never personal installation, configuration changes or publishing. | None; apply procedures directly. |
 | architecture-reviewer | review-architecture | None. Read-only source search and git diff/status/log only. | None; apply procedures directly. |
