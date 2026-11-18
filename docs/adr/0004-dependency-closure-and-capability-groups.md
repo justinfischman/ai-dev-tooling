@@ -20,12 +20,12 @@ and MCP dependencies had to be listed twice, once as a dependency and once insid
 2. **Closure inputs.** The closure includes explicit dependencies, plugin components, a command's named agent,
    MCP servers named by agent capabilities, and installer-owned MCP resource references. Cycles terminate
    (mutual agent references are valid).
-3. **Capability groups.** An agent's `capabilities` is a list of groups, each with `tools` and optionally `when` and
-   `limits`. A tool is `mcp:<server>.<operation>`, which infers a dependency on `mcp:<server>`, or
-   `client:<operation>`, which names an operation the harness provides. A selector may appear in only one group.
-   Profiles read the flat deduplicated list as `$agent.TOOLS[]`.
-   *Amended 2026-11-18:* `when` and `limits` and the grouping were removed. `capabilities` is a flat list of
-   unique tool selectors, and scope constraints live in `permissions` and the instructions.
+3. **Capabilities.** An agent's `capabilities` is a flat list of unique tool selectors: `$tools.<id>` for a
+   harness-provided operation, or `$tools.mcp.<server>.<operation>`, which infers a dependency on `mcp:<server>`.
+   Profiles read the list as `$agent.TOOLS[]`.
+   *Amended 2026-11-18:* originally a list of groups with optional `when` and `limits`, and `mcp:`/`client:`
+   selectors; the grouping, `when` and `limits` were removed. Scope constraints live in `permissions` and the
+   instructions.
 4. Capabilities describe required operations; they are not inferred permission grants. Native grants come only
    from profile field mappings.
 
