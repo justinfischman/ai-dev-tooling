@@ -13,7 +13,9 @@ description: "Role purpose and when to choose this actor."
 version: 1.0.0
 dependencies: [skill:mcp-tool-discovery, rule:agent-collaboration]
 capabilities:
-  - tools: [$tools.skill, $tools.discover_tools, $tools.read_resource]
+  - $tools.skill
+  - $tools.discover_tools
+  - $tools.read_resource
 inputs: [Precise task inputs]
 outputs: [Concrete deliverables and actual verification evidence]
 resourceRequirements: [Imported installed skills/rules and applicable references]
@@ -37,9 +39,9 @@ instructions: |
   Return concrete deliverables, evidence, and remaining work.
 ```
 
-Add real operation selectors needed by the imported procedures. Classify required
-and conditional capabilities explicitly; each conditional group needs `capabilities`,
-`when`, and `limits`. Every requirement must also appear in `capabilities`.
+Add real operation selectors needed by the imported procedures as a flat
+`capabilities` list. Scope constraints belong in `permissions` and the instructions.
+Every requirement must also appear in `capabilities`.
 Qualified selectors such as `filesystem.read_text_file` infer MCP dependencies;
 unqualified names describe client operations and must resolve to advertised APIs.
 `discover_tools` and `read_resource` are operation labels, not callable API names.

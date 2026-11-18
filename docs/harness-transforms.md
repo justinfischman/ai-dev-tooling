@@ -130,7 +130,7 @@ tools:
 An omitted capabilities property omits the native field; an empty array produces an
 empty array. This mapping grants the declared actions for all resources. It does not
 add a deny-all baseline or translate prose task limits into resource patterns.
-Conditional requirements remain instructions. OpenCode applies its own ordered
+OpenCode applies its own ordered
 policies. [OpenCode permissions](https://dev.opencode.ai/v2/docs/permissions/),
 [MCP action naming](https://dev.opencode.ai/v2/docs/mcp-servers/).
 
@@ -225,8 +225,9 @@ supplies native constants. `companions` describes additional YAML files. Aggrega
 instruction blocks follow the declared path. `supportedActivations` can limit rule
 activation modes without custom expressions. `embedContract` (default true) controls whether the
 rendered instruction body ends with the canonical definition contract; the shipped profiles set it
-to false for rules, because always-on text is paid for on every model call, and the byte-identical
-copy under `canonicalPath` keeps the full record. OpenCode accepts path-scoped rules
+to false for agents, skills, commands and rules, because the text is paid for on every model call
+or load, and the byte-identical copy under `canonicalPath` keeps the full record. Agents carry
+their tools only through the profile's native tool fields. OpenCode accepts path-scoped rules
 as general instructions in its managed `AGENTS.md` block. Their original paths
 remain in the canonical definition. When a profile lists `activation.paths` as
 advisory, the renderer also adds `Applies to: <paths>` to the instruction body,

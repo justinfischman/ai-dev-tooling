@@ -25,9 +25,8 @@ async function collection(source: string, sse: boolean, scoped: boolean): Promis
   await writeEntity(source, 'agent', 'full', {
     dependencies: ['skill:plain', 'skill:listed', 'rule:always', 'mcp:search'], preloadSkills: ['plain'], model: 'fast-model',
     capabilities: [
-      { tools: ['$tools.skill', '$tools.read_resource', '$tools.discover_tools'] },
-      { when: 'Searching.', limits: 'Read only.', tools: ['$tools.mcp.search.query', '$tools.glob', '$tools.mcp.filesystem.read_text_file', '$tools.wait_agent_result'] },
-      { when: 'Editing.', limits: 'Assigned files only.', tools: ['$tools.mcp.filesystem.edit_file', '$tools.mcp.bash.run'] },
+      '$tools.skill', '$tools.read_resource', '$tools.discover_tools', '$tools.mcp.search.query', '$tools.glob',
+      '$tools.mcp.filesystem.read_text_file', '$tools.wait_agent_result', '$tools.mcp.filesystem.edit_file', '$tools.mcp.bash.run',
     ],
     inputs: ['a request'], outputs: ['a report'], permissions: { read: 'src', write: 'none' },
   });

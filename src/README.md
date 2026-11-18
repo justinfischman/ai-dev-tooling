@@ -74,8 +74,8 @@ encodings, supported fields, on-demand rule paths, and resource locations. Instr
 fields become native Markdown, TOML, JSON or YAML through shared ConfigFile template methods.
 MCP transport fields become native config entries through the same object/property templates. Resource links are rewritten; executable bits remain intact. Every definition also
 has a byte-identical generated canonical YAML copy across harnesses. Instruction
-outputs include all structured canonical fields in their active body unless the profile sets
-`embedContract: false` for that kind (the shipped profiles do for rules; the canonical copy still holds them). Native fields
+outputs include all structured canonical fields in their active body only when the profile leaves
+`embedContract` on for that kind (the shipped profiles set it to `false` for agents, skills, commands and rules; the canonical copy still holds them). Native fields
 and companion metadata map from that same definition; advisory fields produce notes.
 
 Codex commands become invocable skills; same-name native collisions fail. Rules

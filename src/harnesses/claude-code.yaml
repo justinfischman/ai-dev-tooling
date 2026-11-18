@@ -80,6 +80,7 @@ tools:
 transforms:
   skill:
     path: .claude/skills/{name}/SKILL.md
+    embedContract: false
     fields:
       name: $skill.name
       description: $skill.description
@@ -91,6 +92,7 @@ transforms:
     resourcePath: .claude/skills/{name}
   command:
     path: .claude/commands/{name}.md
+    embedContract: false
     fields:
       description: $command.description
       argument-hint: $command.argumentHint
@@ -98,6 +100,7 @@ transforms:
     resourcePath: .claude/command-resources/{name}
   agent:
     path: .claude/agents/{name}.md
+    embedContract: false
     fields:
       name: $agent.name
       description: $agent.description

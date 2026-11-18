@@ -15,36 +15,23 @@ dependencies:
   - skill:shell-execution
   - skill:write-tests
 capabilities:
-  - tools:
-      - $tools.skill
-      - $tools.discover_tools
-      - $tools.read_resource
-      - $tools.mcp.filesystem.list_allowed_directories
-      - $tools.mcp.filesystem.read_text_file
-  - when: Repository enumeration, batched reads or filename discovery.
-    limits: Read-only assigned scope; search_files matches paths, not content.
-    tools:
-      - $tools.mcp.filesystem.read_multiple_files
-      - $tools.mcp.filesystem.list_directory
-      - $tools.mcp.filesystem.directory_tree
-      - $tools.mcp.filesystem.search_files
-      - $tools.mcp.filesystem.get_file_info
-  - when: Assigned creation/editing; review-only mode forbids writes.
-    limits: The permissions.write scope applies.
-    tools:
-      - $tools.mcp.filesystem.edit_file
-      - $tools.mcp.filesystem.write_file
-      - $tools.mcp.filesystem.create_directory
-  - when: Content search, read-only git inspection or authorized role-specific checks.
-    limits: The permissions.execute scope and shared command controls apply.
-    tools:
-      - $tools.mcp.bash.run
-  - when: An authorized check needs background execution.
-    limits: Task-owned processes only; retain identity and inspect completion.
-    tools:
-      - $tools.mcp.bash.run_background
-      - $tools.mcp.bash.list_background
-      - $tools.mcp.bash.kill_background
+  - $tools.skill
+  - $tools.discover_tools
+  - $tools.read_resource
+  - $tools.mcp.filesystem.list_allowed_directories
+  - $tools.mcp.filesystem.read_text_file
+  - $tools.mcp.filesystem.read_multiple_files
+  - $tools.mcp.filesystem.list_directory
+  - $tools.mcp.filesystem.directory_tree
+  - $tools.mcp.filesystem.search_files
+  - $tools.mcp.filesystem.get_file_info
+  - $tools.mcp.filesystem.edit_file
+  - $tools.mcp.filesystem.write_file
+  - $tools.mcp.filesystem.create_directory
+  - $tools.mcp.bash.run
+  - $tools.mcp.bash.run_background
+  - $tools.mcp.bash.list_background
+  - $tools.mcp.bash.kill_background
 inputs:
   - Acceptance criteria, implementation behavior, assigned tests/fixtures and available test commands.
 outputs:

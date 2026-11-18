@@ -49,6 +49,7 @@ tools:
 transforms:
   skill:
     path: .agents/skills/{name}/SKILL.md
+    embedContract: false
     fields:
       name: $skill.name
       description: $skill.description
@@ -65,12 +66,14 @@ transforms:
           policy.allow_implicit_invocation: $skill.invocation.automatic
   command:
     path: .agents/skills/{name}/SKILL.md
+    embedContract: false
     fields:
       name: $command.name
       description: $command.description
     resourcePath: .agents/skills/{name}
   agent:
     path: .codex/agents/{name}.toml
+    embedContract: false
     fields:
       name: $agent.name
       description: $agent.description

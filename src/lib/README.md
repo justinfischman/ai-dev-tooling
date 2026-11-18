@@ -10,7 +10,7 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `selection.ts` | Expand selectors (`kind:name`, quoted wildcards, `--all`) and compute the transitive dependency closure. |
 | `tool-catalog.ts` | The canonical tool catalog (`../contracts/tools.yaml`), validation of a profile's `tools` block, and `ToolCatalog`, which resolves a tool selector to its canonical id and `native.<context>` names, and builds the closed `$tools` object for templates (catalog ids and the tools the profile defines). |
 | `tool-registry.ts` | Aggregates catalog and profile-owned identity descriptions; payload schemas belong to providers. |
-| `capabilities.ts` | Parse agent tool references (`$tools.<id>`, `$tools.mcp.<server>.<operation>`) and validate capability groups. |
+| `capabilities.ts` | Parse agent tool references (`$tools.<id>`, `$tools.mcp.<server>.<operation>`) and validate the flat capabilities list (unique selectors). |
 | `harness-names.ts` | `profileDirectory` and `harnessNames()`: the single source of truth for which harnesses exist (the `*.yaml` files in `src/harnesses/`). Also used to derive reserved `annotations.metadata` key prefixes in `contracts.ts`. |
 | `harness.ts` | Load package or external profile files; validate identity mappings and transforms; inject `ProfileProvider` through CLI and installer. |
 | `config-merge.ts` | `ConfigMergeStrategy` (`conflicts`, `apply`, `drift`, `editJson`) with `EntryMerge` (whole top-level entries, e.g. MCP servers), `MergeStrategyRegistry` (resolves the entry strategy) and `stable`. |

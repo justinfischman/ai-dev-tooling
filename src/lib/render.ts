@@ -141,13 +141,6 @@ export function render(selection: Selection, harness: Harness, destination: stri
       return `- ${id}: [instructions](<${path.posix.relative(path.posix.dirname(target), dependency)}>)`;
     });
     if (related.length) body += `\n\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\n${related.join('\n')}`;
-    if (entity.definition.kind === 'agent' && entity.definition.capabilities?.length) {
-      const groups = entity.definition.capabilities;
-      const required = groups.filter(group => !group.when).flatMap(group => group.tools);
-      if (required.length) body += `\n\nRequired capabilities: ${required.join(', ')}.`;
-      const conditional = groups.filter(group => group.when);
-      if (conditional.length) body += `\n\nConditional capabilities:\n${conditional.map(group => `- ${group.tools.join(', ')}: when ${group.when}${group.limits ? ` Limits: ${group.limits}` : ''}`).join('\n')}`;
-    }
     if (entity.definition.kind === 'rule' && transform.supportedActivations && !transform.supportedActivations.includes(entity.definition.activation.mode)) throw new Error('Profile cannot preserve path-scoped rules');
     if (transform.aggregate && !(entity.definition.kind === 'rule' && entity.definition.activation.mode === 'on-demand')) {
       const blocks = aggregated.get(target) ?? [];
