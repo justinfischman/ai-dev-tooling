@@ -27,6 +27,7 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `hook-removal.test.ts` | Hooks are not a kind; obsolete profile `hooks` block and legacy `hooks/` folder are rejected with migration guidance. |
 | `bundle-migration.test.ts` | Legacy plugin/hook forms rejected before any write (source, profile, installation state), nested and shared bundle closure, independent install, update/remove reachability, the `use-evidence-kit` guide, and user-owned native hooks coexisting through install, update and remove. |
 | `contracts.test.ts` | Kind contracts: named entrypoints, kind-specific fields, resource layout policy, rule activation and MCP transport shapes, optional agent capabilities. |
+| `skill-grants.test.ts` | `grants` on skills and rules: `*` and named targets, `except`, order and dedupe, MCP closure, validation, update detection when a grant changes. |
 | `definition-preservation.test.ts` | Canonical definitions are preserved identically across invented format/layout variants; one harness schema; capabilities, input-schema and icon validation. |
 | `source.test.ts` | Transitive closure and cycles, missing dependencies, rejected collection overrides and legacy entrypoints, `create` scaffolding, Git sources, resource link validation. |
 | `skill-directory.test.ts` | Directory skill packages and resource destinations. |

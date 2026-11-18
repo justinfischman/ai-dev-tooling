@@ -5,7 +5,7 @@ import { KINDS, isRecord, type Data, type DataMap, type EntityId, type Kind, typ
 import { dataMap, digest, entityId, rejectLegacyKind, relativePath, yamlMap } from './validation.js';
 import { harnessNames } from './harness-names.js';
 import { normalizeDeep } from './actions.js';
-import { agentTools, validateCapabilities } from './capabilities.js';
+import { agentTools, grantedTools, validateCapabilities, validateGrants } from './capabilities.js';
 
 export interface LayoutEntry { path: string; type: 'file' | 'directory'; required: boolean; recursive?: boolean }
 export interface PackageLayout { type: 'directory'; entrypoint: string; additionalEntries: boolean; entries: LayoutEntry[] }
@@ -132,6 +132,7 @@ export async function parseDefinition(value: unknown, kind: Kind, expectedName?:
   const definition = data as unknown as Definition;
   assertCanonicalAnnotations(definition.annotations ?? {}, kind, await harnessNames());
   if (definition.kind === 'agent') validateCapabilities(definition);
+  validateGrants(definition);
   if (definition.kind === 'skill') for (const icon of [definition.interface?.iconSmall, definition.interface?.iconLarge]) {
     if (icon) relativePath(icon.replace(/^\.\//, ''));
   }
@@ -154,6 +155,7 @@ export async function definitionDependencies(definition: Definition): Promise<En
   if (definition.kind === 'bundle') result.push(...definition.components);
   if (definition.kind === 'command' && definition.agent) result.push(entityId(`agent:${definition.agent}`));
   if (definition.kind === 'agent') for (const tool of agentTools(definition)) if (tool.server) result.push(entityId(`mcp:${tool.server}`));
+  for (const tool of grantedTools(definition)) if (tool.server) result.push(entityId(`mcp:${tool.server}`));
   const executable = definition.kind === 'mcp' ? definition.transport : undefined;
   if (executable !== undefined) {
     const folders = await kindsByFolder();

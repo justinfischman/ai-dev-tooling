@@ -7,6 +7,10 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-18
+
+- Added `grants` (`tools` plus required `agents`) on skills and rules: granted tools join the selected agents' `$agent.TOOLS[]`, and granted MCP tools add the server to the granter's dependencies; optional `except` withholds a `*` grant from named agents ([ADR-0022](docs/adr/0022-skills-and-rules-grant-tools.md)).
+
 - Known gap: the Codex profile has no `$agent.TOOLS[]` mapping, so rendered Codex agents no longer list their tools anywhere (the `Required capabilities` line was removed). Add a native tool mapping to the profile if Codex needs them.
 - Shipped profiles set `embedContract: false` for agents, skills and commands (as for rules), so rendered native files no longer end with the "Canonical definition contract" YAML block; the byte-identical canonical copy keeps it. OpenCode `test-engineer` agent 7131 -> 3908 bytes, `write-tests` skill 2827 -> 2086 bytes. The generic `embedContract` flag is unchanged.
 - **Breaking:** agent `capabilities` is now a flat list of unique tool selectors; the `{tools, when, limits}` groups were removed (`CapabilityGroup` and `common.yaml#/$defs/capabilityGroups` are gone, replaced by `$defs/capabilities`). Agents no longer render any capabilities prose; tools appear only in the profile's native tool fields. All 17 bundled agents and the agent templates in `improve-agents` and `project-advisor-generator` were migrated.

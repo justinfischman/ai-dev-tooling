@@ -84,12 +84,12 @@ transforms:
         $use: { action: $this, resource: "*", effect: allow }
 ```
 
-`$agent.TOOLS` is the flat, deduplicated list of declared tools. Each carries `selector`, `type`, `server`, `operation`,
+`$agent.TOOLS` is the flat, deduplicated list of the agent's effective tools: its own `capabilities`, then tools granted to it by selected skills and rules (`grants`, see [definitions](definitions.md#grants-skills-and-rules-lend-tools)). Each carries `selector`, `type`, `server`, `operation`,
 `qualified`, its canonical `id` (client tools) and `native.<context>`: the native names the profile's `tools` block
 ([below](#tools-block)) gives that tool in each context. A template reads the context it needs and never maps names itself;
 `$use` then wraps each native name in a native entry. A tool the client cannot express has no `native`, is left out, and is
 recorded as a "no native equivalent" note. A profile whose agent template does not read `$agent.TOOLS` does not resolve
-agent tools at all.
+agent tools at all. An agent with no `capabilities` still gets `TOOLS` when it is granted tools.
 
 ## Tools block
 

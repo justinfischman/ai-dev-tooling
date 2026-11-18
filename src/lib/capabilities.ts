@@ -1,13 +1,14 @@
 import type { AgentDefinition } from '../definitions/agent.js';
+import type { Definition, Grants } from '../definitions/index.js';
 import { parseTool, type Tool } from '../definitions/tools.js';
 
 export { parseTool, type Tool };
 
-/** Every declared tool once, in declaration order. */
-export function agentTools(definition: AgentDefinition): Tool[] {
+/** Every selector once, in declaration order. */
+function uniqueTools(selectors: readonly string[]): Tool[] {
   const seen = new Set<string>();
   const tools: Tool[] = [];
-  for (const selector of definition.capabilities ?? []) {
+  for (const selector of selectors) {
     if (seen.has(selector)) continue;
     seen.add(selector);
     tools.push(parseTool(selector));
@@ -15,12 +16,57 @@ export function agentTools(definition: AgentDefinition): Tool[] {
   return tools;
 }
 
-/** Throws when one selector appears more than once. */
-export function validateCapabilities(definition: AgentDefinition): void {
+/** Throws when a selector is malformed or appears more than once. */
+function assertUnique(selectors: readonly string[], field: string): void {
   const seen = new Set<string>();
-  for (const selector of definition.capabilities ?? []) {
+  for (const selector of selectors) {
     parseTool(selector);
-    if (seen.has(selector)) throw new Error(`agent.capabilities: ${selector} appears more than once`);
+    if (seen.has(selector)) throw new Error(`${field}: ${selector} appears more than once`);
     seen.add(selector);
   }
+}
+
+/** Every declared tool once, in declaration order. */
+export function agentTools(definition: AgentDefinition): Tool[] {
+  return uniqueTools(definition.capabilities ?? []);
+}
+
+/** Throws when one selector appears more than once. */
+export function validateCapabilities(definition: AgentDefinition): void {
+  assertUnique(definition.capabilities ?? [], 'agent.capabilities');
+}
+
+/** The grants a definition declares; skills and rules lend tools identically. */
+export function grantsOf(definition: Definition): Grants | undefined {
+  return definition.kind === 'skill' || definition.kind === 'rule' ? definition.grants : undefined;
+}
+
+/** Throws when granted tools are malformed or repeated, or when `tools` has no `agents`. */
+export function validateGrants(definition: Definition): void {
+  const grants = grantsOf(definition);
+  if (!grants) return;
+  const field = `${definition.kind}.grants`;
+  if (grants.except && !(grants.agents?.length === 1 && grants.agents[0] === '*')) throw new Error(`${field}.except: valid only when agents is exactly ["*"]`);
+  if (!grants.tools) return;
+  assertUnique(grants.tools, `${definition.kind}.grants.tools`);
+  if (!grants.agents?.length) throw new Error(`${definition.kind}.grants.agents: required when grants.tools is set`);
+}
+
+/** Every granted tool once, in declaration order; empty when the definition grants nothing. */
+export function grantedTools(definition: Definition): Tool[] {
+  return uniqueTools(grantsOf(definition)?.tools ?? []);
+}
+
+/**
+ * What the agent may use: its own capabilities, then the tools each granter in `items` lends it
+ * (granters sorted by id), each tool once. `*` matches every agent; names that are not selected never apply, and `except` agents never receive the granter's tools.
+ */
+export function effectiveTools(agent: AgentDefinition, items: readonly { id: string; definition: Definition }[]): Tool[] {
+  const selectors = [...agent.capabilities ?? []];
+  for (const item of [...items].sort((a, b) => a.id.localeCompare(b.id))) {
+    const grants = grantsOf(item.definition);
+    if (grants?.except?.includes(agent.name)) continue;
+    if (grants?.agents?.includes('*') || grants?.agents?.includes(agent.name)) selectors.push(...grantedTools(item.definition).map(tool => tool.selector));
+  }
+  return uniqueTools(selectors);
 }

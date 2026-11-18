@@ -8,7 +8,7 @@ installed-snapshot validation ([ADR-0003](../../docs/adr/0003-six-canonical-defi
 | `skill.yaml`, `rule.yaml`, `mcp.yaml`, `bundle.yaml`, `command.yaml`, `agent.yaml` | One definition kind each. |
 | `harness.yaml` | The single schema every file in [../harnesses/](../harnesses/README.md) must satisfy, with `bundle: {resourcePath}` and no `hooks` or `plugin` field (both are rejected with migration guidance). |
 | `tools.yaml` | The canonical tool catalog: tool identities and descriptions. Data, not a schema; loaded by `../lib/tool-catalog.ts`. Profiles name native tools under their `tools` block. |
-| `common.yaml` | Shared `$defs` referenced by the others (for example `harnessScope`, `embedContract`). |
+| `common.yaml` | Shared `$defs` referenced by the others (for example `harnessScope`, `embedContract`, `grants` with optional `agents` and `except`, which skills and rules share). |
 
 ## Shape of a kind contract
 

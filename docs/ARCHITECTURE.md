@@ -118,6 +118,8 @@ sources and compares digests; `usage` reads session transcripts as described by 
 7. **Ownership before overwrite.** Only managed files, blocks and entries are replaced or deleted; unmanaged files are never adopted. An unmanaged config entry whose content is identical to the entry the installer would write is adopted (it becomes owned and removable); a differing one is a conflict.
 8. **Strict TypeScript only** ([ADR-0009](adr/0009-typescript-only-strict.md)).
 
+Skills and rules may lend tools to selected agents through `grants` ([ADR-0022](adr/0022-skills-and-rules-grant-tools.md)): `effectiveTools` merges them into `$agent.TOOLS[]` at render time and `definitionDependencies` adds the granted MCP servers to the granter's closure.
+
 ## 6. Build and verification
 
 `npm run build` runs `tsc` and `scripts/build-assets.ts`, which removes orphan emitted files, copies contracts and profiles into `dist/src/`, copies compiled bundled helpers next to their sources, marks the CLI executable and copies `src/README.md`. `npm run check` runs type checking, package/profile coverage, isolated install/idempotence/remove and recorded native-profile/source checks, then verifies both generated tool artifacts. `npm test` builds and runs the synthetic unit suites under `dist/tests/`, including the single synthetic golden and a boundary guard against real-profile/payload dependencies ([ADR-0019](adr/0019-synthetic-unit-tests-and-profile-validation.md)). There is no CI workflow in the repository.
