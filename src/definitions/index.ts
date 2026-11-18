@@ -11,6 +11,7 @@ export type { RuleActivation } from './rule.js';
 export type { StdioTransport, RemoteTransport } from './mcp.js';
 export type { AgentPermissions } from './agent.js';
 export type { InvocationPolicy, SkillInterface } from './skill.js';
+export type { Grants } from './base.js';
 export type { JsonSchema, JsonSchemaObject, JsonType } from './json-schema.js';
 export type Definition = SkillDefinition | RuleDefinition | MCPDefinition | BundleDefinition | CommandDefinition | AgentDefinition;
 

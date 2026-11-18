@@ -1,4 +1,4 @@
-import { agentTools } from './capabilities.js';
+import { effectiveTools } from './capabilities.js';
 import path from 'node:path';
 import { stringify as yaml } from 'yaml';
 import { stringify as toml } from 'smol-toml';
@@ -94,7 +94,8 @@ export function render(selection: Selection, harness: Harness, destination: stri
     // These derivative copies are byte-identical across harnesses; the source remains canonical.
     addFile(canonical, Buffer.from(yaml(entity.definition, { lineWidth: 0, blockQuote: 'literal' })));
     const itemFile = entity;
-    const context = (body: string): HarnessFile => harness.forItem(itemFile, { BODY: body });
+    const granted = entity.definition.kind === 'agent' ? effectiveTools(entity.definition, selection.items) : undefined;
+    const context = (body: string): HarnessFile => harness.forItem(itemFile, { BODY: body }, granted);
     const options = { install: { path: resolvePath }, notes: projection.notes };
     for (const reference of harness.advisoryFields[entity.definition.kind]) {
       if (itemFile.deriveValue(`$${entity.definition.kind}.${reference}`) !== undefined) projection.notes.push(`${entity.id}: ${reference} is preserved in the canonical contract${transformOf(entity.definition.kind, harness) ? ' and instructions' : ''}; this profile does not enforce it natively.`);
@@ -149,7 +150,7 @@ export function render(selection: Selection, harness: Harness, destination: stri
     } else {
       // A tool the client cannot express never reaches a native field; record it as an unmapped `$map` entry would.
       if (harness.consumesAgentTools && entity.definition.kind === 'agent') {
-        for (const tool of agentTools(entity.definition)) {
+        for (const tool of granted ?? []) {
           const note = harness.toolCatalog.unmappedNote(tool.selector);
           if (note !== undefined) projection.notes.push(note);
         }

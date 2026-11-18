@@ -2,7 +2,7 @@ import path from 'node:path';
 import { homedir } from 'node:os';
 import { relativePath } from '../lib/validation.js';
 import type { DataMap, HarnessDefinition, InstallationScope } from '../types.js';
-import { agentTools } from '../lib/capabilities.js';
+import { agentTools, type Tool } from '../lib/capabilities.js';
 import { ToolCatalog } from '../lib/tool-catalog.js';
 import type { ToolRegistry } from '../lib/tool-registry.js';
 import type { AgenticDevItemFile } from './agentic-dev-item-file.js';
@@ -40,11 +40,12 @@ export class Harness extends HarnessFile implements HarnessDefinition {
     if (this.definition.usage) this.usage = this.definition.usage;
   }
   /** Binds the item as `$<kind>`; an agent's `TOOLS` gain the profile's native names (`$agent.TOOLS[].native.<context>`). */
-  public override forItem(item: AgenticDevItemFile, extra: DataMap = {}): HarnessFile {
+  public override forItem(item: AgenticDevItemFile, extra: DataMap = {}, effective?: readonly Tool[]): HarnessFile {
     const definition = item.definition;
     const catalog = this.toolCatalog;
-    const tools: DataMap = this.consumesAgentTools && definition.kind === 'agent' && definition.capabilities ? { TOOLS: agentTools(definition).map(tool => catalog.resolve(tool.selector)) } : {};
-    return super.forItem(item, { ...tools, ...extra }).bind('tools', catalog.reference(), true);
+    const own = definition.kind === 'agent' ? effective ?? agentTools(definition) : [];
+    const tools: DataMap = this.consumesAgentTools && definition.kind === 'agent' && (definition.capabilities || own.length) ? { TOOLS: own.map(tool => catalog.resolve(tool.selector)) } : {};
+    return super.forItem(item, { ...tools, ...extra }, effective).bind('tools', catalog.reference(), true);
   }
 
   /** Resolve a declared root; target overrides do not change the selected layout. */

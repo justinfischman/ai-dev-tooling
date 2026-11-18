@@ -95,3 +95,5 @@ definition:
                 $ref: common.yaml#/$defs/text
     keywords:
       $ref: common.yaml#/$defs/strings
+    grants:
+      $ref: common.yaml#/$defs/grants

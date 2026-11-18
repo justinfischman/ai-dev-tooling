@@ -25,6 +25,7 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0019](0019-synthetic-unit-tests-and-profile-validation.md) | Synthetic unit tests and native-profile CLI validation | Accepted |
 | [0020](0020-canonical-identity-native-payloads.md) | Canonical tool identity and provider-owned payloads | Hook envelope portions superseded by ADR-0021 |
 | [0021](0021-six-kinds-bundles-no-installer-hooks.md) | Six kinds, portable bundles and no installer-owned hooks | Accepted |
+| [0022](0022-skills-and-rules-grant-tools.md) | Skills and rules grant tools to installed agents | Accepted |
 | [0014](0014-additional-handler-types.md) | Additional hook handler types | Deferred; superseded by ADR-0021 |
 
 Statuses: Proposed, Accepted, Deferred, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR

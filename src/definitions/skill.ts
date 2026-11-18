@@ -1,4 +1,4 @@
-import type { DefinitionBase } from './base.js';
+import type { DefinitionBase, Grants } from './base.js';
 import type { JsonSchema } from './json-schema.js';
 
 /** `automatic`: the model may invoke the skill. `alwaysInPrompt`: it is worth a prompt listing on context-constrained clients. */
@@ -19,4 +19,5 @@ export interface SkillDefinition extends DefinitionBase<'skill'> {
   argumentHint?: string;
   invocation?: InvocationPolicy;
   interface?: SkillInterface;
+  grants?: Grants;
 }

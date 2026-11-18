@@ -52,6 +52,8 @@ Symlinks, special files, and directories where required files belong are rejecte
 
 ## Skill
 
+An optional `grants` field lends tools to installed agents (see [Grants](#grants-skills-and-rules-lend-tools)).
+
 The loaded `AgenticDevItem.package` describes the directory with `type`,
 `entrypoint`, `directories`, and `files`. A manifest-only package has empty lists.
 The canonical entrypoint is `SKILL.yaml`; harnesses generate their native
@@ -129,7 +131,7 @@ For a package with both references and templates, inspect
 A rule owns constraints. `activation` is exactly one of `{mode: always}`,
 `{mode: on-demand}`, or `{mode: paths, paths: [glob, ...]}`. Only path activation
 accepts `paths`, and its list cannot be empty. `keywords` is optional. Rules have
-no input schema. References, templates, scripts, and assets are optional.
+no input schema. An optional `grants` field lends tools to agents exactly as on a skill (see [Grants](#grants-skills-and-rules-lend-tools)). References, templates, scripts, and assets are optional.
 
 ```yaml
 schemaVersion: 1
@@ -230,6 +232,24 @@ prompt: |
 Type: `src/definitions/command.ts`. Actual package:
 [`bundled/commands/record-evidence/COMMAND.yaml`](../bundled/commands/record-evidence/COMMAND.yaml).
 
+## Grants (skills and rules lend tools)
+
+`grants` is an optional field on skills and rules (type `Grants` in `src/definitions/base.ts`, schema `$defs/grants` in `src/contracts/common.yaml`):
+
+```yaml
+grants:
+  tools: [$tools.mcp.agent-tool-cache.store]   # unique tool selectors, same grammar as agent capabilities
+  agents: ['*']                                # '*' = every selected agent, or agent names
+  except: [librarian]                          # optional: agents that never receive these tools
+```
+
+- `agents` is required whenever `tools` is set; widening permissions is never implicit. The schema does not express this, so `validateGrants` enforces it when the definition is parsed (it also rejects malformed or repeated selectors).
+- `except` (optional, unique agent names, never `*`) is valid only when `agents` is exactly `['*']`; `validateGrants` rejects it with an explicit agents list, an empty list or duplicates. An excepted agent never receives that granter's tools, though it keeps its own `capabilities`.
+- An agent's effective tools are its own `capabilities`, then the tools lent by every selected skill and rule that names it or `*`, ordered by granter id, each tool once (`effectiveTools` in `src/lib/capabilities.ts`). Names of agents that are not selected are ignored.
+- A granted `$tools.mcp.<server>.<operation>` adds `mcp:<server>` to the granter's dependencies, so the server is installed with the granter.
+- An agent without `capabilities` still receives `$agent.TOOLS[]` when it is granted tools.
+- Grants are not hashed into the agent's digest: the granter's own digest changes, so update detection flags it, and the whole selection re-renders and the agent's output digest changes. See [ADR-0022](adr/0022-skills-and-rules-grant-tools.md).
+
 ## Agent
 
 An agent owns actor instructions and an optional flat `capabilities` list. Instructions state its
@@ -238,8 +258,8 @@ explicit typed dependencies. `capabilities` is a list of unique tool selectors; 
 scope constraints belong in `permissions` and the instructions. A tool is a catalog reference: `$tools.mcp.<server>.<operation>` (imports that
 MCP server; the first dot after `mcp.` ends the server, so the operation may contain dots) or `$tools.<id>` (a canonical
 operation the harness provides, such as `$tools.skill`; the ids are in `src/contracts/tools.yaml`). The old `client:<operation>`
-and `mcp:<server>.<operation>` strings are rejected with the reference to write instead. Omitting capabilities adds no native grants or inferred MCP dependencies.
-Profiles read the flattened list as `$agent.TOOLS[]` (see harness transforms).
+and `mcp:<server>.<operation>` strings are rejected with the reference to write instead. Omitting capabilities adds no native grants or inferred MCP dependencies of its own; an installed skill or rule may still grant tools.
+Profiles read the effective list (own capabilities plus granted tools, deduplicated) as `$agent.TOOLS[]` (see harness transforms).
 Skill dependencies load on demand: the rendered instructions list each one with a link
 and tell the agent to open a procedure only when it applies. An optional `preloadSkills`
 array names skills (each must also be a declared `skill:` dependency) that a harness may

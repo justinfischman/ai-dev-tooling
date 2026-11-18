@@ -28,7 +28,7 @@ explicit canonical fields with matching TypeScript and YAML validation:
 | Bundle component references | `components[]` | The bundled bundle |
 
 Every agent tool selector must also be declared in its
-`capabilities` list. Nested requirements and permission strings are validated.
+`capabilities` list; skills and rules may add tools through `grants` (`tools` + required `agents`). Nested requirements and permission strings are validated.
 Known behavioral fields in annotations are rejected. The bundled collection no
 longer needs annotations to represent any of its observed fields.
 
