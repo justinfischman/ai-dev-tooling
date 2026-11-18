@@ -232,10 +232,10 @@ Type: `src/definitions/command.ts`. Actual package:
 
 ## Agent
 
-An agent owns actor instructions and optional `capabilities` groups. Instructions state its
+An agent owns actor instructions and an optional flat `capabilities` list. Instructions state its
 motivation, scope, behavior, and expected output. Imported skills/rules/agents are
-explicit typed dependencies. Each group is `{tools, when?, limits?}`; a group without
-`when` is required. A tool is a catalog reference: `$tools.mcp.<server>.<operation>` (imports that
+explicit typed dependencies. `capabilities` is a list of unique tool selectors; there is no conditional grouping, and
+scope constraints belong in `permissions` and the instructions. A tool is a catalog reference: `$tools.mcp.<server>.<operation>` (imports that
 MCP server; the first dot after `mcp.` ends the server, so the operation may contain dots) or `$tools.<id>` (a canonical
 operation the harness provides, such as `$tools.skill`; the ids are in `src/contracts/tools.yaml`). The old `client:<operation>`
 and `mcp:<server>.<operation>` strings are rejected with the reference to write instead. Omitting capabilities adds no native grants or inferred MCP dependencies.
@@ -247,7 +247,8 @@ load eagerly with the agent; harnesses that cannot preload keep it as advisory m
 Optional `inputs`, `outputs`, and
 `resourceRequirements` are string arrays. Optional `permissions` declares descriptive
 `read`, `write`, `execute`, and `delegate` scopes. `model` is optional. Supporting
-references and assets are optional. These contracts remain in active instructions;
+references and assets are optional. These contracts are kept in the canonical YAML copy (the profiles that
+embed them also show them in native instructions);
 native grants are defined explicitly by the selected harness's field mappings.
 OpenCode maps supported capabilities to permission entries; the descriptive
 `permissions` object remains task guidance. See [harness transforms](harness-transforms.md).
@@ -260,10 +261,9 @@ description: Review a scoped change and report source-backed findings.
 version: 1.0.0
 dependencies: [skill:code-review, rule:cite-evidence]
 capabilities:
-  - tools: [$tools.skill, $tools.read_resource]
-  - tools: [$tools.mcp.filesystem.read_text_file]
-    when: Assigned source inspection is needed.
-    limits: Read only the assigned project scope.
+  - $tools.skill
+  - $tools.read_resource
+  - $tools.mcp.filesystem.read_text_file
 inputs: [Scoped diff and acceptance criteria]
 outputs: [Actionable findings with verified evidence]
 resourceRequirements: [Imported procedures and assigned source files]
@@ -290,7 +290,7 @@ resource locations, companion files, and explicit advisory-field declarations.
 `describe harness` exposes that shared schema. A profile changes representation;
 it does not define another version of the skill, rule, MCP, bundle, command, or agent.
 Every output retains a byte-identical derivative canonical YAML record, and
-instruction-based definitions include their structured contract in native instructions unless the profile sets `embedContract: false` for that kind (rules, in the shipped profiles). Canonical instruction text remains inside YAML; translation emits the
+instruction-based definitions include their structured contract in native instructions only when the profile leaves `embedContract` on for that kind; the shipped profiles set `embedContract: false` for agents, skills, commands and rules, so the canonical copy is the single record of the contract and native files hold the instructions plus dependency links , with agent tools carried only by the profile's native tool fields. Canonical instruction text remains inside YAML; translation emits the
 Markdown/TOML/JSON the selected harness consumes. Owned resource links are
 rewritten, executable bits retained, and output collisions rejected.
 

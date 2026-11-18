@@ -219,25 +219,13 @@ $defs:
           pattern:
             type: string
             format: regex
-  capabilityGroups:
-    description: Tool groups. A group without `when` is required; a group with `when` is conditional on that situation.
+  capabilities:
+    description: Tool selectors the agent may use, each unique.
     type: array
+    uniqueItems: true
     items:
-      type: object
-      additionalProperties: false
-      required:
-        - tools
-      properties:
-        tools:
-          type: array
-          minItems: 1
-          items:
-            type: string
-            pattern: ^\$tools\.(?:mcp\.[a-z0-9][a-z0-9-]*\.[^\s.][^\s]*|[a-z][a-z0-9_]*)$
-        when:
-          $ref: common.yaml#/$defs/text
-        limits:
-          $ref: common.yaml#/$defs/text
+      type: string
+      pattern: ^\$tools\.(?:mcp\.[a-z0-9][a-z0-9-]*\.[^\s.][^\s]*|[a-z][a-z0-9_]*)$
   agentPermissions:
     type: object
     additionalProperties: false

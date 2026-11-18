@@ -29,7 +29,7 @@ test('every harness preserves identical canonical definitions, including rich ne
   });
   await mkdir(path.join(iconFolder, 'assets')); await writeFile(path.join(iconFolder, 'assets/icon.svg'), '<svg/>');
   await writeEntity(f.source, 'agent', 'reviewer', {
-    dependencies: ['skill:inspect', 'rule:quality', 'mcp:search'], capabilities: [{ tools: ['$tools.read_resource'] }, { when: 'Evidence is missing.', limits: 'Read-only assigned scope.', tools: ['$tools.mcp.search.query'] }],
+    dependencies: ['skill:inspect', 'rule:quality', 'mcp:search'], capabilities: ['$tools.read_resource', '$tools.mcp.search.query'],
     inputs: ['Scoped change'], outputs: ['Verified findings'], resourceRequirements: ['Imported procedures'],
     permissions: { read: 'Assigned project', write: 'Forbidden', execute: 'Read-only checks', delegate: 'Forbidden' },
   });
@@ -60,7 +60,7 @@ test('every harness preserves identical canonical definitions, including rich ne
     assert.deepEqual(contract.permissions, { read: 'Assigned project', write: 'Forbidden', execute: 'Read-only checks', delegate: 'Forbidden' });
     assert.deepEqual(contract.inputs, ['Scoped change']); assert.deepEqual(contract.outputs, ['Verified findings']);
     assert.deepEqual(contract.resourceRequirements, ['Imported procedures']);
-    assert.match(JSON.stringify(contract.capabilities), /Read-only assigned scope/);
+    assert.deepEqual(contract.capabilities, ['$tools.read_resource', '$tools.mcp.search.query']);
     const skillPath = harness.transforms.skill.path.replaceAll('{name}', 'inspect');
     const skill = output.files.find(file => file.path === skillPath)!.bytes.toString();
     assert.match(skill, /inputSchema:/); assert.match(skill, /results:/); assert.match(skill, /invocation:/);
@@ -105,15 +105,16 @@ test('recursive input schemas validate structure instead of accepting arbitrary 
   ]) await assert.rejects(parseDefinition({ ...base, inputSchema: bad }, 'skill'), /permitted shape/);
 });
 
-test('capability groups reject bad selectors, duplicates and legacy fields; scope and annotations stay typed', async t => {
-  const f = await fixture(t); const folder = await writeEntity(f.source, 'agent', 'actor', { capabilities: [{ tools: ['$tools.read_resource'] }] });
+test('capabilities reject bad selectors, duplicates and legacy fields; scope and annotations stay typed', async t => {
+  const f = await fixture(t); const folder = await writeEntity(f.source, 'agent', 'actor', { capabilities: ['$tools.read_resource'] });
   const base = yamlMap(await readFile(path.join(folder, 'AGENT.yaml'), 'utf8'), 'agent');
-  await assert.rejects(parseDefinition({ ...base, capabilities: [{ when: 'Always' }] }, 'agent'), /tools.*required/);
-  await assert.rejects(parseDefinition({ ...base, capabilities: [{ tools: [] }] }, 'agent'), /insufficient/);
-  for (const selector of ['read_resource', 'client:', 'mcp:server', 'mcp:Server.read', 'other:read']) {
-    await assert.rejects(parseDefinition({ ...base, capabilities: [{ tools: [selector] }] }, 'agent'), /does not match/, selector);
+  for (const group of [{ when: 'Always' }, { tools: [] }, { tools: ['$tools.read_resource'], when: 'Sometimes', limits: 'None' }]) {
+    await assert.rejects(parseDefinition({ ...base, capabilities: [group] }, 'agent'), /expected string/);
   }
-  await assert.rejects(parseDefinition({ ...base, capabilities: [{ tools: ['$tools.a'] }, { when: 'Sometimes', tools: ['$tools.a'] }] }, 'agent'), /appears more than once/);
+  for (const selector of ['read_resource', 'client:', 'mcp:server', 'mcp:Server.read', 'other:read']) {
+    await assert.rejects(parseDefinition({ ...base, capabilities: [selector] }, 'agent'), /does not match/, selector);
+  }
+  await assert.rejects(parseDefinition({ ...base, capabilities: ['$tools.a', '$tools.a'] }, 'agent'), /appears more than once|duplicate|unique/);
   await assert.rejects(parseDefinition({ ...base, capabilityRequirements: { required: [], conditional: [] } }, 'agent'), /unknown field/);
   await assert.rejects(parseDefinition({ ...base, permissions: { write: true } }, 'agent'), /expected string/);
   await assert.rejects(parseDefinition({ ...base, annotations: { permissions: { write: 'forbidden' } } }, 'agent'), /typed definition field/);

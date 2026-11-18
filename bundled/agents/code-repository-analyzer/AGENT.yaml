@@ -26,30 +26,20 @@ dependencies:
   - skill:shell-execution
   - skill:trace-dependencies
 capabilities:
-  - tools:
-      - $tools.skill
-      - $tools.discover_tools
-      - $tools.read_resource
-      - $tools.mcp.filesystem.list_allowed_directories
-      - $tools.mcp.filesystem.read_text_file
-  - when: Repository enumeration, batched reads or filename discovery.
-    limits: Read-only assigned scope; search_files matches paths, not content.
-    tools:
-      - $tools.mcp.filesystem.read_multiple_files
-      - $tools.mcp.filesystem.list_directory
-      - $tools.mcp.filesystem.directory_tree
-      - $tools.mcp.filesystem.search_files
-      - $tools.mcp.filesystem.get_file_info
-  - when: Content search, read-only git inspection or authorized role-specific checks.
-    limits: The permissions.execute scope and shared command controls apply.
-    tools:
-      - $tools.mcp.bash.run
-  - when: A distinct available equipped actor is needed.
-    limits: Match the work-request contract; declared agents are catalog choices, not mandatory bindings. Never self/ancestor dispatch.
-    tools:
-      - $tools.delegate_agent
-      - $tools.send_agent_message
-      - $tools.wait_agent_result
+  - $tools.skill
+  - $tools.discover_tools
+  - $tools.read_resource
+  - $tools.mcp.filesystem.list_allowed_directories
+  - $tools.mcp.filesystem.read_text_file
+  - $tools.mcp.filesystem.read_multiple_files
+  - $tools.mcp.filesystem.list_directory
+  - $tools.mcp.filesystem.directory_tree
+  - $tools.mcp.filesystem.search_files
+  - $tools.mcp.filesystem.get_file_info
+  - $tools.mcp.bash.run
+  - $tools.delegate_agent
+  - $tools.send_agent_message
+  - $tools.wait_agent_result
 inputs:
   - Bounded repository question/area, root, scope and desired assurance.
 outputs:

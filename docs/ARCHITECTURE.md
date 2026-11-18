@@ -80,7 +80,7 @@ disposable checkout with hooks disabled (`core.hooksPath=/dev/null`) and submodu
 a `Harness` to a `Projection` of directories, files, configuration entries and notes. For each item it writes a
 byte-identical canonical YAML copy at the profile's `canonicalPath`; derives native files from the profile's
 `transforms` through `ConfigFile.deriveValue`; rewrites relative Markdown links to the installed location of
-the target resources; resolves `{path:...}` actions to destination paths; and merges MCP entries into the profile's
+the target resources; appends the canonical contract block only when the transform's `embedContract` is not `false` (all shipped transforms set it to `false`), then dependency links; resolves `{path:...}` actions to destination paths; and merges MCP entries into the profile's
 configuration file. Output collisions and writes into `.ai-dev-tooling/` fail.
 
 ### Plan and apply

@@ -24,6 +24,8 @@ and MCP dependencies had to be listed twice, once as a dependency and once insid
    `limits`. A tool is `mcp:<server>.<operation>`, which infers a dependency on `mcp:<server>`, or
    `client:<operation>`, which names an operation the harness provides. A selector may appear in only one group.
    Profiles read the flat deduplicated list as `$agent.TOOLS[]`.
+   *Amended 2026-11-18:* `when` and `limits` and the grouping were removed. `capabilities` is a flat list of
+   unique tool selectors, and scope constraints live in `permissions` and the instructions.
 4. Capabilities describe required operations; they are not inferred permission grants. Native grants come only
    from profile field mappings.
 

@@ -168,7 +168,7 @@ test('loaders return real Harness and AgenticDevItem objects inheriting ConfigFi
 
 test('a profile can derive native policy from capabilities without leaking it into other profiles', async t => {
   const f = await fixture(t); await completeCollection(f.source);
-  await writeEntity(f.source, 'agent', 'reviewer', { capabilities: [{ tools: ['$tools.read', '$tools.write', '$tools.shell', '$tools.mcp.search.resolve_library_id', '$tools.mcp.search.*'] }], permissions: { write: 'Only assigned files' } });
+  await writeEntity(f.source, 'agent', 'reviewer', { capabilities: ['$tools.read', '$tools.write', '$tools.shell', '$tools.mcp.search.resolve_library_id', '$tools.mcp.search.*'], permissions: { write: 'Only assigned files' } });
   const selected = select(await loadSource(f.source), ['agent:reviewer']);
   const before = JSON.stringify(selected);
   const profile = await fakeHarness({ tools: { operations: { write: { native: ['StoreFile'] }, shell: { native: ['InvokeCommand'] } } }, transforms: { agent: { fields: { rules: { $from: '$agent.TOOLS[].native.default[]', $use: { operation: '$this', scope: '*', verdict: 'permit' } } } } } });
@@ -183,7 +183,7 @@ test('a profile can derive native policy from capabilities without leaking it in
 });
 
 test('another harness can define its own JSON layout without new code', async t => {
-  const f = await fixture(t); await writeEntity(f.source, 'agent', 'reviewer', { capabilities: [{ tools: ['$tools.glob', '$tools.grep'] }] });
+  const f = await fixture(t); await writeEntity(f.source, 'agent', 'reviewer', { capabilities: ['$tools.glob', '$tools.grep'] });
   const raw = structuredClone((await fakeHarness({ tools: { operations: { glob: { native: ['PathFinder'] }, grep: { native: ['TextFinder'] } } } })).definition) as unknown as DataMap;
   raw.name = 'example';
   const agent = (raw.transforms as DataMap).agent as DataMap;
@@ -206,14 +206,14 @@ test('the shared harness schema rejects obsolete operations and unknown conversi
 });
 
 test('generic YAML output and unsupported capability reports remain intact', async t => {
-  const f = await fixture(t); await writeEntity(f.source, 'agent', 'sample', { capabilities: [{ tools: ['$tools.send_agent_message', '$tools.wait_agent_result'] }] });
+  const f = await fixture(t); await writeEntity(f.source, 'agent', 'sample', { capabilities: ['$tools.send_agent_message', '$tools.wait_agent_result'] });
   const base = await fakeHarness({ transforms: { agent: { fields: { tools: '$agent.TOOLS[].native.default[]' } } } });
   const output = render(select(await loadSource(f.source), ['agent:sample']), base, f.target);
   assert.ok(output.notes.some(note => note.includes('no native equivalent')));
   const custom = new Harness({ ...base.definition, name: 'custom-yaml', transforms: { ...base.transforms, agent: { ...base.transforms.agent, path: '.custom/{name}.yaml', encoding: 'yaml', fields: { title: '$agent.name', instructions: '$agent.BODY' } } } }, 'custom');
   const result = render(select(await loadSource(f.source), ['agent:sample']), custom, f.target);
   assert.equal(parseYaml(result.files.find(file => file.path === '.custom/sample.yaml')!.bytes.toString()).title, 'sample');
-  await writeEntity(f.source, 'agent', 'unknown', { capabilities: [{ tools: ['$tools.unknown_operation'] }] });
+  await writeEntity(f.source, 'agent', 'unknown', { capabilities: ['$tools.unknown_operation'] });
   const selected = select(await loadSource(f.source), ['agent:unknown']);
   assert.throws(() => render(selected, base, f.target), /Unknown tool \$tools\.unknown_operation/);
 });

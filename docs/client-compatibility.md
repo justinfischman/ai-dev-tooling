@@ -21,7 +21,7 @@ The table shows project-scope paths; `--scope global` remaps them through the pr
 unrelated settings, checks ownership, and refuses edited managed output.
 
 Skills retain recursive input schemas, invocation policy, and UI metadata in their
-canonical definition and active instructions. Automatic invocation maps to Codex
+canonical definition and, where a profile embeds the contract, active instructions. Automatic invocation maps to Codex
 policy companions, Claude Code frontmatter, or OpenCode metadata. Native discovery
 frontmatter uses the selected harness's supported fields. Commands preserve their
 prompt and argument hint; their argument schema is an authoring/consumer contract,
@@ -59,8 +59,9 @@ Native format references used by the implementation:
 
 
 All outputs retain an identical derivative canonical YAML definition under the
-profile's `canonicalPath`. Conditional agent capabilities, input/output contracts,
-resource requirements, and permission scopes remain in active native instructions.
+profile's `canonicalPath`. Agent capabilities, input/output contracts,
+resource requirements, and permission scopes are kept in the canonical definition;
+native instructions carry them only where a profile sets `embedContract` on.
 Each contract lists its natively mappable optional fields (`nativeFields`). Any such field a
 profile never references is advisory, derived automatically; the renderer emits a note whenever it is present. See the
 [field-coverage audit](definition-field-coverage.md) for complete observed coverage.

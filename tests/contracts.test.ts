@@ -119,9 +119,9 @@ test('agent capabilities are optional in authoring, validation and every harness
     const frontmatter = yamlMap(/^---\n([\s\S]*?)\n---/.exec(native)![1], 'frontmatter');
     assert.equal(Object.hasOwn(frontmatter, 'permissions'), false);
   }
-  for (const invalid of [null, 'read', [true], {}]) {
+  for (const invalid of [null, 'read', [true], {}, [{ tools: ['$tools.read'] }]]) {
     await assert.rejects(parseDefinition({ ...definition, capabilities: invalid }, 'agent'), /expected/);
   }
   await parseDefinition({ ...definition, capabilities: [] }, 'agent');
-  await parseDefinition({ ...definition, capabilities: [{ tools: ['$tools.read'] }, { when: 'Searching', tools: ['$tools.mcp.search.query'] }] }, 'agent');
+  await parseDefinition({ ...definition, capabilities: ['$tools.read', '$tools.mcp.search.query'] }, 'agent');
 });

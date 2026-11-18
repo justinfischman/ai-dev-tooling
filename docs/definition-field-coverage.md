@@ -15,9 +15,7 @@ explicit canonical fields with matching TypeScript and YAML validation:
 
 | Observed source structure | Canonical field | Observed coverage |
 | --- | --- | --- |
-| Agent `tool_requirements.required` | `capabilities[]` group without `when` | All 17 agents; 81 required selectors |
-| Agent `tool_requirements.conditional[].tools` | `capabilities[]` group with `when` | 58 conditional groups |
-| Conditional `when` and `limits` | Same named fields in each capability group | All 58 groups |
+| Agent `tool_requirements` | `capabilities[]` flat tool selector list (the earlier `when`/`limits` groups were removed) | All 17 agents |
 | Agent input/output descriptions | `inputs`, `outputs` | All 17 agents |
 | Agent resource descriptions | `resourceRequirements` | All 17 agents |
 | Agent read/write/execute/delegate scopes | `permissions.read/write/execute/delegate` | All 17 agents |
@@ -29,7 +27,7 @@ explicit canonical fields with matching TypeScript and YAML validation:
 | Command argument entries | `arguments[].name/description/required` | The bundled command |
 | Bundle component references | `components[]` | The bundled bundle |
 
-Every required or conditional agent selector must also be declared in its
+Every agent tool selector must also be declared in its
 `capabilities` list. Nested requirements and permission strings are validated.
 Known behavioral fields in annotations are rejected. The bundled collection no
 longer needs annotations to represent any of its observed fields.
@@ -73,10 +71,11 @@ byte-identical derivative YAML copy under its profile's `canonicalPath`. Tests
 compare the parsed definitions and bytes across all three harnesses and verify that
 rendering never mutates the source.
 
-Skills, agents, rules, and commands also include the structured canonical contract
-in their active native instructions. Inputs, outputs, resource requirements,
-conditional limits, permission scopes, nested schemas, and command arguments remain
-visible to the executing actor. Native mappings supplement this portable contract.
+The structured canonical contract is embedded in active native instructions only when
+a profile leaves `embedContract` on; the shipped profiles turn it off for skills,
+agents, rules, and commands, so inputs, outputs, resource requirements, permission
+scopes, nested schemas, and command arguments live in the canonical copy.
+Native mappings supplement this portable contract.
 
 Descriptive permissions are not native permission grants. MCP `scope` values are
 discovery categories, not an installation scope or access policy. Fields that lack
