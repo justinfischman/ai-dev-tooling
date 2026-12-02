@@ -66,6 +66,12 @@ definition:
           properties:
             type:
               const: stdio
+              # The values a profile entry must handle; without this the union of the branch consts and enums is used.
+              coverage:
+                values:
+                  - stdio
+                  - http
+                  - sse
             command:
               $ref: common.yaml#/$defs/text
             args:

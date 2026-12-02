@@ -83,16 +83,20 @@ transforms:
     resourcePath: .opencode/agent-resources/{name}
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
-    embedContract: false
-    onDemandPath: .opencode/rule-capsules/{name}/RULE.md
+    resources:
+      path: ".opencode/rules/{name}"
     path: AGENTS.md
-    aggregate: true
-    resourcePath: .opencode/rules/{name}
-    fields: {}
-    supportedActivations:
-      - always
-      - on-demand
-      - paths
+    sink: aggregate
+    entrypoint: true
+    # This client has no native path scoping, so the globs are written into the rule's text.
+    append:
+      - when: $rule.activation.mode == 'paths'
+        text: { $join: $rule.activation.paths, with: ", ", prefix: "Applies to: " }
+    variants:
+      on-demand:
+        when: $rule.activation.mode == 'on-demand'
+        sink: file
+        path: ".opencode/rule-capsules/{name}/RULE.md"
 mcp:
   path: opencode.json
   format: json

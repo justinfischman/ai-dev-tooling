@@ -1,6 +1,6 @@
 import { isRecord, type DataMap, type Encoding, type FieldBinding } from '../types.js';
 import type { JoinTemplate } from '../config-types.js';
-import { finalizeOutput, ResolvedEntry, type AppendSpec, type EntryBody, type OutputSpec, type SinkKind, type SinkSpec, type VariantSpec } from '../models/transform-model.js';
+import { finalizeOutput, INDEX_DEFAULTS, ResolvedEntry, type AppendSpec, type IndexSpec, type EntryBody, type OutputSpec, type SinkKind, type SinkSpec, type VariantSpec } from '../models/transform-model.js';
 import { PathTemplate, VariableTemplate } from '../models/path-template.js';
 import { dataMap, relativePath, slug } from './validation.js';
 import { BindingProviders } from './binding-providers.js';
@@ -76,6 +76,13 @@ export class EntryParser {
       if (String(Number(name)) === name || /^-?\d+$/.test(name)) throw new Error(`${label}: variant names must not look like integers`);
       const object = dataMap(written, label);
       if (typeof object.when !== 'string' || !object.when.trim()) throw new Error(`${label}: when is required`);
+      if (object.unsupported !== undefined) {
+        if (typeof object.unsupported !== 'string' || !object.unsupported.trim()) throw new Error(`${label}.unsupported: expected the error message as non-empty text`);
+        const extra = Object.keys(object).filter(key => key !== 'when' && key !== 'unsupported');
+        if (extra.length) throw new Error(`${label}: unsupported cannot be combined with ${extra.join(', ')}`);
+        variants.set(name, { when: object.when, unsupported: object.unsupported });
+        continue;
+      }
       const { when, ...rest } = object;
       const merged = this.resolve(this.merge(base, this.body(rest, label, false), label), label);
       this.requirePaths(merged, label);
@@ -113,7 +120,7 @@ export class EntryParser {
     if (raw.fields !== undefined) out.fields = fieldBindings(raw.fields);
     if (raw.defaults !== undefined) out.defaults = dataMap(raw.defaults, `${context}.defaults`);
     if (raw.append !== undefined) out.append = this.append(raw.append, `${context}.append`);
-    if (raw.index !== undefined) out.index = this.path(raw.index, `${context}.index`);
+    if (raw.index !== undefined) out.index = this.index(raw.index, `${context}.index`);
     if (raw.heading !== undefined) out.heading = this.text(raw.heading, `${context}.heading`);
     if (raw.format !== undefined) { if (raw.format !== 'json' && raw.format !== 'toml') throw new Error(`${context}.format: expected json or toml`); out.format = raw.format; }
     if (raw.section !== undefined) { if (typeof raw.section !== 'string' || !SECTION.test(raw.section) || raw.section.split('.').some(part => ['__proto__', 'constructor', 'prototype'].includes(part))) throw new Error(`${context}.section: invalid section`); out.section = raw.section; }
@@ -126,6 +133,22 @@ export class EntryParser {
       out.actions = actions as Record<string, string | null>;
     }
     return out;
+  }
+
+  /** `index: { file, heading?, intro?, limit?, globs? }`; unset parts take `INDEX_DEFAULTS`. */
+  private index(value: unknown, context: string): IndexSpec {
+    const raw = dataMap(value, context);
+    for (const key of Object.keys(raw)) if (!['file', 'heading', 'intro', 'limit', 'globs'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
+    for (const key of ['intro', 'globs'] as const) if (raw[key] !== undefined && (typeof raw[key] !== 'string' || !raw[key])) throw new Error(`${context}.${key}: expected non-empty text`);
+    if (raw.limit !== undefined && (typeof raw.limit !== 'number' || !Number.isInteger(raw.limit) || raw.limit < 1)) throw new Error(`${context}.limit: expected a positive integer`);
+    if (typeof raw.globs === 'string' && !/^\$[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(raw.globs)) throw new Error(`${context}.globs: expected a reference such as $rule.activation.paths`);
+    return {
+      file: this.path(raw.file, `${context}.file`),
+      heading: raw.heading === undefined ? INDEX_DEFAULTS.heading : this.text(raw.heading, `${context}.heading`),
+      intro: typeof raw.intro === 'string' ? raw.intro : INDEX_DEFAULTS.intro,
+      limit: typeof raw.limit === 'number' ? raw.limit : INDEX_DEFAULTS.limit,
+      ...(typeof raw.globs === 'string' ? { globs: raw.globs } : {}),
+    };
   }
 
   private list(value: unknown, context: string): unknown[] {

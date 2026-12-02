@@ -1,5 +1,5 @@
 import type { ContentKind, DataMap, FieldBinding, FileTransform, Kind } from '../types.js';
-import { finalizeOutput, ResolvedEntry, type EntryBody, type OutputSpec, type SinkSpec, type UnhandledSpec, type VariantSpec } from '../models/transform-model.js';
+import { finalizeOutput, ResolvedEntry, type EntryBody, type OutputSpec, type SinkSpec, type VariantSpec } from '../models/transform-model.js';
 
 import { fieldBindings, inferredEncoding, withInferredEncoding } from './transform-parser.js';
 import { templatePath } from './profile-sections.js';
@@ -22,8 +22,10 @@ export function entryShape(raw: DataMap, version: 1 | 2, context: string): 'old'
   return old.length ? 'old' : added.length ? 'new' : version === 1 ? 'old' : 'new';
 }
 
+/** A transport type the old `mcp:` block can configure. */
+export type LegacyTransport = 'stdio' | 'http' | 'sse';
 /** The old top-level `mcp:` block, parsed. */
-export interface LegacyMcp { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] }
+export interface LegacyMcp { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<LegacyTransport, { fields: Record<string, FieldBinding> }>>; previousSections?: string[] }
 /** The old top-level `bundle:` block, parsed. */
 export interface LegacyBundle { resourcePath: string }
 
@@ -67,8 +69,21 @@ export function legacyBundle(value: unknown): LegacyBundle {
 
 /** The entry for an item no variant of an abstract rule handles; the texts are the ones the original renderer raised. */
 const PATH_SCOPED_RULES = 'Profile cannot preserve path-scoped rules';
-const TRANSPORT_UNSUPPORTED: UnhandledSpec = { message: 'Profile cannot represent {value} transport', reference: '$mcp.transport.type', upper: true };
+const TRANSPORT_TYPES: readonly LegacyTransport[] = ['stdio', 'http', 'sse'];
+const RULE_MODES: readonly string[] = ['always', 'on-demand', 'paths'];
 const MCP_SINK = 'config';
+const V2_ONLY_KEYS = ['dir', 'sinks'] as const;
+const CONTENT_KINDS: readonly Kind[] = ['agent', 'skill', 'rule', 'command'];
+
+/** Suggested entry text for a kind the profile forgot, so the error says what to write. */
+function suggestion(kind: string): string {
+  return kind === 'bundle' ? `${kind}: { path: "{dir}/bundles/{name}/BUNDLE.yaml", encoding: yaml, content: definition }`
+    : kind === 'mcp' ? `${kind}: { sink: <name from sinks:>, content: none, variants: { stdio: { when: "$mcp.transport.type == 'stdio'", fields: { command: $mcp.transport.command } } } }`
+    : `${kind}: { path: "{dir}/${kind}s/{name}.md", fields: {} }`;
+}
+
+/** An old-layout entry lowered into the model, with the named sink it brings along (the old top-level `mcp:` block). */
+export interface LoweredEntry { entry: ResolvedEntry; sink?: { name: string; spec: SinkSpec } }
 
 /**
  * Lowers the old profile layout (`transforms.<agent|skill|rule|command>`, top-level `mcp:` and `bundle:`, `supportedActivations`)
@@ -77,6 +92,34 @@ const MCP_SINK = 'config';
 export class LegacyProfileAdapter {
   /** `advisoryFields` is what the profile never reads natively; the rule's "Applies to" line exists only when `activation.paths` is among them. */
   public constructor(private readonly profile: string, private readonly advisoryFields: Record<Kind, string[]>) {}
+
+  /** Rejects the keys each schemaVersion does not allow (`dir`/`sinks` need 2; top-level `mcp`/`bundle` are version 1 only). */
+  public static checkVersion(definition: DataMap, version: 1 | 2): void {
+    for (const key of V2_ONLY_KEYS) if (version === 1 && definition[key] !== undefined) throw new Error(`harness.${key}: valid only with schemaVersion: 2`);
+    if (version === 2) {
+      if (definition.mcp !== undefined) throw new Error('harness.mcp is not valid in schemaVersion 2; declare it as transforms.mcp with a sink');
+      if (definition.bundle !== undefined) throw new Error('harness.bundle is not valid in schemaVersion 2; declare it as transforms.bundle');
+    }
+  }
+
+  /**
+   * The entry for `kind` when the profile writes it in the old layout (under `transforms`, or as the top-level `mcp:`/`bundle:` block), checked
+   * for presence and layout; `undefined` when it is a new-layout entry for the caller's parser (`written` is then defined).
+   */
+  public lowerEntry(kind: Kind, definition: DataMap, written: DataMap | undefined, version: 1 | 2): LoweredEntry | undefined {
+    const context = `${this.profile}.${kind}`;
+    const top = kind === 'mcp' || kind === 'bundle' ? definition[kind] : undefined;
+    if (written !== undefined && top !== undefined) throw new Error(`${context}: declared both under transforms and as a top-level ${kind}: block; keep one`);
+    if (written === undefined && top === undefined) throw new Error(`${context}: profile has no transform entry for ${kind}; add one, for example ${suggestion(kind)}`);
+    if (written === undefined) {
+      if (kind !== 'mcp') return { entry: this.lowerBundle(legacyBundle(top)) };
+      const lowered = this.lowerMcp(legacyMcp(top));
+      return { entry: lowered.entry, sink: lowered.sink };
+    }
+    if (entryShape(written, version, context) === 'new') return undefined;
+    if (!CONTENT_KINDS.includes(kind)) throw new Error(`${context}: ${kind} entries under transforms use the new layout; the old layout declares ${kind} as a top-level block`);
+    return { entry: this.lowerContent(kind as ContentKind, legacyTransform(written, context)) };
+  }
 
   public lowerContent(kind: ContentKind, transform: FileTransform): ResolvedEntry {
     const resources = transform.resourcePath === undefined ? {} : { resources: { path: transform.resourcePath, ...(transform.resourceMappings ? { mappings: transform.resourceMappings } : {}) } };
@@ -102,8 +145,9 @@ export class LegacyProfileAdapter {
       if (onDemand && !transform.onDemandPath) continue;
       variants.set(mode, { ...body({ ...concrete, ...(onDemand ? { path: transform.onDemandPath, sink: 'file' as const } : {}) }), when: this.modeIs(mode) });
     }
-    const unhandled: UnhandledSpec = { message: activations ? PATH_SCOPED_RULES : `${this.profile}: profile cannot represent on-demand rules` };
-    return new ResolvedEntry(kind, body(shared), variants, true, unhandled);
+    const message = activations ? PATH_SCOPED_RULES : `${this.profile}: profile cannot represent on-demand rules`;
+    for (const mode of RULE_MODES) if (!variants.has(mode)) variants.set(mode, { when: this.modeIs(mode), unsupported: message });
+    return new ResolvedEntry(kind, body(shared), variants, true);
   }
 
   public lowerMcp(mcp: LegacyMcp): { entry: ResolvedEntry; sink: { name: string; spec: SinkSpec } } {
@@ -114,7 +158,8 @@ export class LegacyProfileAdapter {
     const output = withInferredEncoding(finalizeOutput({ ...options, sink: 'merge', sinkName: MCP_SINK, content: 'none' }));
     const resources = { resources: { path: mcp.resourcePath } };
     const variants = new Map<string, VariantSpec>(Object.entries(mcp.transports).map(([type, configuration]) => [type, { ...resources, outputs: [{ ...output, fields: configuration.fields }], when: `$mcp.transport.type == '${type}'` }]));
-    const entry = new ResolvedEntry('mcp', { ...resources, outputs: [output] }, variants, true, TRANSPORT_UNSUPPORTED);
+    for (const type of TRANSPORT_TYPES) if (!variants.has(type)) variants.set(type, { when: `$mcp.transport.type == '${type}'`, unsupported: `Profile cannot represent ${type.toUpperCase()} transport` });
+    const entry = new ResolvedEntry('mcp', { ...resources, outputs: [output] }, variants, true);
     return { entry, sink: { name: MCP_SINK, spec: { sink: 'merge', ...options } } };
   }
 

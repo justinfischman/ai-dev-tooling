@@ -9,6 +9,8 @@ import type { DataMap } from '../src/types.js';
 const ALWAYS = "$rule.activation.mode == 'always'";
 const PATHS = "$rule.activation.mode == 'paths'";
 const ON_DEMAND = "$rule.activation.mode == 'on-demand'";
+/** The variants that render something; the adapter also lowers each gap into an unsupported variant. */
+const supportedNames = (entry: { variants: ReadonlyMap<string, { unsupported?: string }> }): string[] => [...entry.variants].filter(([, variant]) => variant.unsupported === undefined).map(([name]) => name);
 
 test('the old-layout synthetic profile lowers into the model the v2 synthetic profile declares', async () => {
   const old = await load(await oldProfileData());
@@ -41,7 +43,7 @@ test('the old rule lowers to an abstract base with one variant per mode; the pat
   const next = await load(await newProfileData());
   const rule = old.entries.get('rule')!;
   assert.equal(rule.abstract, true);
-  assert.deepEqual([...rule.variants.keys()], ['always', 'paths']);
+  assert.deepEqual(supportedNames(rule), ['always', 'paths']);
   assert.equal(rule.base.outputs![0].path, undefined);
   const lowered = comparable(rule) as { variants: [string, { outputs: unknown[]; resources: unknown }][] };
   const v2 = comparable(next.entries.get('rule')!) as { base: { outputs: unknown[]; resources: unknown } };
@@ -105,7 +107,8 @@ test('top-level mcp and bundle blocks are lowered into entries', async () => {
   const model = await load(await oldProfileData());
   const mcp = model.entries.get('mcp')!;
   assert.equal(mcp.abstract, true);
-  assert.deepEqual([...mcp.variants.keys()], ['stdio']);
+  assert.deepEqual(supportedNames(mcp), ['stdio']);
+  assert.deepEqual([...mcp.variants].filter(([, variant]) => variant.unsupported !== undefined).map(([name, variant]) => [name, variant.unsupported]), [['http', 'Profile cannot represent HTTP transport'], ['sse', 'Profile cannot represent SSE transport']]);
   assert.equal(mcp.base.outputs![0].sink, 'merge');
   assert.equal(mcp.base.outputs![0].path, '.synth/mcp.json');
   const bundle = model.entries.get('bundle')!.base.outputs![0];
@@ -172,7 +175,7 @@ test('supportedActivations lowers to an abstract base plus one variant per suppo
   Object.assign(transformsOf(data).rule as DataMap, { supportedActivations: ['always', 'on-demand'], onDemandPath: '.synth/rule-capsules/{name}/RULE.md' });
   const rule = (await load(data)).entries.get('rule')!;
   assert.equal(rule.abstract, true);
-  assert.deepEqual([...rule.variants.keys()], ['always', 'on-demand']);
+  assert.deepEqual(supportedNames(rule), ['always', 'on-demand']);
   assert.equal(rule.base.outputs![0].path, undefined);
   assert.equal(rule.base.outputs![0].fields, undefined);
   assert.equal(rule.variants.get('always')!.outputs![0].path, '.synth/rules/{name}.md');
@@ -185,10 +188,11 @@ test('a mode outside supportedActivations fails with the path-scoped message; li
   const data = await oldProfileData();
   (transformsOf(data).rule as DataMap).supportedActivations = ['always'];
   const rule = (await load(data)).entries.get('rule')!;
-  assert.deepEqual([...rule.variants.keys()], ['always']);
+  assert.deepEqual(supportedNames(rule), ['always']);
+  assert.equal(rule.variants.get('paths')!.unsupported, 'Profile cannot preserve path-scoped rules');
   const selected = rule.select(viewOf([ALWAYS]));
   assert.equal(selected.variant, 'always');
-  assert.equal(selected.fallback, false);
+  assert.equal(selected.fallback, undefined);
   assert.equal(selected.body.outputs![0].path, '.synth/rules/{name}.md');
   assert.throws(() => rule.select(viewOf([PATHS])), /Profile cannot preserve path-scoped rules/);
 });
@@ -203,12 +207,13 @@ test('without supportedActivations an on-demand rule fails unless the profile ha
   const selected = withPath.select(viewOf([ON_DEMAND]));
   assert.equal(selected.variant, 'on-demand');
   assert.equal(selected.body.outputs![0].path, '.synth/rule-capsules/{name}/RULE.md');
-  assert.equal(withPath.select(viewOf([])).fallback, true);
+  // No coverage set is attached to an entry built directly, so nothing lies outside it and there is no fallback note.
+  assert.equal(withPath.select(viewOf([])).fallback, undefined);
 });
 
-test('an mcp transport no variant handles fails naming the transport in upper case', async () => {
+test('an mcp transport the profile lacks selects its unsupported variant and fails naming the transport in upper case', async () => {
   const mcp = (await load(await oldProfileData())).entries.get('mcp')!;
-  assert.throws(() => mcp.select(viewOf([], { '$mcp.transport.type': 'sse' })), /Profile cannot represent SSE transport/);
+  assert.throws(() => mcp.select(viewOf(["$mcp.transport.type == 'sse'"])), /Profile cannot represent SSE transport/);
   assert.equal(mcp.select(viewOf(["$mcp.transport.type == 'stdio'"])).variant, 'stdio');
 });
 

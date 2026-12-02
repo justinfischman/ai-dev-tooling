@@ -15,7 +15,8 @@ ai-dev-tooling list --bundled
 ai-dev-tooling harnesses
 ai-dev-tooling tools --harness codex shell          # native names and availability of catalog identities (all when none given)
 ai-dev-tooling tools --harness codex --reverse Bash  # the canonical id for a native name (null when opaque)
-ai-dev-tooling tools --profile ./my-client.yaml --check  # validate a profile file written outside the package (same checks as --harness); a schemaVersion 2 profile file supports only --check (describing tools or --reverse fails)
+ai-dev-tooling tools --profile ./my-client.yaml --check  # validate a profile file written outside the package (same checks as --harness); a schemaVersion 2 profile file supports only --check (describing tools or --reverse fails). `--check` also reads the profile's coverage (see [harness-transforms](harness-transforms.md#rules-in-the-new-entry-layout)): a coverage value with no variant under an abstract base fails the check (`Profile coverage of <name>:`); values a concrete base serves by default are listed in an `info` array of the result, which is omitted when empty
+# tools --check fails on a coverage value an abstract base leaves unhandled; values a variant declares `unsupported` and values a concrete base serves by default are listed under `info`
 
 The same data for every client is in the generated [tool-names.md](tool-names.md).
 ai-dev-tooling install --bundled bundle:evidence-kit --harness codex --home ./artifacts --dry-run

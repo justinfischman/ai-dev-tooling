@@ -165,14 +165,20 @@ export async function main(argv: string[], profiles: ProfileProvider = packagePr
         const loaded = await loadProfileFileTools(path.resolve(file));
         const problems = toolCoverageProblems(loaded.name, loaded.tools);
         if (problems.length) throw new Error(`Tool coverage of ${loaded.name}:\n${problems.join('\n')}`);
-        result = { harness: loaded.name, covered: true };
+        const gaps = loaded.model.coverageProblems();
+        if (gaps.length) throw new Error(`Profile coverage of ${loaded.name}:\n${gaps.join('\n')}`);
+        const info = loaded.model.coverageInfo();
+        result = { harness: loaded.name, covered: true, ...(info.length ? { info } : {}) };
         break;
       }
       const profile = file === undefined ? await profiles.load(harness) : await loadHarnessFile(path.resolve(file));
       if (args.flags.has('check')) {
         const problems = toolCoverageProblems(profile.name, profile.tools);
         if (problems.length) throw new Error(`Tool coverage of ${profile.name}:\n${problems.join('\n')}`);
-        result = { harness: profile.name, covered: true };
+        const gaps = profile.model.coverageProblems();
+        if (gaps.length) throw new Error(`Profile coverage of ${profile.name}:\n${gaps.join('\n')}`);
+        const info = profile.model.coverageInfo();
+        result = { harness: profile.name, covered: true, ...(info.length ? { info } : {}) };
         break;
       }
       if (reverse !== undefined && args.positionals.length) throw new Error('tools: --reverse takes no tool ids');

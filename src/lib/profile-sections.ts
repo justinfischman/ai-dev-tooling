@@ -25,9 +25,26 @@ export function referencedFields(value: unknown, found = new Set<string>()): Set
   return found;
 }
 
+/**
+ * The fields the profile maps natively: the references in an entry, variant or output, except its `when` condition and `append` text. Those two
+ * keys only select or annotate (`append` writes a value into the rule's text, which is not a native field mapping, so the field stays advisory);
+ * they are skipped only here, as transform-spec keys, and never inside a `fields:` or `defaults:` map, where a native field may be named either.
+ */
+function mappedFields(spec: unknown, found: Set<string>): void {
+  if (Array.isArray(spec)) { for (const item of spec) mappedFields(item, found); return; }
+  if (!isRecord(spec)) return;
+  for (const [key, value] of Object.entries(spec)) {
+    if (key === 'when' || key === 'append') continue;
+    if (key === 'variants' && isRecord(value)) { for (const variant of Object.values(value)) mappedFields(variant, found); continue; }
+    if (key === 'outputs') mappedFields(value, found);
+    else referencedFields(value, found);
+  }
+}
+
 /** Advisory = a field the kind's contract lists as natively mappable that this profile never reads. */
 export async function advisoryFields(definition: DataMap): Promise<ProfileSections['advisoryFields']> {
-  const read = referencedFields({ transforms: definition.transforms, mcp: definition.mcp, bundle: definition.bundle });
+  const read = referencedFields({ mcp: definition.mcp, bundle: definition.bundle });
+  for (const entry of Object.values(isRecord(definition.transforms) ? definition.transforms : {})) mappedFields(entry, read);
   const result = {} as ProfileSections['advisoryFields'];
   for (const kind of KINDS) {
     result[kind] = (await loadContract(kind)).nativeFields.flatMap(entry => {

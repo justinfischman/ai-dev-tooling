@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { ConfigOutput, DataMap, OutputFile, Projection } from '../types.js';
 import type { MergeOptions } from '../models/transform-model.js';
 import type { RuleSection } from './instruction-block.js';
@@ -27,10 +28,31 @@ export class FileSink {
   }
 }
 
-/** Sections of several items joined into one managed file per target, in item order. */
+/** One index line (format A): `- <name>[ — <description>][ (applies to: <globs>)] → <path>`, the path relative to the aggregate file. */
+export function indexLine(entry: { name: string; description: string; globs: readonly string[]; limit: number; from: string; to: string }): string {
+  let description = entry.description.replaceAll(/\s+/g, ' ').trim();
+  if (description.length > entry.limit) {
+    const head = description.slice(0, entry.limit);
+    const boundary = /\s/.test(description[entry.limit] ?? '') ? head.length : head.lastIndexOf(' ');
+    description = `${(boundary > 0 ? head.slice(0, boundary) : head).trimEnd()}…`;
+  }
+  const applies = entry.globs.length ? ` (applies to: ${entry.globs.join(', ')})` : '';
+  return `- ${entry.name}${description ? ` — ${description}` : ''}${applies} → ${path.posix.relative(path.posix.dirname(entry.from), entry.to)}`;
+}
+
+/** Sections of several items joined into one managed file per target, in item order; an index section, when declared, comes last. */
 export class AggregateSink {
   private readonly blocks = new Map<string, RuleSection[]>();
+  private readonly indexes = new Map<string, { heading: string; intro: string; lines: string[] }>();
   public constructor(private readonly files: FileSink) {}
+
+  /** Adds one line to the index section of `target`; every output indexing the same file must state the same heading and intro. */
+  public index(target: string, spec: { heading: string; intro: string }, line: string): void {
+    const index = this.indexes.get(target) ?? { heading: spec.heading, intro: spec.intro, lines: [] };
+    if (index.heading !== spec.heading || index.intro !== spec.intro) throw new Error(`Harness index collision: ${target} is indexed with more than one heading or intro ("${index.heading}" and "${spec.heading}")`);
+    index.lines.push(line);
+    this.indexes.set(target, index);
+  }
 
   public add(target: string, section: RuleSection): void {
     const blocks = this.blocks.get(target) ?? [];
@@ -39,7 +61,12 @@ export class AggregateSink {
   }
 
   public flush(): void {
-    for (const [target, sections] of this.blocks) this.files.add(target, Buffer.from(sections.map(section => section.text).join('\n')), false, sections);
+    for (const target of new Set([...this.blocks.keys(), ...this.indexes.keys()])) {
+      const sections = [...(this.blocks.get(target) ?? [])];
+      const index = this.indexes.get(target);
+      if (index) sections.push({ name: index.heading, text: `## ${index.heading}\n\n${index.intro}\n\n${index.lines.join('\n')}\n` });
+      this.files.add(target, Buffer.from(sections.map(section => section.text).join('\n')), false, sections);
+    }
   }
 }
 

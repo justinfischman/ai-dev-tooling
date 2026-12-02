@@ -73,6 +73,12 @@ definition:
           properties:
             mode:
               const: always
+              # The values a profile entry must handle; without this the union of the branch consts is used.
+              coverage:
+                values:
+                  - always
+                  - on-demand
+                  - paths
         - type: object
           additionalProperties: false
           required:

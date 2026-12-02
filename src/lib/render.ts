@@ -4,14 +4,14 @@ import { stringify as toml } from 'smol-toml';
 import type { ConfigDerivationOptions, ConfigValueTemplate } from '../config-types.js';
 import type { DataMap, Encoding, Harness, Projection, Selection } from '../types.js';
 import type { AgenticDevItem } from '../models/agentic-dev-item.js';
-import { ConfigItemView, type EntryBody, type MergeOptions, type OutputSpec, type SelectedBody } from '../models/transform-model.js';
+import { ConfigItemView, type EntryBody, type IndexSpec, type MergeOptions, type OutputSpec, type SelectedBody } from '../models/transform-model.js';
 import { dataMap, relativePath } from './validation.js';
 import { mapMarkdownLinks } from './references.js';
 import { instructionsFor } from '../definitions/index.js';
 import { BindingProviders } from './binding-providers.js';
 import type { Tool } from './capabilities.js';
 import { expandName, PathRegistry, ResourceLayout } from './path-registry.js';
-import { ProjectionSinks } from './sinks.js';
+import { indexLine, ProjectionSinks } from './sinks.js';
 
 const YAML = { lineWidth: 0 } as const;
 
@@ -97,6 +97,7 @@ class Renderer {
       const target = layout.targetOf(resource.path);
       files.add(target, resource.path.endsWith('.md') ? Buffer.from(this.rewrite(entity, resource.bytes.toString('utf8'), `${entity.resourceBase}/${resource.path}`, target)) : resource.bytes, resource.executable);
     }
+    if (selected.fallback) this.projection.notes.push(`${entity.id}: ${selected.fallback.reference.replace(`$${definition.kind}.`, '')} "${selected.fallback.value}" has no variant in this profile; the default ${definition.kind} entry was used.`);
     if (selected.body.note) this.projection.notes.push(selected.body.note.replaceAll('{id}', entity.id));
     // A tool the client cannot express never reaches a native field; record it as an unmapped `$map` entry would.
     for (const binding of Object.values(bindings)) this.projection.notes.push(...BindingProviders.get(binding.provider).notes({ definition, ...(effective ? { effective } : {}), catalog: this.harness.toolCatalog }));
@@ -126,6 +127,7 @@ class Renderer {
     }
     const related = output.related ? entity.dependencies.filter(id => this.entrypoints.has(id)).map(id => `- ${id}: [instructions](<${path.posix.relative(path.posix.dirname(target), this.entrypoints.get(id)!)}>)`) : [];
     if (related.length) body += `\n\nRequired instructions (open each file only when its procedure applies; do not read them all up front):\n${related.join('\n')}`;
+    if (output.index !== undefined) this.sinks.aggregate.index(output.index.file, output.index, this.indexEntry(entity, output.index, target));
     if (output.sink === 'aggregate') {
       this.sinks.aggregate.add(target, { name: entity.definition.name, source: entity.digest, text: `## ${entity.definition.name}\n\n${body}\n` });
       return body;
@@ -133,6 +135,12 @@ class Renderer {
     const front = this.harness.forItem(entity, { BODY: body }, effective).deriveFields(output.fields ?? {}, output.defaults ?? {}, options);
     this.sinks.files.add(target, Buffer.from(encode(front, body, output.encoding)));
     return body;
+  }
+
+  /** The index line for an output listed in `index.file`; the globs come from the reference the entry declares, none when it declares none. */
+  private indexEntry(entity: AgenticDevItem, index: IndexSpec, to: string): string {
+    const globs = index.globs === undefined ? undefined : entity.deriveValue(index.globs);
+    return indexLine({ name: entity.definition.name, description: entity.definition.description, globs: Array.isArray(globs) ? globs.map(String) : [], limit: index.limit, from: index.file, to });
   }
 
   /** Outputs with no body: fields for a merged config entry, or a companion file written only when it has content. */

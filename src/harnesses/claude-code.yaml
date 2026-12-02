@@ -113,12 +113,17 @@ transforms:
     resourcePath: .claude/agent-resources/{name}
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
-    embedContract: false
-    onDemandPath: .claude/rule-capsules/{name}/RULE.md
-    path: .claude/rules/{name}.md
+    resources:
+      path: ".claude/rule-resources/{name}"
+    path: ".claude/rules/{name}.md"
+    entrypoint: true
     fields:
       paths: $rule.activation.paths
-    resourcePath: .claude/rule-resources/{name}
+    variants:
+      on-demand:
+        when: $rule.activation.mode == 'on-demand'
+        path: ".claude/rule-capsules/{name}/RULE.md"
+        fields: {}
 mcp:
   path: .mcp.json
   format: json

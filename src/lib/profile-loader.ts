@@ -1,23 +1,14 @@
 import { readFile } from 'node:fs/promises';
-import { KINDS, type ContentKind, type DataMap, type Kind, type ProfileSections, type ToolsProfile } from '../types.js';
+import { KINDS, type DataMap, type Kind, type ProfileSections, type ToolsProfile } from '../types.js';
 import { ProfileModel, type ResolvedEntry, type SinkSpec } from '../models/transform-model.js';
 import { PathTemplate } from '../models/path-template.js';
 import { parseSections, rejectRemovedFields } from './profile-sections.js';
-import { entryShape, LegacyProfileAdapter, legacyBundle, legacyMcp, legacyTransform } from './legacy-profile-adapter.js';
+import { LegacyProfileAdapter } from './legacy-profile-adapter.js';
 import { resolveExtensions } from './extensions.js';
+import { CoverageDerivation } from './coverage-derivation.js';
 import { EntryParser } from './transform-parser.js';
-import { loadHarnessSchema, validateContractData } from './contracts.js';
+import { loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
 import { dataMap, relativePath, slug, yamlMap } from './validation.js';
-
-const V2_ONLY_KEYS = ['dir', 'sinks'] as const;
-const CONTENT_KINDS: readonly Kind[] = ['agent', 'skill', 'rule', 'command'];
-
-/** Suggested entry text for a kind the profile forgot, so the error says what to write. */
-function suggestion(kind: string): string {
-  return kind === 'bundle' ? `${kind}: { path: "{dir}/bundles/{name}/BUNDLE.yaml", encoding: yaml, content: definition }`
-    : kind === 'mcp' ? `${kind}: { sink: <name from sinks:>, content: none, variants: { stdio: { when: "$mcp.transport.type == 'stdio'", fields: { command: $mcp.transport.command } } } }`
-    : `${kind}: { path: "{dir}/${kind}s/{name}.md", fields: {} }`;
-}
 
 /** A parsed profile: the renderer's model plus the kind-independent sections. */
 export interface LoadedProfile { model: ProfileModel; sections: ProfileSections }
@@ -32,11 +23,7 @@ export async function parseProfile(value: unknown, expectedName?: string): Promi
   rejectRemovedFields(definition);
   const version = definition.schemaVersion;
   if (version !== 1 && version !== 2) throw new Error('harness.schemaVersion: expected 1 or 2');
-  for (const key of V2_ONLY_KEYS) if (version === 1 && definition[key] !== undefined) throw new Error(`harness.${key}: valid only with schemaVersion: 2`);
-  if (version === 2) {
-    if (definition.mcp !== undefined) throw new Error('harness.mcp is not valid in schemaVersion 2; declare it as transforms.mcp with a sink');
-    if (definition.bundle !== undefined) throw new Error('harness.bundle is not valid in schemaVersion 2; declare it as transforms.bundle');
-  }
+  LegacyProfileAdapter.checkVersion(definition, version);
   await validateContractData(definition, await loadHarnessSchema(), 'harness');
   const name = slug(definition.name);
   if (expectedName !== undefined && name !== expectedName) throw new Error('Harness name must match profile filename');
@@ -50,18 +37,13 @@ export async function parseProfile(value: unknown, expectedName?: string): Promi
   const entries = new Map<string, ResolvedEntry>();
   const modelSinks = new Map<string, SinkSpec>(sinks);
   for (const kind of KINDS) {
-    const context = `${name}.${kind}`;
-    const own = written[kind] === undefined ? undefined : dataMap(written[kind], context);
-    const top = kind === 'mcp' || kind === 'bundle' ? definition[kind] : undefined;
-    if (own !== undefined && top !== undefined) throw new Error(`${context}: declared both under transforms and as a top-level ${kind}: block; keep one`);
-    if (own === undefined && top === undefined) throw new Error(`${context}: profile has no transform entry for ${kind}; add one, for example ${suggestion(kind)}`);
-    if (own === undefined) {
-      if (kind === 'mcp') { const lowered = adapter.lowerMcp(legacyMcp(top)); entries.set(kind, lowered.entry); modelSinks.set(lowered.sink.name, lowered.sink.spec); }
-      else entries.set(kind, adapter.lowerBundle(legacyBundle(top)));
-    } else if (entryShape(own, version, context) === 'new') entries.set(kind, parser.entry(kind, own));
-    else if (CONTENT_KINDS.includes(kind)) entries.set(kind, adapter.lowerContent(kind as ContentKind, legacyTransform(own, context)));
-    else throw new Error(`${context}: ${kind} entries under transforms use the new layout; the old layout declares ${kind} as a top-level block`);
+    const own = written[kind] === undefined ? undefined : dataMap(written[kind], `${name}.${kind}`);
+    const lowered = adapter.lowerEntry(kind, definition, own, version);
+    entries.set(kind, lowered ? lowered.entry : parser.entry(kind, own!));
+    if (lowered?.sink) modelSinks.set(lowered.sink.name, lowered.sink.spec);
   }
+  // The coverage set comes from each kind's contract, so every entry (either layout) is checked against the same values.
+  for (const [kind, entry] of entries) entries.set(kind, entry.withCoverage(CoverageDerivation.derive(kind, (await loadContract(kind as Kind)).definition)));
   return { model: new ProfileModel(name, canonicalPath, sections.scopes, modelSinks, entries, dir), sections };
 }
 
@@ -80,9 +62,9 @@ export async function loadProfileModelFile(file: string): Promise<ProfileModel> 
  * Loads a profile file of either layout for `tools --profile <file> --check`: the file is validated as a whole (extends/import resolved,
  * schemaVersion 2 included) and its merged tool mappings are returned.
  */
-export async function loadProfileFileTools(file: string): Promise<{ name: string; tools: ToolsProfile; version: 1 | 2 }> {
-  const { sections } = await parseProfile(yamlMap(await readFile(file, 'utf8'), file), undefined);
-  return { name: sections.name, tools: sections.tools, version: sections.schemaVersion };
+export async function loadProfileFileTools(file: string): Promise<{ name: string; tools: ToolsProfile; version: 1 | 2; model: ProfileModel }> {
+  const { sections, model } = await parseProfile(yamlMap(await readFile(file, 'utf8'), file), undefined);
+  return { name: sections.name, tools: sections.tools, version: sections.schemaVersion, model };
 }
 
 function canonical(value: unknown, dir?: string): string {

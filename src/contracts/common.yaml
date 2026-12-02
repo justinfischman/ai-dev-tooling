@@ -15,6 +15,22 @@ $defs:
     items:
       type: string
       minLength: 1
+  coverage:
+    description: >-
+      Annotation on a property of a kind contract (decision 29), read by the generic coverage derivation; the contract validator ignores
+      it as an unknown keyword. `false` opts the property out; `{ values }` lists the values a profile entry must handle. Absent means derived.
+    oneOf:
+      - const: false
+      - type: object
+        additionalProperties: false
+        required:
+          - values
+        properties:
+          values:
+            type: array
+            minItems: 1
+            items:
+              type: string
   dependencies:
     type: array
     uniqueItems: true
@@ -321,6 +337,31 @@ $defs:
         oneOf:
           - type: string
           - $ref: common.yaml#/$defs/harnessJoin
+  harnessIndex:
+    type: object
+    additionalProperties: false
+    description: >-
+      Lists this output in a section at the end of an aggregate file (capsule index, design 10.2a). `file` is that aggregate file; `heading`, `intro`
+      and `limit` (description length, cut on a word boundary) have defaults in the model; `globs` is an optional reference (for example
+      `$rule.activation.paths`) whose list is shown as `(applies to: ...)`.
+    required:
+      - file
+    properties:
+      file:
+        type: string
+        minLength: 1
+      heading:
+        type: string
+        minLength: 1
+      intro:
+        type: string
+        minLength: 1
+      limit:
+        type: integer
+        minimum: 1
+      globs:
+        type: string
+        minLength: 1
   harnessOutput:
     type: object
     additionalProperties: false
@@ -362,8 +403,7 @@ $defs:
       related:
         type: boolean
       index:
-        type: string
-        minLength: 1
+        $ref: common.yaml#/$defs/harnessIndex
       heading:
         type: string
         minLength: 1
@@ -435,8 +475,7 @@ $defs:
       related:
         type: boolean
       index:
-        type: string
-        minLength: 1
+        $ref: common.yaml#/$defs/harnessIndex
       heading:
         type: string
         minLength: 1
@@ -510,6 +549,10 @@ $defs:
         type: string
         minLength: 1
         description: Boolean expression selecting a variant (valid only inside variants).
+      unsupported:
+        type: string
+        minLength: 1
+        description: Declares the value selected by this variant deliberately not renderable; rendering an item that selects it fails with this message. A variant with it has only `when` (no path, fields or other keys).
       resourceMappings:
         type: object
         additionalProperties:

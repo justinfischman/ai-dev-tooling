@@ -334,6 +334,10 @@ Installed snapshots use per-harness state schema 4; schema 3 state is migrated o
 and older state requires a fresh artifact directory rather than implicit adoption.
 
 
+## Coverage annotation
+
+A kind contract may carry a `coverage` annotation on a property of its `definition` schema (no `$` prefix; the contract validator ignores it as an unknown keyword, and `common.yaml#/$defs/coverage` documents its shape). It tells the generic profile checks which values a profile entry must handle. Absent means derived from the property's `enum` (or an array's `items.enum`) or the `const`/`enum` of a `oneOf` discriminator; `coverage: false` opts the property out; `coverage: { values: [...] }` lists the values, and where the schema gives values the list must equal them (it can set their order, not change the set; it stands alone only on a property with no `enum`/`const`). On a `oneOf` discriminator the annotation sits on the property inside a branch (the rule's `activation.mode` and the mcp `transport.type` each carry theirs on the first branch). Non-text values are an error. Contracts name values only, never harness locations. See [harness-transforms](harness-transforms.md#rules-in-the-new-entry-layout). A profile entry satisfies a coverage value either with a variant that renders it or with a variant declaring `unsupported: "<message>"` (the value is then deliberately refused with that message; see [harness files](harness-transforms.md)).
+
 ## Field coverage
 
 See [the complete bundled field audit](definition-field-coverage.md) for observed

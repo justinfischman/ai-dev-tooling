@@ -25,6 +25,18 @@ test('variants keep their declared order and need a when expression', async () =
   await assert.rejects(load(data), /variants\.broken: when is required/);
 });
 
+test('an unsupported variant keeps only when and its message, and rejects other keys or an empty message', async () => {
+  const data = await newProfileData();
+  const rule = transformsOf(data).rule as DataMap;
+  rule.variants = { paths: { when: "$rule.activation.mode == 'paths'", unsupported: 'Cannot do paths' } };
+  const variant = (await load(data)).entries.get('rule')!.variants.get('paths')!;
+  assert.deepEqual({ ...variant }, { when: "$rule.activation.mode == 'paths'", unsupported: 'Cannot do paths' });
+  rule.variants = { paths: { when: "$rule.activation.mode == 'paths'", unsupported: 'x', path: '.synth/p/{name}.md' } };
+  await assert.rejects(load(data), /variants\.paths: unsupported cannot be combined with path/);
+  rule.variants = { paths: { when: "$rule.activation.mode == 'paths'", unsupported: '  ' } };
+  await assert.rejects(load(data), /unsupported: expected the error message as non-empty text/);
+});
+
 test('a variant merges its output keys field by field over the base output', async () => {
   const rule = (await load(await newProfileData())).entries.get('rule')!;
   const variant = rule.variants.get('on-demand')!.outputs![0];
