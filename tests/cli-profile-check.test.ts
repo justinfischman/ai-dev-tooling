@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stringify } from 'yaml';
+import { parse, stringify } from 'yaml';
 import { fixture } from './helpers.js';
 import { canonicalTools } from '../src/lib/tool-catalog.js';
 
@@ -56,4 +56,23 @@ test('--harness --check lists the gaps a profile lowered from the old layout dec
   const result = JSON.parse((await cli('tools', '--harness', 'alpha', '--check')).stdout) as { covered: boolean; info?: string[] };
   assert.equal(result.covered, true);
   assert.ok(result.info?.includes('mcp: $mcp.transport.type "sse" declared unsupported: Profile cannot represent SSE transport'));
+});
+
+const deprecation = 'schemaVersion 1 is deprecated and will be removed; migrate to schemaVersion 2';
+const legacy = fileURLToPath(new URL('../../tests/fixtures/profiles/synthetic.yaml', import.meta.url));
+
+test('tools --profile --check lists the schemaVersion 1 deprecation first on stdout, and a v2 profile does not', async t => {
+  const f = await fixture(t);
+  const old = path.join(f.root, 'old.yaml');
+  const written = parse(await readFile(legacy, 'utf8')) as { name: string; tools: { operations: Record<string, unknown> } };
+  await writeFile(old, stringify({ ...written, name: 'oldkid', tools: { ...written.tools, operations: { ...operations, ...written.tools.operations } } }));
+  const v1 = await cli('tools', '--profile', old, '--check');
+  assert.equal(v1.stderr, '');
+  const v1Result = JSON.parse(v1.stdout) as { covered: boolean; info?: string[] };
+  assert.equal(v1Result.covered, true);
+  assert.equal(v1Result.info?.[0], deprecation);
+  const complete = path.join(f.root, 'complete.yaml');
+  await writeFile(complete, kid({ http, sse }));
+  const v2 = JSON.parse((await cli('tools', '--profile', complete, '--check', '--register-profile', parent)).stdout) as { info?: string[] };
+  assert.ok(!v2.info?.includes(deprecation));
 });

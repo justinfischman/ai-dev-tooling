@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import type { DataMap } from '../src/types.js';
-import { ProfileChecker } from '../src/lib/profile-checker.js';
+import { ProfileChecker, schemaVersionNotes } from '../src/lib/profile-checker.js';
 import { harnessKeys } from '../src/lib/contracts.js';
 import { canonicalTools } from '../src/lib/tool-catalog.js';
 import { fixture } from './helpers.js';
@@ -79,7 +79,7 @@ test('fields that no output can carry are a note naming the kind', () => {
 test('a schemaVersion 1 profile is not scanned', () => {
   const checker = check({ ...definition({ mcp: { sink: 'cfgg' } }), schemaVersion: 1 });
   assert.deepEqual(checker.problems(), []);
-  assert.deepEqual(checker.notes(), []);
+  assert.deepEqual(checker.notes(), schemaVersionNotes(1));
 });
 
 test('the parser key whitelists come from the harness contract', async () => {
@@ -101,4 +101,9 @@ test('tools --profile --check reports checker problems from a file, and notes un
   const out = JSON.parse((await run(process.execPath, [executable, 'tools', '--profile', ok, '--check', '--register-profile', parent])).stdout) as { covered: boolean; info?: string[] };
   assert.equal(out.covered, true);
   assert.ok(out.info?.some(line => line.startsWith('ok.yaml: transforms.mcp.variants.again.when: variant "again" can never match')));
+});
+
+test('schemaVersionNotes flags only schemaVersion 1 as deprecated', () => {
+  assert.deepEqual(schemaVersionNotes(1), ['schemaVersion 1 is deprecated and will be removed; migrate to schemaVersion 2']);
+  assert.deepEqual(schemaVersionNotes(2), []);
 });

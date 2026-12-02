@@ -29,9 +29,6 @@ function assertUnique(selectors: readonly string[], field: string): void {
 /** Any definition that may declare its own tools; a kind without `capabilities` simply has none. */
 export interface CapabilityCarrier { readonly kind: string; readonly name: string; readonly capabilities?: readonly string[] }
 
-/** The kind `grants.agents` names: a grant applies only to items of this kind, whatever else shares a name or a `*`. */
-export const GRANT_TARGET_KIND = 'agent';
-
 /** Every declared tool once, in declaration order. */
 export function agentTools(definition: CapabilityCarrier): Tool[] {
   return uniqueTools(definition.capabilities ?? []);
@@ -66,11 +63,11 @@ export function grantedTools(definition: GrantCarrier): Tool[] {
 
 /**
  * What the agent may use: its own capabilities, then the tools each granter in `items` lends it
- * (granters sorted by id), each tool once. Only items of `GRANT_TARGET_KIND` receive grants. `*` matches every agent; names that are not selected never apply, and `except` agents never receive the granter's tools.
+ * (granters sorted by id), each tool once. Only items of kind `grantTarget` (the contract-marked kind) receive grants. `*` matches every agent; names that are not selected never apply, and `except` agents never receive the granter's tools.
  */
-export function effectiveTools(agent: CapabilityCarrier, items: readonly { id: string; definition: GrantCarrier }[]): Tool[] {
+export function effectiveTools(agent: CapabilityCarrier, items: readonly { id: string; definition: GrantCarrier }[], grantTarget: string): Tool[] {
   const selectors = [...agent.capabilities ?? []];
-  if (agent.kind !== GRANT_TARGET_KIND) return uniqueTools(selectors);
+  if (agent.kind !== grantTarget) return uniqueTools(selectors);
   for (const item of [...items].sort((a, b) => a.id.localeCompare(b.id))) {
     const grants = grantsOf(item.definition);
     if (grants?.except?.includes(agent.name)) continue;

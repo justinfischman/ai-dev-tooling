@@ -64,10 +64,11 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
     const { main } = await import(process.argv[1]);
     const { Harness } = await import(process.argv[2]);
     const { parseProfile } = await import(new URL('./profile-loader.js', process.argv[2]));
+    const { grantTargetKind } = await import(new URL('../lib/contracts.js', process.argv[2]));
     const profile = await parseProfile(JSON.parse(await readFile(process.argv[3], 'utf8')));
     const profiles = { list: async () => [profile.sections.name], load: async name => {
       if (name !== profile.sections.name) throw new Error('Unknown fixture profile');
-      return new Harness(profile, 'packed-fixture');
+      return new Harness(profile, 'packed-fixture', '', undefined, await grantTargetKind());
     } };
     await main(process.argv.slice(4), profiles);
   `, cliModule, entrypoint, fixtureProfile, ...args], { cwd });

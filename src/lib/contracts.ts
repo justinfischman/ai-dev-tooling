@@ -11,7 +11,7 @@ export interface LayoutEntry { path: string; type: 'file' | 'directory'; require
 export interface PackageLayout { type: 'directory'; entrypoint: string; additionalEntries: boolean; entries: LayoutEntry[] }
 /** A field path, or `{ field: 'VIEW' }` when a profile reaches the field through an uppercase metadata view. */
 export type NativeField = string | Record<string, string>;
-export interface DefinitionContract { schemaVersion: 1; kind: Kind; directory: string; layout: PackageLayout; definition: DataMap; nativeFields: NativeField[] }
+export interface DefinitionContract { schemaVersion: 1; kind: Kind; directory: string; layout: PackageLayout; definition: DataMap; nativeFields: NativeField[]; grantTarget?: boolean }
 
 const documents = new Map<string, Promise<DataMap>>();
 function document(name: string): Promise<DataMap> {
@@ -29,6 +29,7 @@ export async function loadContract(kind: Kind): Promise<DefinitionContract> {
   const layout = dataMap(raw.layout, `${kind}.layout`);
   if (raw.schemaVersion !== 1 || raw.kind !== kind || typeof raw.directory !== 'string' ||
       layout.type !== 'directory' || typeof layout.additionalEntries !== 'boolean' || !Array.isArray(layout.entries)) throw new Error(`Invalid package contract: ${kind}`);
+  if (raw.grantTarget !== undefined && typeof raw.grantTarget !== 'boolean') throw new Error(`Invalid package contract: ${kind}`);
   const entrypoint = relativePath(layout.entrypoint);
   const entries: LayoutEntry[] = layout.entries.map(entry => {
     if (!isRecord(entry) || !['file', 'directory'].includes(String(entry.type)) || typeof entry.required !== 'boolean' ||
@@ -38,7 +39,21 @@ export async function loadContract(kind: Kind): Promise<DefinitionContract> {
   });
   if (!entries.some(entry => entry.path === entrypoint && entry.type === 'file' && entry.required)) throw new Error(`Missing entrypoint contract: ${kind}`);
   return { schemaVersion: 1, kind, directory: relativePath(raw.directory), layout: { type: 'directory', entrypoint, additionalEntries: layout.additionalEntries, entries },
-    definition: dataMap(raw.definition, `${kind}.definition`), nativeFields: Array.isArray(raw.nativeFields) ? raw.nativeFields as NativeField[] : [] };
+    definition: dataMap(raw.definition, `${kind}.definition`), nativeFields: Array.isArray(raw.nativeFields) ? raw.nativeFields as NativeField[] : [],
+    ...(raw.grantTarget === true ? { grantTarget: true } : {}) };
+}
+
+/** The single kind whose contract sets `grantTarget`: grants apply only to items of this kind. Throws unless exactly one contract sets it. */
+export function pickGrantTarget(contracts: readonly { kind: Kind; grantTarget?: boolean }[]): Kind {
+  const marked = contracts.filter(contract => contract.grantTarget === true).map(contract => contract.kind);
+  const [only] = marked;
+  if (marked.length !== 1 || only === undefined) throw new Error(`Exactly one contract must set grantTarget: found ${marked.length ? marked.join(', ') : 'none'}`);
+  return only;
+}
+
+/** The grant target kind of the shipped contracts. */
+export async function grantTargetKind(): Promise<Kind> {
+  return pickGrantTarget(await Promise.all(KINDS.map(loadContract)));
 }
 
 /** JSON Schema evaluator for the vocabulary used by the package-owned contracts. */

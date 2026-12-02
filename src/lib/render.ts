@@ -76,7 +76,7 @@ class Renderer {
 
   private effectiveTools(entity: AgenticDevItem, bindings: NonNullable<EntryBody['bindings']>): readonly Tool[] | undefined {
     for (const binding of Object.values(bindings)) {
-      const tools = BindingProviders.get(binding.provider).effective(entity.definition, this.selection.items);
+      const tools = BindingProviders.get(binding.provider).effective(entity.definition, this.selection.items, this.harness.grantTarget);
       if (tools) return tools;
     }
     return undefined;

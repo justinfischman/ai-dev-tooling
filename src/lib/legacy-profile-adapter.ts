@@ -1,3 +1,7 @@
+/**
+ * DEPRECATED and scheduled for removal: adapts schemaVersion 1 profiles to the v2 model.
+ * Removal requires migrating the remaining v1 profile to schemaVersion 2 first (see "schemaVersion 1 deprecation" in docs/harness-transforms.md).
+ */
 import type { ContentKind, DataMap, FieldBinding, FileTransform, Kind } from '../types.js';
 import { finalizeOutput, ResolvedEntry, type EntryBody, type OutputSpec, type SinkSpec, type VariantSpec } from '../models/transform-model.js';
 

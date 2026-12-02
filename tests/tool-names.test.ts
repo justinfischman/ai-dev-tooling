@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Harness } from '../src/models/harness.js';
+import { grantTargetKind } from '../src/lib/contracts.js';
 import { fileURLToPath } from 'node:url';
 import { loadHarnessFile } from '../src/lib/harness.js';
 import { parseProfile } from '../src/lib/profile-loader.js';
@@ -13,7 +14,7 @@ import type { DataMap } from '../src/types.js';
 // Everything here uses the fake profile in tests/fixtures/profiles/synthetic.yaml or inline data, never a real harness.
 const synthetic = async (): Promise<Harness> => {
   const raw = yamlMap(await readFile(new URL('../../tests/fixtures/profiles/synthetic.yaml', import.meta.url), 'utf8'), 'synthetic');
-  return new Harness(await parseProfile(raw, 'synthetic'), 'test');
+  return new Harness(await parseProfile(raw, 'synthetic'), 'test', '', undefined, await grantTargetKind());
 };
 const parse = (operations: DataMap) => parseToolsProfile({ operations, mcp: { native: 'm__{server}__{operation}' } }, canonicalTools());
 const everyId = (): DataMap => Object.fromEntries(canonicalTools().ids().map(id => [id, { note: 'none' }]));

@@ -22,7 +22,7 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `fake-profile-boundary.test.ts` | Unit-source boundary: no shipped profile names, direct package-loader/profile paths or recorded native payload fixtures. |
 | `generic-core-neutrality.test.ts` | Pure source scanner with caller-supplied patterns and exception validation; actual native constraints run in CLI checks. |
 | `profile-install-check.test.ts` | Synthetic fixture isolation/coverage and the isolated profile-install checker. |
-| `harness-agnostic.test.ts` | `src/**/*.ts` never names a harness profile (names come from `src/harnesses/`; empty allowlist). |
+| `harness-agnostic.test.ts` | `src/**/*.ts` never names a harness profile (names come from `src/harnesses/`; empty allowlist), and `render.ts`, `models/harness.ts` and `capabilities.ts` hold no kind literals (kinds come from `KINDS`; a `.kind` comparison is allowed only against `grantTarget`). |
 | `merge-contract.test.ts` | Contract over `EntryMerge` (idempotent apply, removal restores the rest, unrelated entries untouched). |
 | `hook-removal.test.ts` | Hooks are not a kind; obsolete profile `hooks` block and legacy `hooks/` folder are rejected with migration guidance. |
 | `bundle-migration.test.ts` | Legacy plugin/hook forms rejected before any write (source, profile, installation state), nested and shared bundle closure, independent install, update/remove reachability, the `use-evidence-kit` guide, and user-owned native hooks coexisting through install, update and remove. |
@@ -39,7 +39,7 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `path-registry.test.ts` | `PathRegistry` and `ResourceLayout`: logical path registration and collisions. |
 | `sinks.test.ts` | `FileSink`, `AggregateSink`, `MergeSink` and `ProjectionSinks` write behaviour. |
 | `render-notes.test.ts` | Notes the renderer adds to the projection. |
-| `capabilities.test.ts` | Capability and `grants` handling over any definition that carries them. |
+| `capabilities.test.ts` | Capability and `grants` handling over any definition that carries them, and the contract-derived grant target (`pickGrantTarget`, `grantTargetKind`). |
 | `extensions.test.ts` | `extends:`, `import:`, `$remove` merge, the extension registry and `--register-*` resolution. |
 | `render.test.ts` | Native path collisions, MCP transports, link and resource translation, on-demand skills and `preloadSkills`. |
 | `golden.test.ts` | Byte-for-byte output of one invented profile for a fixture collection with all definition kinds, canonical fields and transport variants. |

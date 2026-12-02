@@ -24,6 +24,11 @@ function clauses(when: unknown): string[] | undefined {
   return when.split('&&').map(clause => clause.replace(/\s+/g, ' ').trim());
 }
 
+/** Deprecation notes for a profile's schema version; schemaVersion 1 is scheduled for removal. */
+export function schemaVersionNotes(schemaVersion: number): string[] {
+  return schemaVersion === 1 ? ['schemaVersion 1 is deprecated and will be removed; migrate to schemaVersion 2'] : [];
+}
+
 /**
  * Checks a profile file written for `tools --check` against the rules in docs/harness-transforms.md. Findings read
  * `<file>: <field path>: <what is wrong>; <fix>`. `problems()` fail the check; `notes()` are information only. The scan reads the
@@ -66,7 +71,7 @@ export class ProfileChecker {
 
   /** Advisory findings that do not fail the check. */
   public notes(): string[] {
-    return this.applies ? [...this.shadowedVariants(), ...this.uncarriedFields()] : [];
+    return [...schemaVersionNotes(Number(this.definition.schemaVersion)), ...(this.applies ? [...this.shadowedVariants(), ...this.uncarriedFields()] : [])];
   }
 
   private missingKinds(): string[] {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { KINDS } from '../src/types.js';
 
 const srcRoot = fileURLToPath(new URL('../../src/', import.meta.url));
 const allowlist: readonly string[] = [];
@@ -28,6 +29,19 @@ test('src/**/*.ts never names a harness profile', async () => {
     (await readFile(file, 'utf8')).split('\n').forEach((line, index) => {
       const lower = line.toLowerCase();
       for (const needle of needles) if (lower.includes(needle)) violations.push(`src/${relative}:${index + 1} names "${needle}"`);
+    });
+  }
+  assert.deepEqual(violations, []);
+});
+
+test('render, model and capabilities hold no kind literals', async () => {
+  const quoted = new RegExp(`(['"\`])(${KINDS.join('|')})\\1`);
+  // A kind compared with the contract-derived `grantTarget` is the generic form; any other `.kind ===` / `!==` is a kind check.
+  const comparison = /\.kind\s*[!=]==\s*(?![\s]|grantTarget\b)/;
+  const violations: string[] = [];
+  for (const relative of ['lib/render.ts', 'models/harness.ts', 'lib/capabilities.ts']) {
+    (await readFile(path.join(srcRoot, relative), 'utf8')).split('\n').forEach((line, index) => {
+      if (quoted.test(line) || comparison.test(line)) violations.push(`src/${relative}:${index + 1} names a kind: ${line.trim()}`);
     });
   }
   assert.deepEqual(violations, []);

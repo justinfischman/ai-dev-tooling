@@ -23,7 +23,7 @@ export class Harness extends HarnessFile {
   /** The renderer's model of this profile: every kind's entry, the sinks and the canonical path. */
   public readonly model: ProfileModel;
   public readonly usage?: ProfileSections['usage'];
-  public constructor(profile: LoadedProfile, public readonly digest: string, filePath = '', registry?: ToolRegistry) {
+  public constructor(profile: LoadedProfile, public readonly digest: string, filePath: string, registry: ToolRegistry | undefined, public readonly grantTarget: string) {
     super(profile.sections, filePath);
     this.model = profile.model;
     this.scopes = this.definition.scopes;
@@ -55,6 +55,6 @@ export class Harness extends HarnessFile {
 
   /** Apply the scope's longest-prefix mappings to every output destination of the model. */
   public forScope(scope: InstallationScope): Harness {
-    return new Harness({ model: this.model.forScope(scope), sections: this.definition }, this.digest, this.filePath, this.toolCatalog.registry);
+    return new Harness({ model: this.model.forScope(scope), sections: this.definition }, this.digest, this.filePath, this.toolCatalog.registry, this.grantTarget);
   }
 }

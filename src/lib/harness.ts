@@ -6,6 +6,7 @@ import { digest, slug, yamlMap } from './validation.js';
 import { harnessNames, profileDirectory } from './harness-names.js';
 import { canonicalTools, parseToolsProfile } from './tool-catalog.js';
 import { ToolRegistry } from './tool-registry.js';
+import { grantTargetKind } from './contracts.js';
 import { parseProfile, type LoadedProfile } from './profile-loader.js';
 
 /**
@@ -26,7 +27,7 @@ export async function loadHarness(name: string): Promise<Harness> {
   if (!(await harnessNames()).includes(name)) throw new Error(`Unknown harness: ${name}`);
   const text = await readFile(new URL(`${name}.yaml`, profileDirectory), 'utf8');
   const profile = await parseProfile(yamlMap(text, `harness:${name}`), name);
-  return new Harness(profile, digest(text), fileURLToPath(new URL(`${name}.yaml`, profileDirectory)), await toolRegistryFor(profile));
+  return new Harness(profile, digest(text), fileURLToPath(new URL(`${name}.yaml`, profileDirectory)), await toolRegistryFor(profile), await grantTargetKind());
 }
 
 /**
@@ -39,7 +40,7 @@ export async function loadHarnessFile(file: string): Promise<Harness> {
   const name = typeof raw.name === 'string' ? raw.name : '';
   slug(name, 'harness');
   const profile = await parseProfile(raw, name);
-  return new Harness(profile, digest(text), path.resolve(file), await toolRegistryFor(profile));
+  return new Harness(profile, digest(text), path.resolve(file), await toolRegistryFor(profile), await grantTargetKind());
 }
 
 export { harnessNames };

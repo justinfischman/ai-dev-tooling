@@ -5,6 +5,7 @@ import { stringify } from 'yaml';
 export interface CleanupContext { after(callback: () => unknown): void }
 import * as installation from '../src/lib/installation.js';
 import { Harness } from '../src/models/harness.js';
+import { grantTargetKind } from '../src/lib/contracts.js';
 import type { ProfileProvider } from '../src/lib/harness.js';
 import { parseProfile } from '../src/lib/profile-loader.js';
 import { canonicalTools } from '../src/lib/tool-catalog.js';
@@ -76,7 +77,7 @@ export async function fakeProfileData(overrides: DataMap = {}): Promise<DataMap>
 
 /** A harness built through the profile model from raw profile data (either layout), so a test can edit the data and load the variant. */
 export async function harnessFromData(data: DataMap, digestText = digest(stringify(data))): Promise<Harness> {
-  return new Harness(await parseProfile(data), digestText);
+  return new Harness(await parseProfile(data), digestText, '', undefined, await grantTargetKind());
 }
 
 export async function fakeHarness(overrides: DataMap = {}): Promise<Harness> {

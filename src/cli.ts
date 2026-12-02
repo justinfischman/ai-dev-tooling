@@ -12,7 +12,7 @@ import { loadContract, loadHarnessSchema } from './lib/contracts.js';
 import { KINDS, type Kind, type InstallationScope } from './types.js';
 import { createEntity } from './lib/authoring.js';
 import { entityId } from './lib/validation.js';
-import { ProfileChecker } from './lib/profile-checker.js';
+import { ProfileChecker, schemaVersionNotes } from './lib/profile-checker.js';
 import { applyPlan, checkUpdates, installationStatus, installationStatuses, listInstallations, planConnect, planInstall, planRemove, planUpdate, summarizePlan, type Plan } from './lib/installation.js';
 import { recoverInstallation } from './lib/storage.js';
 import { describeTools, reverseTool, toolCoverageProblems } from './lib/tool-names.js';
@@ -181,7 +181,7 @@ export async function main(argv: string[], profiles: ProfileProvider = packagePr
         if (problems.length) throw new Error(`Tool coverage of ${profile.name}:\n${problems.join('\n')}`);
         const gaps = profile.model.coverageProblems();
         if (gaps.length) throw new Error(`Profile coverage of ${profile.name}:\n${gaps.join('\n')}`);
-        const info = profile.model.coverageInfo();
+        const info = [...schemaVersionNotes(profile.schemaVersion), ...profile.model.coverageInfo()];
         result = { harness: profile.name, covered: true, ...(info.length ? { info } : {}) };
         break;
       }

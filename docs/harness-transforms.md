@@ -351,3 +351,19 @@ Canonical tool identities are stable references; providers own argument/result s
 ## extends, import and $remove
 
 `extends: <profile id>` (schemaVersion 2 only; the parent must be schemaVersion 2) and `import: [<preset id>]` are resolved by `resolveExtensions` in `src/lib/extensions.ts`. Layers merge in order: parent profile, imported presets, then the profile itself. Maps merge by key, lists and scalars replace, and `null` is a plain value. `key: { $remove: true }` deletes a map key (a kind, variant, entry key or inherited field) from the layer below; removing something that is not there is an error, and no `$remove` survives the merge. Presets carry only `schemaVersion`, `name`, `import`, `sinks` and `transforms`, and cannot use `extends:`. Cycles are rejected. `parseProfile` in `src/lib/profile-loader.ts` calls `resolveExtensions` before it validates, so an inheriting profile loads end to end (`tests/profile-loader-extends.test.ts`).
+
+## schemaVersion 1 deprecation
+
+`schemaVersion: 1` profiles are deprecated and will be removed. They still load through `src/lib/legacy-profile-adapter.ts` (itself deprecated). `tools --check` (both `--profile <file>` and `--harness <name>`) prints `schemaVersion 1 is deprecated and will be removed; migrate to schemaVersion 2` as the first entry of the `info` array on stdout; the exit code stays 0. Install, update and status print nothing about it.
+
+To migrate a profile:
+
+1. Move `transforms.*` to the six-kind layout (one entry per kind under `transforms`).
+2. Convert the top-level `bundle:` and `mcp:` sections to `transforms` entries.
+3. Add `dir:` and named `sinks:`.
+4. Drop `embedContract`, `aggregate`, `companions` and `onDemandPath`.
+5. Run `tools --profile <file> --check` until it reports no problems and no deprecation line.
+
+### Backlog
+
+- Migrate the remaining schemaVersion 1 profile (`codex.yaml`) to v2, then delete `src/lib/legacy-profile-adapter.ts`, the v1 keys in `common.yaml` and the v1 test fixtures.

@@ -1,5 +1,6 @@
 schemaVersion: 1
 kind: agent
+grantTarget: true
 directory: agents
 layout:
   type: directory

@@ -18,7 +18,7 @@ export interface BindingContext {
 export interface BindingProvider {
   readonly name: string;
   /** Item-level state the renderer computes once per item and passes back as `BindingContext.effective`; undefined when the provider has none. */
-  effective(definition: Definition, items: readonly { id: string; definition: Definition }[]): readonly Tool[] | undefined;
+  effective(definition: Definition, items: readonly { id: string; definition: Definition }[], grantTarget: string): readonly Tool[] | undefined;
   /** The value bound under the profile's binding name; undefined binds nothing. */
   resolve(context: BindingContext): DataMap[] | undefined;
   /** Portability notes for the item (a tool the client cannot express). */
@@ -34,8 +34,8 @@ function carrierOf(definition: Definition): CapabilityCarrier {
 class EffectiveToolsProvider implements BindingProvider {
   public readonly name = 'effectiveTools';
 
-  public effective(definition: Definition, items: readonly { id: string; definition: Definition }[]): readonly Tool[] | undefined {
-    return effectiveTools(carrierOf(definition), items);
+  public effective(definition: Definition, items: readonly { id: string; definition: Definition }[], grantTarget: string): readonly Tool[] | undefined {
+    return effectiveTools(carrierOf(definition), items, grantTarget);
   }
 
   private toolsOf({ definition, effective }: BindingContext): readonly Tool[] {
