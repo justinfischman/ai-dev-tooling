@@ -6,7 +6,7 @@ installed-snapshot validation ([ADR-0003](../../docs/adr/0003-six-canonical-defi
 | File | Describes |
 |---|---|
 | `skill.yaml`, `rule.yaml`, `mcp.yaml`, `bundle.yaml`, `command.yaml`, `agent.yaml` | One definition kind each. |
-| `harness.yaml` | The single schema every file in [../harnesses/](../harnesses/README.md) must satisfy, with `bundle: {resourcePath}` and no `hooks` or `plugin` field (both are rejected with migration guidance). |
+| `harness.yaml` | The single schema every file in [../harnesses/](../harnesses/README.md) must satisfy. `schemaVersion` is 1 (old layout: top-level `mcp` and `bundle`, per-entry layout detection) or 2 (`dir`, `sinks`, all six kinds under `transforms`); per-version key rules and `hooks`/`plugin` rejection (with migration guidance) are enforced by the loader, since the contract evaluator has no conditional keywords. `transforms` entries use `harnessTransform` (new and old keys, `variants`), outputs use `harnessOutput`, `append.text` may be a `harnessJoin` (`$join`). |
 | `tools.yaml` | The canonical tool catalog: tool identities and descriptions. Data, not a schema; loaded by `../lib/tool-catalog.ts`. Profiles name native tools under their `tools` block. |
 | `common.yaml` | Shared `$defs` referenced by the others (for example `harnessScope`, `embedContract`, `grants` with optional `agents` and `except`, which skills and rules share). |
 

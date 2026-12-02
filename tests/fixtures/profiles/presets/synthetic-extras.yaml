@@ -1,0 +1,5 @@
+schemaVersion: 2
+name: synthetic-extras
+transforms:
+  command:
+    path: "{dir}/extra-commands/{name}.md"

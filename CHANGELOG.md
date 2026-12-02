@@ -7,6 +7,10 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- Added a generic profile model (`src/models/transform-model.ts`, `path-template.ts`), a transform parser and loader, and a legacy adapter that maps schemaVersion 1 profile entries onto it.
+- The renderer now runs on the profile model: it holds no kind names, registers logical paths in `PathRegistry` and writes through `FileSink`, `AggregateSink` and `MergeSink`; bindings come from registered providers and `grants` is read from any definition that carries it.
+- Added profile `extends:` and `import:` (presets) with `{ $remove: true }` layer merging, and the repeatable `--register-profile`, `--register-preset` and `--register-kind <file>` options. `tools --profile` on a schemaVersion 2 file supports only `--check`.
+
 ## [0.4.0] - 2026-11-18
 
 - Added `grants` (`tools` plus required `agents`) on skills and rules: granted tools join the selected agents' `$agent.TOOLS[]`, and granted MCP tools add the server to the granter's dependencies; optional `except` withholds a `*` grant from named agents ([ADR-0022](docs/adr/0022-skills-and-rules-grant-tools.md)).

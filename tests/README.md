@@ -32,6 +32,15 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `source.test.ts` | Transitive closure and cycles, missing dependencies, rejected collection overrides and legacy entrypoints, `create` scaffolding, Git sources, resource link validation. |
 | `skill-directory.test.ts` | Directory skill packages and resource destinations. |
 | `config-file.test.ts` | `ConfigFile` references, directives and boolean expressions. |
+| `legacy-profile-adapter.test.ts` | schemaVersion 1 entries map onto the generic profile model (`entryShape`, `LegacyProfileAdapter`). |
+| `transform-parser.test.ts` | Parsing transform entries into the transform model, with errors for invalid shapes. |
+| `path-template.test.ts` | Path templates: parsing, expansion and scope relocation. |
+| `join-directive.test.ts` | The `join` directive in templates. |
+| `path-registry.test.ts` | `PathRegistry` and `ResourceLayout`: logical path registration and collisions. |
+| `sinks.test.ts` | `FileSink`, `AggregateSink`, `MergeSink` and `ProjectionSinks` write behaviour. |
+| `render-notes.test.ts` | Notes the renderer adds to the projection. |
+| `capabilities.test.ts` | Capability and `grants` handling over any definition that carries them. |
+| `extensions.test.ts` | `extends:`, `import:`, `$remove` merge, the extension registry and `--register-*` resolution. |
 | `render.test.ts` | Native path collisions, MCP transports, link and resource translation, on-demand skills and `preloadSkills`. |
 | `golden.test.ts` | Byte-for-byte output of one invented profile for a fixture collection with all definition kinds, canonical fields and transport variants. |
 | `installation.test.ts` | Plan, install, update, drift, conflicts, remove, locks, rollback and recovery, configuration merging. |

@@ -9,8 +9,6 @@ definition:
     - name
     - canonicalPath
     - transforms
-    - bundle
-    - mcp
     - tools
     - scopes
   properties:
@@ -26,7 +24,28 @@ definition:
         global:
           $ref: common.yaml#/$defs/harnessScope
     schemaVersion:
-      const: 1
+      description: 1 is the old layout (top-level mcp and bundle blocks, per-entry detection); 2 is the new layout (every kind under transforms). Per-version key rules are enforced when the profile is loaded.
+      enum:
+        - 1
+        - 2
+    dir:
+      description: schemaVersion 2 only. The profile's folder, used as {dir} in templates; unrelated to scopes.<scope>.root.
+      type: string
+      minLength: 1
+    sinks:
+      description: schemaVersion 2 only. Named sinks (flat output keys plus the sink kind) that outputs reference by name.
+      type: object
+      additionalProperties:
+        $ref: common.yaml#/$defs/harnessOutput
+    extends:
+      description: schemaVersion 2 only. Id of a registered profile (schemaVersion 2) to extend; merged by src/lib/extensions.ts before validation.
+      $ref: common.yaml#/$defs/slug
+    import:
+      description: schemaVersion 2 only. Ids of registered presets to import, layered between the extended profile and this one.
+      type: array
+      uniqueItems: true
+      items:
+        $ref: common.yaml#/$defs/slug
     name:
       $ref: common.yaml#/$defs/slug
     canonicalPath:
@@ -35,11 +54,7 @@ definition:
     transforms:
       type: object
       additionalProperties: false
-      required:
-        - skill
-        - rule
-        - agent
-        - command
+      description: One entry per kind (all six after loading). Entries use the old layout, the new layout, or (schemaVersion 1 only) a mix decided per entry.
       properties:
         skill:
           $ref: common.yaml#/$defs/harnessTransform
@@ -48,6 +63,10 @@ definition:
         agent:
           $ref: common.yaml#/$defs/harnessTransform
         command:
+          $ref: common.yaml#/$defs/harnessTransform
+        bundle:
+          $ref: common.yaml#/$defs/harnessTransform
+        mcp:
           $ref: common.yaml#/$defs/harnessTransform
     bundle:
       type: object

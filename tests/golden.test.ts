@@ -53,7 +53,7 @@ test('synthetic profile renders the golden collection byte for byte', async t =>
     http: { fields: { type: '$mcp.transport.type', url: '$mcp.transport.url', headers: '$mcp.transport.headers' } },
     sse: { fields: { type: '$mcp.transport.type', url: '$mcp.transport.url', headers: '$mcp.transport.headers' } },
   } } });
-  await collection(f.source, Boolean(profile.mcp.transports.sse), profile.transforms.rule.supportedActivations?.includes('paths') ?? true);
+  await collection(f.source, Boolean(profile.definition.mcp.transports.sse), profile.transforms.rule.supportedActivations?.includes('paths') ?? true);
   const projection = render(select(await loadSource(f.source), [], true), profile, f.target);
   const raw = {
     directories: projection.directories,

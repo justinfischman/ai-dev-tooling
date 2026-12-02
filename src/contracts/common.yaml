@@ -293,15 +293,117 @@ $defs:
     type: object
     additionalProperties:
       $ref: common.yaml#/$defs/configValue
-  harnessTransform:
+  harnessJoin:
+    type: object
+    additionalProperties: false
+    description: "Renders an array of scalars as one string: { $join: <array reference>, with: <separator>, prefix: <text> }."
+    required:
+      - $join
+      - with
+    properties:
+      $join:
+        type: string
+        minLength: 1
+      with:
+        type: string
+      prefix:
+        type: string
+  harnessAppend:
     type: object
     additionalProperties: false
     required:
-      - path
-      - fields
-      - resourcePath
+      - text
+    properties:
+      when:
+        type: string
+        minLength: 1
+      text:
+        oneOf:
+          - type: string
+          - $ref: common.yaml#/$defs/harnessJoin
+  harnessOutput:
+    type: object
+    additionalProperties: false
+    description: One rendered file (or one slice of a shared file) and the flat sink options. Used for sinks, outputs and the single-output shorthand.
     properties:
       path:
+        type: string
+        minLength: 1
+      sink:
+        type: string
+        minLength: 1
+        description: file, aggregate, merge, or the name of a sinks entry (a sinks entry itself must name a kind).
+      encoding:
+        enum:
+          - markdown
+          - toml
+          - text
+          - json
+          - yaml
+      content:
+        enum:
+          - body
+          - definition
+          - none
+      fields:
+        $ref: common.yaml#/$defs/harnessFields
+      defaults:
+        type: object
+      append:
+        type: array
+        items:
+          $ref: common.yaml#/$defs/harnessAppend
+      contract:
+        enum:
+          - embed
+          - omit
+      entrypoint:
+        type: boolean
+      related:
+        type: boolean
+      index:
+        type: string
+        minLength: 1
+      heading:
+        type: string
+        minLength: 1
+      format:
+        enum:
+          - json
+          - toml
+      section:
+        type: string
+        minLength: 1
+      key:
+        type: string
+        minLength: 1
+      alternatePaths:
+        type: array
+        uniqueItems: true
+        items:
+          type: string
+          minLength: 1
+      previousSections:
+        type: array
+        uniqueItems: true
+        items:
+          type: string
+          minLength: 1
+      actions:
+        type: object
+        additionalProperties:
+          type:
+            - string
+            - 'null'
+  harnessTransform:
+    type: object
+    additionalProperties: false
+    description: A kind entry or a variant. New layout - harnessOutput keys (shorthand), outputs, resources, bindings, note and variants (a variant also needs when and cannot nest variants; the loader enforces both). Old layout - path, encoding, fields, defaults and the old-only keys below; a layout is chosen per entry when the profile is loaded.
+    properties:
+      path:
+        type: string
+        minLength: 1
+      sink:
         type: string
         minLength: 1
       encoding:
@@ -311,8 +413,103 @@ $defs:
           - text
           - json
           - yaml
+      content:
+        enum:
+          - body
+          - definition
+          - none
       fields:
         $ref: common.yaml#/$defs/harnessFields
+      defaults:
+        type: object
+      append:
+        type: array
+        items:
+          $ref: common.yaml#/$defs/harnessAppend
+      contract:
+        enum:
+          - embed
+          - omit
+      entrypoint:
+        type: boolean
+      related:
+        type: boolean
+      index:
+        type: string
+        minLength: 1
+      heading:
+        type: string
+        minLength: 1
+      format:
+        enum:
+          - json
+          - toml
+      section:
+        type: string
+        minLength: 1
+      key:
+        type: string
+        minLength: 1
+      alternatePaths:
+        type: array
+        uniqueItems: true
+        items:
+          type: string
+          minLength: 1
+      previousSections:
+        type: array
+        uniqueItems: true
+        items:
+          type: string
+          minLength: 1
+      actions:
+        type: object
+        additionalProperties:
+          type:
+            - string
+            - 'null'
+      outputs:
+        type: array
+        minItems: 1
+        items:
+          $ref: common.yaml#/$defs/harnessOutput
+      resources:
+        type: object
+        additionalProperties: false
+        required:
+          - path
+        properties:
+          path:
+            type: string
+            minLength: 1
+          mappings:
+            type: object
+            additionalProperties:
+              type: string
+              minLength: 1
+      bindings:
+        type: object
+        additionalProperties:
+          type: object
+          additionalProperties: false
+          required:
+            - provider
+          properties:
+            provider:
+              type: string
+              minLength: 1
+      note:
+        type: string
+        minLength: 1
+      variants:
+        type: object
+        description: Ordered map name -> variant; each variant states only what differs from the base and needs when.
+        additionalProperties:
+          $ref: common.yaml#/$defs/harnessTransform
+      when:
+        type: string
+        minLength: 1
+        description: Boolean expression selecting a variant (valid only inside variants).
       resourceMappings:
         type: object
         additionalProperties:
@@ -321,8 +518,6 @@ $defs:
       resourcePath:
         type: string
         minLength: 1
-      defaults:
-        type: object
       aggregate:
         type: boolean
       embedContract:
@@ -355,7 +550,7 @@ $defs:
             - on-demand
             - paths
   configValue:
-    description: A scalar, a text template, a list, a plain native object, or a directive object (a map with `$from`).
+    description: A scalar, a text template, a list, a plain native object, a directive object (a map with `$from`), or a `$join` object.
     oneOf:
       - type: string
       - type: number
@@ -404,6 +599,7 @@ $defs:
           $into:
             enum:
               - object
+      - $ref: common.yaml#/$defs/harnessJoin
 
   toolNativeNames:
     type: array

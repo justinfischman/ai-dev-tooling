@@ -308,7 +308,7 @@ test('nested JSON fixture updates owned V1 MCP entries to V2 without adopting pe
   const f = await fixture(t); await completeCollection(f.source);
   const preview = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'gamma' });
   const harness = await profiles.load('gamma');
-  await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.mcp, section: 'mcp' } }, harness.digest)));
+  await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.definition.mcp, section: 'mcp' } }, harness.digest)));
   const filename = path.join(f.home, 'gamma.json');
   const original = JSON.parse(await readFile(filename, 'utf8'));
   original.mcp.personal = { type: 'local', command: ['mine'] };
@@ -347,7 +347,7 @@ test('section migration refuses a personal legacy entry occupying the new contai
   const f = await fixture(t); await completeCollection(f.source);
   const preview = await planInstall(await loadSource(f.source), ['mcp:search'], { root: f.home, harness: 'gamma' });
   const harness = await profiles.load('gamma');
-  await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.mcp, section: 'mcp' } }, harness.digest)));
+  await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.definition.mcp, section: 'mcp' } }, harness.digest)));
   const filename = path.join(f.home, 'gamma.json');
   const document = JSON.parse(await readFile(filename, 'utf8'));
   document.mcp.servers = { type: 'local', command: ['personal-server'] };

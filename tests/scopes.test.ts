@@ -75,7 +75,7 @@ test('scope mappings include resource relocation, companions, and canonical path
   assert.equal(global.transforms.skill.companions![0].path, 'procedures/{name}/ui.yaml');
   assert.equal(global.transforms.skill.resourceMappings!.references, 'procedures/{name}/knowledge');
   assert.equal(global.canonicalPath, 'settings/definitions/{kind}/{name}.yaml');
-  assert.equal(global.mcp.path, 'settings/config.toml');
+  assert.equal(global.model.entries.get('mcp')?.base.outputs?.[0]?.path, 'settings/config.toml');
   assert.equal(global.transforms.rule.path, 'instructions.md');
   assert.equal(base.transforms.skill.path, '.shared/skills/{name}/SKILL.md');
   await assert.rejects(parseHarnessDefinition({ ...definition, scopes: { ...definition.scopes, global: { root: '~/../escape', pathMappings: {} } } }), /Unsafe relative path/);
@@ -115,8 +115,8 @@ for (const name of ['beta', 'alpha', 'gamma']) {
     const plan = await planInstall(await loadSource(f.source), ['skill:client'], { root: f.target, harness: name, scope: 'global', mode: 'direct' });
     await applyPlan(plan);
     const profile = (await profiles.load(name)).forScope('global');
-    const configuration = await readFile(path.join(f.target, profile.mcp.path), 'utf8');
-    const helper = path.join(f.target, profile.mcp.resourcePath.replace('{name}', 'local'), 'scripts/server.js');
+    const configuration = await readFile(path.join(f.target, profile.model.entries.get('mcp')?.base.outputs?.[0]?.path ?? ''), 'utf8');
+    const helper = path.join(f.target, (profile.model.entries.get('mcp')?.base.resources?.path ?? '').replace('{name}', 'local'), 'scripts/server.js');
     assert.ok(configuration.includes(helper));
     assert.equal(await readFile(helper, 'utf8'), 'console.log("helper");');
     assert.deepEqual((await installationStatus(f.target)).drift, []);

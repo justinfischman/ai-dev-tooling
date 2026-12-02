@@ -15,7 +15,7 @@ ai-dev-tooling list --bundled
 ai-dev-tooling harnesses
 ai-dev-tooling tools --harness codex shell          # native names and availability of catalog identities (all when none given)
 ai-dev-tooling tools --harness codex --reverse Bash  # the canonical id for a native name (null when opaque)
-ai-dev-tooling tools --profile ./my-client.yaml --check  # validate a profile file written outside the package (same checks as --harness)
+ai-dev-tooling tools --profile ./my-client.yaml --check  # validate a profile file written outside the package (same checks as --harness); a schemaVersion 2 profile file supports only --check (describing tools or --reverse fails)
 
 The same data for every client is in the generated [tool-names.md](tool-names.md).
 ai-dev-tooling install --bundled bundle:evidence-kit --harness codex --home ./artifacts --dry-run
@@ -83,3 +83,7 @@ code, native hooks, or package dependencies are launched during definition insta
 Profile authors can run `npm run check:profiles -- --profile /absolute/path/profile.yaml` after building, or `--harness <name>`, for package coverage plus an isolated install/idempotence/remove check. With no selector, all bundled profiles are checked. `tools --profile <file> --check` remains the lighter tool-mapping check. These checks never launch MCP services or connect personal client settings.
 
 The installer neither installs, interprets nor deletes native hooks. Hooks you write in a client's own settings stay yours; old `plugin:` ids, `PLUGIN.yaml` packages, `hook:` selectors and legacy installation state are rejected before any write with a pointer to [migration-hooks-removal.md](migration-hooks-removal.md).
+
+## Registering extensions
+
+`--register-profile <file>`, `--register-preset <file>` and `--register-kind <file>` (repeatable; accepted by tools, install, status, update, remove, connect, recover and usage) register a profile, preset or kind contract by the id in the file (`name`, or `kind` for a kind contract). `extends:` and `import:` resolve only registered ids; package profiles and presets register automatically, a profile registers the `presets/` folder next to it, and `tools --profile <file>` registers that file. An unknown id fails with an error naming the id and the flag to use.

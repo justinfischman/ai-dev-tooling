@@ -6,6 +6,8 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { withSource } from './lib/source.js';
 import { packageProfiles, type ProfileProvider, loadHarnessFile } from './lib/harness.js';
+import { loadProfileFileTools } from './lib/profile-loader.js';
+import { extensionRegistry } from './lib/extensions.js';
 import { loadContract, loadHarnessSchema } from './lib/contracts.js';
 import { KINDS, type Kind, type InstallationScope } from './types.js';
 import { createEntity } from './lib/authoring.js';
@@ -35,6 +37,7 @@ const HELP = `ai-dev-tooling — portable coding-agent tooling
 Kinds: ${KINDS.join(', ')}. Quote wildcards: 'skill:*'.
 Harnesses: one per profile (list them with the harnesses command); each has project and global layouts.
 --harness <name> is required wherever a harness applies; there is no default.
+--register-profile|--register-preset|--register-kind <file> (repeatable; tools, install, status, update, remove, connect, recover, usage) make a profile, preset or kind contract available to extends:, import: and transforms by id; --profile <file> registers itself and the presets/ folder next to it.
 A directory can hold several harnesses, each with its own state. With --home alone, status, update and remove infer the harness when exactly one is installed there; with several, status lists them all and update and remove need --harness. Without --home, or with --target or --scope, --harness is always required.
 Sources: local collection root, https://, ssh:// or file:// Git repository.
 --bundled uses the packaged collection instead of a source argument.
@@ -49,15 +52,18 @@ Options: --json, --dry-run; create also accepts --version and repeated --depende
 Authoring contract and lifecycle guide: ${fileURLToPath(new URL('./README.md', import.meta.url))}
 `;
 
-interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[] }
-const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top', 'since', 'project', 'reverse', 'profile'];
+/** Files named by the repeatable registration options, in command-line order. */
+interface Registrations { profiles: string[]; presets: string[]; kinds: string[] }
+interface Arguments { command: string; positionals: string[]; values: Map<string, string>; flags: Set<string>; dependencies: string[]; registrations: Registrations }
+const valueOptions = ['home', 'scope', 'target', 'harness', 'source-root', 'ref', 'description', 'body-file', 'dependency', 'version', 'top', 'since', 'project', 'reverse', 'profile', 'register-profile', 'register-preset', 'register-kind'];
+const registerOptions = ['register-profile', 'register-preset', 'register-kind'];
 const flagOptions = ['check', 'json', 'dry-run', 'all', 'bundled', 'update', 'replace', 'check-updates', 'help'];
 const allowed: Record<string, string[]> = {
-  harnesses: [], describe: [], tools: ['harness', 'profile', 'reverse', 'check'], create: ['description', 'body-file', 'dependency', 'version'],
+  harnesses: [], describe: [], tools: ['harness', 'profile', 'reverse', 'check', ...registerOptions], create: ['description', 'body-file', 'dependency', 'version'],
   list: ['bundled', 'source-root', 'ref'],
-  install: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run'],
-  status: ['home', 'scope', 'target', 'harness', 'check-updates'], update: ['home', 'scope', 'target', 'harness', 'dry-run'], remove: ['home', 'scope', 'target', 'harness', 'all', 'dry-run'],
-  connect: ['home', 'scope', 'harness', 'target', 'update', 'dry-run'], recover: ['home', 'scope', 'target', 'harness'], usage: ['harness', 'target', 'top', 'since', 'project'],
+  install: ['home', 'scope', 'target', 'bundled', 'source-root', 'ref', 'harness', 'all', 'update', 'replace', 'dry-run', ...registerOptions],
+  status: ['home', 'scope', 'target', 'harness', 'check-updates', ...registerOptions], update: ['home', 'scope', 'target', 'harness', 'dry-run', ...registerOptions], remove: ['home', 'scope', 'target', 'harness', 'all', 'dry-run', ...registerOptions],
+  connect: ['home', 'scope', 'harness', 'target', 'update', 'dry-run', ...registerOptions], recover: ['home', 'scope', 'target', 'harness', ...registerOptions], usage: ['harness', 'target', 'top', 'since', 'project', ...registerOptions],
 };
 
 function parse(args: string[]): Arguments {
@@ -65,6 +71,7 @@ function parse(args: string[]): Arguments {
   const flags = new Set<string>();
   const positionals: string[] = [];
   const dependencies: string[] = [];
+  const registrations: Registrations = { profiles: [], presets: [], kinds: [] };
   for (let index = 0; index < args.length; index++) {
     const argument = args[index];
     if (argument === '--') { positionals.push(...args.slice(index + 1)); break; }
@@ -75,15 +82,18 @@ function parse(args: string[]): Arguments {
       const value = args[++index];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${argument}`);
       if (name === 'dependency') dependencies.push(value);
+      else if (name === 'register-profile') registrations.profiles.push(value);
+      else if (name === 'register-preset') registrations.presets.push(value);
+      else if (name === 'register-kind') registrations.kinds.push(value);
       else { if (values.has(name)) throw new Error(`Duplicate option: ${argument}`); values.set(name, value); }
     } else { if (flags.has(name)) throw new Error(`Duplicate option: ${argument}`); flags.add(name); }
   }
   const command = positionals.shift() ?? 'help';
   if (command !== 'help' && !allowed[command]) throw new Error(`Unknown command: ${command}`);
-  if (command !== 'help') for (const option of [...values.keys(), ...flags, ...(dependencies.length ? ['dependency'] : [])]) {
+  if (command !== 'help') for (const option of [...values.keys(), ...flags, ...(dependencies.length ? ['dependency'] : []), ...(registrations.profiles.length ? ['register-profile'] : []), ...(registrations.presets.length ? ['register-preset'] : []), ...(registrations.kinds.length ? ['register-kind'] : [])]) {
     if (!['json', 'help'].includes(option) && !allowed[command].includes(option)) throw new Error(`--${option} is not supported by ${command}`);
   }
-  return { command, positionals, values, flags, dependencies };
+  return { command, positionals, values, flags, dependencies, registrations };
 }
 
 function noArguments(args: Arguments): void {
@@ -109,6 +119,7 @@ export async function main(argv: string[], profiles: ProfileProvider = packagePr
   }
   const args = parse(argv);
   if (args.command === 'help' || args.flags.has('help')) { console.log(HELP); return; }
+  await extensionRegistry.registerAll({ profiles: args.registrations.profiles, presets: args.registrations.presets, kinds: args.registrations.kinds });
   let harnessOption = args.values.get('harness');
   if (harnessOption === undefined && args.command === 'connect' && args.values.has('home')) {
     const installed = await listInstallations(path.resolve(args.values.get('home')!));
@@ -148,8 +159,17 @@ export async function main(argv: string[], profiles: ProfileProvider = packagePr
     case 'tools': {
       const file = args.values.get('profile');
       if (file !== undefined && harnessOption !== undefined) throw new Error('tools: use --harness or --profile, not both');
-      const profile = file === undefined ? await profiles.load(harness) : await loadHarnessFile(path.resolve(file));
+      if (file !== undefined) await extensionRegistry.registerProfile(path.resolve(file));
       const reverse = args.values.get('reverse');
+      if (file !== undefined && args.flags.has('check')) {
+        const loaded = await loadProfileFileTools(path.resolve(file));
+        const problems = toolCoverageProblems(loaded.name, loaded.tools);
+        if (problems.length) throw new Error(`Tool coverage of ${loaded.name}:\n${problems.join('\n')}`);
+        result = { harness: loaded.name, covered: true };
+        break;
+      }
+      if (file !== undefined && (await loadProfileFileTools(path.resolve(file))).version === 2) throw new Error('tools: describing or reversing names for a schemaVersion 2 profile file is not supported yet; use --check');
+      const profile = file === undefined ? await profiles.load(harness) : await loadHarnessFile(path.resolve(file));
       if (args.flags.has('check')) {
         const problems = toolCoverageProblems(profile.name, profile.tools);
         if (problems.length) throw new Error(`Tool coverage of ${profile.name}:\n${problems.join('\n')}`);

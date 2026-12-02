@@ -21,8 +21,10 @@ export interface DirectiveTemplate {
   $assert?: string;
   $into?: 'object';
 }
+/** Renders an array of scalars as one string: `{ $join: $rule.activation.paths, with: ", ", prefix: "Applies to: " }`. An absent source gives no value; an empty array gives an empty string (no prefix). */
+export interface JoinTemplate { $join: string; with: string; prefix?: string }
 export interface PlainTemplate { [key: string]: ConfigValueTemplate }
-export type ConfigValueTemplate = string | number | boolean | null | ConfigValueTemplate[] | DirectiveTemplate | PlainTemplate;
+export type ConfigValueTemplate = string | number | boolean | null | ConfigValueTemplate[] | DirectiveTemplate | JoinTemplate | PlainTemplate;
 export interface ConfigDerivationOptions {
   /** Native spelling of each `{name:arg}` action (`<arg>` is the argument); applied to the derived value when present. */
   actions?: Record<string, string | null>;

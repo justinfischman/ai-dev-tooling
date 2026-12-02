@@ -1,5 +1,5 @@
 import { isRecord, type Data, type DataMap } from '../types.js';
-import type { ConfigDerivationOptions, ConfigFields, ConfigFileValue, ConfigValueTemplate, DirectiveTemplate } from '../config-types.js';
+import type { ConfigDerivationOptions, ConfigFields, ConfigFileValue, ConfigValueTemplate, DirectiveTemplate, JoinTemplate } from '../config-types.js';
 import { dataMap } from '../lib/validation.js';
 import { hasAction, renderActions, sole } from '../lib/actions.js';
 import { BooleanExpressionTemplate, ConfigFileTemplate, InterpolatedTextTemplate, LiteralValueTemplate, ObjectReferenceTemplate } from './config-file-template.js';
@@ -136,8 +136,20 @@ export class ConfigFile {
       const value = this.templateValue(item, scope, depth + 1, options);
       return value === undefined ? [] : typeof item === 'string' && item.endsWith('[]') && Array.isArray(value) ? value : [value];
     });
+    if ('$join' in template) return this.join(template as JoinTemplate, scope);
     if ('$from' in template) return this.directive(template as DirectiveTemplate, scope, depth, options);
     return this.objectValue(template as Record<string, ConfigValueTemplate>, scope, depth + 1, options);
+  }
+
+  /** `$join` renders an array of scalars to one string: `prefix` then the items separated by `with`. */
+  private join(template: JoinTemplate, scope: Scope): ConfigFileValue {
+    for (const key of Object.keys(template)) if (!['$join', 'with', 'prefix'].includes(key)) throw new Error(`Unknown directive: ${key}`);
+    if (typeof template.$join !== 'string' || typeof template.with !== 'string' || (template.prefix !== undefined && typeof template.prefix !== 'string')) throw new Error('$join requires a reference and a `with` separator (optional text `prefix`)');
+    const source = this.deriveString(template.$join, scope);
+    if (source === undefined) return undefined;
+    if (!Array.isArray(source)) throw new Error(`Expected an array for ${template.$join}`);
+    if (source.some(item => item !== null && typeof item === 'object')) throw new Error(`Cannot join structured items of ${template.$join}`);
+    return source.length ? `${template.prefix ?? ''}${source.map(String).join(template.with)}` : '';
   }
 
   /**

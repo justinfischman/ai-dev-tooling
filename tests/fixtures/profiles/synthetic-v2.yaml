@@ -1,0 +1,82 @@
+# The schemaVersion 2 sibling of synthetic.yaml: the same invented client written in the new layout (every kind under
+# `transforms`, `dir`, a named sink). Every native name is made up on purpose, so code that passes with it holds no
+# knowledge of any real client.
+schemaVersion: 2
+name: synthetic-v2
+dir: .synth
+canonicalPath: "{dir}/definitions/{kind}/{name}.yaml"
+scopes:
+  project:
+    root: .
+    pathMappings: {}
+  global:
+    root: ~/.synth
+    pathMappings:
+      .synth: .
+sinks:
+  cfg:
+    sink: merge
+    path: "{dir}/mcp.json"
+    format: json
+    section: servers
+    key: "{name}"
+tools:
+  operations:
+    read:
+      native: [FileFetch]
+    shell:
+      native: [CmdRun, CmdRunAlt]
+    question:
+      note: Synthetic clients cannot ask questions.
+  mcp:
+    native: "ext::{server}::{operation}"
+transforms:
+  skill:
+    resources: { path: "{dir}/skills/{name}" }
+    path: "{dir}/skills/{name}/SKILL.md"
+    entrypoint: true
+    fields:
+      name: $skill.name
+      description: $skill.description
+  command:
+    resources: { path: "{dir}/command-resources/{name}" }
+    path: "{dir}/commands/{name}.md"
+    entrypoint: true
+    fields:
+      description: $command.description
+  agent:
+    resources: { path: "{dir}/agent-resources/{name}" }
+    bindings: { TOOLS: { provider: effectiveTools } }
+    path: "{dir}/agents/{name}.md"
+    entrypoint: true
+    fields:
+      description: $agent.description
+  rule:
+    resources: { path: "{dir}/rule-resources/{name}" }
+    path: "{dir}/rules/{name}.md"
+    entrypoint: true
+    fields: {}
+    append:
+      - when: $rule.activation.mode == 'paths'
+        text: { $join: $rule.activation.paths, with: ", ", prefix: "Applies to: " }
+    variants:
+      on-demand:
+        when: $rule.activation.mode == 'on-demand'
+        path: "{dir}/rule-capsules/{name}/RULE.md"
+  mcp:
+    # abstract base: no path and no fields of its own, so a transport no variant handles is an error
+    resources: { path: "{dir}/mcp-resources/{name}" }
+    sink: cfg
+    content: none
+    variants:
+      stdio:
+        when: $mcp.transport.type == 'stdio'
+        fields:
+          command: $mcp.transport.command
+  bundle:
+    note: "{id}: installed as a portable dependency bundle; native plugin packages are not generated."
+    resources: { path: "{dir}/bundles/{name}" }
+    path: "{dir}/bundles/{name}/BUNDLE.yaml"
+    encoding: yaml
+    content: definition
+    related: false

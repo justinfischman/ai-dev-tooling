@@ -1,5 +1,5 @@
 import type { AgentDefinition } from '../definitions/agent.js';
-import type { Definition, Grants } from '../definitions/index.js';
+import type { Grants } from '../definitions/index.js';
 import { parseTool, type Tool } from '../definitions/tools.js';
 
 export { parseTool, type Tool };
@@ -36,13 +36,14 @@ export function validateCapabilities(definition: AgentDefinition): void {
   assertUnique(definition.capabilities ?? [], 'agent.capabilities');
 }
 
-/** The grants a definition declares; skills and rules lend tools identically. */
-export function grantsOf(definition: Definition): Grants | undefined {
-  return definition.kind === 'skill' || definition.kind === 'rule' ? definition.grants : undefined;
+/** The grants any definition declares (its contract decides which kinds may); every granting kind lends tools identically. */
+export interface GrantCarrier { readonly kind: string; readonly grants?: Grants }
+export function grantsOf(definition: GrantCarrier): Grants | undefined {
+  return definition.grants;
 }
 
 /** Throws when granted tools are malformed or repeated, or when `tools` has no `agents`. */
-export function validateGrants(definition: Definition): void {
+export function validateGrants(definition: GrantCarrier): void {
   const grants = grantsOf(definition);
   if (!grants) return;
   const field = `${definition.kind}.grants`;
@@ -53,7 +54,7 @@ export function validateGrants(definition: Definition): void {
 }
 
 /** Every granted tool once, in declaration order; empty when the definition grants nothing. */
-export function grantedTools(definition: Definition): Tool[] {
+export function grantedTools(definition: GrantCarrier): Tool[] {
   return uniqueTools(grantsOf(definition)?.tools ?? []);
 }
 
@@ -61,7 +62,7 @@ export function grantedTools(definition: Definition): Tool[] {
  * What the agent may use: its own capabilities, then the tools each granter in `items` lends it
  * (granters sorted by id), each tool once. `*` matches every agent; names that are not selected never apply, and `except` agents never receive the granter's tools.
  */
-export function effectiveTools(agent: AgentDefinition, items: readonly { id: string; definition: Definition }[]): Tool[] {
+export function effectiveTools(agent: AgentDefinition, items: readonly { id: string; definition: GrantCarrier }[]): Tool[] {
   const selectors = [...agent.capabilities ?? []];
   for (const item of [...items].sort((a, b) => a.id.localeCompare(b.id))) {
     const grants = grantsOf(item.definition);

@@ -83,6 +83,24 @@ byte-identical canonical YAML copy at the profile's `canonicalPath`; derives nat
 the target resources; appends the canonical contract block only when the transform's `embedContract` is not `false` (all shipped transforms set it to `false`), then dependency links; resolves `{path:...}` actions to destination paths; and merges MCP entries into the profile's
 configuration file. Output collisions and writes into `.ai-dev-tooling/` fail.
 
+The renderer reads only the profile's internal model (`Harness.model`, a `ProfileModel` of `src/models/transform-model.ts`); it holds no kind
+names. For each item it selects the entry body (`ResolvedEntry.select`), registers logical paths in a `PathRegistry` (`src/lib/path-registry.ts`),
+and writes each output through a sink (`src/lib/sinks.ts`): `FileSink` (collision checks), `AggregateSink` (sections of one managed file) and
+`MergeSink` (entries merged into a config section). Bindings come from registered providers (`src/lib/binding-providers.ts`); `grantsOf`
+reads `grants` from any definition that carries them. `ProfileModel.forScope` relocates every template generically.
+
+### Profile model and extensions
+
+`src/lib/profile-loader.ts` turns a profile file into a `ProfileModel` (`parseProfileModel`, `loadProfileModelFile`). A profile
+may extend another and import presets: `resolveExtensions` (`src/lib/extensions.ts`) merges parent profile, imported presets in order,
+then the profile itself with `LayerMerge` (`src/lib/profile-merge.ts`: maps merge by key, lists and scalars replace,
+`{ $remove: true }` deletes a lower key), before contract validation, so coverage checks see the merged result. `extends:` and `import:`
+resolve only ids held by the `ExtensionRegistry`: package profiles and presets register on first use, a profile also registers the
+`presets/` folder beside it, and `--register-profile|--register-preset|--register-kind <file>` add others by path (see [cli.md](cli.md)). Presets
+carry only `schemaVersion`, `name`, `import`, `sinks` and `transforms` and cannot extend; built-in kinds cannot be replaced by a kind contract.
+`src/lib/legacy-profile-adapter.ts` maps schemaVersion 1 entries (`entryShape`) onto the same model, so both versions render through one path.
+`tools --profile` on a schemaVersion 2 file supports only `--check`.
+
 ### Plan and apply
 
 `planInstall`, `planRemove`, `planConnect` and `planUpdate` (`src/lib/installation.ts`) build a `Plan`: the next

@@ -17,13 +17,13 @@ export class ObjectReferenceTemplate extends ConfigFileTemplate {
 }
 
 /**
- * Boolean expressions over object references: `$a.b && !$c.d || ($e.f)`. Operands must be
+ * Boolean expressions over object references: `$a.b && !$c.d || ($e.f)`, or comparisons `$a == $b` and `$a != 'literal'`. Operands must be
  * boolean; a missing operand counts as false. Nothing is evaluated as code.
  */
 export class BooleanExpressionTemplate extends ConfigFileTemplate {
   public matches(template: string): boolean { return /^[(!\s]*\$(?!\$)/.test(template) && /&&|\|\||==|!=|^\s*!/.test(template); }
   public deriveValue(template: string, context: ConfigReferenceContext): boolean {
-    const tokens = [...template.matchAll(/\s*(&&|\|\||==|!=|!|\(|\)|\$[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*/gy)];
+    const tokens = [...template.matchAll(/\s*(&&|\|\||==|!=|!|\(|\)|'[^']*'|\$[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*/gy)];
     if (tokens.map(match => match[0]).join('') !== template) throw new Error(`Invalid boolean expression: ${template}`);
     const items = tokens.map(match => match[1]);
     let position = 0;
@@ -36,15 +36,15 @@ export class BooleanExpressionTemplate extends ConfigFileTemplate {
       if (found !== undefined && typeof found !== 'boolean') throw new Error(`Boolean expression operand is not a boolean: ${reference}`);
       return found ?? false;
     };
-    // `a == b` / `a != b` compare two references; a missing side is never equal to anything.
+    // `a == b` / `a != b` compare a reference with another reference or a quoted literal (`$a == 'x'`); a missing side is never equal to anything.
     const comparison = (reference: string): boolean => {
       const operator = items[position];
       if (operator !== '==' && operator !== '!=') return operand(reference);
       position++;
       const right = items[position++];
-      if (!right?.startsWith('$')) throw new Error(`Invalid boolean expression: ${template}`);
+      if (!right?.startsWith('$') && !right?.startsWith("'")) throw new Error(`Invalid boolean expression: ${template}`);
       const left = value(reference);
-      const other = value(right);
+      const other = right.startsWith("'") ? right.slice(1, -1) : value(right);
       const equal = left !== undefined && other !== undefined && left === other;
       return operator === '==' ? equal : !equal;
     };

@@ -32,6 +32,7 @@ a field of the value being processed.
 | `$agent.capabilities[]` | Every element in that array, in order. |
 | `$agent.capabilities[].tools[]` | Chained `[]` gives one flat list. |
 | `{$agent.NAME}/{$server}` | Interpolated text. Each reference must resolve to a scalar or the derivation fails. |
+| `{ $join: $rule.activation.paths, with: ", ", prefix: "Applies to: " }` | Renders an array of scalars as one string; an absent source gives no value, an empty array gives `""`. In boolean `when` expressions a reference may be compared with a quoted literal (`$rule.activation.mode == 'on-demand'`). |
 | `$$agent.name` | Literal text `$agent.name`. |
 | `!$skill.invocation.automatic \|\| $skill.a && ($skill.b)` | Boolean expression (`&&`, `\|\|`, `!`, parentheses). Operands must be boolean; a missing operand counts as false. |
 
@@ -305,3 +306,7 @@ and [Codex user skill examples](https://developers.openai.com/blog/eval-skills).
 Shared payload normalization from ADR-0018 is superseded by ADR-0020; the registry now aggregates identities only.
 
 Canonical tool identities are stable references; providers own argument/result schemas ([ADR-0020](adr/0020-canonical-identity-native-payloads.md)).
+
+## extends, import and $remove
+
+`extends: <profile id>` (schemaVersion 2 only; the parent must be schemaVersion 2) and `import: [<preset id>]` are resolved by `resolveExtensions` in `src/lib/extensions.ts`. Layers merge in order: parent profile, imported presets, then the profile itself. Maps merge by key, lists and scalars replace, and `null` is a plain value. `key: { $remove: true }` deletes a map key (a kind, variant, entry key or inherited field) from the layer below; removing something that is not there is an error, and no `$remove` survives the merge. Presets carry only `schemaVersion`, `name`, `import`, `sinks` and `transforms`, and cannot use `extends:`. Cycles are rejected. Loader wiring of `resolveExtensions` is pending.
