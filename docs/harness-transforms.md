@@ -74,9 +74,14 @@ is ambiguous and fails; write `$this.name` for the field.
 ```yaml
 transforms:
   agent:
-    path: .opencode/agents/{name}.md
-    encoding: markdown
-    resourcePath: .opencode/agent-resources/{name}
+    path: ".opencode/agents/{name}.md"
+    entrypoint: true
+    resources:
+      path: ".opencode/agent-resources/{name}"
+    bindings:
+      TOOLS: { provider: effectiveTools }
+    defaults:
+      mode: subagent
     fields:
       description: $agent.description
       model: $agent.model
@@ -85,12 +90,11 @@ transforms:
         $use: { action: $this, resource: "*", effect: allow }
 ```
 
-`$agent.TOOLS` is the flat, deduplicated list of the agent's effective tools: its own `capabilities`, then tools granted to it by selected skills and rules (`grants`, see [definitions](definitions.md#grants-skills-and-rules-lend-tools)). Each carries `selector`, `type`, `server`, `operation`,
+`bindings: { TOOLS: { provider: effectiveTools } }` makes the profile, not the item kind, choose where `TOOLS` comes from; a kind that declares no binding never resolves tools or reports tool notes. `$agent.TOOLS` is the flat, deduplicated list of the agent's effective tools: its own `capabilities`, then tools granted to it by selected skills and rules (`grants`, see [definitions](definitions.md#grants-skills-and-rules-lend-tools)). Each carries `selector`, `type`, `server`, `operation`,
 `qualified`, its canonical `id` (client tools) and `native.<context>`: the native names the profile's `tools` block
 ([below](#tools-block)) gives that tool in each context. A template reads the context it needs and never maps names itself;
 `$use` then wraps each native name in a native entry. A tool the client cannot express has no `native`, is left out, and is
-recorded as a "no native equivalent" note. A profile whose agent template does not read `$agent.TOOLS` does not resolve
-agent tools at all. An agent with no `capabilities` still gets `TOOLS` when it is granted tools.
+recorded as a "no native equivalent" note. A kind that carries no `capabilities` gets an empty `TOOLS`. An agent with no `capabilities` still gets `TOOLS` when it is granted tools.
 
 ## Tools block
 
@@ -251,6 +255,8 @@ The shipped claude-code and opencode `rule` entries use the new layout (an entry
 **Design addition (decision 37, unsupported variants).** A variant may declare `unsupported: "<message>"` instead of `path`, `fields` or any other body key (only `when` may accompany it; any other key, or an empty message, is a load error). It states that the value its `when` selects is deliberately not renderable: the coverage check counts that value as covered, and selecting it throws exactly the message, so a profile no longer needs hand-written gap errors. `tools --check` lists each one as `info` (`<kind>: <field> "<value>" declared unsupported: <message>`), never as an error; an abstract base with a gap and no such variant stays an error (its text now also suggests `unsupported: "<message>"`). The old-layout adapter lowers its gaps into these variants with the texts unchanged (`Profile cannot preserve path-scoped rules`, `Profile cannot represent SSE transport`). Decision 22 (the coverage-gated fallback above) is unchanged: a concrete base still serves values no variant names, and `unsupported` is the opt-in alternative that refuses them.
 
 **Capsule index.** Any output may declare `index: { file, heading?, intro?, limit?, globs? }` (the mechanism is not rule-specific; the defaults `on-demand-rules`, `Load a rule below when its description matches the task:` and 100 live in the model, `INDEX_DEFAULTS` in `src/models/transform-model.ts`). `file` is the aggregate file that lists the output; it then ends with a `## <heading>` section holding the intro and one line per indexed output in item-id order, `- <name>[ — <description>][ (applies to: <globs>)] → <path>`, the path relative to the aggregate file, the description cut at `limit` characters on a word boundary with `…`. `globs` names the reference whose list is shown (for example `$rule.activation.paths`); without it no globs are shown. Two outputs indexing one file with a different heading or intro are an error. The shipped profiles do not use it yet; `tests/render-rule-pilot.test.ts` covers it with the synthetic profile.
+
+The claude-code and opencode profiles write `mcp` and `bundle` as ordinary `transforms` entries. `mcp` is an abstract base holding the merge options inline (`sink: merge`, `format`, `section`, `key: "{name}"`, `content: none`, `actions`, `alternatePaths`, `previousSections`) with one variant per transport that adds `path` and `fields`; a transport the profile cannot write is an `unsupported` variant (opencode `sse`: `Profile cannot represent SSE transport`). `bundle` is a plain file entry (`content: definition`, `note`, `entrypoint: false`, `related: false`). The older top-level `mcp:`/`bundle:` blocks below remain for profiles that still use them (codex).
 
 `mcp.path`, `alternatePaths`, `format` and `section` control configuration merging.
 `previousSections` permits migration of owned keys from an old section. Ownership,

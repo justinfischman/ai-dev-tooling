@@ -8,8 +8,6 @@ scopes:
     root: "~"
     pathMappings:
       .mcp.json: .claude.json
-bundle:
-  resourcePath: .claude/bundles/{name}
 tools:
   # Native names for the canonical tools (src/contracts/tools.yaml). `matcher` and `allow` read `default`; `allow` differs only
   # where the agent allowlist must also grant the built-in the MCP operation stands in for.
@@ -79,8 +77,10 @@ tools:
           allow: [mcp__bash__kill_background, TaskStop]
 transforms:
   skill:
-    path: .claude/skills/{name}/SKILL.md
-    embedContract: false
+    path: ".claude/skills/{name}/SKILL.md"
+    entrypoint: true
+    resources:
+      path: ".claude/skills/{name}"
     fields:
       name: $skill.name
       description: $skill.description
@@ -89,18 +89,22 @@ transforms:
         $from: $skill.invocation.automatic
         $use: "!$this"
       user-invocable: $skill.invocation.userInvocable
-    resourcePath: .claude/skills/{name}
   command:
-    path: .claude/commands/{name}.md
-    embedContract: false
+    path: ".claude/commands/{name}.md"
+    entrypoint: true
+    resources:
+      path: ".claude/command-resources/{name}"
     fields:
       description: $command.description
       argument-hint: $command.argumentHint
       model: $command.model
-    resourcePath: .claude/command-resources/{name}
   agent:
-    path: .claude/agents/{name}.md
-    embedContract: false
+    path: ".claude/agents/{name}.md"
+    entrypoint: true
+    resources:
+      path: ".claude/agent-resources/{name}"
+    bindings:
+      TOOLS: { provider: effectiveTools }
     fields:
       name: $agent.name
       description: $agent.description
@@ -110,7 +114,6 @@ transforms:
       tools:
         $from: $agent.TOOLS[].native.allow[]
         $unique: true
-    resourcePath: .claude/agent-resources/{name}
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
     resources:
@@ -124,29 +127,47 @@ transforms:
         when: $rule.activation.mode == 'on-demand'
         path: ".claude/rule-capsules/{name}/RULE.md"
         fields: {}
-mcp:
-  path: .mcp.json
-  format: json
-  section: mcpServers
-  resourcePath: .claude/mcp-resources/{name}
-  actions:
-    env: "${<arg>}"
-  transports:
-    stdio:
-      fields:
-        command: $mcp.transport.command
-        args: $mcp.transport.args
-        env: $mcp.transport.env
-    http:
-      fields:
-        type: $mcp.transport.type
-        url: $mcp.transport.url
-        headers: $mcp.transport.headers
-    sse:
-      fields:
-        type: $mcp.transport.type
-        url: $mcp.transport.url
-        headers: $mcp.transport.headers
+  mcp:
+    resources:
+      path: ".claude/mcp-resources/{name}"
+    sink: merge
+    format: json
+    section: mcpServers
+    key: "{name}"
+    content: none
+    actions:
+      env: "${<arg>}"
+    variants:
+      stdio:
+        when: $mcp.transport.type == 'stdio'
+        path: .mcp.json
+        fields:
+          command: $mcp.transport.command
+          args: $mcp.transport.args
+          env: $mcp.transport.env
+      http:
+        when: $mcp.transport.type == 'http'
+        path: .mcp.json
+        fields:
+          type: $mcp.transport.type
+          url: $mcp.transport.url
+          headers: $mcp.transport.headers
+      sse:
+        when: $mcp.transport.type == 'sse'
+        path: .mcp.json
+        fields:
+          type: $mcp.transport.type
+          url: $mcp.transport.url
+          headers: $mcp.transport.headers
+  bundle:
+    resources:
+      path: ".claude/bundles/{name}"
+    path: ".claude/bundles/{name}/BUNDLE.yaml"
+    encoding: yaml
+    content: definition
+    note: "{id}: installed as a portable dependency bundle; native plugin packages are not generated."
+    entrypoint: false
+    related: false
 canonicalPath: .claude/definitions/{kind}/{name}.yaml
 usage:
   sources:

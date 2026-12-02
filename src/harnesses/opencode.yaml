@@ -8,8 +8,6 @@ scopes:
     root: ~/.config/opencode
     pathMappings:
       .opencode: .
-bundle:
-  resourcePath: .opencode/bundles/{name}
 tools:
   # Native names for the canonical tools (src/contracts/tools.yaml). `default` is the tool id as seen by event.tool;
   # `permission` is the key in the agent permission map, where writing is granted through `edit`.
@@ -50,25 +48,31 @@ tools:
     native: "{server}_{operation}"
 transforms:
   skill:
-    path: .opencode/skills/{name}/SKILL.md
-    embedContract: false
+    path: ".opencode/skills/{name}/SKILL.md"
+    entrypoint: true
+    resources:
+      path: ".opencode/skills/{name}"
     fields:
       name: $skill.name
       description: $skill.description
       # Listed to the model only when the skill is automatic AND marked worth the prompt cost; a missing flag counts as false.
       metadata.opencode/autoinvoke: $skill.invocation.automatic && $skill.invocation.alwaysInPrompt
-    resourcePath: .opencode/skills/{name}
   command:
-    path: .opencode/commands/{name}.md
-    embedContract: false
+    path: ".opencode/commands/{name}.md"
+    entrypoint: true
+    resources:
+      path: ".opencode/command-resources/{name}"
     fields:
       description: $command.description
       agent: $command.agent
       model: $command.model
-    resourcePath: .opencode/command-resources/{name}
   agent:
-    path: .opencode/agents/{name}.md
-    embedContract: false
+    path: ".opencode/agents/{name}.md"
+    entrypoint: true
+    resources:
+      path: ".opencode/agent-resources/{name}"
+    bindings:
+      TOOLS: { provider: effectiveTools }
     fields:
       description: $agent.description
       model: $agent.model
@@ -80,7 +84,6 @@ transforms:
           effect: allow
     defaults:
       mode: subagent
-    resourcePath: .opencode/agent-resources/{name}
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
     resources:
@@ -97,30 +100,49 @@ transforms:
         when: $rule.activation.mode == 'on-demand'
         sink: file
         path: ".opencode/rule-capsules/{name}/RULE.md"
-mcp:
-  path: opencode.json
-  format: json
-  alternatePaths:
-    - opencode.jsonc
-  section: mcp.servers
-  resourcePath: .opencode/mcp-resources/{name}
-  previousSections:
-    - mcp
-  actions:
-    env: "{env:<arg>}"
-  transports:
-    stdio:
-      fields:
-        type: local
-        disabled: $mcp.disabledByDefault
-        command:
-          - $mcp.transport.command
-          - $mcp.transport.args[]
-        environment: $mcp.transport.env
-    http:
-      fields:
-        type: remote
-        disabled: $mcp.disabledByDefault
-        url: $mcp.transport.url
-        headers: $mcp.transport.headers
+  mcp:
+    resources:
+      path: ".opencode/mcp-resources/{name}"
+    sink: merge
+    format: json
+    section: mcp.servers
+    key: "{name}"
+    content: none
+    alternatePaths:
+      - opencode.jsonc
+    previousSections:
+      - mcp
+    actions:
+      env: "{env:<arg>}"
+    variants:
+      stdio:
+        when: $mcp.transport.type == 'stdio'
+        path: opencode.json
+        fields:
+          type: local
+          disabled: $mcp.disabledByDefault
+          command:
+            - $mcp.transport.command
+            - $mcp.transport.args[]
+          environment: $mcp.transport.env
+      http:
+        when: $mcp.transport.type == 'http'
+        path: opencode.json
+        fields:
+          type: remote
+          disabled: $mcp.disabledByDefault
+          url: $mcp.transport.url
+          headers: $mcp.transport.headers
+      sse:
+        when: $mcp.transport.type == 'sse'
+        unsupported: "Profile cannot represent SSE transport"
+  bundle:
+    resources:
+      path: ".opencode/bundles/{name}"
+    path: ".opencode/bundles/{name}/BUNDLE.yaml"
+    encoding: yaml
+    content: definition
+    note: "{id}: installed as a portable dependency bundle; native plugin packages are not generated."
+    entrypoint: false
+    related: false
 canonicalPath: .opencode/definitions/{kind}/{name}.yaml

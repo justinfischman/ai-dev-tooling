@@ -1,6 +1,6 @@
 import type { DataMap } from '../types.js';
 import type { Definition } from '../definitions/index.js';
-import { agentTools, effectiveTools, type Tool } from './capabilities.js';
+import { agentTools, effectiveTools, type CapabilityCarrier, type Tool } from './capabilities.js';
 import type { ToolCatalog } from './tool-catalog.js';
 
 /** What a provider may read about the item being rendered. */
@@ -25,23 +25,27 @@ export interface BindingProvider {
   notes(context: BindingContext): string[];
 }
 
-/** An agent's effective tools (own capabilities plus grants from its skills and rules), each resolved to this client's native names. */
+/** A definition viewed as a tool carrier: kinds without `capabilities` carry none. */
+function carrierOf(definition: Definition): CapabilityCarrier {
+  return { name: definition.name, ...('capabilities' in definition ? { capabilities: definition.capabilities } : {}) };
+}
+
+/** An item's effective tools (own capabilities plus grants from its skills and rules), each resolved to this client's native names. The profile decides which kinds bind it. */
 class EffectiveToolsProvider implements BindingProvider {
   public readonly name = 'effectiveTools';
 
   public effective(definition: Definition, items: readonly { id: string; definition: Definition }[]): readonly Tool[] | undefined {
-    return definition.kind === 'agent' ? effectiveTools(definition, items) : undefined;
+    return effectiveTools(carrierOf(definition), items);
   }
 
   private toolsOf({ definition, effective }: BindingContext): readonly Tool[] {
-    return definition.kind === 'agent' ? effective ?? agentTools(definition) : [];
+    return effective ?? agentTools(carrierOf(definition));
   }
 
   public resolve(context: BindingContext): DataMap[] | undefined {
     const tools = this.toolsOf(context);
-    const { definition } = context;
-    // Mirrors the original agent binding: only an agent with capabilities or tools gets a value.
-    if (definition.kind !== 'agent' || !(definition.capabilities || tools.length)) return undefined;
+    // Mirrors the original agent binding: only an item with capabilities or tools gets a value.
+    if (!(carrierOf(context.definition).capabilities || tools.length)) return undefined;
     return tools.map(tool => context.catalog.resolve(tool.selector));
   }
 

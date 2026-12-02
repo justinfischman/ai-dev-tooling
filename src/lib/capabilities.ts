@@ -26,8 +26,11 @@ function assertUnique(selectors: readonly string[], field: string): void {
   }
 }
 
+/** Any definition that may declare its own tools; a kind without `capabilities` simply has none. */
+export interface CapabilityCarrier { readonly name: string; readonly capabilities?: readonly string[] }
+
 /** Every declared tool once, in declaration order. */
-export function agentTools(definition: AgentDefinition): Tool[] {
+export function agentTools(definition: CapabilityCarrier): Tool[] {
   return uniqueTools(definition.capabilities ?? []);
 }
 
@@ -62,7 +65,7 @@ export function grantedTools(definition: GrantCarrier): Tool[] {
  * What the agent may use: its own capabilities, then the tools each granter in `items` lends it
  * (granters sorted by id), each tool once. `*` matches every agent; names that are not selected never apply, and `except` agents never receive the granter's tools.
  */
-export function effectiveTools(agent: AgentDefinition, items: readonly { id: string; definition: GrantCarrier }[]): Tool[] {
+export function effectiveTools(agent: CapabilityCarrier, items: readonly { id: string; definition: GrantCarrier }[]): Tool[] {
   const selectors = [...agent.capabilities ?? []];
   for (const item of [...items].sort((a, b) => a.id.localeCompare(b.id))) {
     const grants = grantsOf(item.definition);
