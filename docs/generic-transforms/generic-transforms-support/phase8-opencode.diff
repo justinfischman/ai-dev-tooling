@@ -1,0 +1,2704 @@
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/a-connect.out /tmp/adt-gt/run-8-after/opencode/a-connect.out
+378,394d377
+<     "rule:rule-async-for-io-operations: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-class-design-guidelines: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-index-sync: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-self-improvement: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-docstring-requirements: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-error-boundary-components: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-factory-pattern-libraries: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-input-sanitization: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-interface-first-design: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-jwt-authorization-required: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-logging-and-error-handling-standards: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-pydantic-for-validation: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-python-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-type-hints: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-typescript-interfaces: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-solid-principles: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-typescript-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+1483a1467,1534
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-async-for-io-operations/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-class-design-guidelines/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-index-sync/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-self-improvement/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-docstring-requirements/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-error-boundary-components/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-input-sanitization/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-interface-first-design/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-jwt-authorization-required/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-pydantic-for-validation/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-python-naming-conventions/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-type-hints/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-solid-principles/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md",
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/a-install.out /tmp/adt-gt/run-8-after/opencode/a-install.out
+378,394d377
+<     "rule:rule-async-for-io-operations: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-class-design-guidelines: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-index-sync: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-self-improvement: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-docstring-requirements: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-error-boundary-components: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-factory-pattern-libraries: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-input-sanitization: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-interface-first-design: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-jwt-authorization-required: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-logging-and-error-handling-standards: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-pydantic-for-validation: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-python-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-type-hints: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-typescript-interfaces: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-solid-principles: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-typescript-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+1483a1467,1534
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-async-for-io-operations/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-class-design-guidelines/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-index-sync/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-self-improvement/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-docstring-requirements/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-error-boundary-components/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-input-sanitization/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-interface-first-design/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-jwt-authorization-required/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-pydantic-for-validation/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-python-naming-conventions/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-type-hints/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-solid-principles/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md",
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b1-global-install.out /tmp/adt-gt/run-8-after/opencode/b1-global-install.out
+378,394d377
+<     "rule:rule-async-for-io-operations: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-class-design-guidelines: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-index-sync: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-self-improvement: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-docstring-requirements: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-error-boundary-components: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-factory-pattern-libraries: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-input-sanitization: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-interface-first-design: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-jwt-authorization-required: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-logging-and-error-handling-standards: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-pydantic-for-validation: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-python-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-type-hints: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-typescript-interfaces: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-solid-principles: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-typescript-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+1491a1475,1542
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-async-for-io-operations/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-class-design-guidelines/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-command-index-sync/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-command-self-improvement/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-docstring-requirements/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-error-boundary-components/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-factory-pattern-libraries/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-input-sanitization/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-interface-first-design/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-jwt-authorization-required/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-logging-and-error-handling-standards/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-pydantic-for-validation/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-python-naming-conventions/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-require-type-hints/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-require-typescript-interfaces/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-solid-principles/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-typescript-naming-conventions/RULE.md",
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b1-project-install.out /tmp/adt-gt/run-8-after/opencode/b1-project-install.out
+378,394d377
+<     "rule:rule-async-for-io-operations: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-class-design-guidelines: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-index-sync: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-self-improvement: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-docstring-requirements: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-error-boundary-components: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-factory-pattern-libraries: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-input-sanitization: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-interface-first-design: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-jwt-authorization-required: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-logging-and-error-handling-standards: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-pydantic-for-validation: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-python-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-type-hints: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-typescript-interfaces: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-solid-principles: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-typescript-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+1483a1467,1534
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-async-for-io-operations/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-class-design-guidelines/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-index-sync/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-self-improvement/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-docstring-requirements/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-error-boundary-components/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-input-sanitization/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-interface-first-design/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-jwt-authorization-required/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-pydantic-for-validation/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-python-naming-conventions/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-type-hints/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-solid-principles/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md",
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/AGENTS.md /tmp/adt-gt/run-8-after/opencode/b2-global/AGENTS.md
+7c7
+< ## rule-async-for-io-operations
+---
+> ## on-demand-rules
+9c9
+< # Async For Io Operations
+---
+> Load a rule below when its description matches the task:
+11,13c11,29
+< Use async/await for all I/O-bound operations (network, database, file streaming).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+---
+> - agent-collaboration — Coordinate scoped actors with explicit ownership and verified handoffs. → rule-capsules/agent-collaboration/RULE.md
+> - rule-async-for-io-operations — Apply async I/O requirements when writing or reviewing network, database, or file operations. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-async-for-io-operations/RULE.md
+> - rule-class-design-guidelines — Apply composition, injection, and class complexity limits when designing or reviewing classes. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-class-design-guidelines/RULE.md
+> - rule-command-index-sync — Keep command and agent indexes current when adding or changing their definitions. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → rule-capsules/rule-command-index-sync/RULE.md
+> - rule-command-self-improvement — Evaluate recurring workflows for reusable command extraction. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → rule-capsules/rule-command-self-improvement/RULE.md
+> - rule-docstring-requirements — Apply public Python API docstring requirements when writing or reviewing classes and functions. (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-docstring-requirements/RULE.md
+> - rule-error-boundary-components — Apply React Error Boundary requirements to critical UI component trees. (applies to: **/*.{tsx,jsx}) → rule-capsules/rule-error-boundary-components/RULE.md
+> - rule-factory-pattern-libraries — Apply factory and dependency injection requirements when constructing library or service clients. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-factory-pattern-libraries/RULE.md
+> - rule-input-sanitization — Apply validation and sanitization requirements at external input boundaries. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-input-sanitization/RULE.md
+> - rule-interface-first-design — Apply interface-first design requirements when defining or extending functionality. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-interface-first-design/RULE.md
+> - rule-jwt-authorization-required — Apply endpoint authorization requirements when creating or reviewing APIs. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-jwt-authorization-required/RULE.md
+> - rule-logging-and-error-handling-standards — Apply structured logging and exception handling requirements when writing or reviewing production… (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-logging-and-error-handling-standards/RULE.md
+> - rule-pydantic-for-validation — Apply Pydantic model requirements to validation, configuration, and API serialization. (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-pydantic-for-validation/RULE.md
+> - rule-python-naming-conventions — Apply Python naming conventions when writing or reviewing Python code. (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-python-naming-conventions/RULE.md
+> - rule-require-type-hints — Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python. (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-require-type-hints/RULE.md
+> - rule-require-typescript-interfaces — Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript. (applies to: **/*.{ts,tsx,mts,cts}) → rule-capsules/rule-require-typescript-interfaces/RULE.md
+> - rule-solid-principles — Apply SOLID requirements when designing or reviewing software responsibilities and dependencies. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-solid-principles/RULE.md
+> - rule-typescript-naming-conventions — Apply TypeScript naming conventions when writing or reviewing TypeScript code. (applies to: **/*.{ts,tsx,mts,cts}) → rule-capsules/rule-typescript-naming-conventions/RULE.md
+> - skill-execution — Apply procedures within actor permissions and describe unmet work without selecting actors or tool… → rule-capsules/skill-execution/RULE.md
+26,33d41
+< ## rule-class-design-guidelines
+< 
+< # Class Design Guidelines
+< 
+< Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+40,55d47
+< ## rule-command-index-sync
+< 
+< # Command Index Sync
+< 
+< Keep agent and command indexes synchronized with newly added or modified tools.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+< ## rule-command-self-improvement
+< 
+< # Command Self Improvement
+< 
+< Evaluate recurring workflows for extraction into reusable commands.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+68,97d59
+< ## rule-docstring-requirements
+< 
+< # Docstring Requirements
+< 
+< Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.
+< 
+< Read [the detailed standards and examples](<rules/rule-docstring-requirements/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-error-boundary-components
+< 
+< # Error Boundary Components
+< 
+< Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.
+< 
+< Read [the detailed standards and examples](<rules/rule-error-boundary-components/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{tsx,jsx}
+< <!--adt-->
+< ## rule-factory-pattern-libraries
+< 
+< # Factory Pattern Libraries
+< 
+< Use factory methods or dependency injection providers rather than hardcoding constructor calls.
+< 
+< Read [the detailed standards and examples](<rules/rule-factory-pattern-libraries/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+149,172d110
+< ## rule-input-sanitization
+< 
+< # Input Sanitization
+< 
+< Sanitize and validate all external input at boundaries before processing.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-interface-first-design
+< 
+< # Interface First Design
+< 
+< All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-jwt-authorization-required
+< 
+< # Jwt Authorization Required
+< 
+< All API endpoints require authorization checks by default, except explicit health probes.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+183,190d120
+< ## rule-logging-and-error-handling-standards
+< 
+< # Logging And Error Handling Standards
+< 
+< Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+227,270d156
+< ## rule-pydantic-for-validation
+< 
+< # Pydantic For Validation
+< 
+< Use Pydantic models for data validation, configuration, and API request/response serialization.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-python-naming-conventions
+< 
+< # Python Naming Conventions
+< 
+< Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<rules/rule-python-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-type-hints
+< 
+< # Require Type Hints
+< 
+< All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-typescript-interfaces
+< 
+< # Require Typescript Interfaces
+< 
+< All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+< <!--adt-->
+< ## rule-solid-principles
+< 
+< # Solid Principles
+< 
+< Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
+< 
+< Read [the detailed standards and examples](<rules/rule-solid-principles/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+282,291d167
+< <!--adt-->
+< ## rule-typescript-naming-conventions
+< 
+< # Typescript Naming Conventions
+< 
+< Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<rules/rule-typescript-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/agents/performance-reviewer.md /tmp/adt-gt/run-8-after/opencode/b2-global/agents/performance-reviewer.md
+70c70
+< - rule:rule-async-for-io-operations: [instructions](<../AGENTS.md>)
+---
+> - rule:rule-async-for-io-operations: [instructions](<../rule-capsules/rule-async-for-io-operations/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/agents/security-auditor.md /tmp/adt-gt/run-8-after/opencode/b2-global/agents/security-auditor.md
+76,77c76,77
+< - rule:rule-input-sanitization: [instructions](<../AGENTS.md>)
+< - rule:rule-jwt-authorization-required: [instructions](<../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+> - rule:rule-jwt-authorization-required: [instructions](<../rule-capsules/rule-jwt-authorization-required/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/agents/software-engineer.md /tmp/adt-gt/run-8-after/opencode/b2-global/agents/software-engineer.md
+88c88
+< - rule:rule-input-sanitization: [instructions](<../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+91,92c91,92
+< - rule:rule-require-type-hints: [instructions](<../AGENTS.md>)
+< - rule:rule-require-typescript-interfaces: [instructions](<../AGENTS.md>)
+---
+> - rule:rule-require-type-hints: [instructions](<../rule-capsules/rule-require-type-hints/RULE.md>)
+> - rule:rule-require-typescript-interfaces: [instructions](<../rule-capsules/rule-require-typescript-interfaces/RULE.md>)
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-async-for-io-operations
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-class-design-guidelines
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-command-index-sync
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-command-self-improvement
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-docstring-requirements
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-error-boundary-components
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-factory-pattern-libraries
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-input-sanitization
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-interface-first-design
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-jwt-authorization-required
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-logging-and-error-handling-standards
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-pydantic-for-validation
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-python-naming-conventions
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-require-type-hints
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-require-typescript-interfaces
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-solid-principles
+Only in /tmp/adt-gt/run-8-after/opencode/b2-global/rule-capsules: rule-typescript-naming-conventions
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/skills/docstring-requirements/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-global/skills/docstring-requirements/SKILL.md
+33c33
+< - rule:rule-docstring-requirements: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-docstring-requirements: [instructions](<../../rule-capsules/rule-docstring-requirements/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/skills/error-boundary-components/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-global/skills/error-boundary-components/SKILL.md
+33c33
+< - rule:rule-error-boundary-components: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-error-boundary-components: [instructions](<../../rule-capsules/rule-error-boundary-components/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/skills/factory-pattern-libraries/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-global/skills/factory-pattern-libraries/SKILL.md
+33c33
+< - rule:rule-factory-pattern-libraries: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-factory-pattern-libraries: [instructions](<../../rule-capsules/rule-factory-pattern-libraries/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/skills/python-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-global/skills/python-naming-conventions/SKILL.md
+33c33
+< - rule:rule-python-naming-conventions: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-python-naming-conventions: [instructions](<../../rule-capsules/rule-python-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/skills/software-engineering-patterns/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-global/skills/software-engineering-patterns/SKILL.md
+33c33
+< - rule:rule-solid-principles: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-solid-principles: [instructions](<../../rule-capsules/rule-solid-principles/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global/skills/typescript-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-global/skills/typescript-naming-conventions/SKILL.md
+33c33
+< - rule:rule-typescript-naming-conventions: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-typescript-naming-conventions: [instructions](<../../rule-capsules/rule-typescript-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global-connect.out /tmp/adt-gt/run-8-after/opencode/b2-global-connect.out
+378,394d377
+<     "rule:rule-async-for-io-operations: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-class-design-guidelines: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-index-sync: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-self-improvement: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-docstring-requirements: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-error-boundary-components: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-factory-pattern-libraries: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-input-sanitization: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-interface-first-design: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-jwt-authorization-required: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-logging-and-error-handling-standards: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-pydantic-for-validation: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-python-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-type-hints: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-typescript-interfaces: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-solid-principles: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-typescript-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+1491a1475,1542
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-async-for-io-operations/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-class-design-guidelines/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-command-index-sync/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-command-self-improvement/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-docstring-requirements/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-error-boundary-components/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-factory-pattern-libraries/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-input-sanitization/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-interface-first-design/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-jwt-authorization-required/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-logging-and-error-handling-standards/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-pydantic-for-validation/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-python-naming-conventions/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-require-type-hints/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-require-typescript-interfaces/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-solid-principles/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": "rule-capsules/rule-typescript-naming-conventions/RULE.md",
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-global-install.out /tmp/adt-gt/run-8-after/opencode/b2-global-install.out
+378,394d377
+<     "rule:rule-async-for-io-operations: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-class-design-guidelines: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-index-sync: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-self-improvement: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-docstring-requirements: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-error-boundary-components: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-factory-pattern-libraries: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-input-sanitization: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-interface-first-design: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-jwt-authorization-required: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-logging-and-error-handling-standards: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-pydantic-for-validation: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-python-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-type-hints: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-typescript-interfaces: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-solid-principles: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-typescript-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+1483a1467,1534
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-async-for-io-operations/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-class-design-guidelines/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-index-sync/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-self-improvement/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-docstring-requirements/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-error-boundary-components/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-input-sanitization/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-interface-first-design/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-jwt-authorization-required/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-pydantic-for-validation/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-python-naming-conventions/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-type-hints/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-solid-principles/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md",
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/agents/performance-reviewer.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/agents/performance-reviewer.md
+70c70
+< - rule:rule-async-for-io-operations: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-async-for-io-operations: [instructions](<../rule-capsules/rule-async-for-io-operations/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/agents/security-auditor.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/agents/security-auditor.md
+76,77c76,77
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+< - rule:rule-jwt-authorization-required: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+> - rule:rule-jwt-authorization-required: [instructions](<../rule-capsules/rule-jwt-authorization-required/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/agents/software-engineer.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/agents/software-engineer.md
+88c88
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+91,92c91,92
+< - rule:rule-require-type-hints: [instructions](<../../AGENTS.md>)
+< - rule:rule-require-typescript-interfaces: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-require-type-hints: [instructions](<../rule-capsules/rule-require-type-hints/RULE.md>)
+> - rule:rule-require-typescript-interfaces: [instructions](<../rule-capsules/rule-require-typescript-interfaces/RULE.md>)
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-async-for-io-operations
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-class-design-guidelines
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-command-index-sync
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-command-self-improvement
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-docstring-requirements
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-error-boundary-components
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-factory-pattern-libraries
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-input-sanitization
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-interface-first-design
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-jwt-authorization-required
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-logging-and-error-handling-standards
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-pydantic-for-validation
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-python-naming-conventions
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-require-type-hints
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-require-typescript-interfaces
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-solid-principles
+Only in /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/rule-capsules: rule-typescript-naming-conventions
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/skills/docstring-requirements/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/skills/docstring-requirements/SKILL.md
+33c33
+< - rule:rule-docstring-requirements: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-docstring-requirements: [instructions](<../../rule-capsules/rule-docstring-requirements/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/skills/error-boundary-components/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/skills/error-boundary-components/SKILL.md
+33c33
+< - rule:rule-error-boundary-components: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-error-boundary-components: [instructions](<../../rule-capsules/rule-error-boundary-components/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/skills/factory-pattern-libraries/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/skills/factory-pattern-libraries/SKILL.md
+33c33
+< - rule:rule-factory-pattern-libraries: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-factory-pattern-libraries: [instructions](<../../rule-capsules/rule-factory-pattern-libraries/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/skills/python-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/skills/python-naming-conventions/SKILL.md
+33c33
+< - rule:rule-python-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-python-naming-conventions: [instructions](<../../rule-capsules/rule-python-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/skills/software-engineering-patterns/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/skills/software-engineering-patterns/SKILL.md
+33c33
+< - rule:rule-solid-principles: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-solid-principles: [instructions](<../../rule-capsules/rule-solid-principles/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/.opencode/skills/typescript-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2-project/.opencode/skills/typescript-naming-conventions/SKILL.md
+33c33
+< - rule:rule-typescript-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-typescript-naming-conventions: [instructions](<../../rule-capsules/rule-typescript-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project/AGENTS.md /tmp/adt-gt/run-8-after/opencode/b2-project/AGENTS.md
+7c7
+< ## rule-async-for-io-operations
+---
+> ## on-demand-rules
+9c9
+< # Async For Io Operations
+---
+> Load a rule below when its description matches the task:
+11,13c11,29
+< Use async/await for all I/O-bound operations (network, database, file streaming).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+---
+> - agent-collaboration — Coordinate scoped actors with explicit ownership and verified handoffs. → .opencode/rule-capsules/agent-collaboration/RULE.md
+> - rule-async-for-io-operations — Apply async I/O requirements when writing or reviewing network, database, or file operations. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-async-for-io-operations/RULE.md
+> - rule-class-design-guidelines — Apply composition, injection, and class complexity limits when designing or reviewing classes. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-class-design-guidelines/RULE.md
+> - rule-command-index-sync — Keep command and agent indexes current when adding or changing their definitions. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-index-sync/RULE.md
+> - rule-command-self-improvement — Evaluate recurring workflows for reusable command extraction. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-self-improvement/RULE.md
+> - rule-docstring-requirements — Apply public Python API docstring requirements when writing or reviewing classes and functions. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-docstring-requirements/RULE.md
+> - rule-error-boundary-components — Apply React Error Boundary requirements to critical UI component trees. (applies to: **/*.{tsx,jsx}) → .opencode/rule-capsules/rule-error-boundary-components/RULE.md
+> - rule-factory-pattern-libraries — Apply factory and dependency injection requirements when constructing library or service clients. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md
+> - rule-input-sanitization — Apply validation and sanitization requirements at external input boundaries. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-input-sanitization/RULE.md
+> - rule-interface-first-design — Apply interface-first design requirements when defining or extending functionality. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-interface-first-design/RULE.md
+> - rule-jwt-authorization-required — Apply endpoint authorization requirements when creating or reviewing APIs. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-jwt-authorization-required/RULE.md
+> - rule-logging-and-error-handling-standards — Apply structured logging and exception handling requirements when writing or reviewing production… (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md
+> - rule-pydantic-for-validation — Apply Pydantic model requirements to validation, configuration, and API serialization. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-pydantic-for-validation/RULE.md
+> - rule-python-naming-conventions — Apply Python naming conventions when writing or reviewing Python code. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-python-naming-conventions/RULE.md
+> - rule-require-type-hints — Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-require-type-hints/RULE.md
+> - rule-require-typescript-interfaces — Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md
+> - rule-solid-principles — Apply SOLID requirements when designing or reviewing software responsibilities and dependencies. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-solid-principles/RULE.md
+> - rule-typescript-naming-conventions — Apply TypeScript naming conventions when writing or reviewing TypeScript code. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md
+> - skill-execution — Apply procedures within actor permissions and describe unmet work without selecting actors or tool… → .opencode/rule-capsules/skill-execution/RULE.md
+26,33d41
+< ## rule-class-design-guidelines
+< 
+< # Class Design Guidelines
+< 
+< Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+40,55d47
+< ## rule-command-index-sync
+< 
+< # Command Index Sync
+< 
+< Keep agent and command indexes synchronized with newly added or modified tools.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+< ## rule-command-self-improvement
+< 
+< # Command Self Improvement
+< 
+< Evaluate recurring workflows for extraction into reusable commands.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+68,97d59
+< ## rule-docstring-requirements
+< 
+< # Docstring Requirements
+< 
+< Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-docstring-requirements/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-error-boundary-components
+< 
+< # Error Boundary Components
+< 
+< Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-error-boundary-components/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{tsx,jsx}
+< <!--adt-->
+< ## rule-factory-pattern-libraries
+< 
+< # Factory Pattern Libraries
+< 
+< Use factory methods or dependency injection providers rather than hardcoding constructor calls.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-factory-pattern-libraries/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+149,172d110
+< ## rule-input-sanitization
+< 
+< # Input Sanitization
+< 
+< Sanitize and validate all external input at boundaries before processing.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-interface-first-design
+< 
+< # Interface First Design
+< 
+< All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-jwt-authorization-required
+< 
+< # Jwt Authorization Required
+< 
+< All API endpoints require authorization checks by default, except explicit health probes.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+183,190d120
+< ## rule-logging-and-error-handling-standards
+< 
+< # Logging And Error Handling Standards
+< 
+< Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+227,270d156
+< ## rule-pydantic-for-validation
+< 
+< # Pydantic For Validation
+< 
+< Use Pydantic models for data validation, configuration, and API request/response serialization.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-python-naming-conventions
+< 
+< # Python Naming Conventions
+< 
+< Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-python-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-type-hints
+< 
+< # Require Type Hints
+< 
+< All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-typescript-interfaces
+< 
+< # Require Typescript Interfaces
+< 
+< All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+< <!--adt-->
+< ## rule-solid-principles
+< 
+< # Solid Principles
+< 
+< Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-solid-principles/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+282,291d167
+< <!--adt-->
+< ## rule-typescript-naming-conventions
+< 
+< # Typescript Naming Conventions
+< 
+< Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-typescript-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project-connect.out /tmp/adt-gt/run-8-after/opencode/b2-project-connect.out
+378,394d377
+<     "rule:rule-async-for-io-operations: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-class-design-guidelines: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-index-sync: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-self-improvement: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-docstring-requirements: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-error-boundary-components: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-factory-pattern-libraries: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-input-sanitization: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-interface-first-design: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-jwt-authorization-required: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-logging-and-error-handling-standards: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-pydantic-for-validation: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-python-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-type-hints: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-typescript-interfaces: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-solid-principles: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-typescript-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+1483a1467,1534
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-async-for-io-operations/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-class-design-guidelines/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-index-sync/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-self-improvement/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-docstring-requirements/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-error-boundary-components/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-input-sanitization/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-interface-first-design/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-jwt-authorization-required/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-pydantic-for-validation/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-python-naming-conventions/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-type-hints/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-solid-principles/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md",
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2-project-install.out /tmp/adt-gt/run-8-after/opencode/b2-project-install.out
+378,394d377
+<     "rule:rule-async-for-io-operations: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-class-design-guidelines: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-index-sync: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-command-self-improvement: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-docstring-requirements: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-error-boundary-components: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-factory-pattern-libraries: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-input-sanitization: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-interface-first-design: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-jwt-authorization-required: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-logging-and-error-handling-standards: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-pydantic-for-validation: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-python-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-type-hints: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-require-typescript-interfaces: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-solid-principles: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+<     "rule:rule-typescript-naming-conventions: activation.paths is preserved in the canonical contract and instructions; this profile does not enforce it natively.",
+1483a1467,1534
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-async-for-io-operations/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-class-design-guidelines/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-index-sync/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-command-self-improvement/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-docstring-requirements/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-error-boundary-components/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-input-sanitization/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-interface-first-design/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-jwt-authorization-required/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-pydantic-for-validation/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-python-naming-conventions/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-type-hints/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-solid-principles/RULE.md",
+>       "action": "create"
+>     },
+>     {
+>       "path": ".opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md",
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/agents/performance-reviewer.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/agents/performance-reviewer.md
+70c70
+< - rule:rule-async-for-io-operations: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-async-for-io-operations: [instructions](<../rule-capsules/rule-async-for-io-operations/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/agents/security-auditor.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/agents/security-auditor.md
+76,77c76,77
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+< - rule:rule-jwt-authorization-required: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+> - rule:rule-jwt-authorization-required: [instructions](<../rule-capsules/rule-jwt-authorization-required/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/agents/software-engineer.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/agents/software-engineer.md
+88c88
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+91,92c91,92
+< - rule:rule-require-type-hints: [instructions](<../../AGENTS.md>)
+< - rule:rule-require-typescript-interfaces: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-require-type-hints: [instructions](<../rule-capsules/rule-require-type-hints/RULE.md>)
+> - rule:rule-require-typescript-interfaces: [instructions](<../rule-capsules/rule-require-typescript-interfaces/RULE.md>)
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-async-for-io-operations
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-class-design-guidelines
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-command-index-sync
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-command-self-improvement
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-docstring-requirements
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-error-boundary-components
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-factory-pattern-libraries
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-input-sanitization
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-interface-first-design
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-jwt-authorization-required
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-logging-and-error-handling-standards
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-pydantic-for-validation
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-python-naming-conventions
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-require-type-hints
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-require-typescript-interfaces
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-solid-principles
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/rule-capsules: rule-typescript-naming-conventions
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/skills/docstring-requirements/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/skills/docstring-requirements/SKILL.md
+33c33
+< - rule:rule-docstring-requirements: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-docstring-requirements: [instructions](<../../rule-capsules/rule-docstring-requirements/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/skills/error-boundary-components/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/skills/error-boundary-components/SKILL.md
+33c33
+< - rule:rule-error-boundary-components: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-error-boundary-components: [instructions](<../../rule-capsules/rule-error-boundary-components/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/skills/factory-pattern-libraries/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/skills/factory-pattern-libraries/SKILL.md
+33c33
+< - rule:rule-factory-pattern-libraries: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-factory-pattern-libraries: [instructions](<../../rule-capsules/rule-factory-pattern-libraries/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/skills/python-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/skills/python-naming-conventions/SKILL.md
+33c33
+< - rule:rule-python-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-python-naming-conventions: [instructions](<../../rule-capsules/rule-python-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/skills/software-engineering-patterns/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/skills/software-engineering-patterns/SKILL.md
+33c33
+< - rule:rule-solid-principles: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-solid-principles: [instructions](<../../rule-capsules/rule-solid-principles/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/.opencode/skills/typescript-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-global/.opencode/skills/typescript-naming-conventions/SKILL.md
+33c33
+< - rule:rule-typescript-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-typescript-naming-conventions: [instructions](<../../rule-capsules/rule-typescript-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-global/AGENTS.md /tmp/adt-gt/run-8-after/opencode/b2home-global/AGENTS.md
+7c7
+< ## rule-async-for-io-operations
+---
+> ## on-demand-rules
+9c9
+< # Async For Io Operations
+---
+> Load a rule below when its description matches the task:
+11,13c11,29
+< Use async/await for all I/O-bound operations (network, database, file streaming).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+---
+> - agent-collaboration — Coordinate scoped actors with explicit ownership and verified handoffs. → .opencode/rule-capsules/agent-collaboration/RULE.md
+> - rule-async-for-io-operations — Apply async I/O requirements when writing or reviewing network, database, or file operations. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-async-for-io-operations/RULE.md
+> - rule-class-design-guidelines — Apply composition, injection, and class complexity limits when designing or reviewing classes. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-class-design-guidelines/RULE.md
+> - rule-command-index-sync — Keep command and agent indexes current when adding or changing their definitions. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-index-sync/RULE.md
+> - rule-command-self-improvement — Evaluate recurring workflows for reusable command extraction. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-self-improvement/RULE.md
+> - rule-docstring-requirements — Apply public Python API docstring requirements when writing or reviewing classes and functions. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-docstring-requirements/RULE.md
+> - rule-error-boundary-components — Apply React Error Boundary requirements to critical UI component trees. (applies to: **/*.{tsx,jsx}) → .opencode/rule-capsules/rule-error-boundary-components/RULE.md
+> - rule-factory-pattern-libraries — Apply factory and dependency injection requirements when constructing library or service clients. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md
+> - rule-input-sanitization — Apply validation and sanitization requirements at external input boundaries. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-input-sanitization/RULE.md
+> - rule-interface-first-design — Apply interface-first design requirements when defining or extending functionality. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-interface-first-design/RULE.md
+> - rule-jwt-authorization-required — Apply endpoint authorization requirements when creating or reviewing APIs. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-jwt-authorization-required/RULE.md
+> - rule-logging-and-error-handling-standards — Apply structured logging and exception handling requirements when writing or reviewing production… (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md
+> - rule-pydantic-for-validation — Apply Pydantic model requirements to validation, configuration, and API serialization. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-pydantic-for-validation/RULE.md
+> - rule-python-naming-conventions — Apply Python naming conventions when writing or reviewing Python code. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-python-naming-conventions/RULE.md
+> - rule-require-type-hints — Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-require-type-hints/RULE.md
+> - rule-require-typescript-interfaces — Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md
+> - rule-solid-principles — Apply SOLID requirements when designing or reviewing software responsibilities and dependencies. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-solid-principles/RULE.md
+> - rule-typescript-naming-conventions — Apply TypeScript naming conventions when writing or reviewing TypeScript code. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md
+> - skill-execution — Apply procedures within actor permissions and describe unmet work without selecting actors or tool… → .opencode/rule-capsules/skill-execution/RULE.md
+26,33d41
+< ## rule-class-design-guidelines
+< 
+< # Class Design Guidelines
+< 
+< Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+40,55d47
+< ## rule-command-index-sync
+< 
+< # Command Index Sync
+< 
+< Keep agent and command indexes synchronized with newly added or modified tools.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+< ## rule-command-self-improvement
+< 
+< # Command Self Improvement
+< 
+< Evaluate recurring workflows for extraction into reusable commands.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+68,97d59
+< ## rule-docstring-requirements
+< 
+< # Docstring Requirements
+< 
+< Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-docstring-requirements/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-error-boundary-components
+< 
+< # Error Boundary Components
+< 
+< Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-error-boundary-components/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{tsx,jsx}
+< <!--adt-->
+< ## rule-factory-pattern-libraries
+< 
+< # Factory Pattern Libraries
+< 
+< Use factory methods or dependency injection providers rather than hardcoding constructor calls.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-factory-pattern-libraries/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+149,172d110
+< ## rule-input-sanitization
+< 
+< # Input Sanitization
+< 
+< Sanitize and validate all external input at boundaries before processing.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-interface-first-design
+< 
+< # Interface First Design
+< 
+< All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-jwt-authorization-required
+< 
+< # Jwt Authorization Required
+< 
+< All API endpoints require authorization checks by default, except explicit health probes.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+183,190d120
+< ## rule-logging-and-error-handling-standards
+< 
+< # Logging And Error Handling Standards
+< 
+< Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+227,270d156
+< ## rule-pydantic-for-validation
+< 
+< # Pydantic For Validation
+< 
+< Use Pydantic models for data validation, configuration, and API request/response serialization.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-python-naming-conventions
+< 
+< # Python Naming Conventions
+< 
+< Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-python-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-type-hints
+< 
+< # Require Type Hints
+< 
+< All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-typescript-interfaces
+< 
+< # Require Typescript Interfaces
+< 
+< All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+< <!--adt-->
+< ## rule-solid-principles
+< 
+< # Solid Principles
+< 
+< Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-solid-principles/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+282,291d167
+< <!--adt-->
+< ## rule-typescript-naming-conventions
+< 
+< # Typescript Naming Conventions
+< 
+< Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-typescript-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/agents/performance-reviewer.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/agents/performance-reviewer.md
+70c70
+< - rule:rule-async-for-io-operations: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-async-for-io-operations: [instructions](<../rule-capsules/rule-async-for-io-operations/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/agents/security-auditor.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/agents/security-auditor.md
+76,77c76,77
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+< - rule:rule-jwt-authorization-required: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+> - rule:rule-jwt-authorization-required: [instructions](<../rule-capsules/rule-jwt-authorization-required/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/agents/software-engineer.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/agents/software-engineer.md
+88c88
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+91,92c91,92
+< - rule:rule-require-type-hints: [instructions](<../../AGENTS.md>)
+< - rule:rule-require-typescript-interfaces: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-require-type-hints: [instructions](<../rule-capsules/rule-require-type-hints/RULE.md>)
+> - rule:rule-require-typescript-interfaces: [instructions](<../rule-capsules/rule-require-typescript-interfaces/RULE.md>)
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-async-for-io-operations
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-class-design-guidelines
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-command-index-sync
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-command-self-improvement
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-docstring-requirements
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-error-boundary-components
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-factory-pattern-libraries
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-input-sanitization
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-interface-first-design
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-jwt-authorization-required
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-logging-and-error-handling-standards
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-pydantic-for-validation
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-python-naming-conventions
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-require-type-hints
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-require-typescript-interfaces
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-solid-principles
+Only in /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/rule-capsules: rule-typescript-naming-conventions
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/skills/docstring-requirements/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/skills/docstring-requirements/SKILL.md
+33c33
+< - rule:rule-docstring-requirements: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-docstring-requirements: [instructions](<../../rule-capsules/rule-docstring-requirements/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/skills/error-boundary-components/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/skills/error-boundary-components/SKILL.md
+33c33
+< - rule:rule-error-boundary-components: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-error-boundary-components: [instructions](<../../rule-capsules/rule-error-boundary-components/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/skills/factory-pattern-libraries/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/skills/factory-pattern-libraries/SKILL.md
+33c33
+< - rule:rule-factory-pattern-libraries: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-factory-pattern-libraries: [instructions](<../../rule-capsules/rule-factory-pattern-libraries/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/skills/python-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/skills/python-naming-conventions/SKILL.md
+33c33
+< - rule:rule-python-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-python-naming-conventions: [instructions](<../../rule-capsules/rule-python-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/skills/software-engineering-patterns/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/skills/software-engineering-patterns/SKILL.md
+33c33
+< - rule:rule-solid-principles: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-solid-principles: [instructions](<../../rule-capsules/rule-solid-principles/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/.opencode/skills/typescript-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/b2home-project/.opencode/skills/typescript-naming-conventions/SKILL.md
+33c33
+< - rule:rule-typescript-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-typescript-naming-conventions: [instructions](<../../rule-capsules/rule-typescript-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/b2home-project/AGENTS.md /tmp/adt-gt/run-8-after/opencode/b2home-project/AGENTS.md
+7c7
+< ## rule-async-for-io-operations
+---
+> ## on-demand-rules
+9c9
+< # Async For Io Operations
+---
+> Load a rule below when its description matches the task:
+11,13c11,29
+< Use async/await for all I/O-bound operations (network, database, file streaming).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+---
+> - agent-collaboration — Coordinate scoped actors with explicit ownership and verified handoffs. → .opencode/rule-capsules/agent-collaboration/RULE.md
+> - rule-async-for-io-operations — Apply async I/O requirements when writing or reviewing network, database, or file operations. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-async-for-io-operations/RULE.md
+> - rule-class-design-guidelines — Apply composition, injection, and class complexity limits when designing or reviewing classes. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-class-design-guidelines/RULE.md
+> - rule-command-index-sync — Keep command and agent indexes current when adding or changing their definitions. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-index-sync/RULE.md
+> - rule-command-self-improvement — Evaluate recurring workflows for reusable command extraction. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-self-improvement/RULE.md
+> - rule-docstring-requirements — Apply public Python API docstring requirements when writing or reviewing classes and functions. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-docstring-requirements/RULE.md
+> - rule-error-boundary-components — Apply React Error Boundary requirements to critical UI component trees. (applies to: **/*.{tsx,jsx}) → .opencode/rule-capsules/rule-error-boundary-components/RULE.md
+> - rule-factory-pattern-libraries — Apply factory and dependency injection requirements when constructing library or service clients. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md
+> - rule-input-sanitization — Apply validation and sanitization requirements at external input boundaries. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-input-sanitization/RULE.md
+> - rule-interface-first-design — Apply interface-first design requirements when defining or extending functionality. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-interface-first-design/RULE.md
+> - rule-jwt-authorization-required — Apply endpoint authorization requirements when creating or reviewing APIs. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-jwt-authorization-required/RULE.md
+> - rule-logging-and-error-handling-standards — Apply structured logging and exception handling requirements when writing or reviewing production… (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md
+> - rule-pydantic-for-validation — Apply Pydantic model requirements to validation, configuration, and API serialization. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-pydantic-for-validation/RULE.md
+> - rule-python-naming-conventions — Apply Python naming conventions when writing or reviewing Python code. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-python-naming-conventions/RULE.md
+> - rule-require-type-hints — Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-require-type-hints/RULE.md
+> - rule-require-typescript-interfaces — Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md
+> - rule-solid-principles — Apply SOLID requirements when designing or reviewing software responsibilities and dependencies. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-solid-principles/RULE.md
+> - rule-typescript-naming-conventions — Apply TypeScript naming conventions when writing or reviewing TypeScript code. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md
+> - skill-execution — Apply procedures within actor permissions and describe unmet work without selecting actors or tool… → .opencode/rule-capsules/skill-execution/RULE.md
+26,33d41
+< ## rule-class-design-guidelines
+< 
+< # Class Design Guidelines
+< 
+< Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+40,55d47
+< ## rule-command-index-sync
+< 
+< # Command Index Sync
+< 
+< Keep agent and command indexes synchronized with newly added or modified tools.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+< ## rule-command-self-improvement
+< 
+< # Command Self Improvement
+< 
+< Evaluate recurring workflows for extraction into reusable commands.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+68,97d59
+< ## rule-docstring-requirements
+< 
+< # Docstring Requirements
+< 
+< Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-docstring-requirements/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-error-boundary-components
+< 
+< # Error Boundary Components
+< 
+< Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-error-boundary-components/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{tsx,jsx}
+< <!--adt-->
+< ## rule-factory-pattern-libraries
+< 
+< # Factory Pattern Libraries
+< 
+< Use factory methods or dependency injection providers rather than hardcoding constructor calls.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-factory-pattern-libraries/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+149,172d110
+< ## rule-input-sanitization
+< 
+< # Input Sanitization
+< 
+< Sanitize and validate all external input at boundaries before processing.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-interface-first-design
+< 
+< # Interface First Design
+< 
+< All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-jwt-authorization-required
+< 
+< # Jwt Authorization Required
+< 
+< All API endpoints require authorization checks by default, except explicit health probes.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+183,190d120
+< ## rule-logging-and-error-handling-standards
+< 
+< # Logging And Error Handling Standards
+< 
+< Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+227,270d156
+< ## rule-pydantic-for-validation
+< 
+< # Pydantic For Validation
+< 
+< Use Pydantic models for data validation, configuration, and API request/response serialization.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-python-naming-conventions
+< 
+< # Python Naming Conventions
+< 
+< Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-python-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-type-hints
+< 
+< # Require Type Hints
+< 
+< All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-typescript-interfaces
+< 
+< # Require Typescript Interfaces
+< 
+< All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+< <!--adt-->
+< ## rule-solid-principles
+< 
+< # Solid Principles
+< 
+< Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-solid-principles/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+282,291d167
+< <!--adt-->
+< ## rule-typescript-naming-conventions
+< 
+< # Typescript Naming Conventions
+< 
+< Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-typescript-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/AGENTS.md /tmp/adt-gt/run-8-after/opencode/global/AGENTS.md
+7c7
+< ## rule-async-for-io-operations
+---
+> ## on-demand-rules
+9c9
+< # Async For Io Operations
+---
+> Load a rule below when its description matches the task:
+11,13c11,29
+< Use async/await for all I/O-bound operations (network, database, file streaming).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+---
+> - agent-collaboration — Coordinate scoped actors with explicit ownership and verified handoffs. → rule-capsules/agent-collaboration/RULE.md
+> - rule-async-for-io-operations — Apply async I/O requirements when writing or reviewing network, database, or file operations. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-async-for-io-operations/RULE.md
+> - rule-class-design-guidelines — Apply composition, injection, and class complexity limits when designing or reviewing classes. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-class-design-guidelines/RULE.md
+> - rule-command-index-sync — Keep command and agent indexes current when adding or changing their definitions. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → rule-capsules/rule-command-index-sync/RULE.md
+> - rule-command-self-improvement — Evaluate recurring workflows for reusable command extraction. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → rule-capsules/rule-command-self-improvement/RULE.md
+> - rule-docstring-requirements — Apply public Python API docstring requirements when writing or reviewing classes and functions. (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-docstring-requirements/RULE.md
+> - rule-error-boundary-components — Apply React Error Boundary requirements to critical UI component trees. (applies to: **/*.{tsx,jsx}) → rule-capsules/rule-error-boundary-components/RULE.md
+> - rule-factory-pattern-libraries — Apply factory and dependency injection requirements when constructing library or service clients. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-factory-pattern-libraries/RULE.md
+> - rule-input-sanitization — Apply validation and sanitization requirements at external input boundaries. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-input-sanitization/RULE.md
+> - rule-interface-first-design — Apply interface-first design requirements when defining or extending functionality. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-interface-first-design/RULE.md
+> - rule-jwt-authorization-required — Apply endpoint authorization requirements when creating or reviewing APIs. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-jwt-authorization-required/RULE.md
+> - rule-logging-and-error-handling-standards — Apply structured logging and exception handling requirements when writing or reviewing production… (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-logging-and-error-handling-standards/RULE.md
+> - rule-pydantic-for-validation — Apply Pydantic model requirements to validation, configuration, and API serialization. (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-pydantic-for-validation/RULE.md
+> - rule-python-naming-conventions — Apply Python naming conventions when writing or reviewing Python code. (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-python-naming-conventions/RULE.md
+> - rule-require-type-hints — Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python. (applies to: **/*.py, **/*.pyi) → rule-capsules/rule-require-type-hints/RULE.md
+> - rule-require-typescript-interfaces — Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript. (applies to: **/*.{ts,tsx,mts,cts}) → rule-capsules/rule-require-typescript-interfaces/RULE.md
+> - rule-solid-principles — Apply SOLID requirements when designing or reviewing software responsibilities and dependencies. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → rule-capsules/rule-solid-principles/RULE.md
+> - rule-typescript-naming-conventions — Apply TypeScript naming conventions when writing or reviewing TypeScript code. (applies to: **/*.{ts,tsx,mts,cts}) → rule-capsules/rule-typescript-naming-conventions/RULE.md
+> - skill-execution — Apply procedures within actor permissions and describe unmet work without selecting actors or tool… → rule-capsules/skill-execution/RULE.md
+26,33d41
+< ## rule-class-design-guidelines
+< 
+< # Class Design Guidelines
+< 
+< Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+40,55d47
+< ## rule-command-index-sync
+< 
+< # Command Index Sync
+< 
+< Keep agent and command indexes synchronized with newly added or modified tools.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+< ## rule-command-self-improvement
+< 
+< # Command Self Improvement
+< 
+< Evaluate recurring workflows for extraction into reusable commands.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+68,97d59
+< ## rule-docstring-requirements
+< 
+< # Docstring Requirements
+< 
+< Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.
+< 
+< Read [the detailed standards and examples](<rules/rule-docstring-requirements/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-error-boundary-components
+< 
+< # Error Boundary Components
+< 
+< Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.
+< 
+< Read [the detailed standards and examples](<rules/rule-error-boundary-components/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{tsx,jsx}
+< <!--adt-->
+< ## rule-factory-pattern-libraries
+< 
+< # Factory Pattern Libraries
+< 
+< Use factory methods or dependency injection providers rather than hardcoding constructor calls.
+< 
+< Read [the detailed standards and examples](<rules/rule-factory-pattern-libraries/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+149,172d110
+< ## rule-input-sanitization
+< 
+< # Input Sanitization
+< 
+< Sanitize and validate all external input at boundaries before processing.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-interface-first-design
+< 
+< # Interface First Design
+< 
+< All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-jwt-authorization-required
+< 
+< # Jwt Authorization Required
+< 
+< All API endpoints require authorization checks by default, except explicit health probes.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+183,190d120
+< ## rule-logging-and-error-handling-standards
+< 
+< # Logging And Error Handling Standards
+< 
+< Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+227,270d156
+< ## rule-pydantic-for-validation
+< 
+< # Pydantic For Validation
+< 
+< Use Pydantic models for data validation, configuration, and API request/response serialization.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-python-naming-conventions
+< 
+< # Python Naming Conventions
+< 
+< Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<rules/rule-python-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-type-hints
+< 
+< # Require Type Hints
+< 
+< All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-typescript-interfaces
+< 
+< # Require Typescript Interfaces
+< 
+< All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+< <!--adt-->
+< ## rule-solid-principles
+< 
+< # Solid Principles
+< 
+< Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
+< 
+< Read [the detailed standards and examples](<rules/rule-solid-principles/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+282,291d167
+< <!--adt-->
+< ## rule-typescript-naming-conventions
+< 
+< # Typescript Naming Conventions
+< 
+< Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<rules/rule-typescript-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/agents/performance-reviewer.md /tmp/adt-gt/run-8-after/opencode/global/agents/performance-reviewer.md
+70c70
+< - rule:rule-async-for-io-operations: [instructions](<../AGENTS.md>)
+---
+> - rule:rule-async-for-io-operations: [instructions](<../rule-capsules/rule-async-for-io-operations/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/agents/security-auditor.md /tmp/adt-gt/run-8-after/opencode/global/agents/security-auditor.md
+76,77c76,77
+< - rule:rule-input-sanitization: [instructions](<../AGENTS.md>)
+< - rule:rule-jwt-authorization-required: [instructions](<../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+> - rule:rule-jwt-authorization-required: [instructions](<../rule-capsules/rule-jwt-authorization-required/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/agents/software-engineer.md /tmp/adt-gt/run-8-after/opencode/global/agents/software-engineer.md
+88c88
+< - rule:rule-input-sanitization: [instructions](<../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+91,92c91,92
+< - rule:rule-require-type-hints: [instructions](<../AGENTS.md>)
+< - rule:rule-require-typescript-interfaces: [instructions](<../AGENTS.md>)
+---
+> - rule:rule-require-type-hints: [instructions](<../rule-capsules/rule-require-type-hints/RULE.md>)
+> - rule:rule-require-typescript-interfaces: [instructions](<../rule-capsules/rule-require-typescript-interfaces/RULE.md>)
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-async-for-io-operations
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-class-design-guidelines
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-command-index-sync
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-command-self-improvement
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-docstring-requirements
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-error-boundary-components
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-factory-pattern-libraries
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-input-sanitization
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-interface-first-design
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-jwt-authorization-required
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-logging-and-error-handling-standards
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-pydantic-for-validation
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-python-naming-conventions
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-require-type-hints
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-require-typescript-interfaces
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-solid-principles
+Only in /tmp/adt-gt/run-8-after/opencode/global/rule-capsules: rule-typescript-naming-conventions
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/skills/docstring-requirements/SKILL.md /tmp/adt-gt/run-8-after/opencode/global/skills/docstring-requirements/SKILL.md
+33c33
+< - rule:rule-docstring-requirements: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-docstring-requirements: [instructions](<../../rule-capsules/rule-docstring-requirements/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/skills/error-boundary-components/SKILL.md /tmp/adt-gt/run-8-after/opencode/global/skills/error-boundary-components/SKILL.md
+33c33
+< - rule:rule-error-boundary-components: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-error-boundary-components: [instructions](<../../rule-capsules/rule-error-boundary-components/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/skills/factory-pattern-libraries/SKILL.md /tmp/adt-gt/run-8-after/opencode/global/skills/factory-pattern-libraries/SKILL.md
+33c33
+< - rule:rule-factory-pattern-libraries: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-factory-pattern-libraries: [instructions](<../../rule-capsules/rule-factory-pattern-libraries/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/skills/python-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/global/skills/python-naming-conventions/SKILL.md
+33c33
+< - rule:rule-python-naming-conventions: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-python-naming-conventions: [instructions](<../../rule-capsules/rule-python-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/skills/software-engineering-patterns/SKILL.md /tmp/adt-gt/run-8-after/opencode/global/skills/software-engineering-patterns/SKILL.md
+33c33
+< - rule:rule-solid-principles: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-solid-principles: [instructions](<../../rule-capsules/rule-solid-principles/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/global/skills/typescript-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/global/skills/typescript-naming-conventions/SKILL.md
+33c33
+< - rule:rule-typescript-naming-conventions: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-typescript-naming-conventions: [instructions](<../../rule-capsules/rule-typescript-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/agents/performance-reviewer.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/agents/performance-reviewer.md
+70c70
+< - rule:rule-async-for-io-operations: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-async-for-io-operations: [instructions](<../rule-capsules/rule-async-for-io-operations/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/agents/security-auditor.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/agents/security-auditor.md
+76,77c76,77
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+< - rule:rule-jwt-authorization-required: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+> - rule:rule-jwt-authorization-required: [instructions](<../rule-capsules/rule-jwt-authorization-required/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/agents/software-engineer.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/agents/software-engineer.md
+88c88
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+91,92c91,92
+< - rule:rule-require-type-hints: [instructions](<../../AGENTS.md>)
+< - rule:rule-require-typescript-interfaces: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-require-type-hints: [instructions](<../rule-capsules/rule-require-type-hints/RULE.md>)
+> - rule:rule-require-typescript-interfaces: [instructions](<../rule-capsules/rule-require-typescript-interfaces/RULE.md>)
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-async-for-io-operations
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-class-design-guidelines
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-command-index-sync
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-command-self-improvement
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-docstring-requirements
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-error-boundary-components
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-factory-pattern-libraries
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-input-sanitization
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-interface-first-design
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-jwt-authorization-required
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-logging-and-error-handling-standards
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-pydantic-for-validation
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-python-naming-conventions
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-require-type-hints
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-require-typescript-interfaces
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-solid-principles
+Only in /tmp/adt-gt/run-8-after/opencode/home/.opencode/rule-capsules: rule-typescript-naming-conventions
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/skills/docstring-requirements/SKILL.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/skills/docstring-requirements/SKILL.md
+33c33
+< - rule:rule-docstring-requirements: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-docstring-requirements: [instructions](<../../rule-capsules/rule-docstring-requirements/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/skills/error-boundary-components/SKILL.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/skills/error-boundary-components/SKILL.md
+33c33
+< - rule:rule-error-boundary-components: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-error-boundary-components: [instructions](<../../rule-capsules/rule-error-boundary-components/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/skills/factory-pattern-libraries/SKILL.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/skills/factory-pattern-libraries/SKILL.md
+33c33
+< - rule:rule-factory-pattern-libraries: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-factory-pattern-libraries: [instructions](<../../rule-capsules/rule-factory-pattern-libraries/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/skills/python-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/skills/python-naming-conventions/SKILL.md
+33c33
+< - rule:rule-python-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-python-naming-conventions: [instructions](<../../rule-capsules/rule-python-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/skills/software-engineering-patterns/SKILL.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/skills/software-engineering-patterns/SKILL.md
+33c33
+< - rule:rule-solid-principles: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-solid-principles: [instructions](<../../rule-capsules/rule-solid-principles/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/.opencode/skills/typescript-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/home/.opencode/skills/typescript-naming-conventions/SKILL.md
+33c33
+< - rule:rule-typescript-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-typescript-naming-conventions: [instructions](<../../rule-capsules/rule-typescript-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/home/AGENTS.md /tmp/adt-gt/run-8-after/opencode/home/AGENTS.md
+7c7
+< ## rule-async-for-io-operations
+---
+> ## on-demand-rules
+9c9
+< # Async For Io Operations
+---
+> Load a rule below when its description matches the task:
+11,13c11,29
+< Use async/await for all I/O-bound operations (network, database, file streaming).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+---
+> - agent-collaboration — Coordinate scoped actors with explicit ownership and verified handoffs. → .opencode/rule-capsules/agent-collaboration/RULE.md
+> - rule-async-for-io-operations — Apply async I/O requirements when writing or reviewing network, database, or file operations. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-async-for-io-operations/RULE.md
+> - rule-class-design-guidelines — Apply composition, injection, and class complexity limits when designing or reviewing classes. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-class-design-guidelines/RULE.md
+> - rule-command-index-sync — Keep command and agent indexes current when adding or changing their definitions. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-index-sync/RULE.md
+> - rule-command-self-improvement — Evaluate recurring workflows for reusable command extraction. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-self-improvement/RULE.md
+> - rule-docstring-requirements — Apply public Python API docstring requirements when writing or reviewing classes and functions. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-docstring-requirements/RULE.md
+> - rule-error-boundary-components — Apply React Error Boundary requirements to critical UI component trees. (applies to: **/*.{tsx,jsx}) → .opencode/rule-capsules/rule-error-boundary-components/RULE.md
+> - rule-factory-pattern-libraries — Apply factory and dependency injection requirements when constructing library or service clients. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md
+> - rule-input-sanitization — Apply validation and sanitization requirements at external input boundaries. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-input-sanitization/RULE.md
+> - rule-interface-first-design — Apply interface-first design requirements when defining or extending functionality. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-interface-first-design/RULE.md
+> - rule-jwt-authorization-required — Apply endpoint authorization requirements when creating or reviewing APIs. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-jwt-authorization-required/RULE.md
+> - rule-logging-and-error-handling-standards — Apply structured logging and exception handling requirements when writing or reviewing production… (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md
+> - rule-pydantic-for-validation — Apply Pydantic model requirements to validation, configuration, and API serialization. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-pydantic-for-validation/RULE.md
+> - rule-python-naming-conventions — Apply Python naming conventions when writing or reviewing Python code. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-python-naming-conventions/RULE.md
+> - rule-require-type-hints — Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-require-type-hints/RULE.md
+> - rule-require-typescript-interfaces — Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md
+> - rule-solid-principles — Apply SOLID requirements when designing or reviewing software responsibilities and dependencies. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-solid-principles/RULE.md
+> - rule-typescript-naming-conventions — Apply TypeScript naming conventions when writing or reviewing TypeScript code. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md
+> - skill-execution — Apply procedures within actor permissions and describe unmet work without selecting actors or tool… → .opencode/rule-capsules/skill-execution/RULE.md
+26,33d41
+< ## rule-class-design-guidelines
+< 
+< # Class Design Guidelines
+< 
+< Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+40,55d47
+< ## rule-command-index-sync
+< 
+< # Command Index Sync
+< 
+< Keep agent and command indexes synchronized with newly added or modified tools.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+< ## rule-command-self-improvement
+< 
+< # Command Self Improvement
+< 
+< Evaluate recurring workflows for extraction into reusable commands.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+68,97d59
+< ## rule-docstring-requirements
+< 
+< # Docstring Requirements
+< 
+< Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-docstring-requirements/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-error-boundary-components
+< 
+< # Error Boundary Components
+< 
+< Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-error-boundary-components/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{tsx,jsx}
+< <!--adt-->
+< ## rule-factory-pattern-libraries
+< 
+< # Factory Pattern Libraries
+< 
+< Use factory methods or dependency injection providers rather than hardcoding constructor calls.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-factory-pattern-libraries/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+149,172d110
+< ## rule-input-sanitization
+< 
+< # Input Sanitization
+< 
+< Sanitize and validate all external input at boundaries before processing.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-interface-first-design
+< 
+< # Interface First Design
+< 
+< All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-jwt-authorization-required
+< 
+< # Jwt Authorization Required
+< 
+< All API endpoints require authorization checks by default, except explicit health probes.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+183,190d120
+< ## rule-logging-and-error-handling-standards
+< 
+< # Logging And Error Handling Standards
+< 
+< Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+227,270d156
+< ## rule-pydantic-for-validation
+< 
+< # Pydantic For Validation
+< 
+< Use Pydantic models for data validation, configuration, and API request/response serialization.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-python-naming-conventions
+< 
+< # Python Naming Conventions
+< 
+< Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-python-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-type-hints
+< 
+< # Require Type Hints
+< 
+< All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-typescript-interfaces
+< 
+< # Require Typescript Interfaces
+< 
+< All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+< <!--adt-->
+< ## rule-solid-principles
+< 
+< # Solid Principles
+< 
+< Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-solid-principles/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+282,291d167
+< <!--adt-->
+< ## rule-typescript-naming-conventions
+< 
+< # Typescript Naming Conventions
+< 
+< Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-typescript-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/agents/performance-reviewer.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/agents/performance-reviewer.md
+70c70
+< - rule:rule-async-for-io-operations: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-async-for-io-operations: [instructions](<../rule-capsules/rule-async-for-io-operations/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/agents/security-auditor.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/agents/security-auditor.md
+76,77c76,77
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+< - rule:rule-jwt-authorization-required: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+> - rule:rule-jwt-authorization-required: [instructions](<../rule-capsules/rule-jwt-authorization-required/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/agents/software-engineer.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/agents/software-engineer.md
+88c88
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+91,92c91,92
+< - rule:rule-require-type-hints: [instructions](<../../AGENTS.md>)
+< - rule:rule-require-typescript-interfaces: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-require-type-hints: [instructions](<../rule-capsules/rule-require-type-hints/RULE.md>)
+> - rule:rule-require-typescript-interfaces: [instructions](<../rule-capsules/rule-require-typescript-interfaces/RULE.md>)
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-async-for-io-operations
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-class-design-guidelines
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-command-index-sync
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-command-self-improvement
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-docstring-requirements
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-error-boundary-components
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-factory-pattern-libraries
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-input-sanitization
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-interface-first-design
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-jwt-authorization-required
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-logging-and-error-handling-standards
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-pydantic-for-validation
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-python-naming-conventions
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-require-type-hints
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-require-typescript-interfaces
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-solid-principles
+Only in /tmp/adt-gt/run-8-after/opencode/project/.opencode/rule-capsules: rule-typescript-naming-conventions
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/skills/docstring-requirements/SKILL.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/skills/docstring-requirements/SKILL.md
+33c33
+< - rule:rule-docstring-requirements: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-docstring-requirements: [instructions](<../../rule-capsules/rule-docstring-requirements/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/skills/error-boundary-components/SKILL.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/skills/error-boundary-components/SKILL.md
+33c33
+< - rule:rule-error-boundary-components: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-error-boundary-components: [instructions](<../../rule-capsules/rule-error-boundary-components/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/skills/factory-pattern-libraries/SKILL.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/skills/factory-pattern-libraries/SKILL.md
+33c33
+< - rule:rule-factory-pattern-libraries: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-factory-pattern-libraries: [instructions](<../../rule-capsules/rule-factory-pattern-libraries/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/skills/python-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/skills/python-naming-conventions/SKILL.md
+33c33
+< - rule:rule-python-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-python-naming-conventions: [instructions](<../../rule-capsules/rule-python-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/skills/software-engineering-patterns/SKILL.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/skills/software-engineering-patterns/SKILL.md
+33c33
+< - rule:rule-solid-principles: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-solid-principles: [instructions](<../../rule-capsules/rule-solid-principles/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/.opencode/skills/typescript-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/project/.opencode/skills/typescript-naming-conventions/SKILL.md
+33c33
+< - rule:rule-typescript-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-typescript-naming-conventions: [instructions](<../../rule-capsules/rule-typescript-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/project/AGENTS.md /tmp/adt-gt/run-8-after/opencode/project/AGENTS.md
+7c7
+< ## rule-async-for-io-operations
+---
+> ## on-demand-rules
+9c9
+< # Async For Io Operations
+---
+> Load a rule below when its description matches the task:
+11,13c11,29
+< Use async/await for all I/O-bound operations (network, database, file streaming).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+---
+> - agent-collaboration — Coordinate scoped actors with explicit ownership and verified handoffs. → .opencode/rule-capsules/agent-collaboration/RULE.md
+> - rule-async-for-io-operations — Apply async I/O requirements when writing or reviewing network, database, or file operations. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-async-for-io-operations/RULE.md
+> - rule-class-design-guidelines — Apply composition, injection, and class complexity limits when designing or reviewing classes. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-class-design-guidelines/RULE.md
+> - rule-command-index-sync — Keep command and agent indexes current when adding or changing their definitions. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-index-sync/RULE.md
+> - rule-command-self-improvement — Evaluate recurring workflows for reusable command extraction. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-self-improvement/RULE.md
+> - rule-docstring-requirements — Apply public Python API docstring requirements when writing or reviewing classes and functions. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-docstring-requirements/RULE.md
+> - rule-error-boundary-components — Apply React Error Boundary requirements to critical UI component trees. (applies to: **/*.{tsx,jsx}) → .opencode/rule-capsules/rule-error-boundary-components/RULE.md
+> - rule-factory-pattern-libraries — Apply factory and dependency injection requirements when constructing library or service clients. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md
+> - rule-input-sanitization — Apply validation and sanitization requirements at external input boundaries. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-input-sanitization/RULE.md
+> - rule-interface-first-design — Apply interface-first design requirements when defining or extending functionality. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-interface-first-design/RULE.md
+> - rule-jwt-authorization-required — Apply endpoint authorization requirements when creating or reviewing APIs. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-jwt-authorization-required/RULE.md
+> - rule-logging-and-error-handling-standards — Apply structured logging and exception handling requirements when writing or reviewing production… (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md
+> - rule-pydantic-for-validation — Apply Pydantic model requirements to validation, configuration, and API serialization. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-pydantic-for-validation/RULE.md
+> - rule-python-naming-conventions — Apply Python naming conventions when writing or reviewing Python code. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-python-naming-conventions/RULE.md
+> - rule-require-type-hints — Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-require-type-hints/RULE.md
+> - rule-require-typescript-interfaces — Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md
+> - rule-solid-principles — Apply SOLID requirements when designing or reviewing software responsibilities and dependencies. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-solid-principles/RULE.md
+> - rule-typescript-naming-conventions — Apply TypeScript naming conventions when writing or reviewing TypeScript code. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md
+> - skill-execution — Apply procedures within actor permissions and describe unmet work without selecting actors or tool… → .opencode/rule-capsules/skill-execution/RULE.md
+26,33d41
+< ## rule-class-design-guidelines
+< 
+< # Class Design Guidelines
+< 
+< Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+40,55d47
+< ## rule-command-index-sync
+< 
+< # Command Index Sync
+< 
+< Keep agent and command indexes synchronized with newly added or modified tools.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+< ## rule-command-self-improvement
+< 
+< # Command Self Improvement
+< 
+< Evaluate recurring workflows for extraction into reusable commands.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+68,97d59
+< ## rule-docstring-requirements
+< 
+< # Docstring Requirements
+< 
+< Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-docstring-requirements/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-error-boundary-components
+< 
+< # Error Boundary Components
+< 
+< Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-error-boundary-components/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{tsx,jsx}
+< <!--adt-->
+< ## rule-factory-pattern-libraries
+< 
+< # Factory Pattern Libraries
+< 
+< Use factory methods or dependency injection providers rather than hardcoding constructor calls.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-factory-pattern-libraries/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+149,172d110
+< ## rule-input-sanitization
+< 
+< # Input Sanitization
+< 
+< Sanitize and validate all external input at boundaries before processing.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-interface-first-design
+< 
+< # Interface First Design
+< 
+< All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-jwt-authorization-required
+< 
+< # Jwt Authorization Required
+< 
+< All API endpoints require authorization checks by default, except explicit health probes.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+183,190d120
+< ## rule-logging-and-error-handling-standards
+< 
+< # Logging And Error Handling Standards
+< 
+< Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+227,270d156
+< ## rule-pydantic-for-validation
+< 
+< # Pydantic For Validation
+< 
+< Use Pydantic models for data validation, configuration, and API request/response serialization.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-python-naming-conventions
+< 
+< # Python Naming Conventions
+< 
+< Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-python-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-type-hints
+< 
+< # Require Type Hints
+< 
+< All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-typescript-interfaces
+< 
+< # Require Typescript Interfaces
+< 
+< All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+< <!--adt-->
+< ## rule-solid-principles
+< 
+< # Solid Principles
+< 
+< Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-solid-principles/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+282,291d167
+< <!--adt-->
+< ## rule-typescript-naming-conventions
+< 
+< # Typescript Naming Conventions
+< 
+< Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-typescript-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/agents/performance-reviewer.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/agents/performance-reviewer.md
+70c70
+< - rule:rule-async-for-io-operations: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-async-for-io-operations: [instructions](<../rule-capsules/rule-async-for-io-operations/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/agents/security-auditor.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/agents/security-auditor.md
+76,77c76,77
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+< - rule:rule-jwt-authorization-required: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+> - rule:rule-jwt-authorization-required: [instructions](<../rule-capsules/rule-jwt-authorization-required/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/agents/software-engineer.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/agents/software-engineer.md
+88c88
+< - rule:rule-input-sanitization: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-input-sanitization: [instructions](<../rule-capsules/rule-input-sanitization/RULE.md>)
+91,92c91,92
+< - rule:rule-require-type-hints: [instructions](<../../AGENTS.md>)
+< - rule:rule-require-typescript-interfaces: [instructions](<../../AGENTS.md>)
+---
+> - rule:rule-require-type-hints: [instructions](<../rule-capsules/rule-require-type-hints/RULE.md>)
+> - rule:rule-require-typescript-interfaces: [instructions](<../rule-capsules/rule-require-typescript-interfaces/RULE.md>)
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-async-for-io-operations
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-class-design-guidelines
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-command-index-sync
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-command-self-improvement
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-docstring-requirements
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-error-boundary-components
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-factory-pattern-libraries
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-input-sanitization
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-interface-first-design
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-jwt-authorization-required
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-logging-and-error-handling-standards
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-pydantic-for-validation
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-python-naming-conventions
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-require-type-hints
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-require-typescript-interfaces
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-solid-principles
+Only in /tmp/adt-gt/run-8-after/opencode/target/.opencode/rule-capsules: rule-typescript-naming-conventions
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/skills/docstring-requirements/SKILL.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/skills/docstring-requirements/SKILL.md
+33c33
+< - rule:rule-docstring-requirements: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-docstring-requirements: [instructions](<../../rule-capsules/rule-docstring-requirements/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/skills/error-boundary-components/SKILL.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/skills/error-boundary-components/SKILL.md
+33c33
+< - rule:rule-error-boundary-components: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-error-boundary-components: [instructions](<../../rule-capsules/rule-error-boundary-components/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/skills/factory-pattern-libraries/SKILL.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/skills/factory-pattern-libraries/SKILL.md
+33c33
+< - rule:rule-factory-pattern-libraries: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-factory-pattern-libraries: [instructions](<../../rule-capsules/rule-factory-pattern-libraries/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/skills/python-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/skills/python-naming-conventions/SKILL.md
+33c33
+< - rule:rule-python-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-python-naming-conventions: [instructions](<../../rule-capsules/rule-python-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/skills/software-engineering-patterns/SKILL.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/skills/software-engineering-patterns/SKILL.md
+33c33
+< - rule:rule-solid-principles: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-solid-principles: [instructions](<../../rule-capsules/rule-solid-principles/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/.opencode/skills/typescript-naming-conventions/SKILL.md /tmp/adt-gt/run-8-after/opencode/target/.opencode/skills/typescript-naming-conventions/SKILL.md
+33c33
+< - rule:rule-typescript-naming-conventions: [instructions](<../../../AGENTS.md>)
+---
+> - rule:rule-typescript-naming-conventions: [instructions](<../../rule-capsules/rule-typescript-naming-conventions/RULE.md>)
+diff --color -r -x state -x *.manifest.txt /tmp/adt-gt/run-8-before/opencode/target/AGENTS.md /tmp/adt-gt/run-8-after/opencode/target/AGENTS.md
+7c7
+< ## rule-async-for-io-operations
+---
+> ## on-demand-rules
+9c9
+< # Async For Io Operations
+---
+> Load a rule below when its description matches the task:
+11,13c11,29
+< Use async/await for all I/O-bound operations (network, database, file streaming).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+---
+> - agent-collaboration — Coordinate scoped actors with explicit ownership and verified handoffs. → .opencode/rule-capsules/agent-collaboration/RULE.md
+> - rule-async-for-io-operations — Apply async I/O requirements when writing or reviewing network, database, or file operations. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-async-for-io-operations/RULE.md
+> - rule-class-design-guidelines — Apply composition, injection, and class complexity limits when designing or reviewing classes. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-class-design-guidelines/RULE.md
+> - rule-command-index-sync — Keep command and agent indexes current when adding or changing their definitions. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-index-sync/RULE.md
+> - rule-command-self-improvement — Evaluate recurring workflows for reusable command extraction. (applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**) → .opencode/rule-capsules/rule-command-self-improvement/RULE.md
+> - rule-docstring-requirements — Apply public Python API docstring requirements when writing or reviewing classes and functions. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-docstring-requirements/RULE.md
+> - rule-error-boundary-components — Apply React Error Boundary requirements to critical UI component trees. (applies to: **/*.{tsx,jsx}) → .opencode/rule-capsules/rule-error-boundary-components/RULE.md
+> - rule-factory-pattern-libraries — Apply factory and dependency injection requirements when constructing library or service clients. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-factory-pattern-libraries/RULE.md
+> - rule-input-sanitization — Apply validation and sanitization requirements at external input boundaries. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-input-sanitization/RULE.md
+> - rule-interface-first-design — Apply interface-first design requirements when defining or extending functionality. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-interface-first-design/RULE.md
+> - rule-jwt-authorization-required — Apply endpoint authorization requirements when creating or reviewing APIs. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-jwt-authorization-required/RULE.md
+> - rule-logging-and-error-handling-standards — Apply structured logging and exception handling requirements when writing or reviewing production… (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-logging-and-error-handling-standards/RULE.md
+> - rule-pydantic-for-validation — Apply Pydantic model requirements to validation, configuration, and API serialization. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-pydantic-for-validation/RULE.md
+> - rule-python-naming-conventions — Apply Python naming conventions when writing or reviewing Python code. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-python-naming-conventions/RULE.md
+> - rule-require-type-hints — Apply complete Python annotation requirements and prohibit Any when writing or reviewing Python. (applies to: **/*.py, **/*.pyi) → .opencode/rule-capsules/rule-require-type-hints/RULE.md
+> - rule-require-typescript-interfaces — Apply complete TypeScript type requirements and prohibit any when writing or reviewing TypeScript. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-require-typescript-interfaces/RULE.md
+> - rule-solid-principles — Apply SOLID requirements when designing or reviewing software responsibilities and dependencies. (applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}) → .opencode/rule-capsules/rule-solid-principles/RULE.md
+> - rule-typescript-naming-conventions — Apply TypeScript naming conventions when writing or reviewing TypeScript code. (applies to: **/*.{ts,tsx,mts,cts}) → .opencode/rule-capsules/rule-typescript-naming-conventions/RULE.md
+> - skill-execution — Apply procedures within actor permissions and describe unmet work without selecting actors or tool… → .opencode/rule-capsules/skill-execution/RULE.md
+26,33d41
+< ## rule-class-design-guidelines
+< 
+< # Class Design Guidelines
+< 
+< Prefer composition over deep inheritance (max 3 levels). Use constructor injection for all dependencies. Avoid God classes (max 5-6 dependencies).
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+40,55d47
+< ## rule-command-index-sync
+< 
+< # Command Index Sync
+< 
+< Keep agent and command indexes synchronized with newly added or modified tools.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+< ## rule-command-self-improvement
+< 
+< # Command Self Improvement
+< 
+< Evaluate recurring workflows for extraction into reusable commands.
+< 
+< Applies to: **/agents/**, **/skills/**, **/commands/**, **/rules/**
+< <!--adt-->
+68,97d59
+< ## rule-docstring-requirements
+< 
+< # Docstring Requirements
+< 
+< Every public class, method, and function must have a docstring with Args, Returns, and Raises sections.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-docstring-requirements/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-error-boundary-components
+< 
+< # Error Boundary Components
+< 
+< Wrap critical UI component trees in React Error Boundaries with graceful fallback UI.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-error-boundary-components/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{tsx,jsx}
+< <!--adt-->
+< ## rule-factory-pattern-libraries
+< 
+< # Factory Pattern Libraries
+< 
+< Use factory methods or dependency injection providers rather than hardcoding constructor calls.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-factory-pattern-libraries/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+149,172d110
+< ## rule-input-sanitization
+< 
+< # Input Sanitization
+< 
+< Sanitize and validate all external input at boundaries before processing.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-interface-first-design
+< 
+< # Interface First Design
+< 
+< All functionality belongs in Abstract Base Classes (ABCs) or Protocols first; implementations satisfy them. Depend on interfaces, not concretions.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+< ## rule-jwt-authorization-required
+< 
+< # Jwt Authorization Required
+< 
+< All API endpoints require authorization checks by default, except explicit health probes.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+183,190d120
+< ## rule-logging-and-error-handling-standards
+< 
+< # Logging And Error Handling Standards
+< 
+< Use structured logging (`extra={}`). Never use bare `except:`. Never print in production code.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+227,270d156
+< ## rule-pydantic-for-validation
+< 
+< # Pydantic For Validation
+< 
+< Use Pydantic models for data validation, configuration, and API request/response serialization.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-python-naming-conventions
+< 
+< # Python Naming Conventions
+< 
+< Follow standard PEP 8 naming: snake_case modules and functions, PascalCase classes, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-python-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-type-hints
+< 
+< # Require Type Hints
+< 
+< All Python code must be fully type annotated. Bare `Any` is banned. Collections must be parameterized (`list[str]`, `dict[str, object]`). Use modern `str | None` syntax.
+< 
+< Applies to: **/*.py, **/*.pyi
+< <!--adt-->
+< ## rule-require-typescript-interfaces
+< 
+< # Require Typescript Interfaces
+< 
+< All TypeScript code must have explicit types and interfaces. `any` is strictly prohibited.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
+< <!--adt-->
+< ## rule-solid-principles
+< 
+< # Solid Principles
+< 
+< Strictly adhere to Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-solid-principles/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs}
+< <!--adt-->
+282,291d167
+< <!--adt-->
+< ## rule-typescript-naming-conventions
+< 
+< # Typescript Naming Conventions
+< 
+< Follow standard TypeScript naming: camelCase variables and functions, PascalCase types/classes/interfaces, UPPER_SNAKE constants.
+< 
+< Read [the detailed standards and examples](<.opencode/rules/rule-typescript-naming-conventions/references/standards.md>) when this rule requires implementation guidance.
+< 
+< Applies to: **/*.{ts,tsx,mts,cts}
