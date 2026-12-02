@@ -4,13 +4,13 @@ import { chmod, lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/p
 import path from 'node:path';
 import { parse as parseJsonc } from 'jsonc-parser';
 import { parse as parseToml } from 'smol-toml';
-import { completeCollection, fixture, installationWith, writeEntity } from './helpers.js';
+import { completeCollection, fakeProfileData, fixture, harnessFromData, installationWith, primaryOutput, writeEntity } from './helpers.js';
+import type { DataMap } from '../src/types.js';
 import { loadSource } from '../src/lib/source.js';
-import { lifecycleProfiles } from './fixtures/profile-variants.js';
+import { lifecycleDefinitions, lifecycleProfiles } from './fixtures/profile-variants.js';
 const profiles = lifecycleProfiles();
 const { applyPlan, checkUpdates, installationStatus, planConnect, planInstall, planRemove, planSnapshot, planUpdate, readInstallation } = installationWith(profiles);
 import { AgenticDevItem } from '../src/models/agentic-dev-item.js';
-import { Harness } from '../src/models/harness.js';
 import { atomic, commit, recoverInstallation, withLock } from '../src/lib/storage.js';
 
 async function install(source: string, home: string, harness = 'beta', roots = ['bundle:review-kit']) {
@@ -304,11 +304,16 @@ test('nested JSON fixture rejects malformed nested sections and ambiguous JSON/J
   await assert.rejects(planConnect(f.home, f.target), /Ambiguous configuration/);
 });
 
+/** The gamma lifecycle profile's raw data, for tests that edit it and load the variant. */
+async function gammaData(): Promise<DataMap> {
+  return fakeProfileData({ ...lifecycleDefinitions().gamma, name: 'gamma' });
+}
+
 test('nested JSON fixture updates owned V1 MCP entries to V2 without adopting personal legacy servers', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const preview = await planInstall(await loadSource(f.source), ['bundle:review-kit'], { root: f.home, harness: 'gamma' });
   const harness = await profiles.load('gamma');
-  await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.definition.mcp, section: 'mcp' } }, harness.digest)));
+  await applyPlan(await planSnapshot(f.home, preview.next, null, await harnessFromData({ ...await gammaData(), mcp: { ...(await gammaData()).mcp as DataMap, section: 'mcp' } }, harness.digest)));
   const filename = path.join(f.home, 'gamma.json');
   const original = JSON.parse(await readFile(filename, 'utf8'));
   original.mcp.personal = { type: 'local', command: ['mine'] };
@@ -327,7 +332,9 @@ test('nested JSON fixture updates owned V1 MCP entries to V2 without adopting pe
 test('aggregate ownership follows a profile-defined instruction path', async t => {
   const f = await fixture(t); await completeCollection(f.source);
   const harness = await profiles.load('gamma');
-  const custom = new Harness({ ...harness.definition, transforms: { ...harness.transforms, rule: { ...harness.transforms.rule, path: '.custom/INSTRUCTIONS.txt' } } }, harness.digest);
+  const data = await gammaData();
+  const rule = (data.transforms as DataMap).rule as DataMap;
+  const custom = await harnessFromData({ ...data, transforms: { ...data.transforms as DataMap, rule: { ...rule, path: '.custom/INSTRUCTIONS.txt' } } }, harness.digest);
   await mkdir(path.join(f.home, '.custom'), { recursive: true });
   const filename = path.join(f.home, '.custom/INSTRUCTIONS.txt');
   await writeFile(filename, 'Personal instructions.\n');
@@ -347,7 +354,7 @@ test('section migration refuses a personal legacy entry occupying the new contai
   const f = await fixture(t); await completeCollection(f.source);
   const preview = await planInstall(await loadSource(f.source), ['mcp:search'], { root: f.home, harness: 'gamma' });
   const harness = await profiles.load('gamma');
-  await applyPlan(await planSnapshot(f.home, preview.next, null, new Harness({ ...harness.definition, mcp: { ...harness.definition.mcp, section: 'mcp' } }, harness.digest)));
+  await applyPlan(await planSnapshot(f.home, preview.next, null, await harnessFromData({ ...await gammaData(), mcp: { ...(await gammaData()).mcp as DataMap, section: 'mcp' } }, harness.digest)));
   const filename = path.join(f.home, 'gamma.json');
   const document = JSON.parse(await readFile(filename, 'utf8'));
   document.mcp.servers = { type: 'local', command: ['personal-server'] };
@@ -367,6 +374,6 @@ for (const harness of ['beta', 'alpha', 'gamma']) test(`${harness}: an agent wit
   assert.equal((await planUpdate(f.home)).changes.length, 0);
   await applyPlan(await planRemove(f.home, [], true));
   assert.equal(await readInstallation(f.home), null, 'a fully removed installation leaves no state file');
-  const nativePath = (await profiles.load(harness)).transforms.agent.path.replace('{name}', 'minimal');
+  const nativePath = primaryOutput(await profiles.load(harness), 'agent').path!.replace('{name}', 'minimal');
   await assert.rejects(lstat(path.join(f.home, nativePath)), { code: 'ENOENT' });
 });

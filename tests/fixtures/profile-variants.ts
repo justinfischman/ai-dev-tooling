@@ -2,7 +2,7 @@ import type { DataMap } from '../../src/types.js';
 import { fakeProfiles } from '../helpers.js';
 
 /** Invented layouts exercise separate JSON, TOML/shared-skill and nested-JSON/alternate-file behavior. */
-export function lifecycleProfiles() {
+export function lifecycleDefinitions(): Record<string, DataMap> {
   const definitions: Record<string, DataMap> = {};
   for (const name of ['alpha', 'beta', 'gamma']) {
     const prefix = `.${name}`;
@@ -25,5 +25,9 @@ export function lifecycleProfiles() {
       },
     };
   }
-  return fakeProfiles(definitions);
+  return definitions;
+}
+
+export function lifecycleProfiles() {
+  return fakeProfiles(lifecycleDefinitions());
 }

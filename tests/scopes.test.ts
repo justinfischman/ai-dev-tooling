@@ -5,10 +5,10 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { mkdir, readFile, lstat, writeFile } from 'node:fs/promises';
-import { fixture, installationWith, completeCollection, writeEntity } from './helpers.js';
-import { parseHarnessDefinition } from '../src/lib/harness.js';
+import { fakeProfileData, fixture, harnessFromData, installationWith, completeCollection, writeEntity } from './helpers.js';
+import type { DataMap } from '../src/types.js';
 import { loadSource } from '../src/lib/source.js';
-import { lifecycleProfiles } from './fixtures/profile-variants.js';
+import { lifecycleDefinitions, lifecycleProfiles } from './fixtures/profile-variants.js';
 const profiles = lifecycleProfiles();
 const { applyPlan, planInstall, planConnect, readInstallation, installationStatus, planRemove, planUpdate } = installationWith(profiles);
 import { Harness } from '../src/models/harness.js';
@@ -30,9 +30,9 @@ for (const name of ['beta', 'alpha', 'gamma']) {
       await applyPlan(initial);
       assert.equal((await readInstallation(target))!.scope, scope);
       const layout = harness.forScope(scope);
-      const skillPath = layout.transforms.skill.path.replace('{name}', 'inspect');
+      const skillPath = layout.model.entries.get('skill')!.base.outputs![0].path!.replace('{name}', 'inspect');
       assert.match(await readFile(path.join(target, skillPath), 'utf8'), /references\/details.md/);
-      const resources = layout.transforms.skill.resourcePath!.replace('{name}', 'inspect');
+      const resources = layout.model.entries.get('skill')!.base.resources!.path.replace('{name}', 'inspect');
       assert.equal(await readFile(path.join(target, resources, 'references/details.md'), 'utf8'), 'Inspect the implementation.\n');
       assert.ok((await readInstallation(target))!.items.has('mcp:search'));
       await writeEntity(f.source, 'skill', 'inspect', { version: '2.0.0', instructions: 'Updated [reference](references/details.md).' });
@@ -65,21 +65,22 @@ test('nested JSON fixture global connections merge JSONC and preserve personal c
 });
 
 test('scope mappings include resource relocation, companions, and canonical paths without code changes', async () => {
-  const base = await profiles.load('beta');
-  const definition = structuredClone(base.definition);
-  definition.transforms.skill.resourceMappings = { references: '.shared/skills/{name}/knowledge' };
-  definition.scopes.global = { root: '~/custom', pathMappings: { '.shared/skills': 'procedures', '.beta': 'settings', 'AGENTS.md': 'instructions.md' } };
-  const harness = new Harness(await parseHarnessDefinition(definition), 'test');
-  const global = harness.forScope('global');
-  assert.equal(global.transforms.skill.path, 'procedures/{name}/SKILL.md');
-  assert.equal(global.transforms.skill.companions![0].path, 'procedures/{name}/ui.yaml');
-  assert.equal(global.transforms.skill.resourceMappings!.references, 'procedures/{name}/knowledge');
+  const definition = await fakeProfileData({ ...lifecycleDefinitions().beta, name: 'beta' });
+  const skill = (definition.transforms as DataMap).skill as DataMap;
+  skill.resourceMappings = { references: '.shared/skills/{name}/knowledge' };
+  (definition.scopes as DataMap).global = { root: '~/custom', pathMappings: { '.shared/skills': 'procedures', '.beta': 'settings', 'AGENTS.md': 'instructions.md' } };
+  const base = await harnessFromData(definition, 'test');
+  const global = base.forScope('global');
+  const skillBody = (harness: typeof base) => harness.model.entries.get('skill')!.base;
+  assert.equal(skillBody(global).outputs![0].path, 'procedures/{name}/SKILL.md');
+  assert.equal(skillBody(global).outputs![1].path, 'procedures/{name}/ui.yaml');
+  assert.equal(skillBody(global).resources!.mappings!.references, 'procedures/{name}/knowledge');
   assert.equal(global.canonicalPath, 'settings/definitions/{kind}/{name}.yaml');
   assert.equal(global.model.entries.get('mcp')?.base.outputs?.[0]?.path, 'settings/config.toml');
-  assert.equal(global.transforms.rule.path, 'instructions.md');
-  assert.equal(base.transforms.skill.path, '.shared/skills/{name}/SKILL.md');
-  await assert.rejects(parseHarnessDefinition({ ...definition, scopes: { ...definition.scopes, global: { root: '~/../escape', pathMappings: {} } } }), /Unsafe relative path/);
-  await assert.rejects(parseHarnessDefinition({ ...definition, scopes: { ...definition.scopes, global: { root: '~', pathMappings: { '.beta': '../escape' } } } }), /Unsafe relative path/);
+  assert.equal([...global.model.entries.get('rule')!.variants.values()][0].outputs![0].path, 'instructions.md');
+  assert.equal(skillBody(base).outputs![0].path, '.shared/skills/{name}/SKILL.md');
+  await assert.rejects(harnessFromData({ ...definition, scopes: { ...(definition.scopes as DataMap), global: { root: '~/../escape', pathMappings: {} } } }), /Unsafe relative path/);
+  await assert.rejects(harnessFromData({ ...definition, scopes: { ...(definition.scopes as DataMap), global: { root: '~', pathMappings: { '.beta': '../escape' } } } }), /Unsafe relative path/);
 });
 
 test('CLI supports direct scope installs, target overrides, dry runs and existing artifact connections', async t => {

@@ -1,10 +1,9 @@
 import { readFile } from 'node:fs/promises';
-import { KINDS, type ContentKind, type DataMap, type Kind, type ToolsProfile } from '../types.js';
+import { KINDS, type ContentKind, type DataMap, type Kind, type ProfileSections, type ToolsProfile } from '../types.js';
 import { ProfileModel, type ResolvedEntry, type SinkSpec } from '../models/transform-model.js';
 import { PathTemplate } from '../models/path-template.js';
-import { advisoryFields, legacyBundle, legacyMcp, legacyTransform, parseScopes, rejectRemovedFields } from './harness.js';
-import { entryShape, LegacyProfileAdapter } from './legacy-profile-adapter.js';
-import { canonicalTools, parseToolsProfile } from './tool-catalog.js';
+import { parseSections, rejectRemovedFields } from './profile-sections.js';
+import { entryShape, LegacyProfileAdapter, legacyBundle, legacyMcp, legacyTransform } from './legacy-profile-adapter.js';
 import { resolveExtensions } from './extensions.js';
 import { EntryParser } from './transform-parser.js';
 import { loadHarnessSchema, validateContractData } from './contracts.js';
@@ -20,12 +19,15 @@ function suggestion(kind: string): string {
     : `${kind}: { path: "{dir}/${kind}s/{name}.md", fields: {} }`;
 }
 
+/** A parsed profile: the renderer's model plus the kind-independent sections. */
+export interface LoadedProfile { model: ProfileModel; sections: ProfileSections }
+
 /**
- * Loads a profile of either layout into the internal model. `schemaVersion: 1` files use the old layout unless an entry is written
+ * Loads a profile of either layout into the internal model and its kind-independent sections. `schemaVersion: 1` files use the old layout unless an entry is written
  * in the new one (decided per entry); the adapter lowers old entries. `schemaVersion: 2` files use the new layout only.
  * `{dir}` is substituted while loading, so the model holds concrete templates (`{name}` stays open).
  */
-export async function parseProfileModel(value: unknown, expectedName?: string): Promise<ProfileModel> {
+export async function parseProfile(value: unknown, expectedName?: string): Promise<LoadedProfile> {
   const { advisoryFields: _derived, ...definition } = await resolveExtensions(dataMap(value, 'harness'));
   rejectRemovedFields(definition);
   const version = definition.schemaVersion;
@@ -42,7 +44,8 @@ export async function parseProfileModel(value: unknown, expectedName?: string): 
   const canonicalPath = canonical(definition.canonicalPath, dir);
   const sinks = EntryParser.sinks(definition.sinks, name, dir);
   const parser = new EntryParser({ profile: name, dir, sinks });
-  const adapter = new LegacyProfileAdapter(name, await advisoryFields(definition));
+  const sections = await parseSections(definition, name, version);
+  const adapter = new LegacyProfileAdapter(name, sections.advisoryFields);
   const written = dataMap(definition.transforms, 'transforms');
   const entries = new Map<string, ResolvedEntry>();
   const modelSinks = new Map<string, SinkSpec>(sinks);
@@ -59,7 +62,12 @@ export async function parseProfileModel(value: unknown, expectedName?: string): 
     else if (CONTENT_KINDS.includes(kind)) entries.set(kind, adapter.lowerContent(kind as ContentKind, legacyTransform(own, context)));
     else throw new Error(`${context}: ${kind} entries under transforms use the new layout; the old layout declares ${kind} as a top-level block`);
   }
-  return new ProfileModel(name, canonicalPath, parseScopes(definition), modelSinks, entries, dir);
+  return { model: new ProfileModel(name, canonicalPath, sections.scopes, modelSinks, entries, dir), sections };
+}
+
+/** The model alone, for callers that need no other section. */
+export async function parseProfileModel(value: unknown, expectedName?: string): Promise<ProfileModel> {
+  return (await parseProfile(value, expectedName)).model;
 }
 
 /** Loads a profile file of either layout; for validating a profile written outside the package. */
@@ -70,13 +78,11 @@ export async function loadProfileModelFile(file: string): Promise<ProfileModel> 
 
 /**
  * Loads a profile file of either layout for `tools --profile <file> --check`: the file is validated as a whole (extends/import resolved,
- * schemaVersion 2 included) and its merged tool mappings are returned. Describing or reversing tool names needs the old-layout Harness
- * and is unavailable for schemaVersion 2 files.
+ * schemaVersion 2 included) and its merged tool mappings are returned.
  */
 export async function loadProfileFileTools(file: string): Promise<{ name: string; tools: ToolsProfile; version: 1 | 2 }> {
-  const resolved = await resolveExtensions(yamlMap(await readFile(file, 'utf8'), file));
-  const model = await parseProfileModel(resolved, typeof resolved.name === 'string' ? resolved.name : undefined);
-  return { name: model.name, tools: parseToolsProfile(resolved.tools, canonicalTools()), version: resolved.schemaVersion === 2 ? 2 : 1 };
+  const { sections } = await parseProfile(yamlMap(await readFile(file, 'utf8'), file), undefined);
+  return { name: sections.name, tools: sections.tools, version: sections.schemaVersion };
 }
 
 function canonical(value: unknown, dir?: string): string {

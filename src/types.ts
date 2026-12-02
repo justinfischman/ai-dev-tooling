@@ -68,17 +68,17 @@ export interface ToolsProfile {
   defined?: Record<string, DefinedToolProfile>;
   mcp: { native: string; overrides?: Record<string, ToolOperationProfile> };
 }
-export interface HarnessDefinition {
+/**
+ * The kind-independent sections of a profile, parsed and validated the same way for every layout. Per-kind entries live in the
+ * profile model (`ProfileModel.entries`), never here.
+ */
+export interface ProfileSections {
   scopes: Record<InstallationScope, ScopeLayout>;
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   name: string;
-  canonicalPath: string;
   advisoryFields: Record<Kind, string[]>;
   usage?: UsageProfile;
-  transforms: Record<ContentKind, FileTransform>;
-  bundle: { resourcePath: string };
   tools: ToolsProfile;
-  mcp: { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] };
 }
 /** `sections` lists the rules of an aggregated managed block; `bytes` is their joined text. */
 export interface OutputFile { managedBlock?: boolean; sections?: { name: string; text: string; source?: string }[]; path: string; bytes: Buffer; executable: boolean }

@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { fakeHarness, fixture, completeCollection } from './helpers.js';
+import { fakeProfileData, fixture, completeCollection } from './helpers.js';
 
 const run = promisify(execFile);
 const checkout = fileURLToPath(new URL('../../', import.meta.url));
@@ -57,17 +57,17 @@ test('tarball contains new profiles and helpers, excludes stale modules, and run
   const harnessSchema = await run(executable, ['describe', 'harness'], { cwd });
   assert.equal(JSON.parse(harnessSchema.stdout).kind, 'harness');
   const fixtureProfile = path.join(f.root, 'packed-profile.json');
-  await writeFile(fixtureProfile, JSON.stringify((await fakeHarness({ name: 'packed' })).definition));
+  await writeFile(fixtureProfile, JSON.stringify(await fakeProfileData({ name: 'packed' })));
   const cliModule = pathToFileURL(path.join(prefix, 'node_modules/@justinfischman/ai-dev-tooling/dist/src/cli.js')).href;
   const runPacked = async (...args: string[]) => run(process.execPath, ['--input-type=module', '-e', `
     const { readFile } = await import('node:fs/promises');
     const { main } = await import(process.argv[1]);
     const { Harness } = await import(process.argv[2]);
-    const { parseHarnessDefinition } = await import(new URL('./harness.js', process.argv[2]));
-    const definition = await parseHarnessDefinition(JSON.parse(await readFile(process.argv[3], 'utf8')));
-    const profiles = { list: async () => [definition.name], load: async name => {
-      if (name !== definition.name) throw new Error('Unknown fixture profile');
-      return new Harness(definition, 'packed-fixture');
+    const { parseProfile } = await import(new URL('./profile-loader.js', process.argv[2]));
+    const profile = await parseProfile(JSON.parse(await readFile(process.argv[3], 'utf8')));
+    const profiles = { list: async () => [profile.sections.name], load: async name => {
+      if (name !== profile.sections.name) throw new Error('Unknown fixture profile');
+      return new Harness(profile, 'packed-fixture');
     } };
     await main(process.argv.slice(4), profiles);
   `, cliModule, entrypoint, fixtureProfile, ...args], { cwd });

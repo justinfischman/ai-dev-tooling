@@ -168,7 +168,6 @@ export async function main(argv: string[], profiles: ProfileProvider = packagePr
         result = { harness: loaded.name, covered: true };
         break;
       }
-      if (file !== undefined && (await loadProfileFileTools(path.resolve(file))).version === 2) throw new Error('tools: describing or reversing names for a schemaVersion 2 profile file is not supported yet; use --check');
       const profile = file === undefined ? await profiles.load(harness) : await loadHarnessFile(path.resolve(file));
       if (args.flags.has('check')) {
         const problems = toolCoverageProblems(profile.name, profile.tools);

@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseToml } from 'smol-toml';
-import { type DataMap, type HarnessDefinition } from '../src/types.js';
+import { type DataMap, type ProfileSections } from '../src/types.js';
 import type { AgentDefinition, JsonSchema } from '../src/definitions/index.js';
 import { loadSource } from '../src/lib/source.js';
-import { parseHarnessDefinition } from '../src/lib/harness.js';
+import { parseProfile } from '../src/lib/profile-loader.js';
 import { assertCanonicalAnnotations, parseDefinition } from '../src/lib/contracts.js';
 import { render } from '../src/lib/render.js';
 import { select } from '../src/lib/selection.js';
 import { yamlMap } from '../src/lib/validation.js';
-import { completeCollection, fakeHarness, fixture, writeEntity } from './helpers.js';
+import { completeCollection, fakeHarness, fakeProfileData, fixture, primaryOutput, writeEntity } from './helpers.js';
 
 function frontmatter(text: string): DataMap {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(text);
@@ -51,7 +51,7 @@ test('every harness preserves identical canonical definitions, including rich ne
       if (canonicalBytes.has(entity.id)) assert.deepEqual(canonical.bytes, canonicalBytes.get(entity.id));
       else canonicalBytes.set(entity.id, canonical.bytes);
     }
-    const agentPath = harness.transforms.agent.path.replaceAll('{name}', 'reviewer');
+    const agentPath = primaryOutput(harness, 'agent').path!.replaceAll('{name}', 'reviewer');
     const native = output.files.find(file => file.path === agentPath)!.bytes.toString();
     const instructions = name === 'alpha' ? String(parseToml(native).instructions) : native;
     const match = /## Canonical definition contract\n\n```yaml\n([\s\S]*?)```/.exec(instructions)!;
@@ -61,7 +61,7 @@ test('every harness preserves identical canonical definitions, including rich ne
     assert.deepEqual(contract.inputs, ['Scoped change']); assert.deepEqual(contract.outputs, ['Verified findings']);
     assert.deepEqual(contract.resourceRequirements, ['Imported procedures']);
     assert.deepEqual(contract.capabilities, ['$tools.read_resource', '$tools.mcp.search.query']);
-    const skillPath = harness.transforms.skill.path.replaceAll('{name}', 'inspect');
+    const skillPath = primaryOutput(harness, 'skill').path!.replaceAll('{name}', 'inspect');
     const skill = output.files.find(file => file.path === skillPath)!.bytes.toString();
     assert.match(skill, /inputSchema:/); assert.match(skill, /results:/); assert.match(skill, /invocation:/);
     const ui = yamlMap(output.files.find(file => file.path === '.synth/skills/inspect/ui.yaml')!.bytes.toString(), 'ui');
@@ -75,22 +75,22 @@ test('every harness preserves identical canonical definitions, including rich ne
 });
 
 test('harnesses validate against one schema, with strict nested codecs and mappings', async () => {
-  const profiles: HarnessDefinition[] = [];
+  const profiles: ProfileSections[] = [];
   for (const name of ['alpha', 'beta']) {
-    const raw = (await fakeHarness({ name })).definition as unknown as DataMap;
-    const profile = await parseHarnessDefinition(raw, name); profiles.push(profile);
+    const raw = await fakeProfileData({ name });
+    const profile = (await parseProfile(raw, name)).sections; profiles.push(profile);
     // `usage` is the one optional section: a harness whose transcript format is not described simply omits it.
-    const shape = (definition: HarnessDefinition): string[] => Object.keys(definition).filter(key => key !== 'usage').sort();
+    const shape = (definition: ProfileSections): string[] => Object.keys(definition).filter(key => key !== 'usage').sort();
     assert.deepEqual(shape(profile), shape(profiles[0]));
-    await assert.rejects(parseHarnessDefinition({ ...raw, harnessOnlyMagic: true }), /unknown field/);
+    await assert.rejects(parseProfile({ ...raw, harnessOnlyMagic: true }), /unknown field/);
     const mcp = { ...raw.mcp as DataMap }; delete mcp.transports;
-    await assert.rejects(parseHarnessDefinition({ ...raw, mcp }), /required/);
-    await assert.rejects(parseHarnessDefinition({ ...raw, canonicalPath: '.native/definitions.yaml' }), /requires/);
+    await assert.rejects(parseProfile({ ...raw, mcp }), /required/);
+    await assert.rejects(parseProfile({ ...raw, canonicalPath: '.native/definitions.yaml' }), /requires/);
     const transforms = structuredClone(raw.transforms) as DataMap;
     (transforms.skill as DataMap).fields = { name: { $from: '$skill.name', $into: 'list' } };
-    await assert.rejects(parseHarnessDefinition({ ...raw, transforms }), /permitted shape/);
+    await assert.rejects(parseProfile({ ...raw, transforms }), /permitted shape/);
     (transforms.skill as DataMap).fields = { 'nested.__proto__.key': 'name' };
-    await assert.rejects(parseHarnessDefinition({ ...raw, transforms }), /Unsafe native field/);
+    await assert.rejects(parseProfile({ ...raw, transforms }), /Unsafe native field/);
   }
 });
 
@@ -139,6 +139,6 @@ const invalidSchema: JsonSchema = { properties: { result: { type: 'datetime' } }
 void validPermissions; void invalidPermissions; void invalidSchema;
 
 test('shared harness contract rejects prototype-bearing nested config sections', async () => {
-  const harness = (await fakeHarness()).definition;
-  await assert.rejects(parseHarnessDefinition({ ...harness, mcp: { ...harness.mcp, section: 'mcp.__proto__' } }), /Unsafe config section/);
+  const harness = await fakeProfileData();
+  await assert.rejects(parseProfile({ ...harness, mcp: { ...harness.mcp as DataMap, section: 'mcp.__proto__' } }), /Unsafe config section/);
 });

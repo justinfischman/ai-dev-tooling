@@ -69,7 +69,7 @@ Cycles terminate. Multiple collections can contribute distinct IDs; replacing an
 existing ID's provenance requires `--replace`.
 
 `render.ts` consumes definitions and `harnesses/*.yaml`. Every harness follows the
-same `HarnessDefinition` and `contracts/harness.yaml` schema, which declares native paths,
+same profile schema (`ProfileSections` for the kind-independent parts, `ProfileModel` for the entries) and `contracts/harness.yaml` schema, which declares native paths,
 encodings, supported fields, on-demand rule paths, and resource locations. Instruction
 fields become native Markdown, TOML, JSON or YAML through shared ConfigFile template methods.
 MCP transport fields become native config entries through the same object/property templates. Resource links are rewritten; executable bits remain intact. Every definition also

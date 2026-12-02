@@ -12,7 +12,10 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `tool-registry.ts` | Aggregates catalog and profile-owned identity descriptions; payload schemas belong to providers. |
 | `capabilities.ts` | Parse agent tool references (`$tools.<id>`, `$tools.mcp.<server>.<operation>`) and validate the flat capabilities list (unique selectors); validate `grants` on skills and rules and compute an agent's effective tools (own capabilities plus granted, minus granters that `except` the agent, `effectiveTools`). |
 | `harness-names.ts` | `profileDirectory` and `harnessNames()`: the single source of truth for which harnesses exist (the `*.yaml` files in `src/harnesses/`). Also used to derive reserved `annotations.metadata` key prefixes in `contracts.ts`. |
-| `harness.ts` | Load package or external profile files; validate identity mappings and transforms; inject `ProfileProvider` through CLI and installer. |
+| `harness.ts` | Load package or external profile files into a `Harness` (the profile model plus its kind-independent sections); inject `ProfileProvider` through CLI and installer. |
+| `profile-loader.ts` | `parseProfile` / `parseProfileModel` / `loadProfileModelFile` / `loadProfileFileTools`: any layout into a `LoadedProfile` (`ProfileModel` + `ProfileSections`). |
+| `profile-sections.ts` | Kind-independent profile sections: scopes, usage, tools, advisory fields, removed-field rejection, path templates. |
+| `legacy-profile-adapter.ts` | The only code that parses or lowers the schemaVersion 1 entry shape (`transforms`, `mcp:`, `bundle:`). |
 | `config-merge.ts` | `ConfigMergeStrategy` (`conflicts`, `apply`, `drift`, `editJson`) with `EntryMerge` (whole top-level entries, e.g. MCP servers), `MergeStrategyRegistry` (resolves the entry strategy) and `stable`. |
 | `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. |
 | `path-registry.ts` | `ResourceLayout` and the resource path registry: where each item's resources install and how `$install` references resolve (`Unresolved installer resource` on a miss). |

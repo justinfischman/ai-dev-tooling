@@ -1,7 +1,9 @@
-import { KINDS, type ContentKind, type DataMap, type FileTransform, type HarnessDefinition, type Kind } from '../types.js';
-import { finalizeOutput, ProfileModel, ResolvedEntry, type EntryBody, type OutputSpec, type SinkSpec, type UnhandledSpec, type VariantSpec } from '../models/transform-model.js';
+import type { ContentKind, DataMap, FieldBinding, FileTransform, Kind } from '../types.js';
+import { finalizeOutput, ResolvedEntry, type EntryBody, type OutputSpec, type SinkSpec, type UnhandledSpec, type VariantSpec } from '../models/transform-model.js';
 
-import { withInferredEncoding } from './transform-parser.js';
+import { fieldBindings, inferredEncoding, withInferredEncoding } from './transform-parser.js';
+import { templatePath } from './profile-sections.js';
+import { dataMap, nonempty, relativePath } from './validation.js';
 
 /** Keys only the old layout has, and the v2 spelling that replaces each. */
 export const OLD_ONLY_KEYS: Readonly<Record<string, string>> = {
@@ -20,6 +22,49 @@ export function entryShape(raw: DataMap, version: 1 | 2, context: string): 'old'
   return old.length ? 'old' : added.length ? 'new' : version === 1 ? 'old' : 'new';
 }
 
+/** The old top-level `mcp:` block, parsed. */
+export interface LegacyMcp { actions?: Record<string, string | null>; alternatePaths?: string[]; path: string; resourcePath: string; format: 'json' | 'toml'; section: string; transports: Partial<Record<'stdio' | 'http' | 'sse', { fields: Record<string, FieldBinding> }>>; previousSections?: string[] }
+/** The old top-level `bundle:` block, parsed. */
+export interface LegacyBundle { resourcePath: string }
+
+/** Parses one old-layout `transforms.<kind>` entry. */
+export function legacyTransform(value: unknown, context: string): FileTransform {
+  const object = dataMap(value, context);
+  for (const key of Object.keys(object)) {
+    if (!['path', 'encoding', 'fields', 'defaults', 'resourcePath', 'resourceMappings', 'aggregate', 'embedContract', 'onDemandPath', 'companions', 'supportedActivations'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
+  }
+  const target = templatePath(object.path);
+  const encoding = object.encoding ?? inferredEncoding(target, object.aggregate === true);
+  if (!['markdown', 'toml', 'text', 'json', 'yaml'].includes(String(encoding))) throw new Error(`${context}: invalid encoding`);
+  const fields = fieldBindings(object.fields ?? {});
+  if (object.aggregate !== undefined && typeof object.aggregate !== 'boolean') throw new Error(`${context}: aggregate must be boolean`);
+  if (object.embedContract !== undefined && typeof object.embedContract !== 'boolean') throw new Error(`${context}: embedContract must be boolean`);
+  return {
+    path: target, encoding: encoding as FileTransform['encoding'],
+    ...(object.supportedActivations ? { supportedActivations: object.supportedActivations as FileTransform['supportedActivations'] } : {}),
+    fields, defaults: dataMap(object.defaults ?? {}, context),
+    ...(object.resourceMappings === undefined ? {} : { resourceMappings: Object.fromEntries(Object.entries(dataMap(object.resourceMappings, 'resourceMappings')).map(([source, target]) => [relativePath(source), templatePath(target)])) }),
+    ...(object.resourcePath === undefined ? {} : { resourcePath: templatePath(object.resourcePath) }),
+    ...(object.onDemandPath === undefined ? {} : { onDemandPath: templatePath(object.onDemandPath) }),
+    ...(object.aggregate === undefined ? {} : { aggregate: object.aggregate }),
+    ...(object.embedContract === undefined ? {} : { embedContract: object.embedContract }),
+    ...(object.companions === undefined ? {} : { companions: (object.companions as DataMap[]).map(companion => ({ path: templatePath(companion.path), encoding: 'yaml' as const, fields: fieldBindings(companion.fields) })) }),
+  };
+}
+
+/** The old top-level `mcp:` block. */
+export function legacyMcp(value: unknown): LegacyMcp {
+  const mcp = dataMap(value, 'mcp');
+  const section = nonempty(mcp.section, 'mcp.section');
+  if (section.split('.').some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Unsafe config section');
+  return { ...(mcp.actions ? { actions: mcp.actions as Record<string, string | null> } : {}), ...(mcp.alternatePaths ? { alternatePaths: (mcp.alternatePaths as string[]).map(relativePath) } : {}), path: relativePath(mcp.path), resourcePath: templatePath(mcp.resourcePath), format: mcp.format as 'json' | 'toml', section, transports: Object.fromEntries(Object.entries(dataMap(mcp.transports, 'transports')).map(([type, configuration]) => [type, { fields: fieldBindings(dataMap(configuration, type).fields) }])), ...(mcp.previousSections ? { previousSections: mcp.previousSections as string[] } : {}) };
+}
+
+/** The old top-level `bundle:` block. */
+export function legacyBundle(value: unknown): LegacyBundle {
+  return { resourcePath: templatePath(dataMap(value, 'bundle').resourcePath) };
+}
+
 /** The entry for an item no variant of an abstract rule handles; the texts are the ones the original renderer raised. */
 const PATH_SCOPED_RULES = 'Profile cannot preserve path-scoped rules';
 const TRANSPORT_UNSUPPORTED: UnhandledSpec = { message: 'Profile cannot represent {value} transport', reference: '$mcp.transport.type', upper: true };
@@ -27,25 +72,11 @@ const MCP_SINK = 'config';
 
 /**
  * Lowers the old profile layout (`transforms.<agent|skill|rule|command>`, top-level `mcp:` and `bundle:`, `supportedActivations`)
- * into the internal model. This is the only module besides the loader that knows the old key names and kind names.
+ * into the internal model. This is the only module that parses or understands the old key names and kind names.
  */
 export class LegacyProfileAdapter {
   /** `advisoryFields` is what the profile never reads natively; the rule's "Applies to" line exists only when `activation.paths` is among them. */
   public constructor(private readonly profile: string, private readonly advisoryFields: Record<Kind, string[]>) {}
-
-  public lower(definition: HarnessDefinition): ProfileModel {
-    const entries = new Map<string, ResolvedEntry>();
-    const sinks = new Map<string, SinkSpec>();
-    for (const kind of KINDS) {
-      if (kind === 'mcp') {
-        const mcp = this.lowerMcp(definition.mcp);
-        entries.set(kind, mcp.entry);
-        sinks.set(mcp.sink.name, mcp.sink.spec);
-      } else if (kind === 'bundle') entries.set(kind, this.lowerBundle(definition.bundle));
-      else entries.set(kind, this.lowerContent(kind, definition.transforms[kind]));
-    }
-    return new ProfileModel(definition.name, definition.canonicalPath, definition.scopes, sinks, entries);
-  }
 
   public lowerContent(kind: ContentKind, transform: FileTransform): ResolvedEntry {
     const resources = transform.resourcePath === undefined ? {} : { resources: { path: transform.resourcePath, ...(transform.resourceMappings ? { mappings: transform.resourceMappings } : {}) } };
@@ -75,7 +106,7 @@ export class LegacyProfileAdapter {
     return new ResolvedEntry(kind, body(shared), variants, true, unhandled);
   }
 
-  public lowerMcp(mcp: HarnessDefinition['mcp']): { entry: ResolvedEntry; sink: { name: string; spec: SinkSpec } } {
+  public lowerMcp(mcp: LegacyMcp): { entry: ResolvedEntry; sink: { name: string; spec: SinkSpec } } {
     const options = {
       path: mcp.path, format: mcp.format, section: mcp.section, key: '{name}',
       ...(mcp.alternatePaths ? { alternatePaths: mcp.alternatePaths } : {}), ...(mcp.previousSections ? { previousSections: mcp.previousSections } : {}), ...(mcp.actions ? { actions: mcp.actions } : {}),
@@ -87,7 +118,7 @@ export class LegacyProfileAdapter {
     return { entry, sink: { name: MCP_SINK, spec: { sink: 'merge', ...options } } };
   }
 
-  public lowerBundle(bundle: HarnessDefinition['bundle']): ResolvedEntry {
+  public lowerBundle(bundle: LegacyBundle): ResolvedEntry {
     const output = finalizeOutput({ path: `${bundle.resourcePath}/BUNDLE.yaml`, sink: 'file', encoding: 'yaml', content: 'definition', related: false });
     const note = '{id}: installed as a portable dependency bundle; native plugin packages are not generated.';
     return new ResolvedEntry('bundle', { resources: { path: bundle.resourcePath }, outputs: [output], note }, new Map(), false);

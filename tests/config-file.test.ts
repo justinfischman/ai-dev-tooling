@@ -8,11 +8,10 @@ import { HarnessFile } from '../src/models/harness-file.js';
 import { AgenticDevItem } from '../src/models/agentic-dev-item.js';
 import { AgenticDevItemFile } from '../src/models/agentic-dev-item-file.js';
 import type { ConfigFields, DirectiveTemplate } from '../src/config-types.js';
-import { parseHarnessDefinition } from '../src/lib/harness.js';
 import { render } from '../src/lib/render.js';
 import { loadSource } from '../src/lib/source.js';
 import { select } from '../src/lib/selection.js';
-import { completeCollection, fakeHarness, fixture, writeEntity } from './helpers.js';
+import { completeCollection, fakeHarness, fakeProfileData, fixture, harnessFromData, writeEntity } from './helpers.js';
 import { yamlMap } from '../src/lib/validation.js';
 import type { DataMap } from '../src/types.js';
 
@@ -184,12 +183,12 @@ test('a profile can derive native policy from capabilities without leaking it in
 
 test('another harness can define its own JSON layout without new code', async t => {
   const f = await fixture(t); await writeEntity(f.source, 'agent', 'reviewer', { capabilities: ['$tools.glob', '$tools.grep'] });
-  const raw = structuredClone((await fakeHarness({ tools: { operations: { glob: { native: ['PathFinder'] }, grep: { native: ['TextFinder'] } } } })).definition) as unknown as DataMap;
+  const raw = await fakeProfileData({ tools: { operations: { glob: { native: ['PathFinder'] }, grep: { native: ['TextFinder'] } } } });
   raw.name = 'example';
   const agent = (raw.transforms as DataMap).agent as DataMap;
   agent.path = '.example/{name}.json'; agent.encoding = 'json'; agent.defaults = {};
   agent.fields = { 'custom.title': '$agent.name', 'custom.instructions': '$agent.BODY', 'custom.policy': { $from: '$agent.TOOLS[]', $use: { selector: '$qualified', targets: ['src/**'], decision: 'ask' } } };
-  const harness = new Harness(await parseHarnessDefinition(raw), 'test');
+  const harness = await harnessFromData(raw, 'test');
   const output = render(select(await loadSource(f.source), ['agent:reviewer']), harness, f.target);
   const native = JSON.parse(output.files.find(file => file.path === '.example/reviewer.json')!.bytes.toString());
   assert.equal(native.custom.title, 'reviewer'); assert.match(native.custom.instructions, /reviewer instructions/);
@@ -197,11 +196,11 @@ test('another harness can define its own JSON layout without new code', async t 
 });
 
 test('the shared harness schema rejects obsolete operations and unknown conversions', async () => {
-  const raw = structuredClone((await fakeHarness({ tools: { operations: { glob: { native: ['PathFinder'] }, grep: { native: ['TextFinder'] } } } })).definition) as unknown as DataMap;
+  const raw = await fakeProfileData({ tools: { operations: { glob: { native: ['PathFinder'] }, grep: { native: ['TextFinder'] } } } });
   const bad: DataMap[] = [{ $from: '$agent.name', $into: 'list' }, { $from: '$agent.name', $bogus: 1 }, { $use: 'x' }, { $from: '$agent.name', $when: '' }];
   for (const template of bad) {
     const next = structuredClone(raw); ((next.transforms as DataMap).agent as DataMap).fields = { name: template };
-    await assert.rejects(parseHarnessDefinition(next), /permitted shape/);
+    await assert.rejects(harnessFromData(next), /permitted shape/);
   }
 });
 
@@ -210,7 +209,9 @@ test('generic YAML output and unsupported capability reports remain intact', asy
   const base = await fakeHarness({ transforms: { agent: { fields: { tools: '$agent.TOOLS[].native.default[]' } } } });
   const output = render(select(await loadSource(f.source), ['agent:sample']), base, f.target);
   assert.ok(output.notes.some(note => note.includes('no native equivalent')));
-  const custom = new Harness({ ...base.definition, name: 'custom-yaml', transforms: { ...base.transforms, agent: { ...base.transforms.agent, path: '.custom/{name}.yaml', encoding: 'yaml', fields: { title: '$agent.name', instructions: '$agent.BODY' } } } }, 'custom');
+  const data = await fakeProfileData({ name: 'custom-yaml', transforms: { agent: { path: '.custom/{name}.yaml', encoding: 'yaml' } } });
+  ((data.transforms as DataMap).agent as DataMap).fields = { title: '$agent.name', instructions: '$agent.BODY' };
+  const custom = await harnessFromData(data, 'custom');
   const result = render(select(await loadSource(f.source), ['agent:sample']), custom, f.target);
   assert.equal(parseYaml(result.files.find(file => file.path === '.custom/sample.yaml')!.bytes.toString()).title, 'sample');
   await writeEntity(f.source, 'agent', 'unknown', { capabilities: ['$tools.unknown_operation'] });

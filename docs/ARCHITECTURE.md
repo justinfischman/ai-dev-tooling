@@ -91,15 +91,14 @@ reads `grants` from any definition that carries them. `ProfileModel.forScope` re
 
 ### Profile model and extensions
 
-`src/lib/profile-loader.ts` turns a profile file into a `ProfileModel` (`parseProfileModel`, `loadProfileModelFile`). A profile
+`src/lib/profile-loader.ts` turns a profile file into a `LoadedProfile` (`parseProfile`): the `ProfileModel` the renderer reads plus the kind-independent `ProfileSections` (scopes, usage, tools, advisory fields; `src/lib/profile-sections.ts`). `parseProfileModel` and `loadProfileModelFile` return the model alone. `Harness` is built from a `LoadedProfile`, so schemaVersion 1, 2 and mixed files all load through `loadHarness`/`loadHarnessFile`. A profile
 may extend another and import presets: `resolveExtensions` (`src/lib/extensions.ts`) merges parent profile, imported presets in order,
 then the profile itself with `LayerMerge` (`src/lib/profile-merge.ts`: maps merge by key, lists and scalars replace,
 `{ $remove: true }` deletes a lower key), before contract validation, so coverage checks see the merged result. `extends:` and `import:`
 resolve only ids held by the `ExtensionRegistry`: package profiles and presets register on first use, a profile also registers the
 `presets/` folder beside it, and `--register-profile|--register-preset|--register-kind <file>` add others by path (see [cli.md](cli.md)). Presets
 carry only `schemaVersion`, `name`, `import`, `sinks` and `transforms` and cannot extend; built-in kinds cannot be replaced by a kind contract.
-`src/lib/legacy-profile-adapter.ts` maps schemaVersion 1 entries (`entryShape`) onto the same model, so both versions render through one path.
-`tools --profile` on a schemaVersion 2 file supports only `--check`.
+`src/lib/legacy-profile-adapter.ts` is the only place that parses and maps schemaVersion 1 entries (`entryShape`, `legacyTransform`, `legacyMcp`, `legacyBundle`) onto the same model, so both versions render through one path.
 
 ### Plan and apply
 

@@ -5,10 +5,12 @@ import { stringify } from 'yaml';
 export interface CleanupContext { after(callback: () => unknown): void }
 import * as installation from '../src/lib/installation.js';
 import { Harness } from '../src/models/harness.js';
-import { type ProfileProvider, parseHarnessDefinition } from '../src/lib/harness.js';
+import type { ProfileProvider } from '../src/lib/harness.js';
+import { parseProfile } from '../src/lib/profile-loader.js';
 import { canonicalTools } from '../src/lib/tool-catalog.js';
 import { digest, yamlMap } from '../src/lib/validation.js';
 import { kindFolder, type DataMap, type Kind } from '../src/types.js';
+import type { OutputSpec } from '../src/models/transform-model.js';
 
 export async function fixture(t: CleanupContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'ai-dev-tooling-test-'));
@@ -63,15 +65,30 @@ function fixtureOverrides(base: DataMap, overrides: DataMap): DataMap {
 }
 
 /** A controlled, complete invented profile; override any nested field or name without loading a real profile. */
-export async function fakeHarness(overrides: DataMap = {}): Promise<Harness> {
+/** The raw data of the synthetic profile with `overrides` merged in; each call returns a fresh copy to edit. */
+export async function fakeProfileData(overrides: DataMap = {}): Promise<DataMap> {
   const raw = yamlMap(await readFile(new URL('../../tests/fixtures/profiles/synthetic.yaml', import.meta.url), 'utf8'), 'synthetic');
   const defaults = fixtureOverrides(raw, { tools: {
     operations: Object.fromEntries(canonicalTools().ids().filter(id => !['shell', 'read', 'question'].includes(id)).map(id => [id, { note: 'Not provided by this fixture.' }])),
   } });
-  const definition = fixtureOverrides(defaults, overrides);
-  return new Harness(await parseHarnessDefinition(definition), digest(stringify(definition)));
+  return fixtureOverrides(defaults, overrides);
 }
 
+/** A harness built through the profile model from raw profile data (either layout), so a test can edit the data and load the variant. */
+export async function harnessFromData(data: DataMap, digestText = digest(stringify(data))): Promise<Harness> {
+  return new Harness(await parseProfile(data), digestText);
+}
+
+export async function fakeHarness(overrides: DataMap = {}): Promise<Harness> {
+  return harnessFromData(await fakeProfileData(overrides));
+}
+
+/** The first output a kind's entry declares (its native path and encoding). */
+export function primaryOutput(harness: Harness, kind: Kind): OutputSpec {
+  const output = harness.model.entries.get(kind)?.base.outputs?.[0];
+  if (output === undefined) throw new Error(`profile declares no output for ${kind}`);
+  return output;
+}
 
 /** A named set of invented profiles for CLI and installer tests; unknown names fail just like package discovery. */
 export function fakeProfiles(definitions: Record<string, DataMap> = { alpha: {}, beta: {} }): ProfileProvider {
