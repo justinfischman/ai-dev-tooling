@@ -12,6 +12,7 @@ import { loadContract, loadHarnessSchema } from './lib/contracts.js';
 import { KINDS, type Kind, type InstallationScope } from './types.js';
 import { createEntity } from './lib/authoring.js';
 import { entityId } from './lib/validation.js';
+import { ProfileChecker } from './lib/profile-checker.js';
 import { applyPlan, checkUpdates, installationStatus, installationStatuses, listInstallations, planConnect, planInstall, planRemove, planUpdate, summarizePlan, type Plan } from './lib/installation.js';
 import { recoverInstallation } from './lib/storage.js';
 import { describeTools, reverseTool, toolCoverageProblems } from './lib/tool-names.js';
@@ -162,12 +163,15 @@ export async function main(argv: string[], profiles: ProfileProvider = packagePr
       if (file !== undefined) await extensionRegistry.registerProfile(path.resolve(file));
       const reverse = args.values.get('reverse');
       if (file !== undefined && args.flags.has('check')) {
+        const checker = await ProfileChecker.forFile(path.resolve(file));
+        const found = checker.problems();
+        if (found.length) throw new Error(`Profile ${path.basename(file)}:\n${found.join('\n')}`);
         const loaded = await loadProfileFileTools(path.resolve(file));
         const problems = toolCoverageProblems(loaded.name, loaded.tools);
         if (problems.length) throw new Error(`Tool coverage of ${loaded.name}:\n${problems.join('\n')}`);
         const gaps = loaded.model.coverageProblems();
         if (gaps.length) throw new Error(`Profile coverage of ${loaded.name}:\n${gaps.join('\n')}`);
-        const info = loaded.model.coverageInfo();
+        const info = [...checker.notes(), ...loaded.model.coverageInfo()];
         result = { harness: loaded.name, covered: true, ...(info.length ? { info } : {}) };
         break;
       }

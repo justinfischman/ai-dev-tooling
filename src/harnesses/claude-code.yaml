@@ -1,5 +1,14 @@
-schemaVersion: 1
+schemaVersion: 2
 name: claude-code
+dir: .claude
+sinks:
+  mcp-config:
+    sink: merge
+    format: json
+    section: mcpServers
+    key: "{name}"
+    actions:
+      env: "${<arg>}"
 scopes:
   project:
     root: .
@@ -77,10 +86,10 @@ tools:
           allow: [mcp__bash__kill_background, TaskStop]
 transforms:
   skill:
-    path: ".claude/skills/{name}/SKILL.md"
+    path: "{dir}/skills/{name}/SKILL.md"
     entrypoint: true
     resources:
-      path: ".claude/skills/{name}"
+      path: "{dir}/skills/{name}"
     fields:
       name: $skill.name
       description: $skill.description
@@ -90,19 +99,19 @@ transforms:
         $use: "!$this"
       user-invocable: $skill.invocation.userInvocable
   command:
-    path: ".claude/commands/{name}.md"
+    path: "{dir}/commands/{name}.md"
     entrypoint: true
     resources:
-      path: ".claude/command-resources/{name}"
+      path: "{dir}/command-resources/{name}"
     fields:
       description: $command.description
       argument-hint: $command.argumentHint
       model: $command.model
   agent:
-    path: ".claude/agents/{name}.md"
+    path: "{dir}/agents/{name}.md"
     entrypoint: true
     resources:
-      path: ".claude/agent-resources/{name}"
+      path: "{dir}/agent-resources/{name}"
     bindings:
       TOOLS: { provider: effectiveTools }
     fields:
@@ -117,26 +126,21 @@ transforms:
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
     resources:
-      path: ".claude/rule-resources/{name}"
-    path: ".claude/rules/{name}.md"
+      path: "{dir}/rule-resources/{name}"
+    path: "{dir}/rules/{name}.md"
     entrypoint: true
     fields:
       paths: $rule.activation.paths
     variants:
       on-demand:
         when: $rule.activation.mode == 'on-demand'
-        path: ".claude/rule-capsules/{name}/RULE.md"
+        path: "{dir}/rule-capsules/{name}/RULE.md"
         fields: {}
   mcp:
     resources:
-      path: ".claude/mcp-resources/{name}"
-    sink: merge
-    format: json
-    section: mcpServers
-    key: "{name}"
+      path: "{dir}/mcp-resources/{name}"
+    sink: mcp-config
     content: none
-    actions:
-      env: "${<arg>}"
     variants:
       stdio:
         when: $mcp.transport.type == 'stdio'
@@ -161,14 +165,14 @@ transforms:
           headers: $mcp.transport.headers
   bundle:
     resources:
-      path: ".claude/bundles/{name}"
-    path: ".claude/bundles/{name}/BUNDLE.yaml"
+      path: "{dir}/bundles/{name}"
+    path: "{dir}/bundles/{name}/BUNDLE.yaml"
     encoding: yaml
     content: definition
     note: "{id}: installed as a portable dependency bundle; native plugin packages are not generated."
     entrypoint: false
     related: false
-canonicalPath: .claude/definitions/{kind}/{name}.yaml
+canonicalPath: "{dir}/definitions/{kind}/{name}.yaml"
 usage:
   sources:
     - label: sessions

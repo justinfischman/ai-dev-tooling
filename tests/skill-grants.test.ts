@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
-import { fakeHarness, fakeProfiles, fixture, installationWith, writeEntity } from './helpers.js';
+import { fakeHarness, fakeProfiles, fixture, harnessFromData, installationWith, writeEntity } from './helpers.js';
+import { yamlMap } from '../src/lib/validation.js';
+import type { Harness } from '../src/models/harness.js';
 import { loadSource } from '../src/lib/source.js';
 import { select } from '../src/lib/selection.js';
 import { render } from '../src/lib/render.js';
@@ -136,4 +138,34 @@ test('except is rejected with an explicit agents list, an empty list, a wildcard
     await writeEntity(f.source, 'rule', 'lend', { grants });
     await assert.rejects(loadSource(f.source), /./, JSON.stringify(grants));
   }
+});
+
+/** The synthetic-v2 profile with the agent TOOLS binding on skills instead, so a bound non-agent kind is rendered. */
+async function boundSkillHarness(): Promise<Harness> {
+  const raw = yamlMap(await readFile(new URL('../../tests/fixtures/profiles/synthetic-v2.yaml', import.meta.url), 'utf8'), 'synthetic-v2');
+  const skill = (raw.transforms as DataMap).skill as DataMap;
+  skill.bindings = { TOOLS: { provider: 'effectiveTools' } };
+  Object.assign(skill.fields as DataMap, { tools: '$skill.TOOLS[].selector' });
+  return harnessFromData(raw);
+}
+
+test('a * granter lends nothing to a bound non-agent kind', async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'skill', 'lend', { grants: { tools: [SHELL], agents: ['*'] } });
+  await writeEntity(f.source, 'skill', 'plain');
+  const bound = await boundSkillHarness();
+  const projection = render(select(await loadSource(f.source), ['skill:lend', 'skill:plain']), bound, f.target);
+  for (const name of ['lend', 'plain']) {
+    const file = projection.files.find(entry => entry.path === `.synth/skills/${name}/SKILL.md`)!;
+    assert.equal((parseYaml(file.bytes.toString().split('---')[1]) as { tools?: string[] }).tools, undefined, name);
+  }
+});
+
+test('a granter naming a same-named non-agent item does not lend to it', async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'skill', 'twin', { grants: { tools: [SHELL], agents: ['twin'] } });
+  const bound = await boundSkillHarness();
+  const projection = render(select(await loadSource(f.source), ['skill:twin']), bound, f.target);
+  const file = projection.files.find(entry => entry.path === '.synth/skills/twin/SKILL.md')!;
+  assert.equal((parseYaml(file.bytes.toString().split('---')[1]) as { tools?: string[] }).tools, undefined);
 });

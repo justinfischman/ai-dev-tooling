@@ -4,6 +4,9 @@ Harness profiles live in `src/harnesses/`; collections cannot override them.
 Profiles all follow the same `HarnessDefinition` and `src/contracts/harness.yaml`
 schema. They are YAML data consumed by the TypeScript renderer. Canonical input
 contracts are in `src/contracts/`; see [definition formats](definitions.md).
+The Claude Code and OpenCode profiles are `schemaVersion: 2` (`dir`, a named merge sink for MCP
+config, every kind under `transforms`); Codex still uses the old layout through the adapter. The
+rendered output is identical either way.
 
 | Definition | Codex | Claude Code | OpenCode |
 | --- | --- | --- | --- |

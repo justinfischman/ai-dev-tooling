@@ -7,7 +7,7 @@ import { LegacyProfileAdapter } from './legacy-profile-adapter.js';
 import { resolveExtensions } from './extensions.js';
 import { CoverageDerivation } from './coverage-derivation.js';
 import { EntryParser } from './transform-parser.js';
-import { loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
+import { harnessKeys, loadContract, loadHarnessSchema, validateContractData } from './contracts.js';
 import { dataMap, relativePath, slug, yamlMap } from './validation.js';
 
 /** A parsed profile: the renderer's model plus the kind-independent sections. */
@@ -29,8 +29,9 @@ export async function parseProfile(value: unknown, expectedName?: string): Promi
   if (expectedName !== undefined && name !== expectedName) throw new Error('Harness name must match profile filename');
   const dir = definition.dir === undefined ? undefined : relativePath(definition.dir);
   const canonicalPath = canonical(definition.canonicalPath, dir);
-  const sinks = EntryParser.sinks(definition.sinks, name, dir);
-  const parser = new EntryParser({ profile: name, dir, sinks });
+  const keys = await harnessKeys();
+  const sinks = EntryParser.sinks(definition.sinks, name, keys, dir);
+  const parser = new EntryParser({ profile: name, dir, keys, sinks });
   const sections = await parseSections(definition, name, version);
   const adapter = new LegacyProfileAdapter(name, sections.advisoryFields);
   const written = dataMap(definition.transforms, 'transforms');

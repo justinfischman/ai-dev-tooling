@@ -7,6 +7,9 @@ All installation tests use temporary roots.
 
 ## Configuration and discovery
 
+The Claude Code and OpenCode rows below are written as `schemaVersion: 2` profiles whose MCP entries
+share one named merge sink (`mcp-config`, `opencode-config`); the native entries are unchanged.
+
 | Harness | Native entries | Result |
 | --- | --- | --- |
 | OpenCode V2 | `opencode.json(c)` → `mcp.servers` | Fixed the V1 flat `mcp` output. Local entries use a command vector and `environment`; remote entries use a URL and headers. |

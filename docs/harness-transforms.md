@@ -209,8 +209,8 @@ of a sole `{env:NAME}`) and `$value.FORWARDED` (whether it is one).
 Canonical MCP values use runtime actions written `{name:argument}`: `{env:GITHUB_TOKEN}` reads an
 environment variable and `{path:skills/x/run.py}` is the installed location of an owned resource (resolved
 identically for every harness). The legacy `${NAME}` and `${AI_DEV_TOOLING_HOME}/...` spellings are accepted and
-normalized when definitions load. Each profile spells `env` natively under `mcp.actions`
-(`env: "${<arg>}"` or `env: "{env:<arg>}"`); `null` means unsupported and fails with a clear error.
+normalized when definitions load. Each profile spells `env` natively under the `actions` of its mcp merge sink
+(`env: "${<arg>}"` or `env: "{env:<arg>}"`; codex still uses the old top-level `mcp.actions`); `null` means unsupported and fails with a clear error.
 Compare the Codex profile (forwards a sole `{env:NAME}` by name via `$when`/`$assert`) with the others.
 
 All profiles use the same `HarnessDefinition` schema, available through
@@ -218,9 +218,10 @@ All profiles use the same `HarnessDefinition` schema, available through
 
 ## Transport and file formats
 
-`mcp.transports.stdio.fields`, `mcp.transports.http.fields`, and optionally
-`mcp.transports.sse.fields` describe each supported transport's native fields.
-Leaving a transport out means it is unsupported. This avoids conditional programs
+In a `schemaVersion: 2` profile the `transforms.mcp` variants `stdio`, `http` and `sse` (each with `when`,
+`path` and `fields`) describe each supported transport's native fields; a variant with `unsupported: "<message>"`
+fails with that message. A codex-style old profile writes them as `mcp.transports.<type>.fields` instead, and
+leaving a transport out there means it is unsupported. This avoids conditional programs
 inside field mappings. Field templates are identical to those used for agents,
 skills, commands, rules and companion files.
 
@@ -256,9 +257,11 @@ The shipped claude-code and opencode `rule` entries use the new layout (an entry
 
 **Capsule index.** Any output may declare `index: { file, heading?, intro?, limit?, globs? }` (the mechanism is not rule-specific; the defaults `on-demand-rules`, `Load a rule below when its description matches the task:` and 100 live in the model, `INDEX_DEFAULTS` in `src/models/transform-model.ts`). `file` is the aggregate file that lists the output; it then ends with a `## <heading>` section holding the intro and one line per indexed output in item-id order, `- <name>[ — <description>][ (applies to: <globs>)] → <path>`, the path relative to the aggregate file, the description cut at `limit` characters on a word boundary with `…`. `globs` names the reference whose list is shown (for example `$rule.activation.paths`); without it no globs are shown. Two outputs indexing one file with a different heading or intro are an error. The shipped profiles do not use it yet; `tests/render-rule-pilot.test.ts` covers it with the synthetic profile.
 
-The claude-code and opencode profiles write `mcp` and `bundle` as ordinary `transforms` entries. `mcp` is an abstract base holding the merge options inline (`sink: merge`, `format`, `section`, `key: "{name}"`, `content: none`, `actions`, `alternatePaths`, `previousSections`) with one variant per transport that adds `path` and `fields`; a transport the profile cannot write is an `unsupported` variant (opencode `sse`: `Profile cannot represent SSE transport`). `bundle` is a plain file entry (`content: definition`, `note`, `entrypoint: false`, `related: false`). The older top-level `mcp:`/`bundle:` blocks below remain for profiles that still use them (codex).
+The claude-code and opencode profiles are `schemaVersion: 2` files: top-level `dir` (`.claude`, `.opencode`) is expanded as `{dir}` in every template, then the scope `pathMappings` apply to the expanded path (project and global); `opencode` keeps `AGENTS.md` and `opencode.json` literal. They write `mcp` and `bundle` as ordinary `transforms` entries. `mcp` is an abstract base that names a top-level `sinks:` entry (`mcp-config` in claude-code, `opencode-config` in opencode; sink names are slugs) holding the flat merge options (`sink: merge`, `format`, `section`, `key: "{name}"`, `actions`, and in opencode `alternatePaths`, `previousSections`), plus `content: none`, with one variant per transport that adds `path` and `fields`; a transport the profile cannot write is an `unsupported` variant (opencode `sse`: `Profile cannot represent SSE transport`). `bundle` is a plain file entry (`content: definition`, `note`, `entrypoint: false`, `related: false`). The older top-level `mcp:`/`bundle:` blocks below remain for profiles that still use them (codex).
 
-`mcp.path`, `alternatePaths`, `format` and `section` control configuration merging.
+Sink names are lowercase slugs (`mcp-config`; a camelCase name such as `opencodeConfig` is rejected when the profile loads). A named sink carries only the flat merge options (`format`, `section`, `key`, `alternatePaths`, `previousSections`, `actions`), while a variant keeps its own `path` per output. Outputs that name one sink share one instance and must agree on `path`, `section` and `format`; a later output that differs throws `Harness sink collision`, and two entries written under one key of the merged section throw `Harness config collision` instead of overwriting each other. Entries are written in the selection's item order, after any entry already in the file.
+
+The output `path` and the sink's `alternatePaths`, `format` and `section` control configuration merging.
 `previousSections` permits migration of owned keys from an old section. Ownership,
 conflict detection, update and removal still use temporary-root-tested installer
 logic; template derivation itself performs no filesystem writes or client execution.
@@ -292,6 +295,20 @@ Every profile declares the same two `scopes`: `project` and `global`. Each has a
 `root` and `pathMappings`. Roots are `.` (the current directory), `~`, or a
 home-relative path. A CLI `--target` overrides the root, retaining the chosen layout.
 Mappings replace the longest matching output path prefix, and `.` means the root.
+`pathMappings` stay explicit: they are not derived from `dir`. A rule "global root other than `~` maps `dir` to `.`" would fit
+two of the three shipped profiles, but every profile also carries mappings no `dir` rule yields (a renamed file, a shared
+skill directory), so a derived default would hide a coupling and save little.
+
+## Profile validation
+
+`tools --profile <file> --check` (schemaVersion 2 files, after `extends` and `import` are merged) reports each finding as
+`<file>: <field path>: <what is wrong>; <fix>`. Errors fail the check: an unknown `sink` (lists defined and built-in sinks), a
+kind with no `transforms` entry (lists kinds present and the entry to add), an unknown `$<kind>.NAME` binding in `fields`,
+`defaults` or `append` (lists declared bindings), and an unknown `{variable}` in a path (lists the allowed ones). Notes go
+under `info` and do not fail it: a variant that can never match because an earlier variant needs only a subset of its `when`
+clauses (selection is first-match), a kind whose `fields` no output can carry, and the coverage fallbacks. The scan reads the
+profile definition only; the parser's key whitelists are read from the harness contract (`harnessOutput`, `harnessTransform`
+in `src/contracts/common.yaml`). Not checked yet: whether a `$kind.field` reference names a real contract field.
 Unmatched output paths remain unchanged. Scope mappings apply after resource
 mappings, to generated entrypoints, canonical copies, resource trees, companions,
 rule capsules, and MCP configuration files and alternatives. Source paths and

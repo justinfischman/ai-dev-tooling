@@ -1,5 +1,18 @@
-schemaVersion: 1
+schemaVersion: 2
 name: opencode
+dir: .opencode
+sinks:
+  opencode-config:
+    sink: merge
+    format: json
+    section: mcp.servers
+    key: "{name}"
+    alternatePaths:
+      - opencode.jsonc
+    previousSections:
+      - mcp
+    actions:
+      env: "{env:<arg>}"
 scopes:
   project:
     root: .
@@ -48,29 +61,29 @@ tools:
     native: "{server}_{operation}"
 transforms:
   skill:
-    path: ".opencode/skills/{name}/SKILL.md"
+    path: "{dir}/skills/{name}/SKILL.md"
     entrypoint: true
     resources:
-      path: ".opencode/skills/{name}"
+      path: "{dir}/skills/{name}"
     fields:
       name: $skill.name
       description: $skill.description
       # Listed to the model only when the skill is automatic AND marked worth the prompt cost; a missing flag counts as false.
       metadata.opencode/autoinvoke: $skill.invocation.automatic && $skill.invocation.alwaysInPrompt
   command:
-    path: ".opencode/commands/{name}.md"
+    path: "{dir}/commands/{name}.md"
     entrypoint: true
     resources:
-      path: ".opencode/command-resources/{name}"
+      path: "{dir}/command-resources/{name}"
     fields:
       description: $command.description
       agent: $command.agent
       model: $command.model
   agent:
-    path: ".opencode/agents/{name}.md"
+    path: "{dir}/agents/{name}.md"
     entrypoint: true
     resources:
-      path: ".opencode/agent-resources/{name}"
+      path: "{dir}/agent-resources/{name}"
     bindings:
       TOOLS: { provider: effectiveTools }
     fields:
@@ -87,7 +100,7 @@ transforms:
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
     resources:
-      path: ".opencode/rules/{name}"
+      path: "{dir}/rules/{name}"
     path: AGENTS.md
     sink: aggregate
     entrypoint: true
@@ -99,21 +112,12 @@ transforms:
       on-demand:
         when: $rule.activation.mode == 'on-demand'
         sink: file
-        path: ".opencode/rule-capsules/{name}/RULE.md"
+        path: "{dir}/rule-capsules/{name}/RULE.md"
   mcp:
     resources:
-      path: ".opencode/mcp-resources/{name}"
-    sink: merge
-    format: json
-    section: mcp.servers
-    key: "{name}"
+      path: "{dir}/mcp-resources/{name}"
+    sink: opencode-config
     content: none
-    alternatePaths:
-      - opencode.jsonc
-    previousSections:
-      - mcp
-    actions:
-      env: "{env:<arg>}"
     variants:
       stdio:
         when: $mcp.transport.type == 'stdio'
@@ -138,11 +142,11 @@ transforms:
         unsupported: "Profile cannot represent SSE transport"
   bundle:
     resources:
-      path: ".opencode/bundles/{name}"
-    path: ".opencode/bundles/{name}/BUNDLE.yaml"
+      path: "{dir}/bundles/{name}"
+    path: "{dir}/bundles/{name}/BUNDLE.yaml"
     encoding: yaml
     content: definition
     note: "{id}: installed as a portable dependency bundle; native plugin packages are not generated."
     entrypoint: false
     related: false
-canonicalPath: .opencode/definitions/{kind}/{name}.yaml
+canonicalPath: "{dir}/definitions/{kind}/{name}.yaml"

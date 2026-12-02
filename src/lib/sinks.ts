@@ -78,7 +78,15 @@ export class MergeSink {
 
   public get path(): string { return this.options.path; }
 
+  /** Throws when `options` differ from the ones this sink was created with (the same sink named with another path, section or format). */
+  public assertSame(name: string, options: MergeOptions & { path: string }): void {
+    for (const field of ['path', 'section', 'format'] as const) {
+      if (this.options[field] !== options[field]) throw new Error(`Harness sink collision: ${name} is declared with ${field} "${this.options[field]}" and "${options[field]}"`);
+    }
+  }
+
   public add(key: string, value: unknown): void {
+    if (Object.hasOwn(this.entries, key)) throw new Error(`Harness config collision: ${this.options.path} section ${this.options.section} already has an entry "${key}"`);
     this.entries[key] = value as DataMap[string];
     this.count += 1;
   }
@@ -104,7 +112,10 @@ export class ProjectionSinks {
 
   public merge(name: string, options: MergeOptions & { path: string }): MergeSink {
     const existing = this.merges.get(name);
-    if (existing) return existing;
+    if (existing) {
+      existing.assertSame(name, options);
+      return existing;
+    }
     const created = new MergeSink(options, this.files, this.projection.configs);
     this.merges.set(name, created);
     return created;

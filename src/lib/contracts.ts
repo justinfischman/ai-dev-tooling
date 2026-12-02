@@ -143,6 +143,25 @@ export async function loadHarnessSchema(): Promise<DataMap> {
   return dataMap((await document('harness')).definition, 'harness.definition');
 }
 
+/** Keys a profile may write, read from the harness contract (`common.yaml` `harnessOutput` and `harnessTransform`). */
+export interface HarnessKeys {
+  /** Keys of one output (sink, `outputs[]` item, or the single-output shorthand at entry level). */
+  output: readonly string[];
+  /** Keys of an entry or variant that are not output keys (`variants`, `resources`, `bindings`, `note`, `outputs`). */
+  entry: readonly string[];
+}
+
+/** Entry keys that belong only to variants (`when`, `unsupported`) or only to the old layout; the new layout parser never accepts them at entry level. */
+const NON_ENTRY_KEYS: readonly string[] = ['when', 'unsupported', 'resourceMappings', 'resourcePath', 'aggregate', 'embedContract', 'onDemandPath', 'companions', 'supportedActivations'];
+
+/** The key whitelists of the new layout, derived from the harness contract so the parser and the schema cannot drift apart. */
+export async function harnessKeys(): Promise<HarnessKeys> {
+  const definitions = dataMap((await document('common')).$defs, 'common.$defs');
+  const keysOf = (name: string): string[] => Object.keys(dataMap(dataMap(definitions[name], `common.$defs.${name}`).properties, `common.$defs.${name}.properties`));
+  const output = keysOf('harnessOutput');
+  return { output, entry: keysOf('harnessTransform').filter(key => !output.includes(key) && !NON_ENTRY_KEYS.includes(key)) };
+}
+
 /** Package folder (`skills`, `rules`, ...) to kind, read from each loaded contract's `directory:`. */
 async function kindsByFolder(): Promise<Map<string, Kind>> {
   const folders = new Map<string, Kind>();

@@ -43,7 +43,7 @@ export class Harness extends HarnessFile {
       const value = BindingProviders.get(binding.provider).resolve({ definition: item.definition, ...(effective ? { effective } : {}), catalog });
       if (value !== undefined) bound[name] = value;
     }
-    return super.forItem(item, { ...bound, ...extra }, effective).bind('tools', catalog.reference(), true);
+    return super.forItem(item, { ...bound, ...extra }).bind('tools', catalog.reference(), true);
   }
 
   /** Resolve a declared root; target overrides do not change the selected layout. */

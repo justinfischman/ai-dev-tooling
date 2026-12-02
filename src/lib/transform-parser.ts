@@ -3,12 +3,11 @@ import type { JoinTemplate } from '../config-types.js';
 import { finalizeOutput, INDEX_DEFAULTS, ResolvedEntry, type AppendSpec, type IndexSpec, type EntryBody, type OutputSpec, type SinkKind, type SinkSpec, type VariantSpec } from '../models/transform-model.js';
 import { PathTemplate, VariableTemplate } from '../models/path-template.js';
 import { dataMap, relativePath, slug } from './validation.js';
+import type { HarnessKeys } from './contracts.js';
 import { BindingProviders } from './binding-providers.js';
 
 const SINK_KINDS: readonly string[] = ['file', 'aggregate', 'merge'];
 const ENCODINGS: readonly string[] = ['markdown', 'toml', 'text', 'json', 'yaml'];
-const OUTPUT_KEYS = ['path', 'sink', 'encoding', 'content', 'fields', 'defaults', 'append', 'contract', 'entrypoint', 'related', 'index', 'heading', 'format', 'section', 'key', 'alternatePaths', 'previousSections', 'actions'];
-const ENTRY_KEYS = ['variants', 'resources', 'bindings', 'note', 'outputs'];
 const TEXT_VARIABLES = ['id', 'name', 'kind', 'dir'];
 const SECTION = /^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$/;
 
@@ -43,6 +42,8 @@ export interface ParseContext {
   /** The profile's `dir`; `{dir}` is substituted while parsing, so the model holds no `{dir}`. */
   dir?: string;
   sinks: ReadonlyMap<string, SinkSpec>;
+  /** Key whitelists read from the harness contract. */
+  keys: HarnessKeys;
 }
 
 /** Parses new-layout entries (`transforms.<kind>` and `sinks:`) into resolved entries. */
@@ -50,9 +51,9 @@ export class EntryParser {
   public constructor(private readonly context: ParseContext) {}
 
   /** Named sinks: flat output keys plus the required `sink` kind. */
-  public static sinks(value: unknown, profile: string, dir?: string): Map<string, SinkSpec> {
+  public static sinks(value: unknown, profile: string, keys: HarnessKeys, dir?: string): Map<string, SinkSpec> {
     const result = new Map<string, SinkSpec>();
-    const parser = new EntryParser({ profile, dir, sinks: result });
+    const parser = new EntryParser({ profile, dir, keys, sinks: result });
     for (const [name, raw] of Object.entries(dataMap(value ?? {}, 'sinks'))) {
       const context = `${profile}.sinks.${name}`;
       slug(name, `${context} name`);
@@ -109,7 +110,7 @@ export class EntryParser {
   }
 
   private output(raw: DataMap, context: string): WrittenOutput {
-    for (const key of Object.keys(raw)) if (!OUTPUT_KEYS.includes(key)) throw new Error(`${context}: unknown field ${key}`);
+    for (const key of Object.keys(raw)) if (!this.context.keys.output.includes(key)) throw new Error(`${context}: unknown field ${key}`);
     const out: WrittenOutput = {};
     if (raw.path !== undefined) out.path = this.path(raw.path, `${context}.path`);
     if (raw.sink !== undefined) { if (typeof raw.sink !== 'string' || !raw.sink) throw new Error(`${context}.sink: expected a sink kind or name`); out.sink = raw.sink; }
@@ -172,9 +173,9 @@ export class EntryParser {
   private body(raw: DataMap, context: string, allowVariants: boolean): WrittenBody {
     for (const key of Object.keys(raw)) {
       if (key === 'variants' && !allowVariants) throw new Error(`${context}: variants cannot nest`);
-      if (!ENTRY_KEYS.includes(key) && !OUTPUT_KEYS.includes(key)) throw new Error(`${context}: unknown field ${key}`);
+      if (!this.context.keys.entry.includes(key) && !this.context.keys.output.includes(key)) throw new Error(`${context}: unknown field ${key}`);
     }
-    const shorthandKeys = Object.keys(raw).filter(key => OUTPUT_KEYS.includes(key));
+    const shorthandKeys = Object.keys(raw).filter(key => this.context.keys.output.includes(key));
     if (raw.outputs !== undefined && shorthandKeys.length) throw new Error(`${context}: outputs cannot be combined with output keys on the same level (${shorthandKeys.join(', ')})`);
     const body: WrittenBody = {};
     if (raw.outputs !== undefined) {
