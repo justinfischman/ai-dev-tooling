@@ -14,7 +14,7 @@ rendered output is identical either way.
 | Command | Invocable skill | `.claude/commands/<name>.md` | `.opencode/commands/<name>.md` |
 | Agent | `.codex/agents/<name>.toml` | `.claude/agents/<name>.md` | `.opencode/agents/<name>.md` |
 | Always-on rule | Managed `AGENTS.md` block | `.claude/rules/<name>.md` | Managed `AGENTS.md` block |
-| On-demand rule | `.codex/rule-capsules/<name>/RULE.md` | `.claude/rule-capsules/<name>/RULE.md` | `.opencode/rule-capsules/<name>/RULE.md` |
+| On-demand rule | `.codex/rule-capsules/<name>/RULE.md` | `.claude/rule-capsules/<name>/RULE.md` | `.opencode/rule-capsules/<name>/RULE.md` (also every path-scoped rule) |
 | MCP | `.codex/config.toml` | `.mcp.json` | `opencode.json(c)` → `mcp.servers` |
 | Bundle | Generated portable bundle manifest plus transformed components | Same | Same |
 
@@ -31,8 +31,10 @@ prompt and argument hint; their argument schema is an authoring/consumer contrac
 not a promise that native CLIs validate it. Codex's command-to-skill conversion can
 collide with a same-name skill and fails explicitly.
 
-Path-scoped rules use Claude Code paths. Other harnesses reject that activation
-rather than broaden its scope. On-demand rules remain separate capsules referenced
+Path-scoped rules use Claude Code paths. Codex rejects that activation rather than
+broaden its scope. OpenCode writes each path-scoped and on-demand rule as a capsule and
+lists it, with its globs (`applies to: ...`), in an `on-demand-rules` index in `AGENTS.md`;
+only always-on rules stay inline there. On-demand rules remain separate capsules referenced
 from imported instructions. Agents' capability names and dependencies remain in
 instructions. OpenCode's profile explicitly maps supported capabilities to native
 permission entries; other profiles do not inherit that mapping. Prose scopes remain

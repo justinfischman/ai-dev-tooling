@@ -57,6 +57,26 @@ test('index lines list each indexed output last in item order, with paths relati
   assert.equal(lines.length, 6);
 });
 
+test('a `!= always` capsule variant sends every non-always rule to a capsule and lists its globs in the index', async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'rule', 'always-on');
+  await writeEntity(f.source, 'rule', 'scoped', { activation: { mode: 'paths', paths: ['src/**', 'lib/**'] }, description: 'Scoped rule' });
+  await writeEntity(f.source, 'rule', 'lazy', { activation: { mode: 'on-demand' }, description: 'Lazy rule' });
+  const harness = await harnessFromData(await data(rule => {
+    aggregate(rule);
+    const variants = rule.variants as DataMap;
+    variants.capsule = { ...(variants['on-demand'] as DataMap), when: "$rule.activation.mode != 'always'", index: { file: 'AGENTS.md', globs: '$rule.activation.paths' } };
+    delete variants['on-demand'];
+  }));
+  const projection = render(select(await loadSource(f.source), ['rule:always-on', 'rule:scoped', 'rule:lazy']), harness, f.target);
+  const agents = text(projection, 'AGENTS.md');
+  assert.ok(agents.includes('## always-on'));
+  assert.ok(!agents.includes('## scoped') && !agents.includes('## lazy'));
+  assert.ok(agents.includes('- scoped — Scoped rule (applies to: src/**, lib/**) → .synth/rule-capsules/scoped/RULE.md'));
+  assert.ok(agents.includes('- lazy — Lazy rule → .synth/rule-capsules/lazy/RULE.md'));
+  assert.ok(projection.files.some(file => file.path === '.synth/rule-capsules/scoped/RULE.md'));
+});
+
 test('indexLine adds the globs and cuts a long description on a word boundary', () => {
   const line = indexLine({ name: 'r', description: 'x'.repeat(150), globs: ['a/**', 'b/**'], limit: 100, from: 'docs/AGENTS.md', to: 'docs/caps/r.md' });
   assert.equal(line, `- r — ${'x'.repeat(100)}… (applies to: a/**, b/**) → caps/r.md`);

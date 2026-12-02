@@ -10,6 +10,7 @@ Every change updates this file in the same change (see the documentation rule in
 - Added a generic profile model (`src/models/transform-model.ts`, `path-template.ts`), a transform parser and loader, and a legacy adapter that maps schemaVersion 1 profile entries onto it.
 - The renderer now runs on the profile model: it holds no kind names, registers logical paths in `PathRegistry` and writes through `FileSink`, `AggregateSink` and `MergeSink`; bindings come from registered providers and `grants` is read from any definition that carries it.
 - Added profile `extends:` and `import:` (presets) with `{ $remove: true }` layer merging, and the repeatable `--register-profile`, `--register-preset` and `--register-kind <file>` options. `tools --profile` on a schemaVersion 2 file supports only `--check`.
+- Changed the OpenCode profile: path-scoped rules are no longer inlined with an `Applies to:` line in `AGENTS.md`. Every non-always rule (path-scoped and on-demand) is now a capsule under `.opencode/rule-capsules/<name>/RULE.md`, listed with its globs in an `on-demand-rules` index in `AGENTS.md` (the variant is renamed `capsule`, selected by `$rule.activation.mode != 'always'`). Claude Code and Codex output is unchanged.
 
 ## [0.4.0] - 2026-11-18
 

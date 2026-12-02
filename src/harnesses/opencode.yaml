@@ -98,21 +98,20 @@ transforms:
     defaults:
       mode: subagent
   rule:
-    # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.
+    # The base is the always-on entry; every other rule becomes a capsule and is listed in AGENTS.md's capsule index.
     resources:
       path: "{dir}/rules/{name}"
     path: AGENTS.md
     sink: aggregate
     entrypoint: true
-    # This client has no native path scoping, so the globs are written into the rule's text.
-    append:
-      - when: $rule.activation.mode == 'paths'
-        text: { $join: $rule.activation.paths, with: ", ", prefix: "Applies to: " }
     variants:
-      on-demand:
-        when: $rule.activation.mode == 'on-demand'
+      capsule:
+        when: $rule.activation.mode != 'always'
         sink: file
         path: "{dir}/rule-capsules/{name}/RULE.md"
+        index:
+          file: AGENTS.md
+          globs: $rule.activation.paths
   mcp:
     resources:
       path: "{dir}/mcp-resources/{name}"
