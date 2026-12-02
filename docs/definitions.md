@@ -61,20 +61,22 @@ The canonical entrypoint is `SKILL.yaml`; harnesses generate their native
 are installed too. Removal preserves personal files added to installed directories.
 
 Harness `transforms.skill.path` selects the generated manifest location;
-`resourcePath` selects the default destination for the rest of the tree. Optional
-`resourceMappings` relocates particular files or whole subtrees. Keys are package-relative
+`resources.path` selects the default destination for the rest of the tree (`resourcePath` in a deprecated
+`schemaVersion: 1` profile). Optional
+`resources.mappings` (`resourceMappings` in v1) relocates particular files or whole subtrees. Keys are package-relative
 source paths; values are installation-relative destination paths. The longest
 matching source prefix wins; unmatched entries keep their relative paths under
-`resourcePath`. Markdown links follow the same mapping.
+`resources.path`. Markdown links follow the same mapping.
 
 ```yaml
 transforms:
   skill:
     path: .client/skills/{name}/SKILL.md
-    resourcePath: .client/skills/{name}
-    resourceMappings:
-      references: .client/knowledge/{name}
-      assets/icon.png: .client/icons/{name}.png
+    resources:
+      path: .client/skills/{name}
+      mappings:
+        references: .client/knowledge/{name}
+        assets/icon.png: .client/icons/{name}.png
     encoding: markdown
     fields:
       name: $skill.name
@@ -304,13 +306,13 @@ Type: `src/definitions/agent.ts`. Actual package:
 
 The flow is: **package layout validation → definition schema validation → typed
 package → dependency closure → harness profile → managed native files**.
-Every file in `src/harnesses/` conforms to the same `HarnessDefinition` and
-`src/contracts/harness.yaml` schema. It owns target paths, field mappings, object/property templates and reusable conversions,
+Every file in `src/harnesses/` conforms to the same
+`src/contracts/harness.yaml` schema (loaded as a `Harness`). It owns target paths, field mappings, object/property templates and reusable conversions,
 resource locations, companion files, and explicit advisory-field declarations.
 `describe harness` exposes that shared schema. A profile changes representation;
 it does not define another version of the skill, rule, MCP, bundle, command, or agent.
 Every output retains a byte-identical derivative canonical YAML record, and
-instruction-based definitions include their structured contract in native instructions only when the profile leaves `embedContract` on for that kind; the shipped profiles set `embedContract: false` for agents, skills, commands and rules, so the canonical copy is the single record of the contract and native files hold the instructions plus dependency links , with agent tools carried only by the profile's native tool fields. Canonical instruction text remains inside YAML; translation emits the
+instruction-based definitions include their structured contract in native instructions only when an output sets `contract: embed` (`embedContract` in a `schemaVersion: 1` profile); the shipped profiles leave it off for agents, skills, commands and rules, so the canonical copy is the single record of the contract and native files hold the instructions plus dependency links , with agent tools carried only by the profile's native tool fields. Canonical instruction text remains inside YAML; translation emits the
 Markdown/TOML/JSON the selected harness consumes. Owned resource links are
 rewritten, executable bits retained, and output collisions rejected.
 

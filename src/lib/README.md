@@ -16,6 +16,11 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `profile-loader.ts` | `parseProfile` / `parseProfileModel` / `loadProfileModelFile` / `loadProfileFileTools`: any layout into a `LoadedProfile` (`ProfileModel` + `ProfileSections`). |
 | `profile-sections.ts` | Kind-independent profile sections: scopes, usage, tools, advisory fields, removed-field rejection, path templates. |
 | `legacy-profile-adapter.ts` | The only code that parses or lowers the schemaVersion 1 entry shape (`transforms`, `mcp:`, `bundle:`), including the per-version key checks and per-kind dispatch the loader calls. |
+| `transform-parser.ts` | `EntryParser`: parses one `transforms` entry of a schemaVersion 2 profile (base, `variants`, `outputs`, `resources`, `bindings`, `index`) into the profile model; `fieldBindings`, `inferredEncoding`. |
+| `profile-checker.ts` | `ProfileChecker` for `tools --profile <file> --check`: findings as `<file>: <field path>: <problem>; <fix>` (`problems()` fail, `notes()` are information), and `schemaVersionNotes` (the schemaVersion 1 deprecation line). |
+| `extensions.ts` | `ExtensionRegistry`: profiles, presets and kinds registered by path (`--register-profile|--register-preset|--register-kind`), and `resolveExtensions` for `extends:` / `import:`. |
+| `profile-merge.ts` | `LayerMerge`: the layer merge behind `extends` and `import`, with `{ $remove: true }`. |
+| `binding-providers.ts` | `BindingProviders`: named, stateless providers a profile binds into templates (`effectiveTools`); `effective` receives the contract-derived grant target. |
 | `config-merge.ts` | `ConfigMergeStrategy` (`conflicts`, `apply`, `drift`, `editJson`) with `EntryMerge` (whole top-level entries, e.g. MCP servers), `MergeStrategyRegistry` (resolves the entry strategy) and `stable`. |
 | `coverage-derivation.ts` | `CoverageDerivation.derive(kind, definition)`: the `CoverageField`s of a kind contract (enums, `oneOf` discriminators, `coverage` annotations validated against the schema values). |
 | `render.ts` | Pure `render(selection, harness, destination)` producing a `Projection` of files, configuration entries and notes. |

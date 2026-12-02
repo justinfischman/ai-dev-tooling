@@ -1,6 +1,6 @@
 # ADR-0005: Declarative harness profile language (directives, `$when` / `$assert`, `{name:arg}` actions)
 
-- **Status:** Accepted
+- **Status:** Accepted; extended by [ADR-0023](0023-generic-render-transforms.md) (profile entry layout, sinks and `schemaVersion: 2`; the directives here are unchanged)
 - **Date:** 2026-10-20
 - **Authors:** Justin Fischman
 

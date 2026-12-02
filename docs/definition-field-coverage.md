@@ -46,7 +46,7 @@ AGENT.yaml, SKILL.yaml, and RULE.yaml with these same canonical structures.
 
 ## One shared harness definition
 
-`HarnessDefinition` in `src/types.ts` is the shape of every profile. The single
+Every profile is loaded into a `Harness` (`src/models/harness.ts`, built by `parseProfile` in `src/lib/profile-loader.ts`). The single
 schema `src/contracts/harness.yaml` validates Codex, Claude Code, and OpenCode.
 Profiles differ only in values: native paths, field mappings, readable object references and item templates, defaults,
 companion files, and which fields have no native enforcement.
@@ -54,8 +54,7 @@ companion files, and which fields have no native enforcement.
 Each profile declares the same sections:
 
 - `schemaVersion`, `name`, and `canonicalPath`.
-- `transforms.skill/rule/agent/command`, using the same transform schema.
-- `bundle` (`resourcePath`) and `mcp`, using shared section schemas.
+- `transforms`, one entry per kind. In a `schemaVersion: 2` profile (claude-code, opencode) all six kinds (skill, command, agent, rule, mcp, bundle) are `transforms` entries with `variants` and named `sinks`. The deprecated `schemaVersion: 1` layout (codex) has `transforms.skill/rule/agent/command` plus top-level `bundle` (`resourcePath`) and `mcp` sections.
 
 Mappings can select canonical nested fields, construct lists and objects, select reusable
 conversions, and emit constants. See [harness transforms](harness-transforms.md). Codex skill companions and Claude Code frontmatter derive from
@@ -72,7 +71,7 @@ compare the parsed definitions and bytes across all three harnesses and verify t
 rendering never mutates the source.
 
 The structured canonical contract is embedded in active native instructions only when
-a profile leaves `embedContract` on; the shipped profiles turn it off for skills,
+an output sets `contract: embed` (`embedContract` in a `schemaVersion: 1` profile); the shipped profiles leave it off for skills,
 agents, rules, and commands, so inputs, outputs, resource requirements, permission
 scopes, nested schemas, and command arguments live in the canonical copy.
 Native mappings supplement this portable contract.

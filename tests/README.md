@@ -41,6 +41,15 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `render-notes.test.ts` | Notes the renderer adds to the projection. |
 | `capabilities.test.ts` | Capability and `grants` handling over any definition that carries them, and the contract-derived grant target (`pickGrantTarget`, `grantTargetKind`). |
 | `extensions.test.ts` | `extends:`, `import:`, `$remove` merge, the extension registry and `--register-*` resolution. |
+| `binding-providers.test.ts` | The profile, not the item kind, selects the binding provider; kinds without capabilities get no tools; note order. |
+| `coverage.test.ts` | Coverage values derived from contracts (enums, `oneOf` discriminators, `coverage` opt-out and order). |
+| `profile-check.test.ts` | `ProfileChecker` findings (unknown sinks, variables, bindings, missing kinds) and `schemaVersionNotes`. |
+| `cli-profile-check.test.ts` | `tools --check` through the CLI: abstract-base gaps fail, `unsupported:` and fallbacks are `info`, the schemaVersion 1 deprecation line. |
+| `harness-load.test.ts` | `loadHarness` / `loadHarnessFile` for schemaVersion 1, 2 and mixed files. |
+| `profile-loader-extends.test.ts` | The loader resolves `extends` and attaches each kind's coverage. |
+| `profile-v2-install.test.ts` | Install over a schemaVersion 2 profile: `previousSections` migration and scope `pathMappings`. |
+| `profile-v2-sinks.test.ts` | Named sinks (merge, env action) and rejection of old-only keys in a v2 file. |
+| `render-rule-pilot.test.ts` | Rule rendering: aggregate base, capsule variants (`!= 'always'`), capsule index lines with globs, contract embed. |
 | `render.test.ts` | Native path collisions, MCP transports, link and resource translation, on-demand skills and `preloadSkills`. |
 | `golden.test.ts` | Byte-for-byte output of one invented profile for a fixture collection with all definition kinds, canonical fields and transport variants. |
 | `installation.test.ts` | Plan, install, update, drift, conflicts, remove, locks, rollback and recovery, configuration merging. |
@@ -49,6 +58,13 @@ Real-profile validation belongs in `npm run check` and `npm run check:profiles -
 | `usage.test.ts` | The `usage` transcript report. |
 | `cli.test.ts` | Command dispatch and argument errors. |
 | `package.test.ts` | The packed tarball contents and an offline install run outside the checkout. |
+| `tool-catalog.test.ts` | Canonical tool ids resolve; removed aliases and `client:`/`mcp:` selectors name their replacement; a profile maps only canonical ids. |
+| `tool-definitions.test.ts` | Client-defined tool identities (names, support contexts, reserved ids) and migration diagnostics for removed payload declarations and obsolete mapping configuration. |
+| `tool-names-doc.test.ts` | The generated tool-names page lists native names, contexts, notes and availability per profile. |
+| `tool-names.test.ts` | Catalog coverage (every tool mapped or noted), definitions use only catalog tools, and the literal guard for quoted native names and old selector strings. |
+| `tool-registry.test.ts` | The registry aggregates client-owned tool identities without shared payload schemas. |
+| `tools-catalog-codegen.test.ts` | The committed typed catalog equals what `tools.yaml` generates; each `Tools` entry is a reference the resolver accepts. |
+| `usage-filters.test.ts` | Usage reporting from transcripts: `firstAt`, `lastAt`, project, and `--since`/project filters (absent data never excludes), with project taken from each record or a session header; relative `--since` values. |
 
 ## Golden files
 

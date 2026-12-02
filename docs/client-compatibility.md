@@ -1,8 +1,8 @@
 # Harness translation
 
 Harness profiles live in `src/harnesses/`; collections cannot override them.
-Profiles all follow the same `HarnessDefinition` and `src/contracts/harness.yaml`
-schema. They are YAML data consumed by the TypeScript renderer. Canonical input
+Profiles all follow the same `src/contracts/harness.yaml` schema (loaded as `Harness` / `HarnessFile`;
+claude-code and opencode are `schemaVersion: 2`, codex is a deprecated `schemaVersion: 1` file adapted at load). They are YAML data consumed by the TypeScript renderer. Canonical input
 contracts are in `src/contracts/`; see [definition formats](definitions.md).
 The Claude Code and OpenCode profiles are `schemaVersion: 2` (`dir`, a named merge sink for MCP
 config, every kind under `transforms`); Codex still uses the old layout through the adapter. The
@@ -66,7 +66,7 @@ Native format references used by the implementation:
 All outputs retain an identical derivative canonical YAML definition under the
 profile's `canonicalPath`. Agent capabilities, input/output contracts,
 resource requirements, and permission scopes are kept in the canonical definition;
-native instructions carry them only where a profile sets `embedContract` on.
+native instructions carry them only where an output sets `contract: embed` (`embedContract` in a `schemaVersion: 1` profile).
 Each contract lists its natively mappable optional fields (`nativeFields`). Any such field a
 profile never references is advisory, derived automatically; the renderer emits a note whenever it is present. See the
 [field-coverage audit](definition-field-coverage.md) for complete observed coverage.

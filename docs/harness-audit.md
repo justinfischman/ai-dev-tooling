@@ -33,7 +33,7 @@ the destination blocks the operation. See [OpenCode configuration](https://dev.o
 | Agents | Retained the documented Markdown locations for Claude Code/OpenCode and TOML location for Codex. OpenCode uses `mode: subagent`; Codex uses `developer_instructions`. Agent resource folders now live outside agent discovery trees. |
 | Skills | Retained all three documented package locations. OpenCode lists a skill only when Boolean `metadata.opencode/autoinvoke` is true, which the profile derives as `invocation.automatic && invocation.alwaysInPrompt`. Removed undocumented `opencode/slash`; `userInvocable` is explicitly advisory there. |
 | Commands | Retained native Markdown commands for Claude Code/OpenCode and the documented skill conversion for Codex. Added missing Claude Code `model`. Marked command fields without native bindings as advisory. Supporting files moved outside command discovery trees. |
-| Rules | Claude Code uses native rule files and path selectors; references now live outside `.claude/rules/`, where every Markdown file is otherwise discovered. Codex/OpenCode use managed `AGENTS.md` blocks. Unsupported path activation still fails. |
+| Rules | Claude Code uses native rule files and path selectors; references now live outside `.claude/rules/`, where every Markdown file is otherwise discovered. Codex/OpenCode use managed `AGENTS.md` blocks for always-on rules. OpenCode writes every path-scoped or on-demand rule as a capsule listed with its globs in an `AGENTS.md` index; Codex still rejects path activation. |
 | Bundles | Canonical bundles (formerly plugins) are component compositions. They are not registered as executable native plugins and carry no hooks. |
 
 Sources: [OpenCode agents](https://dev.opencode.ai/v2/docs/agents/),

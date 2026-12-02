@@ -213,7 +213,7 @@ normalized when definitions load. Each profile spells `env` natively under the `
 (`env: "${<arg>}"` or `env: "{env:<arg>}"`; codex still uses the old top-level `mcp.actions`); `null` means unsupported and fails with a clear error.
 Compare the Codex profile (forwards a sole `{env:NAME}` by name via `$when`/`$assert`) with the others.
 
-All profiles use the same `HarnessDefinition` schema, available through
+All profiles use the same schema (`src/contracts/harness.yaml`, loaded into a `Harness`), available through
 `describe harness`.
 
 ## Transport and file formats
@@ -227,17 +227,18 @@ skills, commands, rules and companion files.
 
 Profiles choose Markdown, TOML, JSON, YAML or instruction text output; `encoding` is optional and
 follows the file extension (`.md`, `.toml`, `.json`, `.yaml`; aggregated files are text). `defaults`
-supplies native constants. `companions` describes additional YAML files. Aggregate
-instruction blocks follow the declared path. `supportedActivations` can limit rule
-activation modes without custom expressions. `embedContract` (default true) controls whether the
-rendered instruction body ends with the canonical definition contract; the shipped profiles set it
-to false for agents, skills, commands and rules, because the text is paid for on every model call
+supplies native constants. Aggregate
+instruction blocks follow the declared path. In a `schemaVersion: 2` profile an output's `contract: embed|omit` (default `omit`)
+controls whether the rendered instruction body ends with the canonical definition contract. The legacy `schemaVersion: 1` keys
+`companions` (additional YAML files, now `outputs` entries), `supportedActivations` (limits rule activation modes), `embedContract`
+(default true; adapted to `contract: embed`), `aggregate` and `onDemandPath` are adapted at load and deprecated (see below). The shipped profiles leave the contract out
+for agents, skills, commands and rules, because the text is paid for on every model call
 or load, and the byte-identical copy under `canonicalPath` keeps the full record. Agents carry
-their tools only through the profile's native tool fields. OpenCode accepts path-scoped rules
-as general instructions in its managed `AGENTS.md` block. Their original paths
-remain in the canonical definition. When a profile lists `activation.paths` as
-advisory, the renderer also adds `Applies to: <paths>` to the instruction body,
-even with `embedContract: false`. OpenCode does not enforce path filtering.
+their tools only through the profile's native tool fields. OpenCode has no native path filtering: it writes
+each path-scoped rule as a capsule and lists its globs in the `AGENTS.md` capsule index (see below). Original paths
+remain in the canonical definition. For a `schemaVersion: 1` profile that lists `activation.paths` as
+advisory (codex), the adapter also adds `Applies to: <paths>` to the instruction body,
+even without an embedded contract.
 
 ### Rules in the new entry layout
 
@@ -265,6 +266,70 @@ The output `path` and the sink's `alternatePaths`, `format` and `section` contro
 `previousSections` permits migration of owned keys from an old section. Ownership,
 conflict detection, update and removal still use temporary-root-tested installer
 logic; template derivation itself performs no filesystem writes or client execution.
+
+### Minimal example profile
+
+A complete `schemaVersion: 2` profile for a new client covering all six kinds. It loads and passes
+`ai-dev-tooling tools --profile <file> --check` (exit 0). The loader requires `scopes`, `tools` (with `tools.mcp` and every
+canonical tool id mapped or noted), `canonicalPath`, a lowercase sink name, an `index` object, block-style `$from`
+directives, and a variant (or `unsupported`) for each `$mcp.transport.type` value.
+
+```yaml
+schemaVersion: 2
+name: acme
+dir: .acme
+sinks:
+  cfg: { sink: merge, path: acme.json, format: json, section: servers, key: "{name}", actions: { env: "${<arg>}" } }
+scopes:
+  project: { root: ., pathMappings: {} }
+  global: { root: "~", pathMappings: {} }
+tools:
+  operations:
+    read: { native: [read] }
+    write: { native: [write] }
+    edit: { native: [edit] }
+    shell: { native: [shell] }
+    glob: { native: [glob] }
+    grep: { native: [grep] }
+    webfetch: { native: [fetch] }
+    websearch: { native: [search] }
+    skill: { native: [skill] }
+    discover_tools: { note: Not available. }
+    read_resource: { note: Not available. }
+    delegate_agent: { native: [task] }
+    send_agent_message: { note: Not available. }
+    wait_agent_result: { note: Not available. }
+    question: { native: [ask] }
+  mcp: { native: "{server}_{operation}" }
+canonicalPath: "{dir}/definitions/{kind}/{name}.yaml"
+transforms:
+  skill:
+    path: "{dir}/skills/{name}/SKILL.md"
+    fields: { name: $skill.name, description: $skill.description }
+  command:
+    path: "{dir}/commands/{name}.md"
+    fields: { description: $command.description }
+  agent:
+    path: "{dir}/agents/{name}.md"
+    bindings: { TOOLS: { provider: effectiveTools } }
+    fields:
+      description: $agent.description
+      tools:
+        $from: $agent.TOOLS[].native.allow[]
+  rule:
+    path: "{dir}/AGENTS.md"
+    sink: aggregate
+    variants:
+      capsule: { when: "$rule.activation.mode != 'always'", path: "{dir}/rule-capsules/{name}/RULE.md", sink: file, index: { file: AGENTS.md, globs: $rule.activation.paths } }
+  mcp:                       # abstract base: no path and no fields, so an unhandled transport is an error
+    sink: cfg
+    content: none
+    variants:
+      stdio: { when: "$mcp.transport.type == 'stdio'", fields: { command: $mcp.transport.command, args: $mcp.transport.args } }
+      sse: { when: "$mcp.transport.type == 'sse'", unsupported: "acme cannot represent SSE transport" }
+      http: { when: "$mcp.transport.type == 'http'", fields: { url: $mcp.transport.url } }
+  bundle: { path: "{dir}/bundles/{name}/BUNDLE.yaml", encoding: yaml, content: definition }
+```
 
 ## Session usage mapping
 
@@ -310,7 +375,7 @@ clauses (selection is first-match), a kind whose `fields` no output can carry, a
 profile definition only; the parser's key whitelists are read from the harness contract (`harnessOutput`, `harnessTransform`
 in `src/contracts/common.yaml`). Not checked yet: whether a `$kind.field` reference names a real contract field.
 Unmatched output paths remain unchanged. Scope mappings apply after resource
-mappings, to generated entrypoints, canonical copies, resource trees, companions,
+mappings, to generated entrypoints, canonical copies, resource trees, extra outputs,
 rule capsules, and MCP configuration files and alternatives. Source paths and
 canonical definitions are unchanged.
 

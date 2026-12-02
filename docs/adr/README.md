@@ -9,7 +9,7 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0002](0002-harness-agnostic-core.md) | Harness-agnostic core; harness knowledge only in profile YAML | Accepted |
 | [0003](0003-six-canonical-definitions.md) | Six canonical definitions, each with a YAML entrypoint, TypeScript interface and contract | Accepted |
 | [0004](0004-dependency-closure-and-capability-groups.md) | Transitive dependency closure and prefixed capability tool groups | Accepted |
-| [0005](0005-declarative-profile-language.md) | Declarative harness profile language (directives, `$when` / `$assert`, `{name:arg}` actions) | Accepted |
+| [0005](0005-declarative-profile-language.md) | Declarative harness profile language (directives, `$when` / `$assert`, `{name:arg}` actions) | Accepted; extended by ADR-0023 |
 | [0006](0006-native-output-is-generated.md) | Native output is generated, never canonical; `embedContract` per kind | Accepted |
 | [0007](0007-installation-scopes-and-artifact-connect.md) | Project and global installation scopes; artifact-then-connect workflow | Accepted |
 | [0008](0008-skills-neutral-actors-own-delegation.md) | Skills are neutral procedures; actors own delegation and tool binding | Accepted |
@@ -26,6 +26,7 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0020](0020-canonical-identity-native-payloads.md) | Canonical tool identity and provider-owned payloads | Hook envelope portions superseded by ADR-0021 |
 | [0021](0021-six-kinds-bundles-no-installer-hooks.md) | Six kinds, portable bundles and no installer-owned hooks | Accepted |
 | [0022](0022-skills-and-rules-grant-tools.md) | Skills and rules grant tools to installed agents | Accepted |
+| [0023](0023-generic-render-transforms.md) | Generic render transforms (profile model, sinks, contract-derived coverage) | Accepted |
 | [0014](0014-additional-handler-types.md) | Additional hook handler types | Deferred; superseded by ADR-0021 |
 
 Statuses: Proposed, Accepted, Deferred, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: current. Verified against `src/` on 2026-11-01 (six kinds, no installer hooks: [ADR-0021](adr/0021-six-kinds-bundles-no-installer-hooks.md)). Decisions behind this design are in
+Status: current. Verified against `src/` on 2026-12-02 (six kinds, no installer hooks: [ADR-0021](adr/0021-six-kinds-bundles-no-installer-hooks.md)). Decisions behind this design are in
 [adr/](adr/README.md); requirements are in [`project.devlang`](../project.devlang) and the definition kinds in [`composition.devlang`](../composition.devlang). Field-level formats are in
 [definitions.md](definitions.md), command behavior in [cli.md](cli.md), lifecycle details in
 [`src/README.md`](../src/README.md).
@@ -45,7 +45,7 @@ Tool names: the shared identity catalog `src/contracts/tools.yaml` generates typ
 | Path | Responsibility |
 |---|---|
 | `src/cli.ts` | Argument parsing, command dispatch, JSON output. See [cli.md](cli.md). |
-| `src/types.ts`, `src/config-types.ts` | Shared types: `Kind`, `EntityId`, `Collection`, `Selection`, `FileTransform`, `HarnessDefinition`, `Projection`; template types. |
+| `src/types.ts`, `src/config-types.ts` | Shared types: `Kind`, `EntityId`, `Collection`, `Selection`, `FileTransform`, `Projection`; template types. |
 | `src/definitions/` | One TypeScript interface per kind plus `Definition` union, base and JSON Schema types. |
 | `src/contracts/` | YAML contracts: one per kind (layout + document schema), `harness.yaml`, `common.yaml`. See [src/contracts/README.md](../src/contracts/README.md). |
 | `src/harnesses/` | YAML profiles for the supported harnesses. See [src/harnesses/README.md](../src/harnesses/README.md). |
@@ -80,8 +80,8 @@ disposable checkout with hooks disabled (`core.hooksPath=/dev/null`) and submodu
 a `Harness` to a `Projection` of directories, files, configuration entries and notes. For each item it writes a
 byte-identical canonical YAML copy at the profile's `canonicalPath`; derives native files from the profile's
 `transforms` through `ConfigFile.deriveValue`; rewrites relative Markdown links to the installed location of
-the target resources; appends the canonical contract block only when the transform's `embedContract` is not `false` (all shipped transforms set it to `false`), then dependency links; resolves `{path:...}` actions to destination paths; and merges MCP entries into the profile's
-configuration file. Output collisions and writes into `.ai-dev-tooling/` fail.
+the target resources; appends the canonical contract block only when an output sets `contract: embed` (default `omit`; the legacy `embedContract` key is adapted to it for `schemaVersion: 1` profiles), then dependency links; resolves `{path:...}` actions to destination paths; and merges MCP entries into the profile's
+configuration file. The renderer holds no kind names: outputs go through the `file`, `aggregate` and `merge` sinks, and values come from registered binding providers. Output collisions ("Harness sink collision", "Harness config collision") and writes into `.ai-dev-tooling/` fail. The profile model, coverage derivation, `profile-checker.ts` and the `schemaVersion: 1` deprecation are recorded in [ADR-0023](adr/0023-generic-render-transforms.md); its backlog (migrate `codex.yaml` to v2, then delete the legacy adapter) is the open follow-up.
 
 The renderer reads only the profile's internal model (`Harness.model`, a `ProfileModel` of `src/models/transform-model.ts`); it holds no kind
 names. For each item it selects the entry body (`ResolvedEntry.select`), registers logical paths in a `PathRegistry` (`src/lib/path-registry.ts`),
@@ -135,7 +135,7 @@ sources and compares digests; `usage` reads session transcripts as described by 
 7. **Ownership before overwrite.** Only managed files, blocks and entries are replaced or deleted; unmanaged files are never adopted. An unmanaged config entry whose content is identical to the entry the installer would write is adopted (it becomes owned and removable); a differing one is a conflict.
 8. **Strict TypeScript only** ([ADR-0009](adr/0009-typescript-only-strict.md)).
 
-Skills and rules may lend tools to selected agents through `grants` ([ADR-0022](adr/0022-skills-and-rules-grant-tools.md)): `effectiveTools` merges them into `$agent.TOOLS[]` at render time and `definitionDependencies` adds the granted MCP servers to the granter's closure.
+Skills and rules may lend tools to selected agents through `grants` ([ADR-0022](adr/0022-skills-and-rules-grant-tools.md)): `effectiveTools` merges them into `$agent.TOOLS[]` at render time (only items of the kind whose contract sets `grantTarget: true`, read by `grantTargetKind()` and held on `Harness.grantTarget`, receive grants) and `definitionDependencies` adds the granted MCP servers to the granter's closure.
 
 ## 6. Build and verification
 

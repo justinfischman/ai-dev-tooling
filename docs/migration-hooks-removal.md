@@ -33,7 +33,7 @@ profile `hooks` blocks) and install with the new installer, which rejects legacy
 | `plugin:<id>` or `hook:<id>` selectors, roots, dependencies or components | this guide |
 | `plugins/` or `hooks/` folder in a collection; `PLUGIN.yaml` or `kind: plugin` | rename to `bundles/<n>/BUNDLE.yaml`, `kind: bundle` |
 | Bundle `assets/` folder | move files into component packages |
-| Profile `plugin: {mode, resourcePath}` or a `hooks` block | `bundle: {resourcePath}`; delete `hooks` |
+| Profile `plugin: {mode, resourcePath}` or a `hooks` block | `bundle: {resourcePath}` (the `schemaVersion: 1` spelling; a `schemaVersion: 2` profile uses a `bundle` entry under `transforms`, see `docs/harness-transforms.md`); delete `hooks` |
 | Installation state with hook or plugin kinds, hook registrations (`merge: groups`) or unknown output kinds | clean up with the old build, then reinstall |
 
 State digests and ids are never rewritten by hand, and registrations are never hidden by deleting state.

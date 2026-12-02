@@ -7,9 +7,18 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- Added a loader-verified minimal example profile (all six kinds) to `docs/harness-transforms.md`.
 - Added a generic profile model (`src/models/transform-model.ts`, `path-template.ts`), a transform parser and loader, and a legacy adapter that maps schemaVersion 1 profile entries onto it.
 - The renderer now runs on the profile model: it holds no kind names, registers logical paths in `PathRegistry` and writes through `FileSink`, `AggregateSink` and `MergeSink`; bindings come from registered providers and `grants` is read from any definition that carries it.
 - Added profile `extends:` and `import:` (presets) with `{ $remove: true }` layer merging, and the repeatable `--register-profile`, `--register-preset` and `--register-kind <file>` options. `tools --profile` on a schemaVersion 2 file supports only `--check`.
+- The legacy `HarnessDefinition` type is retired: `loadHarness` builds the model with `parseProfile`, and schemaVersion 1, 2 and mixed profile files load.
+- Added profile `variants` selected by `when`, coverage derived from the kind contracts (an unhandled value of an abstract base fails `tools --check`; a concrete base falls back to the default entry with an `info` note), `unsupported:` variants, and the `index:` capsule index.
+- Skill, command, agent, mcp and bundle are `transforms` entries too; the tool binding is chosen by the profile (`bindings: { TOOLS: { provider: effectiveTools } }`); `CapabilityCarrier` in `src/lib/capabilities.ts` lets any kind carry capabilities.
+- claude-code and opencode profiles are `schemaVersion: 2` (`dir:`, named `sinks:` `mcp-config` and `opencode-config`); their rendered output is unchanged apart from the OpenCode entry below.
+- Grants apply only to the kind whose contract sets `grantTarget: true` (`agent.yaml`; `grantTargetKind()`, `Harness.grantTarget`), replacing the `GRANT_TARGET_KIND` constant; a test fails if `render.ts`, `models/harness.ts` or `capabilities.ts` name a kind literal.
+- Sink collisions now fail with "Harness sink collision" and "Harness config collision"; `reference`/`forItem` no longer take a `tools` parameter.
+- Added `src/lib/profile-checker.ts`: `tools --profile <file> --check` reports `<file>: <field path>: <problem>; <fix>`; harness key whitelists come from the contracts (`harnessKeys()`); `tools --profile` on a schemaVersion 2 file supports only `--check`.
+- Deprecated `schemaVersion: 1` profiles (still loaded through `src/lib/legacy-profile-adapter.ts`): `tools --check` lists `schemaVersion 1 is deprecated and will be removed; migrate to schemaVersion 2` first under `info`. Migration steps are in docs/harness-transforms.md; the Codex profile migration and the adapter removal are the backlog. Recorded in ADR-0023.
 - Changed the OpenCode profile: path-scoped rules are no longer inlined with an `Applies to:` line in `AGENTS.md`. Every non-always rule (path-scoped and on-demand) is now a capsule under `.opencode/rule-capsules/<name>/RULE.md`, listed with its globs in an `on-demand-rules` index in `AGENTS.md` (the variant is renamed `capsule`, selected by `$rule.activation.mode != 'always'`). Claude Code and Codex output is unchanged.
 
 ## [0.4.0] - 2026-11-18
@@ -17,7 +26,7 @@ Every change updates this file in the same change (see the documentation rule in
 - Added `grants` (`tools` plus required `agents`) on skills and rules: granted tools join the selected agents' `$agent.TOOLS[]`, and granted MCP tools add the server to the granter's dependencies; optional `except` withholds a `*` grant from named agents ([ADR-0022](docs/adr/0022-skills-and-rules-grant-tools.md)).
 
 - Known gap: the Codex profile has no `$agent.TOOLS[]` mapping, so rendered Codex agents no longer list their tools anywhere (the `Required capabilities` line was removed). Add a native tool mapping to the profile if Codex needs them.
-- Shipped profiles set `embedContract: false` for agents, skills and commands (as for rules), so rendered native files no longer end with the "Canonical definition contract" YAML block; the byte-identical canonical copy keeps it. OpenCode `test-engineer` agent 7131 -> 3908 bytes, `write-tests` skill 2827 -> 2086 bytes. The generic `embedContract` flag is unchanged.
+- Shipped profiles set `embedContract: false` for agents, skills and commands (as for rules), so rendered native files no longer end with the "Canonical definition contract" YAML block; the byte-identical canonical copy keeps it. OpenCode `test-engineer` agent 7131 -> 3908 bytes, `write-tests` skill 2827 -> 2086 bytes. The generic `embedContract` flag is unchanged. (`embedContract` is the deprecated `schemaVersion: 1` spelling; current profiles use the default `contract: omit`.)
 - **Breaking:** agent `capabilities` is now a flat list of unique tool selectors; the `{tools, when, limits}` groups were removed (`CapabilityGroup` and `common.yaml#/$defs/capabilityGroups` are gone, replaced by `$defs/capabilities`). Agents no longer render any capabilities prose; tools appear only in the profile's native tool fields. All 17 bundled agents and the agent templates in `improve-agents` and `project-advisor-generator` were migrated.
 - `status` gains `driftReasons` (one explanation per drifted path), and `update`/`remove` name missing begin/end markers in an instruction file instead of listing each section as missing; `drift` is unchanged
 - `usage` gains `--since <time>` (ISO date/date-time or relative age such as `7d`) and `--project <dir>`, each session reports `project`, `firstAt` and `lastAt`, and the report echoes `filters`. Driven by a new optional harness `usage.session` section (`timestamp`, `project.path`, `project.match`) declared for the two profiles that already describe transcripts; no harness-specific code. Sessions lacking the data are never excluded and report `null`.
@@ -165,7 +174,7 @@ commits predate the TypeScript rebuild and are not listed. Short hashes refer to
 - Agent capabilities as groups of prefixed tools (`mcp:<server>.<operation>`, `client:<operation>`), exposed to profiles as `$agent.TOOLS[]`; all bundled agents declare `client:skill` (`fb3f3b0`).
 - Profile language: directive maps (`$from`, `$use`, `$map`, `$key`, `$else`, `$unique`, `$default`, `$required`) with uppercase tool metadata (`1eb4d26`); `$when`, `$assert`, `$into`, `==`, list splicing and `{name:arg}` runtime actions (`23b327a`); file encoding inferred from the output path (`2cd5c25`); advisory fields derived from contract `nativeFields` (`485fcb8`).
 - `invocation.alwaysInPrompt` for skills, `disabledByDefault` for MCPs, and boolean expression templates in profiles (`723381a`).
-- Generic `embedContract` transform option, set to `false` for rules in all profiles (`d8ab636`).
+- Generic `embedContract` transform option, set to `false` for rules in all profiles (`d8ab636`). Deprecated since: `embedContract` is the old `schemaVersion: 1` spelling of `contract: embed`.
 - Golden-output test guard for every harness profile (`c4d74a7`).
 - `--scope project|global` and `--target` direct installation using scopes declared by each harness profile (`02b3451`).
 - Installation of complete skill directory packages with harness resource mappings and rewritten links (`efd9fba`).
