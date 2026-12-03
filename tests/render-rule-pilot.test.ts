@@ -132,16 +132,29 @@ test('the index spec is data: heading, intro, limit and the glob source come fro
   assert.equal(agents, '## capsules\n\nPick one:\n\n- lazy — alpha beta… → .synth/rule-capsules/lazy/RULE.md\n');
 });
 
-test('two outputs indexing one file with different headings is an error; an unknown or malformed index key is rejected on load', async t => {
+test('outputs indexing one file with different headings make separate sections in heading order, each with its own format', async t => {
+  const f = await fixture(t);
+  await writeEntity(f.source, 'rule', 'one', { activation: { mode: 'on-demand' }, description: 'alpha' });
+  await writeEntity(f.source, 'rule', 'two', { activation: { mode: 'paths', paths: ['src/**', 'lib/**'] }, description: 'beta' });
+  const harness = await harnessFromData(await data(rule => {
+    aggregate(rule, { index: { file: 'AGENTS.md', heading: 'zeta', intro: 'Z:' } });
+    (rule.variants as DataMap).scoped = { when: "$rule.activation.mode == 'paths'", sink: 'file', path: '{dir}/scoped/{name}.md', index: { file: 'AGENTS.md', heading: 'alpha', intro: 'A:', globs: '$rule.activation.paths', format: '* {{ name }} [{{globs}}] {{description}} @ {{path}}' } };
+  }));
+  const agents = text(render(select(await loadSource(f.source), ['rule:one', 'rule:two']), harness, f.target), 'AGENTS.md');
+  assert.equal(agents, '## alpha\n\nA:\n\n* two [src/**, lib/**] beta @ .synth/scoped/two.md\n\n## zeta\n\nZ:\n\n- one — alpha → .synth/rule-capsules/one/RULE.md\n');
+});
+
+test('two outputs using one heading in one file with different intros is an error; an unknown or malformed index key is rejected on load', async t => {
   const f = await fixture(t);
   await writeEntity(f.source, 'rule', 'one', { activation: { mode: 'on-demand' } });
   await writeEntity(f.source, 'rule', 'two', { activation: { mode: 'paths', paths: ['src/**'] } });
   const harness = await harnessFromData(await data(rule => {
-    aggregate(rule, { index: { file: 'AGENTS.md', heading: 'first' } });
-    (rule.variants as DataMap).scoped = { when: "$rule.activation.mode == 'paths'", sink: 'file', path: '{dir}/scoped/{name}.md', index: { file: 'AGENTS.md', heading: 'second' } };
+    aggregate(rule, { index: { file: 'AGENTS.md', heading: 'same', intro: 'first' } });
+    (rule.variants as DataMap).scoped = { when: "$rule.activation.mode == 'paths'", sink: 'file', path: '{dir}/scoped/{name}.md', index: { file: 'AGENTS.md', heading: 'same', intro: 'second' } };
   }));
   const picked = select(await loadSource(f.source), ['rule:one', 'rule:two']);
-  assert.throws(() => render(picked, harness, f.target), /Harness index collision: AGENTS\.md/);
+  assert.throws(() => render(picked, harness, f.target), /Harness index collision: AGENTS\.md section "same"/);
+  await assert.rejects(harnessFromData(await data(rule => aggregate(rule, { index: { file: 'AGENTS.md', format: '- {{title}}' } }))), /index\.format: unknown marker \{\{title\}\}/);
   await assert.rejects(harnessFromData(await data(rule => aggregate(rule, { index: { file: 'AGENTS.md', colour: 'red' } }))), /index\.colour: unknown field/);
   await assert.rejects(harnessFromData(await data(rule => aggregate(rule, { index: { file: 'AGENTS.md', limit: 0 } }))), /index\.limit: below minimum/);
   await assert.rejects(harnessFromData(await data(rule => aggregate(rule, { index: { heading: 'x' } }))), /index\.file: required/);

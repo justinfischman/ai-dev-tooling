@@ -85,7 +85,7 @@ configuration file. The renderer holds no kind names: outputs go through the `fi
 
 The renderer reads only the profile's internal model (`Harness.model`, a `ProfileModel` of `src/models/transform-model.ts`); it holds no kind
 names. For each item it selects the entry body (`ResolvedEntry.select`), registers logical paths in a `PathRegistry` (`src/lib/path-registry.ts`),
-and writes each output through a sink (`src/lib/sinks.ts`): `FileSink` (collision checks), `AggregateSink` (sections of one managed file) and
+and writes each output through a sink (`src/lib/sinks.ts`): `FileSink` (collision checks), `AggregateSink` (sections of one managed file, plus one index section per heading) and
 `MergeSink` (entries merged into a config section). Bindings come from registered providers (`src/lib/binding-providers.ts`); `grantsOf`
 reads `grants` from any definition that carries them. `ProfileModel.forScope` relocates every template generically.
 

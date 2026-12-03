@@ -32,9 +32,9 @@ not a promise that native CLIs validate it. Codex's command-to-skill conversion 
 collide with a same-name skill and fails explicitly.
 
 Path-scoped rules use Claude Code paths. Codex rejects that activation rather than
-broaden its scope. OpenCode writes each path-scoped and on-demand rule as a capsule and
-lists it, with its globs (`applies to: ...`), in an `on-demand-rules` index in `AGENTS.md`;
-only always-on rules stay inline there. On-demand rules remain separate capsules referenced
+broaden its scope. OpenCode writes every rule as a capsule and lists it in `AGENTS.md`: always-on rules
+under `always-rules` (read before any task) and the others, with a shortened description,
+under `on-demand-rules`; no rule text stays inline there. On-demand rules remain separate capsules referenced
 from imported instructions. Agents' capability names and dependencies remain in
 instructions. OpenCode's profile explicitly maps supported capabilities to native
 permission entries; other profiles do not inherit that mapping. Prose scopes remain

@@ -7,6 +7,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- Aggregate index sections are now keyed by heading: outputs with different headings make separate sections in one file (heading order), and an index may set `format`, a line template with `{{name}}`, `{{description}}`, `{{globs}}` and `{{path}}` markers. The opencode profile lists always rules under `always-rules` instead of inlining them, cutting `AGENTS.md` from about 13 KB to about 6 KB.
+- The opencode capsule index no longer lists path globs and cuts descriptions at 60 characters, shrinking the on-demand section of `AGENTS.md`.
 - Added a loader-verified minimal example profile (all six kinds) to `docs/harness-transforms.md`.
 - Added a generic profile model (`src/models/transform-model.ts`, `path-template.ts`), a transform parser and loader, and a legacy adapter that maps schemaVersion 1 profile entries onto it.
 - The renderer now runs on the profile model: it holds no kind names, registers logical paths in `PathRegistry` and writes through `FileSink`, `AggregateSink` and `MergeSink`; bindings come from registered providers and `grants` is read from any definition that carries it.

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { ConfigOutput, DataMap, OutputFile, Projection } from '../types.js';
-import type { MergeOptions } from '../models/transform-model.js';
+import type { INDEX_PLACEHOLDERS, MergeOptions } from '../models/transform-model.js';
 import type { RuleSection } from './instruction-block.js';
 import { relativePath } from './validation.js';
 
@@ -29,29 +29,39 @@ export class FileSink {
 }
 
 /** One index line (format A): `- <name>[ — <description>][ (applies to: <globs>)] → <path>`, the path relative to the aggregate file. */
-export function indexLine(entry: { name: string; description: string; globs: readonly string[]; limit: number; from: string; to: string }): string {
+export function indexLine(entry: { name: string; description: string; globs: readonly string[]; limit: number; from: string; to: string; format?: string }): string {
   let description = entry.description.replaceAll(/\s+/g, ' ').trim();
   if (description.length > entry.limit) {
     const head = description.slice(0, entry.limit);
     const boundary = /\s/.test(description[entry.limit] ?? '') ? head.length : head.lastIndexOf(' ');
     description = `${(boundary > 0 ? head.slice(0, boundary) : head).trimEnd()}…`;
   }
+  const target = path.posix.relative(path.posix.dirname(entry.from), entry.to);
+  if (entry.format !== undefined) {
+    const values: Record<(typeof INDEX_PLACEHOLDERS)[number], string> = { name: entry.name, description, globs: entry.globs.join(', '), path: target };
+    return entry.format.replaceAll(/\{\{\s*(\w+)\s*\}\}/g, (_marker, key: string) => {
+      if (!(key in values)) throw new Error(`Harness index format: unknown marker {{${key}}}`);
+      return values[key as keyof typeof values];
+    });
+  }
   const applies = entry.globs.length ? ` (applies to: ${entry.globs.join(', ')})` : '';
   return `- ${entry.name}${description ? ` — ${description}` : ''}${applies} → ${path.posix.relative(path.posix.dirname(entry.from), entry.to)}`;
 }
 
-/** Sections of several items joined into one managed file per target, in item order; an index section, when declared, comes last. */
+/** Sections of several items joined into one managed file per target, in item order; index sections, when declared, come last in heading order. */
 export class AggregateSink {
   private readonly blocks = new Map<string, RuleSection[]>();
-  private readonly indexes = new Map<string, { heading: string; intro: string; lines: string[] }>();
+  private readonly indexes = new Map<string, Map<string, { intro: string; lines: string[] }>>();
   public constructor(private readonly files: FileSink) {}
 
-  /** Adds one line to the index section of `target`; every output indexing the same file must state the same heading and intro. */
+  /** Adds one line to the index section `spec.heading` of `target`; every output using the same heading in one file must state the same intro. */
   public index(target: string, spec: { heading: string; intro: string }, line: string): void {
-    const index = this.indexes.get(target) ?? { heading: spec.heading, intro: spec.intro, lines: [] };
-    if (index.heading !== spec.heading || index.intro !== spec.intro) throw new Error(`Harness index collision: ${target} is indexed with more than one heading or intro ("${index.heading}" and "${spec.heading}")`);
-    index.lines.push(line);
-    this.indexes.set(target, index);
+    const sections = this.indexes.get(target) ?? new Map<string, { intro: string; lines: string[] }>();
+    const section = sections.get(spec.heading) ?? { intro: spec.intro, lines: [] };
+    if (section.intro !== spec.intro) throw new Error(`Harness index collision: ${target} section "${spec.heading}" is indexed with more than one intro`);
+    section.lines.push(line);
+    sections.set(spec.heading, section);
+    this.indexes.set(target, sections);
   }
 
   public add(target: string, section: RuleSection): void {
@@ -63,8 +73,7 @@ export class AggregateSink {
   public flush(): void {
     for (const target of new Set([...this.blocks.keys(), ...this.indexes.keys()])) {
       const sections = [...(this.blocks.get(target) ?? [])];
-      const index = this.indexes.get(target);
-      if (index) sections.push({ name: index.heading, text: `## ${index.heading}\n\n${index.intro}\n\n${index.lines.join('\n')}\n` });
+      for (const [heading, index] of [...(this.indexes.get(target) ?? [])].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) sections.push({ name: heading, text: `## ${heading}\n\n${index.intro}\n\n${index.lines.join('\n')}\n` });
       this.files.add(target, Buffer.from(sections.map(section => section.text).join('\n')), false, sections);
     }
   }

@@ -1,6 +1,6 @@
 import { isRecord, type DataMap, type Encoding, type FieldBinding } from '../types.js';
 import type { JoinTemplate } from '../config-types.js';
-import { finalizeOutput, INDEX_DEFAULTS, ResolvedEntry, type AppendSpec, type IndexSpec, type EntryBody, type OutputSpec, type SinkKind, type SinkSpec, type VariantSpec } from '../models/transform-model.js';
+import { finalizeOutput, INDEX_DEFAULTS, INDEX_PLACEHOLDERS, ResolvedEntry, type AppendSpec, type IndexSpec, type EntryBody, type OutputSpec, type SinkKind, type SinkSpec, type VariantSpec } from '../models/transform-model.js';
 import { PathTemplate, VariableTemplate } from '../models/path-template.js';
 import { dataMap, relativePath, slug } from './validation.js';
 import type { HarnessKeys } from './contracts.js';
@@ -139,8 +139,9 @@ export class EntryParser {
   /** `index: { file, heading?, intro?, limit?, globs? }`; unset parts take `INDEX_DEFAULTS`. */
   private index(value: unknown, context: string): IndexSpec {
     const raw = dataMap(value, context);
-    for (const key of Object.keys(raw)) if (!['file', 'heading', 'intro', 'limit', 'globs'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
-    for (const key of ['intro', 'globs'] as const) if (raw[key] !== undefined && (typeof raw[key] !== 'string' || !raw[key])) throw new Error(`${context}.${key}: expected non-empty text`);
+    for (const key of Object.keys(raw)) if (!['file', 'heading', 'intro', 'limit', 'globs', 'format'].includes(key)) throw new Error(`${context}: unknown field ${key}`);
+    if (typeof raw.format === 'string') for (const [, marker] of raw.format.matchAll(/\{\{\s*(\w*)\s*\}\}/g)) if (!(INDEX_PLACEHOLDERS as readonly string[]).includes(marker ?? '')) throw new Error(`${context}.format: unknown marker {{${marker}}}; use ${INDEX_PLACEHOLDERS.map(name => `{{${name}}}`).join(', ')}`);
+    for (const key of ['intro', 'globs', 'format'] as const) if (raw[key] !== undefined && (typeof raw[key] !== 'string' || !raw[key])) throw new Error(`${context}.${key}: expected non-empty text`);
     if (raw.limit !== undefined && (typeof raw.limit !== 'number' || !Number.isInteger(raw.limit) || raw.limit < 1)) throw new Error(`${context}.limit: expected a positive integer`);
     if (typeof raw.globs === 'string' && !/^\$[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$/.test(raw.globs)) throw new Error(`${context}.globs: expected a reference such as $rule.activation.paths`);
     return {
@@ -149,6 +150,7 @@ export class EntryParser {
       intro: typeof raw.intro === 'string' ? raw.intro : INDEX_DEFAULTS.intro,
       limit: typeof raw.limit === 'number' ? raw.limit : INDEX_DEFAULTS.limit,
       ...(typeof raw.globs === 'string' ? { globs: raw.globs } : {}),
+      ...(typeof raw.format === 'string' ? { format: raw.format } : {}),
     };
   }
 

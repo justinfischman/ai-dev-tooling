@@ -140,7 +140,7 @@ class Renderer {
   /** The index line for an output listed in `index.file`; the globs come from the reference the entry declares, none when it declares none. */
   private indexEntry(entity: AgenticDevItem, index: IndexSpec, to: string): string {
     const globs = index.globs === undefined ? undefined : entity.deriveValue(index.globs);
-    return indexLine({ name: entity.definition.name, description: entity.definition.description, globs: Array.isArray(globs) ? globs.map(String) : [], limit: index.limit, from: index.file, to });
+    return indexLine({ name: entity.definition.name, description: entity.definition.description, globs: Array.isArray(globs) ? globs.map(String) : [], limit: index.limit, from: index.file, to, ...(index.format === undefined ? {} : { format: index.format }) });
   }
 
   /** Outputs with no body: fields for a merged config entry, or a companion file written only when it has content. */

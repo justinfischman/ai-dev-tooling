@@ -8,7 +8,8 @@ export interface MergeOptions { format: 'json' | 'toml'; section: string; key: s
 /** `text` is a string (scalar `{$ref}` interpolation) or a `$join` directive; it is added after the body, preceded by a blank line. */
 export interface AppendSpec { when?: string; text: string | JoinTemplate }
 /** The capsule index an output joins (design 10.2a): `file` is the aggregate file that lists it; the other fields are filled from `INDEX_DEFAULTS`. */
-export interface IndexSpec { file: string; heading: string; intro: string; limit: number; /** Reference to the item's glob list, shown as `(applies to: ...)`; absent shows none. */ globs?: string }
+export const INDEX_PLACEHOLDERS = ['name', 'description', 'globs', 'path'] as const;
+export interface IndexSpec { file: string; heading: string; intro: string; limit: number; /** Line template with `{{name}}`, `{{description}}`, `{{globs}}` and `{{path}}` markers; absent uses the built-in line. */ format?: string;/** Reference to the item's glob list, shown as `(applies to: ...)`; absent shows none. */ globs?: string }
 export const INDEX_DEFAULTS: Pick<IndexSpec, 'heading' | 'intro' | 'limit'> = { heading: 'on-demand-rules', intro: 'Load a rule below when its description matches the task:', limit: 100 };
 export interface OutputSpec extends Partial<MergeOptions> {
   path?: string; sink?: SinkKind; /** Name of the `sinks:` entry this output was resolved from; outputs sharing a name share one sink instance. */ sinkName?: string;

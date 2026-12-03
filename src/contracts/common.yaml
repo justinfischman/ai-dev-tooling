@@ -343,11 +343,16 @@ $defs:
     description: >-
       Lists this output in a section at the end of an aggregate file (capsule index, design 10.2a). `file` is that aggregate file; `heading`, `intro`
       and `limit` (description length, cut on a word boundary) have defaults in the model; `globs` is an optional reference (for example
-      `$rule.activation.paths`) whose list is shown as `(applies to: ...)`.
+      `$rule.activation.paths`) whose list is shown as `(applies to: ...)`. Outputs with different `heading` values form separate sections in the
+      same file, in order of first use; `format` is an optional line template using the markers `{{name}}`, `{{description}}`, `{{globs}}` and
+      `{{path}}` (the built-in line is used when it is absent).
     required:
       - file
     properties:
       file:
+        type: string
+        minLength: 1
+      format:
         type: string
         minLength: 1
       heading:
