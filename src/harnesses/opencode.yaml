@@ -105,13 +105,25 @@ transforms:
     sink: aggregate
     entrypoint: true
     variants:
+      always:
+        when: $rule.activation.mode == 'always'
+        sink: file
+        path: "{dir}/rule-capsules/{name}/RULE.md"
+        index:
+          file: AGENTS.md
+          heading: always-rules
+          intro: "Read every rule below in full before starting work; each applies to every task:"
+          limit: 120
+          format: "- {{name}}: {{description}} → {{path}}"
       capsule:
         when: $rule.activation.mode != 'always'
         sink: file
         path: "{dir}/rule-capsules/{name}/RULE.md"
         index:
           file: AGENTS.md
-          globs: $rule.activation.paths
+          heading: on-demand-rules
+          intro: "Load a rule when its description matches the task:"
+          limit: 60
   mcp:
     resources:
       path: "{dir}/mcp-resources/{name}"
