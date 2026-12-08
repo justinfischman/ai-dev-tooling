@@ -20,6 +20,7 @@ The overall picture is in [../../docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.m
 | `profile-checker.ts` | `ProfileChecker` for `tools --profile <file> --check`: findings as `<file>: <field path>: <problem>; <fix>` (`problems()` fail, `notes()` are information), and `schemaVersionNotes` (the schemaVersion 1 deprecation line). |
 | `extensions.ts` | `ExtensionRegistry`: profiles, presets and kinds registered by path (`--register-profile|--register-preset|--register-kind`), and `resolveExtensions` for `extends:` / `import:`. |
 | `profile-merge.ts` | `LayerMerge`: the layer merge behind `extends` and `import`, with `{ $remove: true }`. |
+| `tool-allowlist.ts` | `allowlistSizes` / `emptyAllowlistProblems`: rendered size of every field that reads a tool binding, and the empty-despite-declared-tools problems `npm run check` fails on. |
 | `binding-providers.ts` | `BindingProviders`: named, stateless providers a profile binds into templates (`effectiveTools`); `effective` receives the contract-derived grant target. |
 | `config-merge.ts` | `ConfigMergeStrategy` (`conflicts`, `apply`, `drift`, `editJson`) with `EntryMerge` (whole top-level entries, e.g. MCP servers), `MergeStrategyRegistry` (resolves the entry strategy) and `stable`. |
 | `coverage-derivation.ts` | `CoverageDerivation.derive(kind, definition)`: the `CoverageField`s of a kind contract (enums, `oneOf` discriminators, `coverage` annotations validated against the schema values). |

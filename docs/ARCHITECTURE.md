@@ -152,7 +152,7 @@ Skills and rules may lend tools to selected agents through `grants` ([ADR-0022](
 
 
 
-`check-package` accepts a named or external profile and validates it through temporary install/idempotence/remove operations via `scripts/profile-install-check.ts`; the default `npm run check` checks every bundled profile. Tests cover the checker with invented profile data through `fakeHarness`.
+`check-package` accepts a named or external profile and validates it through temporary install/idempotence/remove operations via `scripts/profile-install-check.ts`; the default `npm run check` checks every bundled profile. It also renders every bundled item per profile (`src/lib/tool-allowlist.ts`), prints each tool-bound field's size and fails when an item that carries tools renders that field empty. Tests cover the checker with invented profile data through `fakeHarness`.
 
 Golden rendering uses one invented profile (`tests/golden/synthetic.json`); adding a real profile requires script validation, not a new golden. The replacement was reviewed and approved on 2026-11-01. Other legacy real-profile tests remain tracked by the fake-profile migration plan.
 

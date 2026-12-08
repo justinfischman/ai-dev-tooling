@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { loadSource } from '../src/lib/source.js';
 import { ToolRegistry } from '../src/lib/tool-registry.js';
 import { agentTools } from '../src/lib/capabilities.js';
+import { select } from '../src/lib/selection.js';
+import { allowlistSizes, emptyAllowlistProblems } from '../src/lib/tool-allowlist.js';
 import { nativeToolNames, toolCoverageProblems, toolLiteralProblems, unknownToolReferences } from '../src/lib/tool-names.js';
 import { profileChecks } from './profile-check-runner.js';
 import { checkProfileInstallation } from './profile-install-check.js';
@@ -42,6 +44,12 @@ const selectors = [...collection.items.values()].flatMap(item => {
   return [];
 });
 for (const selector of unknownToolReferences(selectors, ToolRegistry.of((await Promise.all(profiles.map(profile => loadHarness(profile)))).concat(loaded).map(profile => ({ name: profile.name, tools: profile.tools }))))) problems.push(`bundled definitions use ${selector}, which neither the tool catalog nor a profile defines`);
+const everything = select(collection, [...collection.items.keys()]);
+for (const profile of loaded) {
+  const sizes = allowlistSizes(everything, profile);
+  problems.push(...emptyAllowlistProblems(profile.name, sizes));
+  if (sizes.length) console.log(`${profile.name}: rendered tool lists ${sizes.map(size => `${size.id.replace(/^[a-z]+:/, '')}=${size.rendered}`).join(' ')}`);
+}
 if (problems.length) throw new Error(`Tool coverage:\n${problems.join('\n')}`);
 for (const profile of loaded) await checkProfileInstallation(profile);
 console.log(`Validated ${collection.items.size} bundled definitions and ${loaded.length} harness profiles, including isolated install/idempotence/remove checks`);
