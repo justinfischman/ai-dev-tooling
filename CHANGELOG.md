@@ -7,6 +7,7 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- `docs/definitions.md` documents how the kinds fit together (layers, usage skills, bundle rules).
 - MCP tool grants move from agents to usage skills: `library-documentation` now depends on `mcp:context7` and grants its two operations, and the new `codebase-graph-access` skill grants the six read-only codebase graph operations, both to `@dependents`. `software-engineer`, `security-auditor`, `dependency-maintainer` and the three codebase-graph agents no longer list those MCP tools or MCP dependencies themselves; rendered tool lists are unchanged.
 - `grants.agents` accepts the reserved target `@dependents` (alone): a skill or rule lends its tools to the agents that directly depend on it, with no agent names ([ADR-0024](docs/adr/0024-dependents-grant-target.md)). A bundle an agent lists counts as direct dependence on the bundle's components; skills reached through other skills do not. `workspace-edit` and `workspace-shell` use it; rendered tool lists are unchanged.
 - `npm run check` now fails when an item that carries tools renders an empty tool-bound field (for example an agent `tools` allowlist) for a profile that binds tools, and prints each item's rendered size per profile (`allowlistSizes`, `emptyAllowlistProblems` in `src/lib/tool-allowlist.ts`). A profile edit that silently renders `tools: []` is now caught.

@@ -25,6 +25,23 @@ ai-dev-tooling describe agent
 ai-dev-tooling describe harness
 ```
 
+## How the kinds fit together
+
+Dependencies point one way, from the role down to the capability. Each kind owns one thing.
+
+| Kind | Owns | May depend on |
+|---|---|---|
+| Tool | One capability and its shape (shared catalog, harness profile or MCP). | nothing |
+| MCP | A group of tools and how to connect. No usage advice. | nothing |
+| Rule | A constraint: always-on or path-scoped text. Does not grant tools. | rules |
+| Skill | A procedure: how and when to use things. A usage skill depends on its MCP and grants the tools it explains. | MCPs, rules, skills |
+| Bundle | A set of components that ship together for one purpose. Create one only when three or more agents share the set. | skills, rules, MCPs, bundles |
+| Agent | A role: prompt, portable tools, and the skills or bundles it uses. It names no tool except portable ones. | bundles, skills, rules |
+
+- An agent reaches a tool through a usage skill (`workspace-read`, `workspace-edit`, `workspace-shell`, `library-documentation`, `codebase-graph-access`), never by listing it. A skill grants with `agents: ['@dependents']` ([ADR-0024](adr/0024-dependents-grant-target.md)), so skills carry no agent names. `*` is for tools every agent needs.
+- One usage skill per tool family, never per agent.
+- A bundle never contains an agent its own members depend on; a role bundle that installs an agent plus its kit is a separate top-level bundle that nothing depends on.
+
 ## Shared identity
 
 Every definition requires `schemaVersion: 1`, its literal `kind`, `name`,
