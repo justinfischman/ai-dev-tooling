@@ -182,17 +182,17 @@ non-executable resources. Nothing runs during installation.
 ```yaml
 schemaVersion: 1
 kind: mcp
-name: workspace
-description: Read the selected workspace through MCP.
+name: context7
+description: Context7 documentation and API search MCP server.
 version: 1.0.0
 transport:
   type: stdio
   command: npx
-  args: [-y, '@modelcontextprotocol/server-filesystem', '${WORKSPACE_ROOT}']
+  args: [-y, '@upstash/context7-mcp@latest']
 ```
 
 Type: `src/definitions/mcp.ts`. Actual package:
-[`bundled/mcp/workspace/MCP.yaml`](../bundled/mcp/workspace/MCP.yaml).
+[`bundled/mcp/context7/MCP.yaml`](../bundled/mcp/context7/MCP.yaml).
 Native MCP JSON/TOML is generated from this definition, not maintained as a second
 canonical server record. Repeated skill-owned MCP declarations were consolidated.
 

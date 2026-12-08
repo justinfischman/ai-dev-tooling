@@ -7,6 +7,8 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- Seven agents with no MCP tools and no delegates (`agent-author`, `architecture-reviewer`, `change-planner`, `documentation-maintainer`, `performance-reviewer`, `requirements-reviewer`, `test-engineer`) no longer import `mcp-tool-discovery`; `docs/agent-equipment.md` states the baseline accurately.
+- Removed the unused `workspace` MCP package; the `docs/definitions.md` MCP example now shows `context7`.
 - The `agent-collaboration` tool-bindings reference, the `improve-agents` template and a `docs/definitions.md` example no longer name the retired filesystem and bash servers.
 - `docs/definitions.md` documents how the kinds fit together (layers, usage skills, bundle rules).
 - MCP tool grants move from agents to usage skills: `library-documentation` now depends on `mcp:context7` and grants its two operations, and the new `codebase-graph-access` skill grants the six read-only codebase graph operations, both to `@dependents`. `software-engineer`, `security-auditor`, `dependency-maintainer` and the three codebase-graph agents no longer list those MCP tools or MCP dependencies themselves; rendered tool lists are unchanged.
