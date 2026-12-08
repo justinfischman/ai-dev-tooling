@@ -7,6 +7,7 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- Documented that discovery-only MCP usage skills (no `grants`) work in the main session but not for agents with a fixed tool allowlist.
 ### Added
 
 - `bundle:global-defaults`, a top-level bundle of ten engineering and review agents, `engineering-kit`, `evidence-kit`, `mcp:context7` and nine always-on rules.

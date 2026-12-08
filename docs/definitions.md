@@ -270,6 +270,8 @@ grants:
 - An agent without `capabilities` still receives `$agent.TOOLS[]` when it is granted tools.
 - Grants are not hashed into the agent's digest: the granter's own digest changes, so update detection flags it, and the whole selection re-renders and the agent's output digest changes. See [ADR-0022](adr/0022-skills-and-rules-grant-tools.md).
 
+A usage skill that grants no tools (the discovery-based skills `github-operations`, `linear-issue-tracking`, `browser-automation`, `obsidian-notes` and `llm-workflow`) installs its MCP server and instructions but gives an agent no tool names. `discover_tools` can then find those tools only where the client does not restrict the agent to a fixed tool list; an agent with an allowlist (for example a Claude Code subagent) cannot call them. Use these skills from the main session, or add a `grants` block when a specific agent needs them.
+
 ## Agent
 
 An agent owns actor instructions and an optional flat `capabilities` list. Instructions state its
