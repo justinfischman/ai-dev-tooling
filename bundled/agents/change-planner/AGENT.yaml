@@ -8,7 +8,6 @@ dependencies:
   - rule:skill-execution
   - skill:analyze-and-plan
   - skill:decompose-task
-  - skill:mcp-tool-discovery
   - skill:validate-plan
   - skill:workspace-read
 capabilities:
@@ -42,7 +41,7 @@ instructions: |
 
   ## Capabilities and boundaries
 
-  Follow `agent-collaboration` and `mcp-tool-discovery`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
+  Follow `agent-collaboration`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
 
   Use the imported planning procedures through permitted read/search and analysis tools; their restrictions apply to every operation. Planning remains read-only; do not run tests, install packages, or repair the environment. Return the plan inline, and route any requested saved artifact or implementation work to an authorized actor. Identify unresolved assumptions and compatibility costs instead of inventing requirements.
 

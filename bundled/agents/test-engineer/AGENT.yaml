@@ -7,7 +7,6 @@ dependencies:
   - rule:agent-collaboration
   - rule:rule-never-avoid-breaking-tests
   - rule:skill-execution
-  - skill:mcp-tool-discovery
   - skill:review-test-coverage
   - skill:workspace-edit
   - skill:workspace-read
@@ -42,7 +41,7 @@ instructions: |
 
   ## Capabilities and boundaries
 
-  Follow `agent-collaboration` and `mcp-tool-discovery`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
+  Follow `agent-collaboration`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
 
   Use permitted source reading, test editing, and test execution tools for authorized test work. Change test files and necessary fixtures within scope; implementation fixes require an implementation assignment. A QA review alone grants no editing authority. Never relax assertions simply to make a failure disappear.
 

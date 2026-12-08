@@ -15,7 +15,7 @@ Tool evidence:
 
 ## Shared baseline
 
-Every actor imports `mcp-tool-discovery` and `agent-collaboration`; `read_resource` loads imported installed capsules and their declared resources. It never reads project paths for the coordinator. Direct source roles depend on the `workspace-read` grant (read, glob, grep), run content search and git inspection through `workspace-shell`, and edit only through `workspace-edit`; each skill grants its tools to the agents it names (ADR-0022). Library queries are conditional, with role-specific scopes below and in canonical instructions and typed fields. All declarations install their transitive skills/rules/actors/MCP dependencies; availability and client enforcement still require runtime checks.
+Every actor imports `agent-collaboration`; actors that receive MCP tools or delegate (`change-coordinator`, `code-repository-analyzer`, `code-reviewer`, `general-purpose`, `codebase-graph-*`, `dependency-maintainer`, `security-auditor`, `software-engineer`) also import `mcp-tool-discovery`; `read_resource` loads imported installed capsules and their declared resources. It never reads project paths for the coordinator. Direct source roles depend on the `workspace-read` grant (read, glob, grep), run content search and git inspection through `workspace-shell`, and edit only through `workspace-edit`; each skill grants its tools to the agents it names (ADR-0022). Library queries are conditional, with role-specific scopes below and in canonical instructions and typed fields. All declarations install their transitive skills/rules/actors/MCP dependencies; availability and client enforcement still require runtime checks.
 
 ## Per-role requirements
 

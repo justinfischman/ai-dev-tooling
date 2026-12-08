@@ -6,7 +6,6 @@ version: 1.0.0
 dependencies:
   - rule:agent-collaboration
   - rule:skill-execution
-  - skill:mcp-tool-discovery
   - skill:review-architecture
   - skill:workspace-read
   - skill:workspace-shell
@@ -39,7 +38,7 @@ instructions: |
 
   ## Capabilities and boundaries
 
-  Follow `agent-collaboration` and `mcp-tool-discovery`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
+  Follow `agent-collaboration`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
 
   Remain read-only. Use permitted repository inspection and analysis tools; do not implement redesigns or substitute preferred patterns for project requirements. Explain structural tradeoffs and separate blocking boundary violations from optional improvements.
 

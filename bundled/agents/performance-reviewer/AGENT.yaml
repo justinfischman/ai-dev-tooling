@@ -7,7 +7,6 @@ dependencies:
   - rule:agent-collaboration
   - rule:rule-async-for-io-operations
   - rule:skill-execution
-  - skill:mcp-tool-discovery
   - skill:review-performance
   - skill:workspace-read
   - skill:workspace-shell
@@ -40,7 +39,7 @@ instructions: |
 
   ## Capabilities and boundaries
 
-  Follow `agent-collaboration` and `mcp-tool-discovery`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
+  Follow `agent-collaboration`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
 
   Remain read-only. Use permitted inspection and existing safe measurement outputs. Running benchmarks, generating load, or contacting services requires task authorization. Honor applicable asynchronous I/O rules without inventing latency or throughput requirements.
 

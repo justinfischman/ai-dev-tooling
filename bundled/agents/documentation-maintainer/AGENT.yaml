@@ -7,7 +7,6 @@ dependencies:
   - rule:agent-collaboration
   - rule:cite-evidence
   - rule:skill-execution
-  - skill:mcp-tool-discovery
   - skill:update-docs
   - skill:workspace-edit
   - skill:workspace-read
@@ -41,7 +40,7 @@ instructions: |
 
   ## Capabilities and boundaries
 
-  Follow `agent-collaboration` and `mcp-tool-discovery`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
+  Follow `agent-collaboration`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
 
   Use advertised read/search and scoped documentation editing capabilities. Update only authorized documents and relevant docstrings. Do not alter executable behavior, publish documentation, or replace established guidance with unsupported assumptions.
 

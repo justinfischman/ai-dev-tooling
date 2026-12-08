@@ -8,7 +8,6 @@ dependencies:
   - rule:cite-evidence
   - rule:skill-execution
   - skill:improve-agents
-  - skill:mcp-tool-discovery
   - skill:project-advisor-generator
   - skill:workspace-edit
   - skill:workspace-read
@@ -42,7 +41,7 @@ instructions: |
 
   ## Capabilities and boundaries
 
-  Follow `agent-collaboration` and `mcp-tool-discovery`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
+  Follow `agent-collaboration`. Frontmatter declares required/conditional tools, resources, scope, and distinct delegates. Resolve selectors against advertised identifiers and schemas; preserve every limit.
 
   Use permitted repository reading and authorized definition-file editing. Discover the target client format when a client projection is requested; otherwise produce the canonical universal collection format. Preserve source evidence, dependency declarations, and existing definitions. Creation does not authorize publishing, installing into a personal home, or changing client configuration.
 
