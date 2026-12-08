@@ -1,0 +1,27 @@
+schemaVersion: 1
+kind: skill
+name: codebase-graph-access
+description: Lend the read-only codebase graph tools to agents and state how to use them.
+version: 1.0.0
+dependencies:
+  - mcp:codebase-memory-mcp
+  - rule:skill-execution
+grants:
+  tools:
+    - $tools.mcp.codebase-memory-mcp.search_graph
+    - $tools.mcp.codebase-memory-mcp.trace_path
+    - $tools.mcp.codebase-memory-mcp.get_code_snippet
+    - $tools.mcp.codebase-memory-mcp.check_index_coverage
+    - $tools.mcp.codebase-memory-mcp.query_graph
+    - $tools.mcp.codebase-memory-mcp.get_architecture
+  agents: ['@dependents']
+inputSchema: {type: object, properties: {project: {type: string, description: Indexed project the graph queries are limited to.}}, required: [project]}
+keywords: [graph, index, symbols]
+invocation: {automatic: true}
+instructions: |
+  # Codebase Graph Access
+
+  ## Procedure
+  - Check index coverage for the project before relying on a graph result.
+  - Page through results until complete, and confirm graph findings against source snippets.
+  - Treat a missing result as unknown, not absent, unless coverage is complete.

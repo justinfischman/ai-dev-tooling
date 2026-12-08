@@ -6,6 +6,9 @@ version: 1.0.0
 dependencies:
   - mcp:context7
   - rule:skill-execution
+grants:
+  tools: [$tools.mcp.context7.resolve-library-id, $tools.mcp.context7.query-docs]
+  agents: ['@dependents']
 inputSchema:
   type: object
   properties:

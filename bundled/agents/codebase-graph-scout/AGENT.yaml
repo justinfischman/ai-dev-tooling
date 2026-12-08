@@ -4,9 +4,9 @@ name: codebase-graph-scout
 description: Find useful positive graph evidence quickly while labeling provisional confidence.
 version: 1.0.0
 dependencies:
-  - mcp:codebase-memory-mcp
   - rule:agent-collaboration
   - rule:skill-execution
+  - skill:codebase-graph-access
   - skill:mcp-tool-discovery
   - skill:scout-codebase-graph
   - skill:workspace-read
@@ -15,12 +15,6 @@ capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.codebase-memory-mcp.search_graph
-  - $tools.mcp.codebase-memory-mcp.trace_path
-  - $tools.mcp.codebase-memory-mcp.get_code_snippet
-  - $tools.mcp.codebase-memory-mcp.check_index_coverage
-  - $tools.mcp.codebase-memory-mcp.query_graph
-  - $tools.mcp.codebase-memory-mcp.get_architecture
 inputs:
   - Exact indexed project and narrow positive query/scope.
 outputs:

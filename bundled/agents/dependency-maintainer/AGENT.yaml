@@ -4,7 +4,6 @@ name: dependency-maintainer
 description: Maintain compatible, reproducible package dependencies with minimal scoped changes.
 version: 1.0.0
 dependencies:
-  - mcp:context7
   - rule:agent-collaboration
   - rule:rule-no-hardcoded-credentials
   - rule:skill-execution
@@ -18,8 +17,6 @@ capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.context7.resolve-library-id
-  - $tools.mcp.context7.query-docs
 inputs:
   - Package operation, manifests/root, compatibility constraints and authorized update scope.
 outputs:

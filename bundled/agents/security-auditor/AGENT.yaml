@@ -4,7 +4,6 @@ name: security-auditor
 description: Identify real security weaknesses and provide grounded remediation without altering the audited target.
 version: 1.0.0
 dependencies:
-  - mcp:context7
   - rule:agent-collaboration
   - rule:rule-input-sanitization
   - rule:rule-jwt-authorization-required
@@ -20,8 +19,6 @@ capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.context7.resolve-library-id
-  - $tools.mcp.context7.query-docs
 inputs:
   - Scoped source/dependencies, trust boundaries and applicable security/compliance requirements.
 outputs:

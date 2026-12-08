@@ -9,8 +9,6 @@ capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.context7.resolve-library-id
-  - $tools.mcp.context7.query-docs
 inputs:
   - Precise behavior/interface specification, root, assigned paths, pattern evidence and acceptance checks.
 outputs:
