@@ -10,6 +10,7 @@ Every change updates this file in the same change (see the documentation rule in
 - Documented that discovery-only MCP usage skills (no `grants`) work in the main session but not for agents with a fixed tool allowlist.
 ### Added
 
+- `bundle:global-defaults-lite`, a smaller top-level bundle for harnesses that load every MCP tool eagerly: four agents, the two kits, `mcp:context7` and the same nine always-on rules. On OpenCode it installs 4 agents, 42 skills and one MCP server instead of 13 agents, 59 skills and two MCP servers; the always-on rule text is unchanged.
 - `bundle:global-defaults`, a top-level bundle of ten engineering and review agents, `engineering-kit`, `evidence-kit`, `mcp:context7` and nine always-on rules.
 - The `devlang` skill grants `$tools.mcp.devlang.describe_devlang` to its dependents.
 

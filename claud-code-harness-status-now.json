@@ -1,0 +1,1760 @@
+{
+  "root": "/Users/justinfischman",
+  "installed": true,
+  "mode": "direct",
+  "scope": "global",
+  "harness": "claude-code",
+  "profileChanged": false,
+  "selections": [
+    "bundle:agent-tool-cache",
+    "bundle:global-defaults"
+  ],
+  "items": [
+    {
+      "id": "agent:architecture-reviewer",
+      "version": "1.0.0",
+      "digest": "8f59716029312cf3c75bc998e4bb19fca99b8da29518b8cac37201d588eeb81e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:cache-core-agent",
+      "version": "2.0.1",
+      "digest": "d4d070b6070997731d60c396a60ba764add79502701c5193c3c531130b5daa97",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "agent:cache-explorer-agent",
+      "version": "1.0.1",
+      "digest": "72f6c82165c34bbbb717887e42863a352e40b066715d504640a9c77aa163535e",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "agent:change-planner",
+      "version": "1.0.0",
+      "digest": "d795c5e66b1b7bcc491d6d0c82a15a1bb7eaabe556d11af37a656ba29c29ac08",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:code-repository-analyzer",
+      "version": "1.0.0",
+      "digest": "1517ede9bbc1c603c360fe174fe75eb7b353e1a00714da64ea1ee2b9d4632892",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:code-reviewer",
+      "version": "1.0.0",
+      "digest": "4d2b3a54a7ebe552badafa1d1d9f4bfd17122ec678822f2c7639b103bc74948a",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:codebase-graph-analyzer",
+      "version": "1.0.0",
+      "digest": "a5349bd3bd4af65f1065fccf3eacba94c06b619f904796e59de3331fd66bc4d6",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:codebase-graph-auditor",
+      "version": "1.0.0",
+      "digest": "d228d47e7479f7f648e5a19ec816799101685911ae54b82dd850dacc61ac303f",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:codebase-graph-scout",
+      "version": "1.0.0",
+      "digest": "2302a559070d7bb44eb83a70732e34601b862cc4416b345c901db7e3807eed26",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:documentation-maintainer",
+      "version": "1.0.0",
+      "digest": "b66e3eb52334bcf177b9644ff48399bb4d50192946f49224f7c0a38bddf04ab4",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:performance-reviewer",
+      "version": "1.0.0",
+      "digest": "92f6b41d1fa5ada34dbefefc23105480bf86926d77b0012fa5b949ca7f4fc823",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:requirements-reviewer",
+      "version": "1.0.0",
+      "digest": "7743e266dc4b5a462191b266ec7df85dae3cc153e4d4faf8a576ab9e39025b09",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:security-auditor",
+      "version": "1.0.0",
+      "digest": "8f860876860c5ce143e971f8b07ac58a6c7a5455695c44237dbf5ba73ba0d0ad",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:software-engineer",
+      "version": "1.0.0",
+      "digest": "a6fcc479ba8443391efb946a27742b227672b0bdf6349d43633087748956459a",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:test-engineer",
+      "version": "1.0.0",
+      "digest": "b1ec0e76d397465d2b9f68a833bf1d13be623c105e91b041b14422f831ca2f38",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "bundle:agent-tool-cache",
+      "version": "1.3.0",
+      "digest": "4ac51e9493a16c4f5a0a6859d0f1fba7b0283430ede2c926a84608d4ade6f85c",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "bundle:engineering-kit",
+      "version": "1.0.0",
+      "digest": "96937637017cfd5f20dea2f0857d4dcb300f9bbd30c13b7358613717422a3d37",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "bundle:evidence-kit",
+      "version": "1.0.0",
+      "digest": "aee4f80c4b2f5fa4a71bff1d0e9c7e8dd5900df8076f5f48a7af9ac005958c0e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "bundle:global-defaults",
+      "version": "1.0.0",
+      "digest": "70db49c6d61b400ec04c3cc15cb1df2f6b311529103b2c67f8c456768368fb4d",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "command:record-evidence",
+      "version": "1.0.0",
+      "digest": "1f448abe91d0a15e52df066e9588c51d857fa792a1ec739f3377a016d83cf979",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "mcp:agent-tool-cache",
+      "version": "1.0.0",
+      "digest": "12b5561e8d7a0c4099732e67e7f64cc4d1ce123b7d635b0011e5cca975c7ecdb",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "mcp:codebase-memory-mcp",
+      "version": "1.0.0",
+      "digest": "5d0311673373c5717e4b93aee2b25f49a7d639c181350f74ff5e5fea84dad3c4",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "mcp:context7",
+      "version": "1.0.0",
+      "digest": "03c4c61fb0451fcb036cd24c4044c3ede15f8520391da8e81155efb81172dc8f",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:agent-collaboration",
+      "version": "1.0.0",
+      "digest": "4f834ef985c1bffa57544b90550ebe75d31e1132ff86d4b5d23e84bf3b573df5",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:agent-tool-cache",
+      "version": "3.1.0",
+      "digest": "f9bd0cc9dc8188bbae51aacd20c187b80cda4d5a0180a8dd9e949df1f646b793",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "rule:cite-evidence",
+      "version": "1.0.0",
+      "digest": "d9bc3e100be5a8fdd1a8dd921913e4dc566564b182ab355e791db20d4f91d723",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-async-for-io-operations",
+      "version": "1.0.0",
+      "digest": "80de92af09702844f567b38b9fb097ba45a6899f5e3475b161d838ac7e659871",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-bounded-context-reads",
+      "version": "1.0.0",
+      "digest": "0a68a3b0a0d48f260497d0fb7eceb6b96cd30d07533e08998cb8c429929a2d5d",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-compact-context-at-phase-boundaries",
+      "version": "1.0.0",
+      "digest": "ce0a87fe67bd1ccd6769771e6a20937abf8f9bdcbb2ae2650cc300c3d57b88ec",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-delegate-to-subagents",
+      "version": "1.1.0",
+      "digest": "0e8bf6714cba77d769b45d7753556efa3b8fbd39a057b5ac3953717af0d14194",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-docstring-requirements",
+      "version": "1.0.0",
+      "digest": "ca26dc7dfe29ac367055508e5a19c331cbb7f511a4501b03bd232b93f3452e24",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-error-boundary-components",
+      "version": "1.0.0",
+      "digest": "efe4bb193c9fcda36a3a7891264ea67c90c8f0ae32baed964b6af4ae3f785ead",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-factory-pattern-libraries",
+      "version": "1.0.0",
+      "digest": "f0bb872397609d98c488f108add965fcdb05fec96ebba0b5285109fe03a0518c",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-input-sanitization",
+      "version": "1.0.0",
+      "digest": "73e6d98bf3d389aaddd95a681d47ef1276317470df26e5de490c2f0d252940ca",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-jwt-authorization-required",
+      "version": "1.0.0",
+      "digest": "44f5e62a185f86deb4943e5a64c2cdf13e7a7e7ea9e8d83284346ff6dd2aa6ff",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-large-writes-stay-out-of-context",
+      "version": "1.0.0",
+      "digest": "b5ed294a795cd0360e3149fdcf81c249bc353a9671b75472928f9c573ad98e74",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-never-avoid-breaking-tests",
+      "version": "1.0.0",
+      "digest": "0bbcda0129938eced5bead45031f7bf13fcb26a2c0c99d1b1e901343705b23f5",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-never-relax-constraints",
+      "version": "1.0.0",
+      "digest": "df84f8079a1352a76f351a7ae88a8f5be6364767242edd59864e130328f3ccf4",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-no-hardcoded-credentials",
+      "version": "1.0.0",
+      "digest": "a3643c3be7ba1f41b9d84ee2f1b9563a5f436061ed502018880ca87f6f5353fb",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-no-symlinks-in-git",
+      "version": "1.0.0",
+      "digest": "019fcdda5ed120ded475b9b16f4fef970101b1b7d586b534e2266028ea66b427",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-post-change-audit",
+      "version": "1.0.0",
+      "digest": "0502290000eb6b0e0e9841441490458e9930f13ef41de2bf79ed7dcdb44f9663",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-python-naming-conventions",
+      "version": "1.0.0",
+      "digest": "da200347473f61e209e0c441fcd6e58fb7906b55281e1d29b12eb128ae1768c2",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-require-type-hints",
+      "version": "1.0.0",
+      "digest": "1926c2aef6c77e03aa650d42a04d961ad3f24a5ddd253d79951df093f4394d2a",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-require-typescript-interfaces",
+      "version": "1.0.0",
+      "digest": "ba6a62d1d5c835068036591c59294ea0dbe54eba3baaf9ac82ba8a415cfb10b5",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-solid-principles",
+      "version": "1.0.0",
+      "digest": "36dde5cc61a0d92a1903878132eabae3d3271f742c2a0dc185b50aaa2b0444f8",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-task-intent-and-execution-fit",
+      "version": "1.1.0",
+      "digest": "a576e393b1e67069aad460580877da5326ce66ad38abb830e45a9cfb160bc1c7",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-typescript-naming-conventions",
+      "version": "1.0.0",
+      "digest": "4d429f16168e9c0ce6b1bb66ba4eb79ffb4f017c6b2057910ec0fe6514640ca6",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:skill-execution",
+      "version": "1.0.0",
+      "digest": "238464bcbc5b5454b385bd8ccbe6f94de71fdfe7a014043ad3c21075801af11e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:agent-tool-cache",
+      "version": "1.6.0",
+      "digest": "44f52b44d6fd8b431618b2bbe1b135d7d4fdc4f4d1d7b43067a869311b371a5c",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "skill:analyze-and-plan",
+      "version": "1.0.0",
+      "digest": "f092d12ec0d97c5d0f1749a6318429f85381029b98444753179b73969bd76aea",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:answer-question",
+      "version": "1.0.0",
+      "digest": "a5abe8eb5644aacbf8fc5315ea31831831c9d12f80da23c093de115a01082f03",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:audit-codebase-graph",
+      "version": "1.0.0",
+      "digest": "eea2a838ac7dadbb5acc6ba9127a8a6d2e7a7b015a39584d73cef79c15e295d7",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:change-audit",
+      "version": "1.0.0",
+      "digest": "e50f3440a16cd63dbd638b326617be181cb200966a457939308f98296ab76015",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:code-review",
+      "version": "1.0.0",
+      "digest": "8825b62720bd0a6a118507cfa7290aa17d406f6e31b4ed45217453e539faf553",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:codebase-graph-access",
+      "version": "1.0.0",
+      "digest": "7a59a3822d3bb6d10e48a930c6969ffef278cfc55a1a8f4acfdd68634f2c037f",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:codebase-knowledge-graph",
+      "version": "1.0.0",
+      "digest": "2d0ea210fdce964dfc4caf5439ab706ae36fcbbb6a86e9320b3389b44681511a",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:decompose-task",
+      "version": "1.0.0",
+      "digest": "35568cee86e0f239a479db8aa6d038b6a5117af81f3be6e133d4025f09d6a8db",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:deep-context",
+      "version": "1.0.0",
+      "digest": "5eaf86c019b105ea9b226283816e952538184e78da71a0b3a036bd8e66e5ec50",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:dependency-management",
+      "version": "1.0.0",
+      "digest": "ca40cdd051d6560c23ed5ff4ec8bca82755da2cc16d751f8ec9efd36db07e471",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:docstring-requirements",
+      "version": "1.0.0",
+      "digest": "62b8fbefdb28ee540949b4f5d66ca441ce2885620572ca16030a8e033c3c4623",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:error-boundary-components",
+      "version": "1.0.0",
+      "digest": "c5c5e9d56464d5e123fbdcbe4c060d2f91cf30fc36bb0825521a0ec1207b7ee1",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:evidence-notes",
+      "version": "1.0.0",
+      "digest": "e5eb0c5cb561207e69e0c064cc30e28423e352256997afb0c5276f67754066cf",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:extract-patterns",
+      "version": "1.0.0",
+      "digest": "d2b5c145f80a1c14a4ef081b5e65f396a05c48f6b350c92210577cc0e44b06ee",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:factory-pattern-libraries",
+      "version": "1.0.0",
+      "digest": "7ce7af01d1db7db9671eab880f82d19f96c700bb1721488eacfb849e697d7878",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:impact-check",
+      "version": "1.0.0",
+      "digest": "6935d0d0048bc7718128e90efab4a14d381cd8241029ea2e6e6c71605486b82b",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:library-documentation",
+      "version": "1.0.0",
+      "digest": "7bea13eeb83b00acd0e4b0eb526b22e242945e1d0a67c0727df9d0f547455230",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:list-structure",
+      "version": "1.0.0",
+      "digest": "f8424ce90587af32fb3de0f867b93da0d4f99f26a05343c60b2cc3b4027735ef",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:map-impact",
+      "version": "1.0.0",
+      "digest": "fda59e507f48cde0b84c5a46cdf491868c39786deaab765acddaa09c17fa23f3",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:mcp-tool-discovery",
+      "version": "1.0.0",
+      "digest": "5d528e82d2c918ec971491cfbeefea029adbac85adb69592b4990c0fec85ceb2",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:project-summary",
+      "version": "1.0.0",
+      "digest": "1370b1dd28e64e051b03432cabd6d97244f18780767fbb1648f3b9f4f6baf49c",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:python-naming-conventions",
+      "version": "1.0.0",
+      "digest": "c6a41f7fbc50824fb0afbb93a442a4ccb56be2a5b1e5da7524bb8ed5d2ed6dd5",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:read-files",
+      "version": "1.0.0",
+      "digest": "e7741c1690d782ee1a4c7cdc74817060384e3f016dd8ac7fcf867c0e21612b08",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:refactor",
+      "version": "1.0.0",
+      "digest": "0c28e3db8b47668687bdb66342b0491936d3d047979189008548dc4c7d2a3e15",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-architecture",
+      "version": "1.0.0",
+      "digest": "c9a6367a4d0217ac63b867a23ecabb2b262ca70a8caf0861d74efa0c2b937d03",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-performance",
+      "version": "1.0.0",
+      "digest": "b8a8625ab8de781e6bad7606f18643621a6ecdc7e956ad10b4ee3184a0a3b424",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-proposal",
+      "version": "1.0.0",
+      "digest": "ce68566d3cd052cb9fd7bf53c75ec5ed90ef2fd9be0112461177783d4cf4a23e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-python-file",
+      "version": "1.0.0",
+      "digest": "bad4bdd360d7ffea7309981e1b50bff9124b79ceb8f503ac368871a5925f4ee9",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-react-component",
+      "version": "1.0.0",
+      "digest": "1edeae3530ccf1276a3ff01c0a1062bd531017de13c556d3f9802c545efb22ee",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-requirements",
+      "version": "1.0.0",
+      "digest": "7a5758af46d40589ed56033acbe8ff1f66ebe4cb3f1b9d35776f34bc1f7144e2",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-security",
+      "version": "1.0.0",
+      "digest": "34e37b5ee97d79dbd887470ed6554e8c0860da90d12bd0d6188d351214a5ff1e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-test-coverage",
+      "version": "1.0.0",
+      "digest": "72d1e8326a85ee6c4335237f7c04a7fd255d31d9ad1dca66bb7271ce9066c724",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-add-import",
+      "version": "1.0.0",
+      "digest": "b2dabfae01c14e31bcc2c156d383110130fe161934f8dd417692d7cc01a26b77",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-change-function-signature",
+      "version": "1.0.0",
+      "digest": "8ba188b910defebf0d6d12e471d9786dbe1256196a667ef25af398db3e720e81",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-copy-paste-code",
+      "version": "1.0.0",
+      "digest": "1372f359a18d16eaae8cee30257c1db99853f706bc2e30d3cee1d2909217969b",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-delete-code",
+      "version": "1.0.0",
+      "digest": "d6e8aec4d4422c130d784f2e844a8d953a058d40a14952f2a602c1498393473d",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-extract-function",
+      "version": "1.0.0",
+      "digest": "e025fd2a3c5032ad05dcaa54d28dc0a5957b886d0f4951dc60b41a6913009f74",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-modify-api-endpoint",
+      "version": "1.0.0",
+      "digest": "46b290cf3c200ddb0f935142180ec321a6b7c8cceacc69e5c4e85b222d363a12",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-modify-dict-key",
+      "version": "1.0.0",
+      "digest": "a37702418f8dcfb7ec3e5740a845f405f17207f5540aa51bdc4a16b908d7aba1",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-move-file",
+      "version": "1.0.0",
+      "digest": "4c11d22a649c0c580332c2016572f20a879560e597bb3ac263c1f6a71b052af7",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-rename-symbol",
+      "version": "1.0.0",
+      "digest": "471e3b9049851af36c07c12efb1e48617435002f94be889fa12d61c29808ab16",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-update-dependency",
+      "version": "1.0.0",
+      "digest": "f28d561bb033a5a3d7e4f20acd2ce3a13174b3cd2347556a73eda498af289ab6",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:scout-codebase-graph",
+      "version": "1.0.0",
+      "digest": "9b0d48db296a10615780b3d9c095b2fd8ece3c6d9c366856fe03ec99381559d9",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:search-code",
+      "version": "1.0.0",
+      "digest": "f1b49e18f5ea23c19353c50ee28c065c91c5c40b167601539b5d8ae9aea85cc1",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:software-engineering-patterns",
+      "version": "1.0.0",
+      "digest": "2b28e1fdbf08dee4f18eac321dc61907588344a09f7afe812a92f34c80bdfb30",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:testing-standards",
+      "version": "1.0.0",
+      "digest": "4ada70c6b3985b3a4ea1530b36f7884574dfc9d57e4b2a62c74022ca4a4d10ce",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:trace-dependencies",
+      "version": "1.0.0",
+      "digest": "f98323d546a1ad33b876b3d41513b420c5e1ed0bee22214525b73cf9b287a034",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:typescript-naming-conventions",
+      "version": "1.0.0",
+      "digest": "a15e351a7d7ce91f1b7bb3aca744b4d063683de0271e58690e348a9e78bfd390",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:update-docs",
+      "version": "1.0.0",
+      "digest": "2a2e63db146e117454f2a6cdca5cfcb122b228ec981aec48d45360822e193926",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:use-evidence-kit",
+      "version": "1.0.0",
+      "digest": "e200d9d9899e53a8c46968d0fc93f1c85658e53effa5df199f167c48b42bb1da",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:validate",
+      "version": "1.0.0",
+      "digest": "d43e5f2bbe47cce1ac75caff3fae5903831605498c398c014952c7844e1f881c",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:validate-plan",
+      "version": "1.0.0",
+      "digest": "1d9350793356fb117707cc8c9c86187a8724afba3892d42c47503ec3838acc9c",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:veracode-compliance",
+      "version": "1.0.0",
+      "digest": "3ae55fb05a61c8bdef3d91dadfa0ebaaa2a585e5817909ebd5d1167284e081a4",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:verify-codebase-graph",
+      "version": "1.0.0",
+      "digest": "e2da9d722acdf2bf8d3243d994a1635e57a70c4d6ae6252661bc5192c3c2ac97",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:workspace-edit",
+      "version": "1.0.0",
+      "digest": "3c0ff8070b36698c15f2c6584b3214b91001fb80a1967c1bd8d4e1f0f0873407",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:workspace-read",
+      "version": "1.0.0",
+      "digest": "156dd2901d7e71a6ad0dd7afc1fa01323411633a944d1164473620be76c165e0",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:workspace-shell",
+      "version": "1.0.0",
+      "digest": "de86314370e9c9682a41cd632cad88c7870d6f570c889736b34752c482e006c7",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:write-code",
+      "version": "1.0.0",
+      "digest": "3f6cbdc5b15231f2e490d15a48d0554a94ea14d9c16bd3c437d7703b8b8e46da",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:write-tests",
+      "version": "1.0.0",
+      "digest": "d9c4ae38e764757b0cfb5725f2e039b3a43efaef3a5351e80156e893d6fdb0bc",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    }
+  ],
+  "drift": [],
+  "driftReasons": []
+}
+{
+  "root": "/Users/justinfischman",
+  "installed": true,
+  "mode": "direct",
+  "scope": "global",
+  "harness": "claude-code",
+  "profileChanged": false,
+  "selections": [
+    "bundle:agent-tool-cache",
+    "bundle:global-defaults"
+  ],
+  "items": [
+    {
+      "id": "agent:architecture-reviewer",
+      "version": "1.0.0",
+      "digest": "8f59716029312cf3c75bc998e4bb19fca99b8da29518b8cac37201d588eeb81e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:cache-core-agent",
+      "version": "2.0.1",
+      "digest": "d4d070b6070997731d60c396a60ba764add79502701c5193c3c531130b5daa97",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "agent:cache-explorer-agent",
+      "version": "1.0.1",
+      "digest": "72f6c82165c34bbbb717887e42863a352e40b066715d504640a9c77aa163535e",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "agent:change-planner",
+      "version": "1.0.0",
+      "digest": "d795c5e66b1b7bcc491d6d0c82a15a1bb7eaabe556d11af37a656ba29c29ac08",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:code-repository-analyzer",
+      "version": "1.0.0",
+      "digest": "1517ede9bbc1c603c360fe174fe75eb7b353e1a00714da64ea1ee2b9d4632892",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:code-reviewer",
+      "version": "1.0.0",
+      "digest": "4d2b3a54a7ebe552badafa1d1d9f4bfd17122ec678822f2c7639b103bc74948a",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:codebase-graph-analyzer",
+      "version": "1.0.0",
+      "digest": "a5349bd3bd4af65f1065fccf3eacba94c06b619f904796e59de3331fd66bc4d6",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:codebase-graph-auditor",
+      "version": "1.0.0",
+      "digest": "d228d47e7479f7f648e5a19ec816799101685911ae54b82dd850dacc61ac303f",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:codebase-graph-scout",
+      "version": "1.0.0",
+      "digest": "2302a559070d7bb44eb83a70732e34601b862cc4416b345c901db7e3807eed26",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:documentation-maintainer",
+      "version": "1.0.0",
+      "digest": "b66e3eb52334bcf177b9644ff48399bb4d50192946f49224f7c0a38bddf04ab4",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:performance-reviewer",
+      "version": "1.0.0",
+      "digest": "92f6b41d1fa5ada34dbefefc23105480bf86926d77b0012fa5b949ca7f4fc823",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:requirements-reviewer",
+      "version": "1.0.0",
+      "digest": "7743e266dc4b5a462191b266ec7df85dae3cc153e4d4faf8a576ab9e39025b09",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:security-auditor",
+      "version": "1.0.0",
+      "digest": "8f860876860c5ce143e971f8b07ac58a6c7a5455695c44237dbf5ba73ba0d0ad",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:software-engineer",
+      "version": "1.0.0",
+      "digest": "a6fcc479ba8443391efb946a27742b227672b0bdf6349d43633087748956459a",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "agent:test-engineer",
+      "version": "1.0.0",
+      "digest": "b1ec0e76d397465d2b9f68a833bf1d13be623c105e91b041b14422f831ca2f38",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "bundle:agent-tool-cache",
+      "version": "1.3.0",
+      "digest": "4ac51e9493a16c4f5a0a6859d0f1fba7b0283430ede2c926a84608d4ade6f85c",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "bundle:engineering-kit",
+      "version": "1.0.0",
+      "digest": "96937637017cfd5f20dea2f0857d4dcb300f9bbd30c13b7358613717422a3d37",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "bundle:evidence-kit",
+      "version": "1.0.0",
+      "digest": "aee4f80c4b2f5fa4a71bff1d0e9c7e8dd5900df8076f5f48a7af9ac005958c0e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "bundle:global-defaults",
+      "version": "1.0.0",
+      "digest": "70db49c6d61b400ec04c3cc15cb1df2f6b311529103b2c67f8c456768368fb4d",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "command:record-evidence",
+      "version": "1.0.0",
+      "digest": "1f448abe91d0a15e52df066e9588c51d857fa792a1ec739f3377a016d83cf979",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "mcp:agent-tool-cache",
+      "version": "1.0.0",
+      "digest": "12b5561e8d7a0c4099732e67e7f64cc4d1ce123b7d635b0011e5cca975c7ecdb",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "mcp:codebase-memory-mcp",
+      "version": "1.0.0",
+      "digest": "5d0311673373c5717e4b93aee2b25f49a7d639c181350f74ff5e5fea84dad3c4",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "mcp:context7",
+      "version": "1.0.0",
+      "digest": "03c4c61fb0451fcb036cd24c4044c3ede15f8520391da8e81155efb81172dc8f",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:agent-collaboration",
+      "version": "1.0.0",
+      "digest": "4f834ef985c1bffa57544b90550ebe75d31e1132ff86d4b5d23e84bf3b573df5",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:agent-tool-cache",
+      "version": "3.1.0",
+      "digest": "f9bd0cc9dc8188bbae51aacd20c187b80cda4d5a0180a8dd9e949df1f646b793",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "rule:cite-evidence",
+      "version": "1.0.0",
+      "digest": "d9bc3e100be5a8fdd1a8dd921913e4dc566564b182ab355e791db20d4f91d723",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-async-for-io-operations",
+      "version": "1.0.0",
+      "digest": "80de92af09702844f567b38b9fb097ba45a6899f5e3475b161d838ac7e659871",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-bounded-context-reads",
+      "version": "1.0.0",
+      "digest": "0a68a3b0a0d48f260497d0fb7eceb6b96cd30d07533e08998cb8c429929a2d5d",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-compact-context-at-phase-boundaries",
+      "version": "1.0.0",
+      "digest": "ce0a87fe67bd1ccd6769771e6a20937abf8f9bdcbb2ae2650cc300c3d57b88ec",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-delegate-to-subagents",
+      "version": "1.1.0",
+      "digest": "0e8bf6714cba77d769b45d7753556efa3b8fbd39a057b5ac3953717af0d14194",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-docstring-requirements",
+      "version": "1.0.0",
+      "digest": "ca26dc7dfe29ac367055508e5a19c331cbb7f511a4501b03bd232b93f3452e24",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-error-boundary-components",
+      "version": "1.0.0",
+      "digest": "efe4bb193c9fcda36a3a7891264ea67c90c8f0ae32baed964b6af4ae3f785ead",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-factory-pattern-libraries",
+      "version": "1.0.0",
+      "digest": "f0bb872397609d98c488f108add965fcdb05fec96ebba0b5285109fe03a0518c",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-input-sanitization",
+      "version": "1.0.0",
+      "digest": "73e6d98bf3d389aaddd95a681d47ef1276317470df26e5de490c2f0d252940ca",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-jwt-authorization-required",
+      "version": "1.0.0",
+      "digest": "44f5e62a185f86deb4943e5a64c2cdf13e7a7e7ea9e8d83284346ff6dd2aa6ff",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-large-writes-stay-out-of-context",
+      "version": "1.0.0",
+      "digest": "b5ed294a795cd0360e3149fdcf81c249bc353a9671b75472928f9c573ad98e74",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-never-avoid-breaking-tests",
+      "version": "1.0.0",
+      "digest": "0bbcda0129938eced5bead45031f7bf13fcb26a2c0c99d1b1e901343705b23f5",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-never-relax-constraints",
+      "version": "1.0.0",
+      "digest": "df84f8079a1352a76f351a7ae88a8f5be6364767242edd59864e130328f3ccf4",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-no-hardcoded-credentials",
+      "version": "1.0.0",
+      "digest": "a3643c3be7ba1f41b9d84ee2f1b9563a5f436061ed502018880ca87f6f5353fb",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-no-symlinks-in-git",
+      "version": "1.0.0",
+      "digest": "019fcdda5ed120ded475b9b16f4fef970101b1b7d586b534e2266028ea66b427",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-post-change-audit",
+      "version": "1.0.0",
+      "digest": "0502290000eb6b0e0e9841441490458e9930f13ef41de2bf79ed7dcdb44f9663",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-python-naming-conventions",
+      "version": "1.0.0",
+      "digest": "da200347473f61e209e0c441fcd6e58fb7906b55281e1d29b12eb128ae1768c2",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-require-type-hints",
+      "version": "1.0.0",
+      "digest": "1926c2aef6c77e03aa650d42a04d961ad3f24a5ddd253d79951df093f4394d2a",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-require-typescript-interfaces",
+      "version": "1.0.0",
+      "digest": "ba6a62d1d5c835068036591c59294ea0dbe54eba3baaf9ac82ba8a415cfb10b5",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-solid-principles",
+      "version": "1.0.0",
+      "digest": "36dde5cc61a0d92a1903878132eabae3d3271f742c2a0dc185b50aaa2b0444f8",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-task-intent-and-execution-fit",
+      "version": "1.1.0",
+      "digest": "a576e393b1e67069aad460580877da5326ce66ad38abb830e45a9cfb160bc1c7",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:rule-typescript-naming-conventions",
+      "version": "1.0.0",
+      "digest": "4d429f16168e9c0ce6b1bb66ba4eb79ffb4f017c6b2057910ec0fe6514640ca6",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "rule:skill-execution",
+      "version": "1.0.0",
+      "digest": "238464bcbc5b5454b385bd8ccbe6f94de71fdfe7a014043ad3c21075801af11e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:agent-tool-cache",
+      "version": "1.6.0",
+      "digest": "44f52b44d6fd8b431618b2bbe1b135d7d4fdc4f4d1d7b43067a869311b371a5c",
+      "source": {
+        "location": "/Users/justinfischman/Documents/projects/agent-tool-caching"
+      }
+    },
+    {
+      "id": "skill:analyze-and-plan",
+      "version": "1.0.0",
+      "digest": "f092d12ec0d97c5d0f1749a6318429f85381029b98444753179b73969bd76aea",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:answer-question",
+      "version": "1.0.0",
+      "digest": "a5abe8eb5644aacbf8fc5315ea31831831c9d12f80da23c093de115a01082f03",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:audit-codebase-graph",
+      "version": "1.0.0",
+      "digest": "eea2a838ac7dadbb5acc6ba9127a8a6d2e7a7b015a39584d73cef79c15e295d7",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:change-audit",
+      "version": "1.0.0",
+      "digest": "e50f3440a16cd63dbd638b326617be181cb200966a457939308f98296ab76015",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:code-review",
+      "version": "1.0.0",
+      "digest": "8825b62720bd0a6a118507cfa7290aa17d406f6e31b4ed45217453e539faf553",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:codebase-graph-access",
+      "version": "1.0.0",
+      "digest": "7a59a3822d3bb6d10e48a930c6969ffef278cfc55a1a8f4acfdd68634f2c037f",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:codebase-knowledge-graph",
+      "version": "1.0.0",
+      "digest": "2d0ea210fdce964dfc4caf5439ab706ae36fcbbb6a86e9320b3389b44681511a",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:decompose-task",
+      "version": "1.0.0",
+      "digest": "35568cee86e0f239a479db8aa6d038b6a5117af81f3be6e133d4025f09d6a8db",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:deep-context",
+      "version": "1.0.0",
+      "digest": "5eaf86c019b105ea9b226283816e952538184e78da71a0b3a036bd8e66e5ec50",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:dependency-management",
+      "version": "1.0.0",
+      "digest": "ca40cdd051d6560c23ed5ff4ec8bca82755da2cc16d751f8ec9efd36db07e471",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:docstring-requirements",
+      "version": "1.0.0",
+      "digest": "62b8fbefdb28ee540949b4f5d66ca441ce2885620572ca16030a8e033c3c4623",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:error-boundary-components",
+      "version": "1.0.0",
+      "digest": "c5c5e9d56464d5e123fbdcbe4c060d2f91cf30fc36bb0825521a0ec1207b7ee1",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:evidence-notes",
+      "version": "1.0.0",
+      "digest": "e5eb0c5cb561207e69e0c064cc30e28423e352256997afb0c5276f67754066cf",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:extract-patterns",
+      "version": "1.0.0",
+      "digest": "d2b5c145f80a1c14a4ef081b5e65f396a05c48f6b350c92210577cc0e44b06ee",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:factory-pattern-libraries",
+      "version": "1.0.0",
+      "digest": "7ce7af01d1db7db9671eab880f82d19f96c700bb1721488eacfb849e697d7878",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:impact-check",
+      "version": "1.0.0",
+      "digest": "6935d0d0048bc7718128e90efab4a14d381cd8241029ea2e6e6c71605486b82b",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:library-documentation",
+      "version": "1.0.0",
+      "digest": "7bea13eeb83b00acd0e4b0eb526b22e242945e1d0a67c0727df9d0f547455230",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:list-structure",
+      "version": "1.0.0",
+      "digest": "f8424ce90587af32fb3de0f867b93da0d4f99f26a05343c60b2cc3b4027735ef",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:map-impact",
+      "version": "1.0.0",
+      "digest": "fda59e507f48cde0b84c5a46cdf491868c39786deaab765acddaa09c17fa23f3",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:mcp-tool-discovery",
+      "version": "1.0.0",
+      "digest": "5d528e82d2c918ec971491cfbeefea029adbac85adb69592b4990c0fec85ceb2",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:project-summary",
+      "version": "1.0.0",
+      "digest": "1370b1dd28e64e051b03432cabd6d97244f18780767fbb1648f3b9f4f6baf49c",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:python-naming-conventions",
+      "version": "1.0.0",
+      "digest": "c6a41f7fbc50824fb0afbb93a442a4ccb56be2a5b1e5da7524bb8ed5d2ed6dd5",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:read-files",
+      "version": "1.0.0",
+      "digest": "e7741c1690d782ee1a4c7cdc74817060384e3f016dd8ac7fcf867c0e21612b08",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:refactor",
+      "version": "1.0.0",
+      "digest": "0c28e3db8b47668687bdb66342b0491936d3d047979189008548dc4c7d2a3e15",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-architecture",
+      "version": "1.0.0",
+      "digest": "c9a6367a4d0217ac63b867a23ecabb2b262ca70a8caf0861d74efa0c2b937d03",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-performance",
+      "version": "1.0.0",
+      "digest": "b8a8625ab8de781e6bad7606f18643621a6ecdc7e956ad10b4ee3184a0a3b424",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-proposal",
+      "version": "1.0.0",
+      "digest": "ce68566d3cd052cb9fd7bf53c75ec5ed90ef2fd9be0112461177783d4cf4a23e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-python-file",
+      "version": "1.0.0",
+      "digest": "bad4bdd360d7ffea7309981e1b50bff9124b79ceb8f503ac368871a5925f4ee9",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-react-component",
+      "version": "1.0.0",
+      "digest": "1edeae3530ccf1276a3ff01c0a1062bd531017de13c556d3f9802c545efb22ee",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-requirements",
+      "version": "1.0.0",
+      "digest": "7a5758af46d40589ed56033acbe8ff1f66ebe4cb3f1b9d35776f34bc1f7144e2",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-security",
+      "version": "1.0.0",
+      "digest": "34e37b5ee97d79dbd887470ed6554e8c0860da90d12bd0d6188d351214a5ff1e",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:review-test-coverage",
+      "version": "1.0.0",
+      "digest": "72d1e8326a85ee6c4335237f7c04a7fd255d31d9ad1dca66bb7271ce9066c724",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-add-import",
+      "version": "1.0.0",
+      "digest": "b2dabfae01c14e31bcc2c156d383110130fe161934f8dd417692d7cc01a26b77",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-change-function-signature",
+      "version": "1.0.0",
+      "digest": "8ba188b910defebf0d6d12e471d9786dbe1256196a667ef25af398db3e720e81",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-copy-paste-code",
+      "version": "1.0.0",
+      "digest": "1372f359a18d16eaae8cee30257c1db99853f706bc2e30d3cee1d2909217969b",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-delete-code",
+      "version": "1.0.0",
+      "digest": "d6e8aec4d4422c130d784f2e844a8d953a058d40a14952f2a602c1498393473d",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-extract-function",
+      "version": "1.0.0",
+      "digest": "e025fd2a3c5032ad05dcaa54d28dc0a5957b886d0f4951dc60b41a6913009f74",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-modify-api-endpoint",
+      "version": "1.0.0",
+      "digest": "46b290cf3c200ddb0f935142180ec321a6b7c8cceacc69e5c4e85b222d363a12",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-modify-dict-key",
+      "version": "1.0.0",
+      "digest": "a37702418f8dcfb7ec3e5740a845f405f17207f5540aa51bdc4a16b908d7aba1",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-move-file",
+      "version": "1.0.0",
+      "digest": "4c11d22a649c0c580332c2016572f20a879560e597bb3ac263c1f6a71b052af7",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-rename-symbol",
+      "version": "1.0.0",
+      "digest": "471e3b9049851af36c07c12efb1e48617435002f94be889fa12d61c29808ab16",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:safe-update-dependency",
+      "version": "1.0.0",
+      "digest": "f28d561bb033a5a3d7e4f20acd2ce3a13174b3cd2347556a73eda498af289ab6",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:scout-codebase-graph",
+      "version": "1.0.0",
+      "digest": "9b0d48db296a10615780b3d9c095b2fd8ece3c6d9c366856fe03ec99381559d9",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:search-code",
+      "version": "1.0.0",
+      "digest": "f1b49e18f5ea23c19353c50ee28c065c91c5c40b167601539b5d8ae9aea85cc1",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:software-engineering-patterns",
+      "version": "1.0.0",
+      "digest": "2b28e1fdbf08dee4f18eac321dc61907588344a09f7afe812a92f34c80bdfb30",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:testing-standards",
+      "version": "1.0.0",
+      "digest": "4ada70c6b3985b3a4ea1530b36f7884574dfc9d57e4b2a62c74022ca4a4d10ce",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:trace-dependencies",
+      "version": "1.0.0",
+      "digest": "f98323d546a1ad33b876b3d41513b420c5e1ed0bee22214525b73cf9b287a034",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:typescript-naming-conventions",
+      "version": "1.0.0",
+      "digest": "a15e351a7d7ce91f1b7bb3aca744b4d063683de0271e58690e348a9e78bfd390",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:update-docs",
+      "version": "1.0.0",
+      "digest": "2a2e63db146e117454f2a6cdca5cfcb122b228ec981aec48d45360822e193926",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:use-evidence-kit",
+      "version": "1.0.0",
+      "digest": "e200d9d9899e53a8c46968d0fc93f1c85658e53effa5df199f167c48b42bb1da",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:validate",
+      "version": "1.0.0",
+      "digest": "d43e5f2bbe47cce1ac75caff3fae5903831605498c398c014952c7844e1f881c",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:validate-plan",
+      "version": "1.0.0",
+      "digest": "1d9350793356fb117707cc8c9c86187a8724afba3892d42c47503ec3838acc9c",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:veracode-compliance",
+      "version": "1.0.0",
+      "digest": "3ae55fb05a61c8bdef3d91dadfa0ebaaa2a585e5817909ebd5d1167284e081a4",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:verify-codebase-graph",
+      "version": "1.0.0",
+      "digest": "e2da9d722acdf2bf8d3243d994a1635e57a70c4d6ae6252661bc5192c3c2ac97",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:workspace-edit",
+      "version": "1.0.0",
+      "digest": "3c0ff8070b36698c15f2c6584b3214b91001fb80a1967c1bd8d4e1f0f0873407",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:workspace-read",
+      "version": "1.0.0",
+      "digest": "156dd2901d7e71a6ad0dd7afc1fa01323411633a944d1164473620be76c165e0",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:workspace-shell",
+      "version": "1.0.0",
+      "digest": "de86314370e9c9682a41cd632cad88c7870d6f570c889736b34752c482e006c7",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:write-code",
+      "version": "1.0.0",
+      "digest": "3f6cbdc5b15231f2e490d15a48d0554a94ea14d9c16bd3c437d7703b8b8e46da",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    },
+    {
+      "id": "skill:write-tests",
+      "version": "1.0.0",
+      "digest": "d9c4ae38e764757b0cfb5725f2e039b3a43efaef3a5351e80156e893d6fdb0bc",
+      "source": {
+        "location": "/opt/homebrew/lib/node_modules/@justinfischman/ai-dev-tooling/bundled"
+      }
+    }
+  ],
+  "drift": [],
+  "driftReasons": []
+}

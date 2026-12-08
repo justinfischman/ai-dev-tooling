@@ -1,0 +1,22 @@
+schemaVersion: 1
+kind: bundle
+name: global-defaults-lite
+description: Smaller global set for harnesses that load every MCP tool eagerly - four agents, the engineering and evidence kits, Context7 and the always-on working rules.
+version: 1.0.0
+components:
+  - agent:software-engineer
+  - agent:test-engineer
+  - agent:change-planner
+  - agent:documentation-maintainer
+  - bundle:engineering-kit
+  - bundle:evidence-kit
+  - mcp:context7
+  - rule:rule-task-intent-and-execution-fit
+  - rule:rule-post-change-audit
+  - rule:rule-delegate-to-subagents
+  - rule:rule-bounded-context-reads
+  - rule:rule-large-writes-stay-out-of-context
+  - rule:rule-compact-context-at-phase-boundaries
+  - rule:rule-never-relax-constraints
+  - rule:rule-no-hardcoded-credentials
+  - rule:rule-no-symlinks-in-git

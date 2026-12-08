@@ -1,0 +1,2349 @@
+{
+  "root": "/Users/justinfischman",
+  "harness": "claude-code",
+  "mode": "direct",
+  "scope": "global",
+  "selections": [],
+  "items": [],
+  "conflicts": [],
+  "notes": [],
+  "changes": [
+    {
+      "path": ".claude.json",
+      "action": "update"
+    },
+    {
+      "path": ".claude/agents/agent-author.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/architecture-reviewer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/cache-core-agent.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/cache-explorer-agent.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/change-coordinator.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/change-planner.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/code-repository-analyzer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/code-reviewer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/codebase-graph-analyzer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/codebase-graph-auditor.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/codebase-graph-scout.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/dependency-maintainer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/documentation-maintainer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/general-purpose.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/performance-reviewer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/requirements-reviewer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/security-auditor.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/software-engineer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/agents/test-engineer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/bundles/agent-tool-cache/BUNDLE.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/bundles/engineering-kit/BUNDLE.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/commands/record-evidence.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/agent-author.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/architecture-reviewer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/cache-core-agent.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/cache-explorer-agent.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/change-coordinator.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/change-planner.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/code-repository-analyzer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/code-reviewer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/codebase-graph-analyzer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/codebase-graph-auditor.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/codebase-graph-scout.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/dependency-maintainer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/documentation-maintainer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/general-purpose.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/performance-reviewer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/requirements-reviewer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/security-auditor.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/software-engineer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/agent/test-engineer.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/bundle/agent-tool-cache.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/bundle/engineering-kit.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/command/record-evidence.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/agent-tool-cache.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/codebase-memory-mcp.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/context7.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/devlang.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/github.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/linear.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/llm-workflow.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/obsidian.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/playwright.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/mcp/workspace.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/agent-collaboration.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/agent-tool-cache.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/cite-evidence.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-async-for-io-operations.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-bounded-context-reads.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-class-design-guidelines.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-command-discovery-before-action.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-command-index-sync.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-command-self-improvement.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-compact-context-at-phase-boundaries.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-delegate-to-subagents.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-docstring-requirements.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-error-boundary-components.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-factory-pattern-libraries.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-global.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-implementation-plan-discipline.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-improve-agents-from-feedback.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-input-sanitization.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-interface-first-design.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-jwt-authorization-required.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-large-writes-stay-out-of-context.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-logging-and-error-handling-standards.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-never-avoid-breaking-tests.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-never-commit-agents-md.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-never-relax-constraints.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-no-hardcoded-credentials.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-no-symlinks-in-git.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-post-change-audit.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-pydantic-for-validation.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-python-naming-conventions.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-require-type-hints.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-require-typescript-interfaces.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-solid-principles.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-task-intent-and-execution-fit.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/rule-typescript-naming-conventions.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/rule/skill-execution.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/agent-tool-cache.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/analyze-and-plan.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/answer-question.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/audit-codebase-graph.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/browser-automation.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/change-audit.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/code-review.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/codebase-graph-access.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/codebase-knowledge-graph.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/conversation-handoff.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/decompose-task.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/deep-context.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/deep-explore-and-group.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/delegation-usage-report.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/dependency-management.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/devlang.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/docstring-requirements.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/error-boundary-components.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/evidence-notes.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/execute-plan.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/extract-patterns.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/factory-pattern-libraries.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/git-commit-detailed.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/github-operations.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/go.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/handle-general-task.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/impact-check.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/improve-agents.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/library-documentation.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/linear-issue-tracking.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/list-structure.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/llm-workflow.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/manage-packages.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/map-impact.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/mcp-tool-discovery.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/obsidian-notes.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/orchestrate-change.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/project-advisor-generator.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/project-summary.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/python-naming-conventions.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/read-files.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/refactor.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/review-architecture.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/review-performance.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/review-proposal.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/review-python-file.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/review-react-component.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/review-requirements.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/review-security.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/review-test-coverage.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-add-dependency.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-add-import.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-change-function-signature.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-copy-paste-code.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-delete-code.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-extract-function.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-modify-api-endpoint.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-modify-dict-key.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-move-file.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-rename-symbol.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/safe-update-dependency.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/scout-codebase-graph.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/search-code.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/software-engineering-patterns.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/testing-standards.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/trace-dependencies.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/typescript-naming-conventions.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/update-docs.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/use-evidence-kit.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/validate-plan.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/validate.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/veracode-compliance.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/verify-codebase-graph.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/walk-project-notes.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/workspace-edit.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/workspace-read.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/workspace-shell.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/write-code.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/definitions/skill/write-tests.yaml",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-capsules/agent-collaboration/RULE.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-capsules/skill-execution/RULE.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/agent-collaboration/references/actor-routing.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/agent-collaboration/references/tool-bindings.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-docstring-requirements/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-error-boundary-components/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-factory-pattern-libraries/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-python-naming-conventions/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-solid-principles/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-typescript-naming-conventions/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/skill-execution/references/work-request.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/skill-execution/references/work-request.schema.json",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/agent-tool-cache.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/cite-evidence.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-async-for-io-operations.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-bounded-context-reads.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-class-design-guidelines.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-command-discovery-before-action.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-command-index-sync.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-command-self-improvement.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-compact-context-at-phase-boundaries.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-delegate-to-subagents.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-docstring-requirements.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-error-boundary-components.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-factory-pattern-libraries.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-global.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-implementation-plan-discipline.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-improve-agents-from-feedback.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-input-sanitization.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-interface-first-design.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-jwt-authorization-required.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-large-writes-stay-out-of-context.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-logging-and-error-handling-standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-never-avoid-breaking-tests.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-never-commit-agents-md.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-never-relax-constraints.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-no-hardcoded-credentials.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-no-symlinks-in-git.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-post-change-audit.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-pydantic-for-validation.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-python-naming-conventions.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-require-type-hints.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-require-typescript-interfaces.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-solid-principles.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-task-intent-and-execution-fit.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rules/rule-typescript-naming-conventions.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/agent-tool-cache/README.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/agent-tool-cache/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/analyze-and-plan/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/analyze-and-plan/references/task-guidelines-always-follow.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/analyze-and-plan/references/task-standard-work-flow-what-it-always-does-when-invoked.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/analyze-and-plan/templates/implementation-plan.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/analyze-and-plan/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/answer-question/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/answer-question/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/answer-question/references/task-step-1-classify-the-question.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/answer-question/references/task-step-2-initial-dispatch.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/answer-question/references/task-step-3-assess-completeness.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/answer-question/references/task-step-4-synthesize-the-answer.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/audit-codebase-graph/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/audit-codebase-graph/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/browser-automation/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/browser-automation/references/setup.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/change-audit/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/change-audit/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/change-audit/references/task-process.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/code-review/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/code-review/references/focus-presets.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/code-review/templates/file-categories.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/code-review/templates/review-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/codebase-graph-access/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/codebase-knowledge-graph/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/codebase-knowledge-graph/references/setup.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/conversation-handoff/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/conversation-handoff/templates/handoff.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/decompose-task/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/decompose-task/references/devlang-decomposition.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/decompose-task/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/decompose-task/templates/devlang-execution-steps.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/decompose-task/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references/task-delegation-network.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references/task-parallel-dispatch.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references/task-phase-1-structure-and-metadata.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references/task-phase-2-dependency-tracing.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references/task-phase-3-pattern-discovery.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references/task-phase-4-change-localization.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references/task-phase-5-recursive-drill-down-when-needed.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-explore-and-group/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-explore-and-group/references/analysis-groups.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-explore-and-group/templates/exploration-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/delegation-usage-report/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/dependency-management/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/dependency-management/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/scripts/__pycache__/describe_devlang.cpython-312.pyc",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/scripts/__pycache__/describe_devlang.cpython-314.pyc",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/scripts/describe_devlang.py",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/scripts/devlang_mcp.py",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/scripts/devlang_mcp.py.lock",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests/__pycache__/test_lookup.cpython-312.pyc",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests/__pycache__/test_lookup.cpython-314.pyc",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests/__pycache__/test_mcp.cpython-312.pyc",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests/__pycache__/test_mcp.cpython-314.pyc",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests/schema.xsd",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests/test_lookup.py",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests/test_mcp.py",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/docstring-requirements/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/docstring-requirements/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/error-boundary-components/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/error-boundary-components/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/error-boundary-components/templates/error-handling-patterns.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/evidence-notes/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/references/task-parallel-dispatch.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/references/task-step-1-read-and-parse-the-plan.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/references/task-step-2-build-dependency-tiers.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/references/task-step-3-dispatch-each-tier-in-parallel.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/references/task-step-5-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/references/task-what-not-to-do.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/extract-patterns/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/extract-patterns/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/extract-patterns/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/factory-pattern-libraries/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/factory-pattern-libraries/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/factory-pattern-libraries/templates/storage-factory.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/git-commit-detailed/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/git-commit-detailed/references/commit-conventions.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/git-commit-detailed/scripts/check-staged-files.js",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/git-commit-detailed/scripts/check-staged-files.ts",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/git-commit-detailed/templates/commit-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/github-operations/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/github-operations/references/setup.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/go/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/go/references/routes.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/handle-general-task/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/handle-general-task/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/impact-check/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/impact-check/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/impact-check/references/task-decision-gates.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/impact-check/references/task-delegation-network.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/impact-check/references/task-process.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/improve-agents/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/improve-agents/references/audit-criteria.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/improve-agents/references/frontmatter-fields.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/improve-agents/templates/agent-audit-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/improve-agents/templates/agent-definition.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/library-documentation/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/library-documentation/references/setup.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/linear-issue-tracking/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/linear-issue-tracking/references/setup.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/list-structure/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/list-structure/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/llm-workflow/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/manage-packages/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/manage-packages/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/manage-packages/references/task-operations.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/manage-packages/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/map-impact/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/map-impact/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/map-impact/references/task-steps.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/map-impact/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/mcp-tool-discovery/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/obsidian-notes/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/orchestrate-change/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/orchestrate-change/templates/change-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references/task-execution-strategy.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references/task-parallel-dispatch.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references/task-phase-1-project-discovery.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references/task-phase-2-deep-code-analysis.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references/task-phase-3-existential-awareness-mapping.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references/task-phase-5-generate-project-claude-md.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references/task-phase-6-validation-and-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/templates/project-advisor.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-summary/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-summary/references/scope.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-summary/templates/summary.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/python-naming-conventions/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/python-naming-conventions/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/read-files/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/read-files/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/refactor/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/refactor/references/operation-types.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/refactor/templates/refactor-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-architecture/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-performance/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-proposal/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-proposal/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-python-file/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-python-file/references/review-criteria.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-python-file/scripts/run-static-checks.js",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-python-file/scripts/run-static-checks.ts",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-python-file/templates/python-review-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-react-component/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-react-component/references/review-criteria.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-react-component/scripts/run-static-checks.js",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-react-component/scripts/run-static-checks.ts",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-react-component/templates/react-review-report.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-requirements/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-security/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-test-coverage/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-dependency/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-dependency/references/checklist.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-dependency/templates/dependency-manifests.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-dependency/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-import/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-import/references/examples.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-import/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-change-function-signature/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-change-function-signature/references/call-patterns.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-change-function-signature/references/examples.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-change-function-signature/references/pitfalls.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-change-function-signature/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-copy-paste-code/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-copy-paste-code/references/checklist.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-copy-paste-code/references/examples.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-copy-paste-code/templates/name-map.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-copy-paste-code/templates/provenance.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-copy-paste-code/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-delete-code/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-delete-code/references/checklist.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-delete-code/references/examples.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-delete-code/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-extract-function/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-extract-function/references/checklist.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-extract-function/references/examples.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-extract-function/templates/function-blueprint.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-extract-function/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-api-endpoint/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-api-endpoint/references/checklist.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-api-endpoint/references/examples.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-api-endpoint/references/migration-options.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-api-endpoint/templates/openapi-operation.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-api-endpoint/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-dict-key/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-dict-key/references/examples.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-dict-key/references/task-execution-steps.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-dict-key/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-move-file/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-move-file/references/move-cases.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-move-file/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-rename-symbol/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-rename-symbol/references/examples.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-rename-symbol/references/occurrence-types.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-rename-symbol/references/pitfalls.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-rename-symbol/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-update-dependency/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-update-dependency/references/checklist.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-update-dependency/references/upgrade-cases.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-update-dependency/templates/result.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-update-dependency/templates/version-update.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/scout-codebase-graph/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/scout-codebase-graph/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/search-code/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/search-code/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/software-engineering-patterns/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/software-engineering-patterns/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/testing-standards/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/testing-standards/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/testing-standards/templates/arrange-act-assert.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/trace-dependencies/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/trace-dependencies/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/trace-dependencies/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/typescript-naming-conventions/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/typescript-naming-conventions/references/standards.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/update-docs/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/update-docs/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/update-docs/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/use-evidence-kit/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate-plan/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate-plan/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate-plan/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate/references/task-on-test-breakage.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate/references/task-process.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/veracode-compliance/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/veracode-compliance/references/detection-categories.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/veracode-compliance/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/veracode-compliance/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/verify-codebase-graph/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/verify-codebase-graph/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/walk-project-notes/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/walk-project-notes/references/tag-types.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/walk-project-notes/templates/context-map.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/workspace-edit/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/workspace-read/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/workspace-shell/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-code/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-code/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-code/references/task-steps.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-code/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-tests/SKILL.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-tests/references/execution.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-tests/templates/role-output.md",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/scripts/__pycache__",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests/__pycache__",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/agent-collaboration/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-docstring-requirements/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-error-boundary-components/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-factory-pattern-libraries/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-python-naming-conventions/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-solid-principles/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/rule-typescript-naming-conventions/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/rule-resources/skill-execution/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/analyze-and-plan/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/analyze-and-plan/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/answer-question/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/audit-codebase-graph/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/browser-automation/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/change-audit/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/code-review/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/code-review/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/codebase-knowledge-graph/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/conversation-handoff/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/decompose-task/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/decompose-task/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-context/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-explore-and-group/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/deep-explore-and-group/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/dependency-management/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/scripts",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/devlang/tests",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/docstring-requirements/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/error-boundary-components/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/error-boundary-components/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/execute-plan/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/extract-patterns/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/extract-patterns/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/factory-pattern-libraries/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/factory-pattern-libraries/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/git-commit-detailed/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/git-commit-detailed/scripts",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/git-commit-detailed/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/github-operations/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/go/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/handle-general-task/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/impact-check/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/improve-agents/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/improve-agents/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/library-documentation/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/linear-issue-tracking/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/list-structure/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/manage-packages/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/manage-packages/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/map-impact/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/map-impact/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/orchestrate-change/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-advisor-generator/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-summary/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/project-summary/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/python-naming-conventions/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/read-files/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/refactor/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/refactor/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-proposal/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-python-file/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-python-file/scripts",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-python-file/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-react-component/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-react-component/scripts",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/review-react-component/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-dependency/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-dependency/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-import/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-add-import/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-change-function-signature/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-change-function-signature/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-copy-paste-code/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-copy-paste-code/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-delete-code/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-delete-code/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-extract-function/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-extract-function/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-api-endpoint/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-api-endpoint/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-dict-key/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-modify-dict-key/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-move-file/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-move-file/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-rename-symbol/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-rename-symbol/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-update-dependency/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/safe-update-dependency/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/scout-codebase-graph/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/search-code/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/software-engineering-patterns/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/testing-standards/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/testing-standards/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/trace-dependencies/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/trace-dependencies/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/typescript-naming-conventions/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/update-docs/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/update-docs/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate-plan/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate-plan/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/validate/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/veracode-compliance/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/veracode-compliance/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/verify-codebase-graph/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/walk-project-notes/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/walk-project-notes/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-code/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-code/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-tests/references",
+      "action": "remove"
+    },
+    {
+      "path": ".claude/skills/write-tests/templates",
+      "action": "remove"
+    },
+    {
+      "path": ".ai-dev-tooling/state/claude-code.yaml",
+      "action": "remove"
+    }
+  ],
+  "applied": false
+}
