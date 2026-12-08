@@ -6,6 +6,9 @@ version: 1.2.0
 dependencies:
   - mcp:devlang
   - rule:skill-execution
+grants:
+  tools: [$tools.mcp.devlang.describe_devlang]
+  agents: ['@dependents']
 inputSchema:
   type: object
   properties:
