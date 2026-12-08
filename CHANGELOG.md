@@ -7,6 +7,13 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+### Added
+
+- `bundle:global-defaults`, a top-level bundle of ten engineering and review agents, `engineering-kit`, `evidence-kit`, `mcp:context7` and nine always-on rules.
+- The `devlang` skill grants `$tools.mcp.devlang.describe_devlang` to its dependents.
+
+### Changed
+
 - `codebase-graph-access` procedure no longer requires exhaustive paging for every query, matching the audit, scout and verify procedures: paging is for complete answers, scout and verify use bounded queries and report partial results.
 - Seven agents with no MCP tools and no delegates (`agent-author`, `architecture-reviewer`, `change-planner`, `documentation-maintainer`, `performance-reviewer`, `requirements-reviewer`, `test-engineer`) no longer import `mcp-tool-discovery`; `docs/agent-equipment.md` states the baseline accurately.
 - Removed the unused `workspace` MCP package; the `docs/definitions.md` MCP example now shows `context7`.

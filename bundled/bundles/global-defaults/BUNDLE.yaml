@@ -1,0 +1,28 @@
+schemaVersion: 1
+kind: bundle
+name: global-defaults
+description: Default engineering and review agents, the engineering and evidence kits, Context7, and always-on working rules.
+version: 1.0.0
+components:
+  - agent:software-engineer
+  - agent:test-engineer
+  - agent:code-reviewer
+  - agent:change-planner
+  - agent:code-repository-analyzer
+  - agent:documentation-maintainer
+  - agent:security-auditor
+  - agent:architecture-reviewer
+  - agent:performance-reviewer
+  - agent:requirements-reviewer
+  - bundle:engineering-kit
+  - bundle:evidence-kit
+  - mcp:context7
+  - rule:rule-task-intent-and-execution-fit
+  - rule:rule-post-change-audit
+  - rule:rule-delegate-to-subagents
+  - rule:rule-bounded-context-reads
+  - rule:rule-large-writes-stay-out-of-context
+  - rule:rule-compact-context-at-phase-boundaries
+  - rule:rule-never-relax-constraints
+  - rule:rule-no-hardcoded-credentials
+  - rule:rule-no-symlinks-in-git

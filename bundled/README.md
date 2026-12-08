@@ -26,7 +26,7 @@ Which folders and files a package may contain is defined by the kind's contract 
 
 ## Bundles
 
-A bundle's `components` reference the six retained kinds, including other bundles; `hook:` and `plugin:` components are rejected with a pointer to [migration-hooks-removal.md](../docs/migration-hooks-removal.md). `bundles/evidence-kit` includes the `skill:use-evidence-kit` guide, which routes to its sibling components through ordinary dependencies and never depends on the bundle. `bundles/engineering-kit` gathers the procedures, rules, `mcp:context7` and the `workspace-tools` skill (which grants native file and shell tools) that `software-engineer` depends on.
+A bundle's `components` reference the six retained kinds, including other bundles; `hook:` and `plugin:` components are rejected with a pointer to [migration-hooks-removal.md](../docs/migration-hooks-removal.md). `bundles/evidence-kit` includes the `skill:use-evidence-kit` guide, which routes to its sibling components through ordinary dependencies and never depends on the bundle. `bundles/engineering-kit` gathers the procedures, rules, `mcp:context7` and the `workspace-tools` skill (which grants native file and shell tools) that `software-engineer` depends on. `bundles/global-defaults` is a top-level role bundle that nothing depends on: ten engineering and review agents, `engineering-kit`, `evidence-kit`, `mcp:context7` and nine always-on working rules.
 
 ## Counts
 
