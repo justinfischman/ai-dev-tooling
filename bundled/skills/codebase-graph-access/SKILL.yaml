@@ -22,6 +22,7 @@ instructions: |
   # Codebase Graph Access
 
   ## Procedure
-  - Check index coverage for the project before relying on a graph result.
-  - Page through results until complete, and confirm graph findings against source snippets.
-  - Treat a missing result as unknown, not absent, unless coverage is complete.
+  - Check index coverage for the project covering the evidence paths before relying on a graph result; a batched check is enough.
+  - Use low result limits and narrow queries. Page through every result only when a complete answer is required (audit); otherwise report the result as partial.
+  - Confirm material graph findings against source snippets, and read source directly for any gap.
+  - Treat a missing result as unknown, not absent, unless coverage of the scope is complete.

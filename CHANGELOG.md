@@ -7,6 +7,7 @@ Every change updates this file in the same change (see the documentation rule in
 
 ## [Unreleased]
 
+- `codebase-graph-access` procedure no longer requires exhaustive paging for every query, matching the audit, scout and verify procedures: paging is for complete answers, scout and verify use bounded queries and report partial results.
 - Seven agents with no MCP tools and no delegates (`agent-author`, `architecture-reviewer`, `change-planner`, `documentation-maintainer`, `performance-reviewer`, `requirements-reviewer`, `test-engineer`) no longer import `mcp-tool-discovery`; `docs/agent-equipment.md` states the baseline accurately.
 - Removed the unused `workspace` MCP package; the `docs/definitions.md` MCP example now shows `context7`.
 - The `agent-collaboration` tool-bindings reference, the `improve-agents` template and a `docs/definitions.md` example no longer name the retired filesystem and bash servers.
