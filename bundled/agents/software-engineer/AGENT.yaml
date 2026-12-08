@@ -4,43 +4,11 @@ name: software-engineer
 description: Implement precise contracts as maintainable, correctly typed software.
 version: 1.0.0
 dependencies:
-  - mcp:bash
-  - mcp:context7
-  - mcp:filesystem
-  - rule:agent-collaboration
-  - rule:rule-input-sanitization
-  - rule:rule-never-relax-constraints
-  - rule:rule-no-hardcoded-credentials
-  - rule:rule-require-type-hints
-  - rule:rule-require-typescript-interfaces
-  - rule:skill-execution
-  - skill:change-audit
-  - skill:filesystem-access
-  - skill:impact-check
-  - skill:library-documentation
-  - skill:mcp-tool-discovery
-  - skill:refactor
-  - skill:shell-execution
-  - skill:write-code
+  - bundle:engineering-kit
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.read_multiple_files
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.directory_tree
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.filesystem.get_file_info
-  - $tools.mcp.filesystem.edit_file
-  - $tools.mcp.filesystem.write_file
-  - $tools.mcp.filesystem.create_directory
-  - $tools.mcp.bash.run
-  - $tools.mcp.bash.run_background
-  - $tools.mcp.bash.list_background
-  - $tools.mcp.bash.kill_background
-  - $tools.mcp.filesystem.move_file
   - $tools.mcp.context7.resolve-library-id
   - $tools.mcp.context7.query-docs
 inputs:

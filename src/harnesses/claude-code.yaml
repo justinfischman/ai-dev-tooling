@@ -18,8 +18,8 @@ scopes:
     pathMappings:
       .mcp.json: .claude.json
 tools:
-  # Native names for the canonical tools (src/contracts/tools.yaml). `matcher` and `allow` read `default`; `allow` differs only
-  # where the agent allowlist must also grant the built-in the MCP operation stands in for.
+  # Native names for the canonical tools (src/contracts/tools.yaml). The agent allowlist reads `default`; add a named context
+  # only where a permission key must name different tools.
   operations:
     read:
       native: [Read]
@@ -53,37 +53,6 @@ tools:
       native: [AskUserQuestion]
   mcp:
     native: "mcp__{server}__{operation}"
-    overrides:
-      filesystem.read_text_file:
-        contexts:
-          allow: [mcp__filesystem__read_text_file, Read]
-      filesystem.read_multiple_files:
-        contexts:
-          allow: [mcp__filesystem__read_multiple_files, Read]
-      filesystem.list_directory:
-        contexts:
-          allow: [mcp__filesystem__list_directory, Glob]
-      filesystem.directory_tree:
-        contexts:
-          allow: [mcp__filesystem__directory_tree, Glob]
-      filesystem.search_files:
-        contexts:
-          allow: [mcp__filesystem__search_files, Glob]
-      filesystem.write_file:
-        contexts:
-          allow: [mcp__filesystem__write_file, Write]
-      filesystem.edit_file:
-        contexts:
-          allow: [mcp__filesystem__edit_file, Edit]
-      bash.run:
-        contexts:
-          allow: [mcp__bash__run, Bash]
-      bash.run_background:
-        contexts:
-          allow: [mcp__bash__run_background, Bash]
-      bash.kill_background:
-        contexts:
-          allow: [mcp__bash__kill_background, TaskStop]
 transforms:
   skill:
     path: "{dir}/skills/{name}/SKILL.md"
@@ -121,7 +90,7 @@ transforms:
       skills: $agent.preloadSkills
       # The tool allowlist. A subagent without one inherits every tool and re-sends all of their definitions on each call.
       tools:
-        $from: $agent.TOOLS[].native.allow[]
+        $from: $agent.TOOLS[].native.default[]
         $unique: true
   rule:
     # Rules are always-on text; the byte-identical canonical copy under canonicalPath already records the contract.

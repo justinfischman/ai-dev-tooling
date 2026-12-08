@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: skill
+name: workspace-edit
+description: Lend file edit and write tools to implementation agents and state how to use them.
+version: 1.0.0
+dependencies:
+  - rule:skill-execution
+grants:
+  tools: [$tools.edit, $tools.write]
+  agents: [software-engineer, test-engineer, dependency-maintainer, documentation-maintainer, agent-author, general-purpose, code-reviewer]
+inputSchema: {type: object, properties: {paths: {type: string, description: Paths the work is limited to.}}, required: [paths]}
+keywords: [files, workspace]
+invocation: {automatic: true}
+instructions: |
+  # workspace-edit
+
+  ## Procedure
+  - Read a file before editing it.
+  - Use edit for partial changes; use write only for new files or full rewrites.
+  - Change only the assigned paths.

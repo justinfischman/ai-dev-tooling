@@ -1,0 +1,21 @@
+schemaVersion: 1
+kind: skill
+name: workspace-read
+description: Lend file read and search tools to agents and state how to use them.
+version: 1.0.0
+dependencies:
+  - rule:skill-execution
+grants:
+  tools: [$tools.read, $tools.glob, $tools.grep]
+  agents: ['*']
+  except: [change-coordinator]
+inputSchema: {type: object, properties: {paths: {type: string, description: Paths the work is limited to.}}, required: [paths]}
+keywords: [files, workspace]
+invocation: {automatic: true}
+instructions: |
+  # workspace-read
+
+  ## Procedure
+  - Find names and content with the search tools you have (glob and grep); when the client does not provide them, use read-only `find` and `grep` through the shell tool. Read ranges, not whole files.
+  - Filter before reading and keep results bounded.
+  - Stay inside the assigned paths.

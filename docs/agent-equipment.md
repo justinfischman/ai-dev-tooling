@@ -10,14 +10,12 @@ Portable `discover_tools`, `read_resource`, `delegate_agent`, `send_agent_messag
 
 Tool evidence:
 
-- `filesystem`: exact read/enumeration/mutation local names verified against the active tool catalog and the [official server](https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem). Read-only actors have no filesystem wildcard or mutators; filename search does not replace content search.
-- `bash`: `run`, `run_background`, `list_background`, `kill_background` verified in the active catalog and [server documentation](https://github.com/tinywind/bash-mcp). This is a privileged shell; actor `permissions.execute` constrains commands. Read-only search/git inspection is distinct from authorized validation or mutations.
 - `context7`: [documented exact `resolve-library-id` and `query-docs` methods](https://github.com/upstash/context7/blob/master/docs/resources/all-clients.mdx), conditional through `library-documentation`. A live connection was not tested.
 - `codebase-memory-mcp`: six read-only methods retained from graph procedures' documented operation contracts. Exact project is an input, generation comes from returned evidence, and unknown coverage requires labeled source fallback. No live graph server or project was available to verify those methods.
 
 ## Shared baseline
 
-Every actor imports `mcp-tool-discovery` and `agent-collaboration`; `read_resource` loads imported installed capsules and their declared resources. It never reads project paths for the coordinator. Direct source roles declare scoped filesystem methods plus conditional `bash.run` for content search/git inspection; filesystem allowed-directory checks precede source access. Editing tools, process controls and library queries are conditional, with role-specific scopes below and in canonical instructions and typed fields. All declarations install their transitive skills/rules/actors/MCP dependencies; availability and client enforcement still require runtime checks.
+Every actor imports `mcp-tool-discovery` and `agent-collaboration`; `read_resource` loads imported installed capsules and their declared resources. It never reads project paths for the coordinator. Direct source roles depend on the `workspace-read` grant (read, glob, grep), run content search and git inspection through `workspace-shell`, and edit only through `workspace-edit`; each skill grants its tools to the agents it names (ADR-0022). Library queries are conditional, with role-specific scopes below and in canonical instructions and typed fields. All declarations install their transitive skills/rules/actors/MCP dependencies; availability and client enforcement still require runtime checks.
 
 ## Per-role requirements
 

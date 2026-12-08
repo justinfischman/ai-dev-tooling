@@ -1,0 +1,23 @@
+schemaVersion: 1
+kind: bundle
+name: engineering-kit
+description: Implementation procedures, constraints and workspace tools for software engineering agents.
+version: 1.0.0
+components:
+  - skill:workspace-read
+  - skill:workspace-edit
+  - skill:workspace-shell
+  - skill:write-code
+  - skill:refactor
+  - skill:impact-check
+  - skill:change-audit
+  - skill:library-documentation
+  - skill:mcp-tool-discovery
+  - rule:agent-collaboration
+  - rule:rule-input-sanitization
+  - rule:rule-never-relax-constraints
+  - rule:rule-no-hardcoded-credentials
+  - rule:rule-require-type-hints
+  - rule:rule-require-typescript-interfaces
+  - rule:skill-execution
+  - mcp:context7

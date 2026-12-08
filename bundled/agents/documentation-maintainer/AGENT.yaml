@@ -4,33 +4,18 @@ name: documentation-maintainer
 description: Keep developer and user guidance accurate against actual implementation.
 version: 1.0.0
 dependencies:
-  - mcp:bash
-  - mcp:filesystem
   - rule:agent-collaboration
   - rule:cite-evidence
   - rule:skill-execution
-  - skill:filesystem-access
   - skill:mcp-tool-discovery
-  - skill:shell-execution
   - skill:update-docs
+  - skill:workspace-edit
+  - skill:workspace-read
+  - skill:workspace-shell
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.read_multiple_files
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.directory_tree
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.filesystem.get_file_info
-  - $tools.mcp.filesystem.edit_file
-  - $tools.mcp.filesystem.write_file
-  - $tools.mcp.filesystem.create_directory
-  - $tools.mcp.bash.run
-  - $tools.mcp.bash.run_background
-  - $tools.mcp.bash.list_background
-  - $tools.mcp.bash.kill_background
 inputs:
   - Final behavior summary, changed paths and assigned documents/docstrings.
 outputs:

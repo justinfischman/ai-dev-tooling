@@ -1,0 +1,20 @@
+schemaVersion: 1
+kind: skill
+name: workspace-shell
+description: Lend shell command execution to agents that run builds, tests and inspections and state how to use it.
+version: 1.0.0
+dependencies:
+  - rule:skill-execution
+grants:
+  tools: [$tools.shell]
+  agents: [software-engineer, test-engineer, dependency-maintainer, documentation-maintainer, agent-author, general-purpose, code-reviewer, architecture-reviewer, code-repository-analyzer, codebase-graph-analyzer, codebase-graph-auditor, codebase-graph-scout, requirements-reviewer, performance-reviewer, security-auditor]
+inputSchema: {type: object, properties: {paths: {type: string, description: Paths the work is limited to.}}, required: [paths]}
+keywords: [files, workspace]
+invocation: {automatic: true}
+instructions: |
+  # workspace-shell
+
+  ## Procedure
+  - Run only the commands the task names; cap and filter output.
+  - Prefer read tools over shell for reading and searching files.
+  - Report the exact command and result for every check you run.

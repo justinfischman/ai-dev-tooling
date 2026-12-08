@@ -4,34 +4,19 @@ name: test-engineer
 description: Demonstrate observable behavior and prevent regressions through meaningful tests.
 version: 1.0.0
 dependencies:
-  - mcp:bash
-  - mcp:filesystem
   - rule:agent-collaboration
   - rule:rule-never-avoid-breaking-tests
   - rule:skill-execution
-  - skill:filesystem-access
   - skill:mcp-tool-discovery
   - skill:review-test-coverage
-  - skill:shell-execution
+  - skill:workspace-edit
+  - skill:workspace-read
+  - skill:workspace-shell
   - skill:write-tests
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.read_multiple_files
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.directory_tree
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.filesystem.get_file_info
-  - $tools.mcp.filesystem.edit_file
-  - $tools.mcp.filesystem.write_file
-  - $tools.mcp.filesystem.create_directory
-  - $tools.mcp.bash.run
-  - $tools.mcp.bash.run_background
-  - $tools.mcp.bash.list_background
-  - $tools.mcp.bash.kill_background
 inputs:
   - Acceptance criteria, implementation behavior, assigned tests/fixtures and available test commands.
 outputs:

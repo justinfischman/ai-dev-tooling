@@ -7,15 +7,12 @@ dependencies:
   - agent:codebase-graph-analyzer
   - agent:codebase-graph-auditor
   - agent:codebase-graph-scout
-  - mcp:bash
-  - mcp:filesystem
   - rule:agent-collaboration
   - rule:cite-evidence
   - rule:skill-execution
   - skill:answer-question
   - skill:deep-context
   - skill:extract-patterns
-  - skill:filesystem-access
   - skill:impact-check
   - skill:list-structure
   - skill:map-impact
@@ -23,20 +20,13 @@ dependencies:
   - skill:project-summary
   - skill:read-files
   - skill:search-code
-  - skill:shell-execution
   - skill:trace-dependencies
+  - skill:workspace-read
+  - skill:workspace-shell
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.read_multiple_files
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.directory_tree
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.filesystem.get_file_info
-  - $tools.mcp.bash.run
   - $tools.delegate_agent
   - $tools.send_agent_message
   - $tools.wait_agent_result

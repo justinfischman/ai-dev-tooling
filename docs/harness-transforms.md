@@ -115,9 +115,9 @@ tools:
   mcp:
     native: "{server}_{operation}"     # every MCP tool, unless overridden
     overrides:
-      filesystem.read_text_file:       # keyed <server>.<operation>
+      notes.read_note:             # keyed <server>.<operation>
         contexts:
-          allow: [mcp__filesystem__read_text_file, Read]
+          permission: [mcp__notes__read_note, Read]
 ```
 
 - `operations` is keyed by canonical tool id. An alias (`bash`, `subagent`) is rejected: profiles map the id.
@@ -145,7 +145,7 @@ policies. [OpenCode permissions](https://dev.opencode.ai/v2/docs/permissions/),
 Every profile template (item transforms) can read the bound object `$tools`: one entry per canonical id, each with `id`, `description` and, when the client maps it, `native.<context>`.
 
 ```yaml
-allow: { $from: $tools.shell.native.allow }     # the named context, falling back to the default names
+allow: { $from: $tools.shell.native.permission }     # the named context, falling back to the default names
 ```
 
 `$tools` is a closed object: `$tools.nope` (and a deprecated alias such as `$tools.bash`) fails planning with the list of known ids, rather than evaluating to nothing. A tool the profile marks with a `note` has no `native`, so a reference to its `native` is absent. MCP tools are open-ended and are not listed; agents reach them through their `mcp:` selector, which the catalog resolves. The ids are typed in [../src/definitions/tools.ts](../src/definitions/tools.ts) (`ToolId`); a test fails when that list and `tools.yaml` differ.
@@ -315,7 +315,7 @@ transforms:
     fields:
       description: $agent.description
       tools:
-        $from: $agent.TOOLS[].native.allow[]
+        $from: $agent.TOOLS[].native.default[]
   rule:
     path: "{dir}/AGENTS.md"
     sink: aggregate

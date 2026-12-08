@@ -4,26 +4,16 @@ name: requirements-reviewer
 description: Protect acceptance criteria, scope, and complete bug resolution.
 version: 1.0.0
 dependencies:
-  - mcp:bash
-  - mcp:filesystem
   - rule:agent-collaboration
   - rule:skill-execution
-  - skill:filesystem-access
   - skill:mcp-tool-discovery
   - skill:review-requirements
-  - skill:shell-execution
+  - skill:workspace-read
+  - skill:workspace-shell
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.read_multiple_files
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.directory_tree
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.filesystem.get_file_info
-  - $tools.mcp.bash.run
 inputs:
   - Requirements, acceptance criteria, scoped plan/change and bug reproduction when relevant.
 outputs:

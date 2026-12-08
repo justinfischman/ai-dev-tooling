@@ -15,19 +15,14 @@ version: 1.0.0
 dependencies:
   - "skill:{project-name}-guidance"
   - skill:mcp-tool-discovery
-  - skill:filesystem-access
-  - skill:shell-execution
+  - skill:workspace-read
+  - skill:workspace-shell
   - "rule:{project-name}-constraints"
   - rule:agent-collaboration
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.bash.run
 inputs: [Requested behavior, architecture question, and optional source paths]
 outputs: [Evidence-backed recommendations, wiring requirements, risks, and unknowns]
 resourceRequirements: [Installed dependencies and the owned project inventory]

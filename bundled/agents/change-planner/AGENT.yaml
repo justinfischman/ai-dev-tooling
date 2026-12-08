@@ -4,25 +4,17 @@ name: change-planner
 description: Turn desired changes into justified, dependency-ordered plans that another actor can execute.
 version: 1.0.0
 dependencies:
-  - mcp:filesystem
   - rule:agent-collaboration
   - rule:skill-execution
   - skill:analyze-and-plan
   - skill:decompose-task
-  - skill:filesystem-access
   - skill:mcp-tool-discovery
   - skill:validate-plan
+  - skill:workspace-read
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.read_multiple_files
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.directory_tree
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.filesystem.get_file_info
   - $tools.glob
   - $tools.grep
 inputs:

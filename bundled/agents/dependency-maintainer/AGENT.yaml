@@ -4,35 +4,20 @@ name: dependency-maintainer
 description: Maintain compatible, reproducible package dependencies with minimal scoped changes.
 version: 1.0.0
 dependencies:
-  - mcp:bash
   - mcp:context7
-  - mcp:filesystem
   - rule:agent-collaboration
   - rule:rule-no-hardcoded-credentials
   - rule:skill-execution
-  - skill:filesystem-access
   - skill:library-documentation
   - skill:manage-packages
   - skill:mcp-tool-discovery
-  - skill:shell-execution
+  - skill:workspace-edit
+  - skill:workspace-read
+  - skill:workspace-shell
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.read_multiple_files
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.directory_tree
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.filesystem.get_file_info
-  - $tools.mcp.filesystem.edit_file
-  - $tools.mcp.filesystem.write_file
-  - $tools.mcp.filesystem.create_directory
-  - $tools.mcp.bash.run
-  - $tools.mcp.bash.run_background
-  - $tools.mcp.bash.list_background
-  - $tools.mcp.bash.kill_background
   - $tools.mcp.context7.resolve-library-id
   - $tools.mcp.context7.query-docs
 inputs:

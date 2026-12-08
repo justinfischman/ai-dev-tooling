@@ -39,7 +39,6 @@ Every row includes one audited/edited entrypoint. Resource counts exclude genera
 | execute-plan | 8 | Reworked all phase resources into ready requests/results; retained tier ordering, ownership and mandatory verification. |
 | extract-patterns | 3 | Resources audited and retained; neutral operation requirements in entrypoint. |
 | factory-pattern-libraries | 3 | Resources audited and retained; neutral operation requirements in entrypoint. |
-| filesystem-access | 2 | Abstracted scope-inspection invocation; retained effective-root and authorization checks. |
 | git-commit-detailed | 4 | Resources audited and retained; neutral operation requirements in entrypoint. |
 | github-operations | 3 | Integration/graph operations remain semantic; setup/configuration, assurance tiers and coverage/result knowledge retained; runtime binding belongs to actor. |
 | go | 2 | Replaced actor route table with intent-to-skill/operation requirements. |
@@ -81,7 +80,6 @@ Every row includes one audited/edited entrypoint. Resource counts exclude genera
 | safe-update-dependency | 5 | Resources audited and retained; neutral operation requirements in entrypoint. |
 | scout-codebase-graph | 2 | Integration/graph operations remain semantic; setup/configuration, assurance tiers and coverage/result knowledge retained; runtime binding belongs to actor. |
 | search-code | 2 | Resources audited and retained; neutral operation requirements in entrypoint. |
-| shell-execution | 2 | Abstracted foreground/background invocation; retained cwd/quoting/process ownership and safe execution conditions. |
 | software-engineering-patterns | 2 | Resources audited and retained; neutral operation requirements in entrypoint. |
 | testing-standards | 3 | Resources audited and retained; neutral operation requirements in entrypoint. |
 | trace-dependencies | 3 | Resources audited and retained; neutral operation requirements in entrypoint. |

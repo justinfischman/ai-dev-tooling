@@ -4,30 +4,17 @@ name: performance-reviewer
 description: Evaluate performance contracts and identify evidence-backed bottlenecks.
 version: 1.0.0
 dependencies:
-  - mcp:bash
-  - mcp:filesystem
   - rule:agent-collaboration
   - rule:rule-async-for-io-operations
   - rule:skill-execution
-  - skill:filesystem-access
   - skill:mcp-tool-discovery
   - skill:review-performance
-  - skill:shell-execution
+  - skill:workspace-read
+  - skill:workspace-shell
 capabilities:
   - $tools.skill
   - $tools.discover_tools
   - $tools.read_resource
-  - $tools.mcp.filesystem.list_allowed_directories
-  - $tools.mcp.filesystem.read_text_file
-  - $tools.mcp.filesystem.read_multiple_files
-  - $tools.mcp.filesystem.list_directory
-  - $tools.mcp.filesystem.directory_tree
-  - $tools.mcp.filesystem.search_files
-  - $tools.mcp.filesystem.get_file_info
-  - $tools.mcp.bash.run
-  - $tools.mcp.bash.run_background
-  - $tools.mcp.bash.list_background
-  - $tools.mcp.bash.kill_background
 inputs:
   - Scoped change, workload/input bounds, performance contracts and available measurements.
 outputs:
