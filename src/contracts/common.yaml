@@ -243,7 +243,7 @@ $defs:
       type: string
       pattern: ^\$tools\.(?:mcp\.[a-z0-9][a-z0-9-]*\.[^\s.][^\s]*|[a-z][a-z0-9_]*)$
   grants:
-    description: Tools lent to installed agents. `*` means every selected agent. `agents` is required with `tools` (checked at load).
+    description: Tools lent to installed agents. `*` means every selected agent; `@dependents` (alone) means agents that directly depend on the granter. `agents` is required with `tools` (checked at load).
     type: object
     additionalProperties: false
     properties:
@@ -255,7 +255,7 @@ $defs:
         uniqueItems: true
         items:
           type: string
-          pattern: ^(?:\*|[a-z0-9][a-z0-9-]*)$
+          pattern: ^(?:\*|@dependents|[a-z0-9][a-z0-9-]*)$
       except:
         type: array
         minItems: 1

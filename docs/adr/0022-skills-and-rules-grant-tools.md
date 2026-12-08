@@ -24,7 +24,7 @@ list, and the skill could not bring its server into the closure by itself. Skill
 4. **Granted MCP tools join the closure.** `definitionDependencies` adds `mcp:<server>` for each granted MCP tool.
 5. **No digest hashing.** Effective tools are not hashed into the agent's item digest or installation state. The granter's
    own digest changes with its grants, so update detection flags it, and a full re-render changes the agent's output digest.
-6. **`except` narrows a `*` grant.** Optional `except: [agent names]`, valid only with `agents: ['*']`, keeps named agents from receiving the granter's tools (for example a read-only librarian that must not receive a write tool). Grants have no per-tool targets.
+6. (Amended by [ADR-0024](0024-dependents-grant-target.md): `agents` may also be `@dependents`.) **`except` narrows a `*` grant.** Optional `except: [agent names]`, valid only with `agents: ['*']`, keeps named agents from receiving the granter's tools (for example a read-only librarian that must not receive a write tool). Grants have no per-tool targets.
 7. **The `agents` requirement is enforced at runtime.** The contract validator (`validateContractData`) has no
    `dependentRequired`, so `validateGrants` checks it and the `except` rule, plus selector syntax and duplicates, when a definition is parsed.
 

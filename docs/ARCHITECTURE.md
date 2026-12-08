@@ -135,7 +135,7 @@ sources and compares digests; `usage` reads session transcripts as described by 
 7. **Ownership before overwrite.** Only managed files, blocks and entries are replaced or deleted; unmanaged files are never adopted. An unmanaged config entry whose content is identical to the entry the installer would write is adopted (it becomes owned and removable); a differing one is a conflict.
 8. **Strict TypeScript only** ([ADR-0009](adr/0009-typescript-only-strict.md)).
 
-Skills and rules may lend tools to selected agents through `grants` ([ADR-0022](adr/0022-skills-and-rules-grant-tools.md)): `effectiveTools` merges them into `$agent.TOOLS[]` at render time (only items of the kind whose contract sets `grantTarget: true`, read by `grantTargetKind()` and held on `Harness.grantTarget`, receive grants) and `definitionDependencies` adds the granted MCP servers to the granter's closure.
+Skills and rules may lend tools to selected agents through `grants` ([ADR-0022](adr/0022-skills-and-rules-grant-tools.md)): `effectiveTools` merges them into `$agent.TOOLS[]` at render time (only items of the kind whose contract sets `grantTarget: true`, read by `grantTargetKind()` and held on `Harness.grantTarget`, receive grants) a grant may target `*`, agent names, or `@dependents` (agents that directly depend on the granter, through bundles but not through other skills; [ADR-0024](adr/0024-dependents-grant-target.md)), and `definitionDependencies` adds the granted MCP servers to the granter's closure.
 
 ## 6. Build and verification
 

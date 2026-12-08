@@ -27,7 +27,7 @@ export interface BindingProvider {
 
 /** A definition viewed as a tool carrier: kinds without `capabilities` carry none. */
 function carrierOf(definition: Definition): CapabilityCarrier {
-  return { kind: definition.kind, name: definition.name, ...('capabilities' in definition ? { capabilities: definition.capabilities } : {}) };
+  return { kind: definition.kind, name: definition.name, ...('capabilities' in definition ? { capabilities: definition.capabilities } : {}), ...(definition.dependencies ? { dependencies: definition.dependencies } : {}) };
 }
 
 /** An item's effective tools (own capabilities plus grants from its skills and rules), each resolved to this client's native names. The profile decides which kinds bind it. */

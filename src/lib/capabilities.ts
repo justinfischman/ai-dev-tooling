@@ -27,7 +27,7 @@ function assertUnique(selectors: readonly string[], field: string): void {
 }
 
 /** Any definition that may declare its own tools; a kind without `capabilities` simply has none. */
-export interface CapabilityCarrier { readonly kind: string; readonly name: string; readonly capabilities?: readonly string[] }
+export interface CapabilityCarrier { readonly kind: string; readonly name: string; readonly capabilities?: readonly string[]; readonly dependencies?: readonly string[] }
 
 /** Every declared tool once, in declaration order. */
 export function agentTools(definition: CapabilityCarrier): Tool[] {
@@ -40,7 +40,10 @@ export function validateCapabilities(definition: AgentDefinition): void {
 }
 
 /** The grants any definition declares (its contract decides which kinds may); every granting kind lends tools identically. */
-export interface GrantCarrier { readonly kind: string; readonly grants?: Grants }
+export interface GrantCarrier { readonly kind: string; readonly grants?: Grants; readonly dependencies?: readonly string[]; readonly components?: readonly string[] }
+
+/** Reserved `grants.agents` entry: lend to the agents that directly depend on the granter. It cannot clash with an agent name (names never start with `@`). */
+export const DEPENDENTS_TARGET = '@dependents';
 export function grantsOf(definition: GrantCarrier): Grants | undefined {
   return definition.grants;
 }
@@ -51,6 +54,7 @@ export function validateGrants(definition: GrantCarrier): void {
   if (!grants) return;
   const field = `${definition.kind}.grants`;
   if (grants.except && !(grants.agents?.length === 1 && grants.agents[0] === '*')) throw new Error(`${field}.except: valid only when agents is exactly ["*"]`);
+  if (grants.agents?.includes(DEPENDENTS_TARGET) && grants.agents.length !== 1) throw new Error(`${field}.agents: ${DEPENDENTS_TARGET} cannot be combined with other entries`);
   if (!grants.tools) return;
   assertUnique(grants.tools, `${definition.kind}.grants.tools`);
   if (!grants.agents?.length) throw new Error(`${definition.kind}.grants.agents: required when grants.tools is set`);
@@ -62,16 +66,35 @@ export function grantedTools(definition: GrantCarrier): Tool[] {
 }
 
 /**
+ * Ids the agent depends on directly: its own `dependencies`, plus, through each bundle it lists (and bundles those list),
+ * the bundle's `components`. Items reached only through a skill or rule do not count.
+ */
+export function directDependencyIds(agent: CapabilityCarrier, items: readonly { id: string; definition: GrantCarrier }[]): Set<string> {
+  const byId = new Map(items.map(item => [item.id, item.definition]));
+  const direct = new Set<string>();
+  const pending = [...agent.dependencies ?? []];
+  for (let id = pending.pop(); id !== undefined; id = pending.pop()) {
+    if (direct.has(id)) continue;
+    direct.add(id);
+    const member = byId.get(id);
+    pending.push(...member?.components ?? []);
+  }
+  return direct;
+}
+
+/**
  * What the agent may use: its own capabilities, then the tools each granter in `items` lends it
- * (granters sorted by id), each tool once. Only items of kind `grantTarget` (the contract-marked kind) receive grants. `*` matches every agent; names that are not selected never apply, and `except` agents never receive the granter's tools.
+ * (granters sorted by id), each tool once. Only items of kind `grantTarget` (the contract-marked kind) receive grants. `*` matches every agent; `@dependents` matches agents that directly depend on the granter (see `directDependencyIds`); names that are not selected never apply, and `except` agents never receive the granter's tools.
  */
 export function effectiveTools(agent: CapabilityCarrier, items: readonly { id: string; definition: GrantCarrier }[], grantTarget: string): Tool[] {
   const selectors = [...agent.capabilities ?? []];
   if (agent.kind !== grantTarget) return uniqueTools(selectors);
+  const dependsOn = directDependencyIds(agent, items);
   for (const item of [...items].sort((a, b) => a.id.localeCompare(b.id))) {
     const grants = grantsOf(item.definition);
     if (grants?.except?.includes(agent.name)) continue;
-    if (grants?.agents?.includes('*') || grants?.agents?.includes(agent.name)) selectors.push(...grantedTools(item.definition).map(tool => tool.selector));
+    const targeted = grants?.agents?.includes('*') || grants?.agents?.includes(agent.name) || (grants?.agents?.includes(DEPENDENTS_TARGET) && dependsOn.has(item.id));
+    if (targeted) selectors.push(...grantedTools(item.definition).map(tool => tool.selector));
   }
   return uniqueTools(selectors);
 }

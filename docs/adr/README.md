@@ -27,6 +27,7 @@ defined in [ADR-0001](0001-record-architecture-decisions.md); copy [0000-templat
 | [0021](0021-six-kinds-bundles-no-installer-hooks.md) | Six kinds, portable bundles and no installer-owned hooks | Accepted |
 | [0022](0022-skills-and-rules-grant-tools.md) | Skills and rules grant tools to installed agents | Accepted |
 | [0023](0023-generic-render-transforms.md) | Generic render transforms (profile model, sinks, contract-derived coverage) | Accepted |
+| [0024](0024-dependents-grant-target.md) | `@dependents` grant target: grants follow direct dependency | Accepted |
 | [0014](0014-additional-handler-types.md) | Additional hook handler types | Deferred; superseded by ADR-0021 |
 
 Statuses: Proposed, Accepted, Deferred, Superseded by ADR-NNNN. An Accepted ADR is never rewritten; a new ADR

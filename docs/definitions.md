@@ -246,6 +246,7 @@ grants:
 ```
 
 - `agents` is required whenever `tools` is set; widening permissions is never implicit. The schema does not express this, so `validateGrants` enforces it when the definition is parsed (it also rejects malformed or repeated selectors).
+- `agents` is `['*']`, a list of agent names, or exactly `['@dependents']`: the agents that directly depend on the granter, with no names. `@dependents` cannot be mixed with `*` or names (`validateGrants` rejects it) and cannot clash with an agent name, since names never start with `@`. An agent depends directly on the granter when its own `dependencies` list it, or when it lists a bundle (or nested bundle) whose `components` list it; a skill reached only through another skill or rule does not count. `except` is not valid with `@dependents`. See [ADR-0024](adr/0024-dependents-grant-target.md).
 - `except` (optional, unique agent names, never `*`) is valid only when `agents` is exactly `['*']`; `validateGrants` rejects it with an explicit agents list, an empty list or duplicates. An excepted agent never receives that granter's tools, though it keeps its own `capabilities`.
 - An agent's effective tools are its own `capabilities`, then the tools lent by every selected skill and rule that names it or `*`, ordered by granter id, each tool once (`effectiveTools` in `src/lib/capabilities.ts`). Names of agents that are not selected are ignored.
 - A granted `$tools.mcp.<server>.<operation>` adds `mcp:<server>` to the granter's dependencies, so the server is installed with the granter.
