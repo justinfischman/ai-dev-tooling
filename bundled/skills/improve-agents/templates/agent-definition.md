@@ -42,7 +42,7 @@ instructions: |
 Add real operation selectors needed by the imported procedures as a flat
 `capabilities` list. Scope constraints belong in `permissions` and the instructions.
 Every requirement must also appear in `capabilities`.
-Qualified selectors such as `filesystem.read_text_file` infer MCP dependencies;
+Qualified selectors such as `context7.query-docs` infer MCP dependencies;
 unqualified names describe client operations and must resolve to advertised APIs.
 `discover_tools` and `read_resource` are operation labels, not callable API names.
 

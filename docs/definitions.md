@@ -303,7 +303,7 @@ dependencies: [skill:code-review, rule:cite-evidence]
 capabilities:
   - $tools.skill
   - $tools.read_resource
-  - $tools.mcp.filesystem.read_text_file
+  - $tools.read
 inputs: [Scoped diff and acceptance criteria]
 outputs: [Actionable findings with verified evidence]
 resourceRequirements: [Imported procedures and assigned source files]
